@@ -69,6 +69,10 @@ A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubri
 - **Every file carries SPDX headers** (`SPDX-FileCopyrightText` and `SPDX-License-Identifier: MIT OR Apache-2.0`), or is covered by `REUSE.toml`. Code generated from Pygments adds its holder and license (`BSD-2-Clause`) and goes into `COPYRIGHT.md`.
 <!-- REUSE-IgnoreEnd -->
 
+## GitHub Actions
+
+The workflows are hardened as [zizmor](https://docs.zizmor.sh)'s pedantic persona asks, and CI fails on any finding (the `zizmor` job): actions pinned by commit, no credentials persisted, permissions as few as possible and each explained, no expressions of untrusted values in scripts (they go through `env:`), concurrency limited, Dependabot with a cooldown. Check a change with `zizmor --persona=pedantic .github/` before pushing it.
+
 ## Releases
 
 Releases are made from signed tags; nothing is published by hand. `.github/workflows/release.yml` checks that the tag is signed by a maintainer, is on `main` and passed CI, that the version and the changelog agree (`scripts/release_check.py`), compares the API with the previous release (`cargo-semver-checks`), packages the crate with an SBOM, attests them, publishes the crate to crates.io (trusted publishing, in the `release` environment) and makes the GitHub release with the changelog's section as its notes.

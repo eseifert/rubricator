@@ -14,8 +14,14 @@ on:
   push:
     tags: ["v*"]
 
+# Jobs that need more say so.
 permissions:
-  contents: read
+  contents: read # the repository
+
+# One release at a time per tag, never cancelled halfway.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
@@ -25,8 +31,8 @@ jobs:
     name: Verify the tag
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      actions: read
+      contents: read # the tag and the commit
+      actions: read # whether CI passed on the commit
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -85,9 +91,11 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        with:
-          toolchain: stable
+      - name: Rust stable (the runner's rustup)
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
       - uses: taiki-e/install-action@b5eb9569a29786d1a546d194cfecdb4cb75a3814 # v2.90.14
         with:
           tool: cargo-semver-checks
@@ -99,7 +107,9 @@ jobs:
           test -n "$previous" || echo "::notice::No previous release: nothing to compare with."
       - name: Rust API (cargo-semver-checks)
         if: steps.previous.outputs.tag != ''
-        run: cargo semver-checks -p rubricator --baseline-rev "${{ steps.previous.outputs.tag }}"
+        env:
+          PREVIOUS: ${{ steps.previous.outputs.tag }}
+        run: cargo semver-checks -p rubricator --baseline-rev "$PREVIOUS"
 
   package:
     name: Crate and SBOM
@@ -109,19 +119,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        with:
-          toolchain: stable
+      - name: Rust stable (the runner's rustup)
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
       - name: Package the crate (and build it from the package)
         run: |
           cargo package -p rubricator
           mkdir -p dist && cp target/package/*.crate dist/
       - name: SBOM
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
           cargo install cargo-cyclonedx --locked
           cargo cyclonedx --format json --all
           mkdir -p sbom && find crates -name '*.cdx.json' -exec cp {} sbom/ \;
-          tar czf "dist/rubricator-${{ needs.verify.outputs.version }}-sbom.tar.gz" sbom
+          tar czf "dist/rubricator-$VERSION-sbom.tar.gz" sbom
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
@@ -134,16 +148,18 @@ jobs:
     runs-on: ubuntu-latest
     environment: release
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: write # the GitHub release and its files
+      id-token: write # crates.io's trusted publishing and the attestation (OIDC)
+      attestations: write # the attestation of the files
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
-        with:
-          toolchain: stable
+      - name: Rust stable (the runner's rustup)
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package

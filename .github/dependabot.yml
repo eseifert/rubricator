@@ -7,11 +7,20 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A new release waits a week, so that one found compromised is gone.
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directory: /fuzz
     schedule:
       interval: weekly
+    # A new release waits a week, so that one found compromised is gone.
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    # A new release waits a week, so that one found compromised is gone.
+    cooldown:
+      default-days: 7
