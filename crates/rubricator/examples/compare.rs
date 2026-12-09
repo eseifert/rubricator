@@ -34,13 +34,21 @@ fn main() {
         };
         let expected: Vec<(String, String)> = expected
             .iter()
-            .map(|t| (t[0].as_str().unwrap().to_owned(), t[1].as_str().unwrap().to_owned()))
+            .map(|t| {
+                (
+                    t[0].as_str().unwrap().to_owned(),
+                    t[1].as_str().unwrap().to_owned(),
+                )
+            })
             .collect();
         let got: Vec<(String, String)> = lexer
             .highlight(&code)
             .iter()
             .map(|(token, text)| {
-                (token.long_classes().collect::<Vec<_>>().join(" "), text.to_owned())
+                (
+                    token.long_classes().collect::<Vec<_>>().join(" "),
+                    text.to_owned(),
+                )
             })
             .collect();
         if got == expected {
@@ -56,7 +64,10 @@ fn main() {
         let from = i.saturating_sub(2);
         println!("{path}: token {i} differs");
         println!("  rubricator: {:?}", &got[from..(i + 3).min(got.len())]);
-        println!("  Pygments:   {:?}", &expected[from..(i + 3).min(expected.len())]);
+        println!(
+            "  Pygments:   {:?}",
+            &expected[from..(i + 3).min(expected.len())]
+        );
     }
     println!("{same} identical, {differ} differ, {skipped} skipped");
 }
