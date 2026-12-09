@@ -40,10 +40,18 @@ mod javascript;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod jsx;
+#[cfg(feature = "kotlin")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod kotlin;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod python;
+#[cfg(feature = "sql")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod sql;
 #[cfg(feature = "tex")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -128,11 +136,25 @@ static JSX: Info = Info {
     lex: jsx::lex,
 };
 
+#[cfg(feature = "kotlin")]
+static KOTLIN: Info = Info {
+    name: "Kotlin",
+    aliases: &["kotlin"],
+    lex: kotlin::lex,
+};
+
 #[cfg(feature = "python")]
 static PYTHON: Info = Info {
     name: "Python",
     aliases: &["python", "py", "sage", "python3", "py3", "bazel", "starlark", "pyi"],
     lex: python::lex,
+};
+
+#[cfg(feature = "sql")]
+static SQL: Info = Info {
+    name: "SQL",
+    aliases: &["sql"],
+    lex: sql::lex,
 };
 
 #[cfg(feature = "tex")]
@@ -189,8 +211,12 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVASCRIPT,
     #[cfg(feature = "jsx")]
     &JSX,
+    #[cfg(feature = "kotlin")]
+    &KOTLIN,
     #[cfg(feature = "python")]
     &PYTHON,
+    #[cfg(feature = "sql")]
+    &SQL,
     #[cfg(feature = "tex")]
     &TEX,
     #[cfg(feature = "toml")]
@@ -223,8 +249,12 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "javascript" | "js" => Some(&JAVASCRIPT),
         #[cfg(feature = "jsx")]
         "jsx" | "react" => Some(&JSX),
+        #[cfg(feature = "kotlin")]
+        "kotlin" => Some(&KOTLIN),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
+        #[cfg(feature = "sql")]
+        "sql" => Some(&SQL),
         #[cfg(feature = "tex")]
         "tex" | "latex" => Some(&TEX),
         #[cfg(feature = "toml")]
