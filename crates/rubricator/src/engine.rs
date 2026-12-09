@@ -42,8 +42,10 @@ const MAX_DEPTH: u32 = 32;
 pub(crate) struct Atoms {
     pub(crate) ascii: [u8; 128],
     /// From U+0080 on: the first character of each run of characters of
-    /// one atom, and the atom.
-    pub(crate) other: &'static [(u32, u8)],
+    /// one atom (sorted; shared by the automata of a lexer that split the
+    /// characters alike), and the atom of each run.
+    pub(crate) starts: &'static [u32],
+    pub(crate) other: &'static [u8],
 }
 
 /// A set of characters: a bit per ASCII character, and sorted ranges.
@@ -103,7 +105,7 @@ fn char_start_before(b: &[u8], p: usize) -> Option<usize> {
 #[cold]
 #[inline(never)]
 fn atom_other(b: &[u8], p: usize, atoms: &Atoms) -> (u8, usize) {
-    if let [(_, atom)] = atoms.other {
+    if let [atom] = atoms.other {
         // One atom for all: no need to decode.
         let len = match b.get(p) {
             Some(&c) if c >= 0xf0 => 4,
@@ -113,11 +115,8 @@ fn atom_other(b: &[u8], p: usize, atoms: &Atoms) -> (u8, usize) {
         return (*atom, p + len);
     }
     let (c, len) = decode(b, p);
-    let i = atoms.other.partition_point(|&(start, _)| start <= c);
-    let atom = atoms
-        .other
-        .get(i.wrapping_sub(1))
-        .map_or(0, |&(_, atom)| atom);
+    let i = atoms.starts.partition_point(|&start| start <= c);
+    let atom = atoms.other.get(i.wrapping_sub(1)).copied().unwrap_or(0);
     (atom, p + len)
 }
 

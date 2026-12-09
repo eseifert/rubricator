@@ -363,6 +363,8 @@ struct Emitter<'o> {
     /// Statics and functions.
     code: String,
     atoms: HashMap<Atoms, String>,
+    /// The statics of the starts of runs of non-ASCII characters.
+    runs: HashMap<Vec<u32>, String>,
     sets: HashMap<CharSet, String>,
     /// The code of each look.
     look_code: Vec<String>,
@@ -380,6 +382,7 @@ impl<'o> Emitter<'o> {
             looks: Looks::default(),
             code: String::new(),
             atoms: HashMap::new(),
+            runs: HashMap::new(),
             sets: HashMap::new(),
             look_code: Vec::new(),
         }
@@ -391,14 +394,30 @@ impl<'o> Emitter<'o> {
         }
         let name = format!("A{}", self.atoms.len());
         let ascii: Vec<String> = atoms.ascii.iter().map(u8::to_string).collect();
+        let starts: Vec<u32> = atoms.other.iter().map(|&(start, _)| start).collect();
+        let runs = if let Some(runs) = self.runs.get(&starts) {
+            runs.clone()
+        } else {
+            let runs = format!("R{}", self.runs.len());
+            let list: Vec<String> = starts.iter().map(|s| format!("0x{s:x}")).collect();
+            writeln!(
+                self.code,
+                "static {runs}: [u32; {}] = [{}];\n",
+                list.len(),
+                list.join(", ")
+            )
+            .ok();
+            self.runs.insert(starts, runs.clone());
+            runs
+        };
         let other: Vec<String> = atoms
             .other
             .iter()
-            .map(|(start, atom)| format!("(0x{start:x}, {atom})"))
+            .map(|&(_, atom)| atom.to_string())
             .collect();
         writeln!(
             self.code,
-            "static {name}: Atoms = Atoms {{\n    ascii: [{}],\n    other: &[{}],\n}};\n",
+            "static {name}: Atoms = Atoms {{\n    ascii: [{}],\n    starts: &{runs},\n    other: &[{}],\n}};\n",
             ascii.join(", "),
             other.join(", ")
         )
@@ -741,7 +760,14 @@ impl<'o> Emitter<'o> {
     fn dfa(&mut self, name: &str, doc: &str, dfa: &Dfa) -> Result<(), String> {
         let atoms = self.atoms(&dfa.atoms);
         let t = Tables::new(dfa)?;
-        let list = |items: Vec<String>| items.join(", ");
+        // `N` for none (`u16::MAX`), which the tables are full of.
+        let list = |items: Vec<String>| {
+            items
+                .into_iter()
+                .map(|i| if i == "65535" { "N".to_owned() } else { i })
+                .collect::<Vec<_>>()
+                .join(", ")
+        };
         writeln!(
             self.code,
             "/// {doc}\n\
@@ -763,7 +789,16 @@ impl<'o> Emitter<'o> {
             leaves = list(
                 t.leaves
                     .iter()
-                    .map(|(d, e, a, to, row, stay)| format!("({d}, {e}, {a}, {to}, {row}, {stay})"))
+                    .map(|&(d, e, a, to, row, stay)| {
+                        let n = |v: u16| {
+                            if v == NONE {
+                                "N".to_owned()
+                            } else {
+                                v.to_string()
+                            }
+                        };
+                        format!("({}, {}, {}, {}, {row}, {stay})", n(d), n(e), n(a), n(to))
+                    })
                     .collect()
             ),
             trees = list(
@@ -1167,6 +1202,9 @@ impl<'o> Emitter<'o> {
              \x20       _ => false,\n\
              \x20   }}\n\
              }}\n\n\
+             /// None: no rule, no next state.\n\
+             #[allow(dead_code)]\n\
+             const N: u16 = u16::MAX;\n\n\
              /// No slot the rest of the way.\n\
              #[allow(dead_code)]\n\
              const NO: u64 = u64::MAX;\n"
