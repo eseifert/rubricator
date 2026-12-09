@@ -18,7 +18,24 @@ pub(crate) struct Grammar {
     #[allow(dead_code)]
     pub(crate) mimetypes: Vec<String>,
     pub(crate) flags: Vec<String>,
+    /// Lists of words the lexer's Python code uses (see the override).
+    #[serde(default)]
+    pub(crate) words: IndexMap<String, Vec<String>>,
     pub(crate) states: IndexMap<String, Vec<Rule>>,
+}
+
+/// The override file of a grammar (`grammars/NAME.override.toml`, written
+/// by hand; see `scripts/snapshot.py`).
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Override {
+    /// The hand-written filter of the tokens of the rules (a function of
+    /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
+    pub(crate) filter: Option<String>,
+    /// Where the snapshot's lists of words come from (for the snapshot).
+    #[allow(dead_code)]
+    #[serde(default)]
+    pub(crate) words: IndexMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -51,5 +68,9 @@ pub(crate) enum Group {
 }
 
 pub(crate) fn load(text: &str) -> Result<Grammar, String> {
+    toml::from_str(text).map_err(|e| e.to_string())
+}
+
+pub(crate) fn load_override(text: &str) -> Result<Override, String> {
     toml::from_str(text).map_err(|e| e.to_string())
 }

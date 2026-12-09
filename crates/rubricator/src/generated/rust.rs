@@ -230,7 +230,7 @@ static B1_34: Prog = Prog {
     slots: 4,
     insts: &[
         Inst::Match,
-        Inst::Backref(1, 0),
+        Inst::Backref(1, false, 0),
         Inst::Set(&S0, 1),
         Inst::Split(2, 4),
         Inst::Set(&S1, 3),

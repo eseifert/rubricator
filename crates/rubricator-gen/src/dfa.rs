@@ -31,7 +31,10 @@ use crate::nfa::{Inst, LookDef, Looks, Nfa};
 use crate::parse::{Assert, Node};
 
 /// The most kernels an automaton may have.
-const MAX_KERNELS: usize = 50_000;
+const MAX_KERNELS: usize = 20_000;
+
+/// The start of the error of an automaton that would be too large.
+pub(crate) const TOO_LARGE: &str = "more than";
 
 /// The classes of characters of an automaton.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -212,7 +215,7 @@ impl Builder<'_> {
             return Ok(k);
         }
         if self.kernels.len() >= MAX_KERNELS {
-            return Err(format!("more than {MAX_KERNELS} states"));
+            return Err(format!("{TOO_LARGE} {MAX_KERNELS} states"));
         }
         self.kernels.push(kernel.clone());
         self.kernel_index.insert(kernel, self.kernels.len() - 1);

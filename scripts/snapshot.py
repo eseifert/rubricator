@@ -24,12 +24,23 @@ own, in Python's syntax; the lexer's flags apply to all of them. A rule is
   name: rubricator needs a hand-written replacement for it);
 - the change of the state stack: ``pop = N`` (``#pop``, ``#pop:N``) or
   ``push = [...]`` (states, ``#pop`` and ``#push``, applied in order).
+
+A lexer whose Python code does more than its rules has an override file,
+``grammars/NAME.override.toml``, written by hand: ``filter`` names the
+hand-written Rust function that does what the lexer's own
+``get_tokens_unprocessed`` does to the tokens of its rules, and ``words``
+lists of words its Python code uses, each the union of attributes of a lexer
+made with the default options (``_functions``) or of modules
+(``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``). The snapshot gets
+those lists, sorted, as ``[words]``.
 """
 
+import importlib
 import json
 import pathlib
 import re
 import sys
+import tomllib
 
 import pygments
 from pygments.lexer import RegexLexer
@@ -56,11 +67,15 @@ def using(fn):
     if fn.__qualname__ != "using.<locals>.callback":
         return None
     cells = closure(fn)
-    if cells.get("kwargs"):
-        raise ValueError(f"using() with options {cells['kwargs']}")
+    kwargs = cells.get("kwargs") or {}
     other = cells.get("_other")
     out = {"using": "this" if other is None else other.aliases[0]}
     stack = cells["gt_kwargs"].get("stack")
+    if kwargs == {"_startinline": True}:
+        # PhpLexer's option: its get_tokens_unprocessed starts in "php".
+        stack = ["root", "php"]
+    elif kwargs:
+        raise ValueError(f"using() with options {kwargs}")
     if stack is not None:
         out["state"] = list(stack)
     return out
@@ -109,10 +124,33 @@ def flags(value):
     return [letter for flag, letter in FLAGS if value & flag]
 
 
-def grammar(cls):
-    cls(stripnl=False)  # processes the token definitions into _tokens
+def override(name):
+    """The override file of a grammar (empty if there is none)."""
+    path = GRAMMARS / f"{name}.override.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def word_lists(lexer, words):
+    """The word lists the override file asks for, each sorted."""
+    out = {}
+    for name, sources in words.items():
+        found = set()
+        for source in sources:
+            if "." in source:
+                module, _, attr = source.rpartition(".")
+                found |= set(getattr(importlib.import_module(module), attr))
+            else:
+                found |= set(getattr(lexer, source))
+        out[name] = sorted(found)
+    return out
+
+
+def grammar(cls, extra):
+    # Processes the token definitions into _tokens (per instance for lexers
+    # that pick them by their options, as C#'s).
+    lexer = cls(stripnl=False)
     states = {}
-    for name, rules in cls._tokens.items():
+    for name, rules in lexer._tokens.items():
         out = []
         for rex, act, new in rules:
             rule = {"pattern": rex.__self__.pattern}
@@ -129,6 +167,7 @@ def grammar(cls):
         "filenames": list(cls.filenames),
         "mimetypes": list(cls.mimetypes),
         "flags": flags(cls.flags),
+        "words": word_lists(lexer, extra.get("words", {})),
         "states": states,
     }
 
@@ -171,6 +210,13 @@ def toml(g):
     ]
     for k in ("name", "class", "aliases", "filenames", "mimetypes", "flags"):
         lines.append(f"{k} = {value(g[k])}")
+    if g["words"]:
+        lines.append("")
+        lines.append("[words]")
+        for name, words in g["words"].items():
+            lines.append(f"{key(name)} = [")
+            lines.extend(f"    {value(w)}," for w in words)
+            lines.append("]")
     for name, rules in g["states"].items():
         for rule in rules:
             lines.append("")
@@ -189,10 +235,11 @@ def main() -> None:
         cls = find_lexer_class_by_name(name)
         if not issubclass(cls, RegexLexer):
             sys.exit(f"{name}: {cls.__name__} is not a RegexLexer")
-        if cls.get_tokens_unprocessed is not RegexLexer.get_tokens_unprocessed:
-            sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed")
+        extra = override(cls.aliases[0])
+        if cls.get_tokens_unprocessed is not RegexLexer.get_tokens_unprocessed and "filter" not in extra:
+            sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
         out = GRAMMARS / f"{cls.aliases[0]}.toml"
-        out.write_text(toml(grammar(cls)), encoding="utf-8")
+        out.write_text(toml(grammar(cls, extra)), encoding="utf-8")
 
 
 if __name__ == "__main__":

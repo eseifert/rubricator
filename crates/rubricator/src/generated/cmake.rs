@@ -153,7 +153,7 @@ static B0_3: Prog = Prog {
     insts: &[
         Inst::Match,
         Inst::Set(&S0, 0),
-        Inst::Backref(1, 1),
+        Inst::Backref(1, false, 1),
         Inst::Set(&S0, 2),
         Inst::Split(3, 5),
         Inst::Set(&S1, 4),
@@ -231,7 +231,7 @@ static B1_7: Prog = Prog {
     insts: &[
         Inst::Match,
         Inst::Set(&S0, 0),
-        Inst::Backref(1, 1),
+        Inst::Backref(1, false, 1),
         Inst::Set(&S0, 2),
         Inst::Split(3, 5),
         Inst::Set(&S1, 4),
@@ -268,7 +268,7 @@ static B1_12: Prog = Prog {
     insts: &[
         Inst::Match,
         Inst::Set(&S0, 0),
-        Inst::Backref(1, 1),
+        Inst::Backref(1, false, 1),
         Inst::Set(&S0, 2),
         Inst::Split(3, 5),
         Inst::Set(&S1, 4),

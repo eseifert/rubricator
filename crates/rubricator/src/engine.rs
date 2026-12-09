@@ -578,8 +578,9 @@ pub(crate) enum Inst {
     Save(u16, u16),
     /// Goes on if the look holds.
     Look(u16, u16),
-    /// Consumes what the group matched (for [`backtrack`] only).
-    Backref(u16, u16),
+    /// Consumes what the group matched, ignoring case if so (for
+    /// [`backtrack`] only).
+    Backref(u16, bool, u16),
     Match,
     Fail,
 }
@@ -654,18 +655,18 @@ pub(crate) fn backtrack(
                     }
                     pc = next;
                 }
-                Some(&Inst::Backref(group, next)) => {
+                Some(&Inst::Backref(group, ignore_case, next)) => {
                     let group = usize::from(group);
                     let (Some(&s), Some(&e)) = (marks.get(2 * group), marks.get(2 * group + 1))
                     else {
                         break;
                     };
                     let Some(text) = b.get(s..e) else { break };
-                    if !b.get(p..).is_some_and(|rest| rest.starts_with(text)) {
+                    let Some(len) = same(b, p, text, ignore_case) else {
                         break;
-                    }
-                    *fuel = fuel.saturating_sub(text.len());
-                    p += text.len();
+                    };
+                    *fuel = fuel.saturating_sub(len);
+                    p += len;
                     pc = next;
                 }
                 Some(Inst::Match) => {
@@ -682,6 +683,31 @@ pub(crate) fn backtrack(
         }
     }
     None
+}
+
+/// The length of what at `p` is `text` (ignoring case as Python's `re` does
+/// for backreferences: the simple lowercase of each character), if it is.
+fn same(b: &[u8], p: usize, text: &[u8], ignore_case: bool) -> Option<usize> {
+    if !ignore_case {
+        return b.get(p..)?.starts_with(text).then_some(text.len());
+    }
+    let lower = |c: u32| {
+        let c = char::from_u32(c).unwrap_or_default();
+        let mut l = c.to_lowercase();
+        match (l.next(), l.next()) {
+            (Some(one), None) => one,
+            _ => c,
+        }
+    };
+    let (mut done, mut end) = (0, p);
+    while done < text.len() {
+        if lower(char_at(text, done)?) != lower(char_at(b, end)?) {
+            return None;
+        }
+        done += char_len(text, done);
+        end += char_len(b, end);
+    }
+    Some(end - p)
 }
 
 /// The rule found by the automaton of the rules from `first` on, numbered

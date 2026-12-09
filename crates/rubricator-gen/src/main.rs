@@ -63,7 +63,14 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let other = |other: &str| emit::reachable(&load(other)?);
-    let (code, uses) = emit::lexer(&grammar, &file, &other).map_err(|e| format!("{file}: {e}"))?;
+    let extra = format!("grammars/{name}.override.toml");
+    let extra = match std::fs::read_to_string(root().join(&extra)) {
+        Ok(text) => grammar::load_override(&text).map_err(|e| format!("{extra}: {e}"))?,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => grammar::Override::default(),
+        Err(e) => return Err(format!("{extra}: {e}")),
+    };
+    let (code, uses) =
+        emit::lexer(&grammar, &extra, &file, &other).map_err(|e| format!("{file}: {e}"))?;
     let enabled = features.get(name).and_then(toml::Value::as_array);
     for used in uses {
         if !enabled.is_some_and(|list| list.iter().any(|f| f.as_str() == Some(&used))) {

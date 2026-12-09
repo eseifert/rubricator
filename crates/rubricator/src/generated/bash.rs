@@ -351,7 +351,7 @@ static B0_8: Prog = Prog {
     slots: 6,
     insts: &[
         Inst::Match,
-        Inst::Backref(2, 0),
+        Inst::Backref(2, false, 0),
         Inst::Split(1, 3),
         Inst::Set(&S0, 2),
         Inst::Set(&S0, 2),
@@ -457,7 +457,7 @@ static B1_9: Prog = Prog {
     slots: 6,
     insts: &[
         Inst::Match,
-        Inst::Backref(2, 0),
+        Inst::Backref(2, false, 0),
         Inst::Split(1, 3),
         Inst::Set(&S0, 2),
         Inst::Set(&S0, 2),
@@ -570,7 +570,7 @@ static B3_15: Prog = Prog {
     slots: 6,
     insts: &[
         Inst::Match,
-        Inst::Backref(2, 0),
+        Inst::Backref(2, false, 0),
         Inst::Split(1, 3),
         Inst::Set(&S0, 2),
         Inst::Set(&S0, 2),
@@ -671,7 +671,7 @@ static B4_9: Prog = Prog {
     slots: 6,
     insts: &[
         Inst::Match,
-        Inst::Backref(2, 0),
+        Inst::Backref(2, false, 0),
         Inst::Split(1, 3),
         Inst::Set(&S0, 2),
         Inst::Set(&S0, 2),
@@ -767,7 +767,7 @@ static B5_13: Prog = Prog {
     slots: 6,
     insts: &[
         Inst::Match,
-        Inst::Backref(2, 0),
+        Inst::Backref(2, false, 0),
         Inst::Split(1, 3),
         Inst::Set(&S0, 2),
         Inst::Set(&S0, 2),

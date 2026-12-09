@@ -7,11 +7,12 @@
 //! which follows Pygments' `RegexLexer.get_tokens_unprocessed`.
 
 use std::collections::{HashMap, VecDeque};
+
 use std::fmt::Write;
 
 use crate::charset::CharSet;
 use crate::dfa::{self, Atoms, Dfa, Tree};
-use crate::grammar::{Grammar, Group, Rule};
+use crate::grammar::{Grammar, Group, Override, Rule};
 use crate::nfa::{self, Inst, LookDef, Looks, Nfa};
 use crate::parse::{self, Assert, Flags, Node};
 use crate::tokens;
@@ -21,13 +22,16 @@ use crate::tokens;
 /// grammar (by its name), as [`reachable`] lists them.
 pub(crate) fn lexer(
     grammar: &Grammar,
+    extra: &Override,
     file: &str,
     other: &dyn Fn(&str) -> Result<Vec<String>, String>,
 ) -> Result<(String, Vec<String>), String> {
     let flags = Flags::from_letters(&grammar.flags)?;
     let states = reachable(grammar)?;
     let mut emitter = Emitter {
+        checked: Vec::new(),
         other,
+        filter: extra.filter.is_some(),
         uses: Vec::new(),
         looks: Looks::default(),
         code: String::new(),
@@ -57,6 +61,8 @@ pub(crate) fn lexer(
         }
     }
     emitter.lookarounds()?;
+    let words = words(grammar, extra);
+    emitter.code.insert_str(0, &words);
 
     let header = format!(
         "// SPDX-FileCopyrightText: 2006-2025 the Pygments team\n\
@@ -114,6 +120,40 @@ pub(crate) fn lexer(
         ),
         emitter.uses,
     ))
+}
+
+/// The lists of words of the grammar, and `emit`, which passes the tokens
+/// of the rules through the override's filter, if it has one.
+fn words(grammar: &Grammar, extra: &Override) -> String {
+    let mut words = String::new();
+    for (name, list) in &grammar.words {
+        let items: Vec<String> = list.iter().map(|w| format!("{w:?}")).collect();
+        writeln!(
+            words,
+            "/// The words `{name}` of the lexer's Python code.\nstatic W_{}: &[&str] = &[{}];\n",
+            name.to_uppercase(),
+            items.join(", ")
+        )
+        .ok();
+    }
+    if let Some(filter) = &extra.filter {
+        let lists: Vec<String> = grammar
+            .words
+            .keys()
+            .map(|name| format!("W_{}", name.to_uppercase()))
+            .collect();
+        writeln!(
+            words,
+            "/// A token of a rule, as Pygments' `get_tokens_unprocessed` of the lexer\n\
+             /// changes it (by hand-written code).\n\
+             fn emit(cx: &mut Cx<'_>, b: &[u8], base: usize, token: T, start: usize, end: usize) {{\n\
+             \x20   crate::custom::{filter}(cx, b, base, token, start, end, &[{}]);\n\
+             }}\n",
+            lists.join(", ")
+        )
+        .ok();
+    }
+    words
 }
 
 /// The items of `engine` that the code uses.
@@ -176,6 +216,10 @@ pub(crate) fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
 type StackFn<'a> = dyn Fn(Option<&Vec<String>>) -> Result<String, String> + 'a;
 
 struct Emitter<'o> {
+    /// The rules (state, rule) that the backtracking matcher checks.
+    checked: Vec<(usize, usize)>,
+    /// Whether the tokens of the rules go through `emit` (a filter).
+    filter: bool,
     /// The states of another grammar (by its name), as `reachable` lists
     /// them.
     other: &'o dyn Fn(&str) -> Result<Vec<String>, String>,
@@ -251,22 +295,36 @@ impl Emitter<'_> {
         dispatch: &mut String,
     ) -> Result<(), String> {
         // Rules with backreferences are gates in the automata (see `gate`),
-        // checked by the backtracking matcher.
-        let gated: Vec<Node> = regexes
-            .iter()
-            .map(|r| {
-                if has_backref(&r.node) {
-                    gate(&r.node)
-                } else {
-                    r.node.clone()
-                }
-            })
-            .collect();
+        // checked by the backtracking matcher; so are the largest rules of
+        // a state whose automaton would be too large otherwise.
+        let mut checked: Vec<bool> = regexes.iter().map(|r| has_backref(&r.node)).collect();
         let table = format!("D{id}");
-        self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated)?;
+        let gated = loop {
+            let gated: Vec<Node> = regexes
+                .iter()
+                .zip(&checked)
+                .map(|(r, &c)| if c { gate(&r.node) } else { r.node.clone() })
+                .collect();
+            match self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated) {
+                Ok(()) => break gated,
+                Err(e) if e.starts_with(dfa::TOO_LARGE) => {
+                    let largest = (0..regexes.len())
+                        .filter(|&r| !checked.get(r).copied().unwrap_or(true))
+                        .max_by_key(|&r| regexes.get(r).map_or(0, |r| size(&r.node)));
+                    let Some(r) = largest.and_then(|r| checked.get_mut(r)) else {
+                        return Err(e);
+                    };
+                    *r = true;
+                }
+                Err(e) => return Err(e),
+            }
+        };
         let backrefs: Vec<usize> = (0..regexes.len())
-            .filter(|&r| regexes.get(r).is_some_and(|r| has_backref(&r.node)))
+            .filter(|&r| checked.get(r).copied().unwrap_or(false))
             .collect();
+        for &r in &backrefs {
+            self.checked.push((id, r));
+        }
         if backrefs.is_empty() {
             writeln!(
                 dispatch,
@@ -434,12 +492,12 @@ impl Emitter<'_> {
             ));
         }
         if let Some(token) = &rule.token {
-            write!(
-                code,
-                " cx.out.push(T::{}, base + pos, base + end);",
-                tokens::variant(token)?
-            )
-            .ok();
+            let token = tokens::variant(token)?;
+            if self.filter {
+                write!(code, " emit(cx, b, base, T::{token}, pos, end);").ok();
+            } else {
+                write!(code, " cx.out.push(T::{token}, base + pos, base + end);").ok();
+            }
         } else if let Some(using) = &rule.using {
             let (lex, stack) = self.using(using, rule.state.as_ref(), &stack)?;
             write!(code, " cx.using({lex}, t, base, pos, end, {stack});").ok();
@@ -453,7 +511,7 @@ impl Emitter<'_> {
                 "\n                let mut s = [usize::MAX; {slots}];\n"
             )
             .ok();
-            if has_backref(&regex.node) {
+            if self.checked.contains(&(state, index)) {
                 // The backtracking matcher found the groups.
                 code.push_str("                cx.marks(&mut s);\n                {\n");
             } else if let Some(pieces) = layout(&regex.node) {
@@ -491,12 +549,22 @@ impl Emitter<'_> {
                     Group::Skip(false) => {}
                     Group::Skip(true) => return Err("bad group action true".into()),
                     Group::Token(token) => {
-                        writeln!(
-                            code,
-                            "                    cx.group(T::{}, base, &s, {i});",
-                            tokens::variant(token)?
-                        )
-                        .ok();
+                        let token = tokens::variant(token)?;
+                        if self.filter {
+                            writeln!(
+                                code,
+                                "                    if let Some((a, e)) = engine::span(&s, {i}) && a < e {{\n\
+                                 \x20                       emit(cx, b, base, T::{token}, a, e);\n\
+                                 \x20                   }}"
+                            )
+                            .ok();
+                        } else {
+                            writeln!(
+                                code,
+                                "                    cx.group(T::{token}, base, &s, {i});"
+                            )
+                            .ok();
+                        }
                     }
                     Group::Using { using, state } => {
                         let (lex, stack) = self.using(using, state.as_ref(), &stack)?;
@@ -544,7 +612,9 @@ impl Emitter<'_> {
                 Inst::Set(set, next) => Step::Set(*set, *next),
                 Inst::Save(slot, next) => Step::Save(*slot as usize, *next),
                 Inst::Look(look, next) => Step::Look(*look, *next),
-                Inst::Backref(group, next) => Step::Backref(*group as usize, *next),
+                Inst::Backref(group, ignore_case, next) => {
+                    Step::Backref(*group as usize, *ignore_case, *next)
+                }
                 Inst::Match(_) => Step::Match,
                 Inst::Fail => Step::Fail,
                 Inst::Split(targets) => match targets.as_slice() {
@@ -584,8 +654,8 @@ impl Emitter<'_> {
                 Step::Look(look, next) => {
                     write!(code, "Inst::Look({look}, {next})").ok();
                 }
-                Step::Backref(group, next) => {
-                    write!(code, "Inst::Backref({group}, {next})").ok();
+                Step::Backref(group, ignore_case, next) => {
+                    write!(code, "Inst::Backref({group}, {ignore_case}, {next})").ok();
                 }
                 Step::Match => code.push_str("Inst::Match"),
                 Step::Fail => code.push_str("Inst::Fail"),
@@ -819,7 +889,7 @@ fn first_of(node: &Node) -> (CharSet, bool) {
     match node {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => (CharSet::empty(), true),
         Node::Fail => (CharSet::empty(), false),
-        Node::Backref(_) => (CharSet::full(), true),
+        Node::Backref(..) => (CharSet::full(), true),
         Node::Set(set) => (set.clone(), false),
         Node::Group(_, inner) => first_of(inner),
         Node::Concat(items) => {
@@ -843,7 +913,7 @@ fn first_of(node: &Node) -> (CharSet, bool) {
 
 fn has_backref(node: &Node) -> bool {
     match node {
-        Node::Backref(_) => true,
+        Node::Backref(..) => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_backref),
         Node::Repeat { node, .. } | Node::Look { node, .. } | Node::Group(_, node) => {
             has_backref(node)
@@ -852,13 +922,40 @@ fn has_backref(node: &Node) -> bool {
     }
 }
 
+/// The size of the syntax tree of a pattern (repeats counted as often as
+/// they repeat at least, once more if they may repeat further).
+fn size(node: &Node) -> usize {
+    match node {
+        Node::Concat(items) | Node::Alt(items) => items.iter().map(size).sum::<usize>() + 1,
+        Node::Repeat { node, min, max, .. } => {
+            let times = (*min as usize).max(1) + usize::from(*max != Some(*min));
+            size(node).saturating_mul(times.min(64))
+        }
+        Node::Look { node, .. } | Node::Group(_, node) => size(node) + 1,
+        _ => 1,
+    }
+}
+
 /// A pattern without backreferences that matches the start of every match
 /// of `node` (where `node` matches, it matches): what comes before the first
-/// backreference. The automaton of a state has it in place of the rule; if
-/// it wins, the backtracking matcher checks the rule.
+/// backreference, or, for a pattern without, up to its first piece that is
+/// not of width zero. The automaton of a state has it in place of the rule;
+/// if it wins, the backtracking matcher checks the rule.
 fn gate(node: &Node) -> Node {
     if !has_backref(node) {
-        return node.clone();
+        return match node {
+            Node::Concat(items) => {
+                let mut out = Vec::new();
+                for item in items {
+                    out.push(item.clone());
+                    if nfa::fixed_width(item) != Some(0) {
+                        break;
+                    }
+                }
+                Node::Concat(out)
+            }
+            node => node.clone(),
+        };
     }
     match node {
         Node::Concat(items) => {
@@ -897,7 +994,7 @@ fn check_backtracking(node: &Node) -> Result<(), String> {
 
 fn has_group(node: &Node) -> bool {
     match node {
-        Node::Group(..) | Node::Backref(_) => true,
+        Node::Group(..) | Node::Backref(..) => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_group),
         Node::Repeat { node, .. } | Node::Look { node, .. } => has_group(node),
         Node::Empty | Node::Set(_) | Node::Assert(_) | Node::Fail => false,
@@ -911,7 +1008,7 @@ enum Step {
     Split(usize, usize),
     Save(usize, usize),
     Look(usize, usize),
-    Backref(usize, usize),
+    Backref(usize, bool, usize),
     Match,
     Fail,
 }
@@ -952,13 +1049,13 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let any = fix(vec![0; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) | at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
         Step::Match | Step::Fail => 0,
     });
     let must = fix(vec![u64::MAX; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
         Step::Match => 0,
         Step::Fail => u64::MAX,
     });
@@ -967,7 +1064,7 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let late = fix(vec![1; n], &|v, inst| match inst {
         Step::Save(_, next) => u64::from(at(&consumes, next) == 0) & at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
         Step::Match | Step::Fail => 1,
     });
     (0..n)

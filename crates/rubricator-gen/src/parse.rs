@@ -96,8 +96,9 @@ pub(crate) enum Node {
     },
     /// Never matches (`(?!)`).
     Fail,
-    /// What group `.0` matched (`\\1`, `(?P=name)`).
-    Backref(u32),
+    /// What group `.0` matched (`\\1`, `(?P=name)`), ignoring case if
+    /// `.1` (as Python compares the lowercase of each character).
+    Backref(u32, bool),
 }
 
 /// A parsed regular expression.
@@ -440,10 +441,7 @@ impl Parser {
         if group == 0 || group > self.groups {
             return self.error("invalid group reference");
         }
-        if flags.ignore_case {
-            return self.error("backreferences ignoring case are not supported");
-        }
-        Ok(Node::Backref(group))
+        Ok(Node::Backref(group, flags.ignore_case))
     }
 
     /// After `\` outside a class.
@@ -682,10 +680,13 @@ mod tests {
         assert_eq!(p("(?!)"), Node::Fail);
         assert!(parse("a**", Flags::default()).is_err());
         let group = || Node::Group(1, Box::new(set("a")));
-        assert_eq!(p("(a)\\1"), Node::Concat(vec![group(), Node::Backref(1)]));
+        assert_eq!(
+            p("(a)\\1"),
+            Node::Concat(vec![group(), Node::Backref(1, false)])
+        );
         assert_eq!(
             p("(?P<n>a)(?P=n)"),
-            Node::Concat(vec![group(), Node::Backref(1)])
+            Node::Concat(vec![group(), Node::Backref(1, false)])
         );
         assert!(parse("\\1(a)", Flags::default()).is_err());
         assert!(parse("(a)(?P=m)", Flags::default()).is_err());
