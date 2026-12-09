@@ -34,7 +34,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             (0, 1) => { cx.out.push(T::CommentSingle, base + pos, base + end); }
             (0, 2) => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P0_2, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Rest(1), Piece::Run(2, &S0, 4294967295), Piece::Fixed(0, 0)], b, pos, end, &mut s);
+                {
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
@@ -74,7 +75,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             (0, 6) => { cx.out.push(T::NameAttribute, base + pos, base + end); }
             (1, 0) => {
                 let mut s = [usize::MAX; 8];
-                engine::layout(&[Piece::Run(1, &S11, 4294967295), Piece::Fixed(2, 1), Piece::Run(3, &S6, 4294967295)], b, pos, end, &mut s);
+                engine::layout(&[Piece::Run(1, &S9, 4294967295), Piece::Fixed(2, 1), Piece::Run(3, &S4, 4294967295)], b, pos, end, &mut s);
                 {
                     cx.group(T::String, base, &s, 1);
                     cx.group(T::String, base, &s, 2);
@@ -142,47 +143,18 @@ static S0: Set = Set {
 };
 
 static S1: Set = Set {
-    ascii: 0x00000000200000000000000000000000,
-    other: &[],
-};
-
-static S2: Set = Set {
-    ascii: 0xfffffffffffffffffffffffffffffbff,
-    other: &[(0x80, 0x10ffff)],
-};
-
-static S3: Set = Set {
-    ascii: 0x00000000080000000000000000000000,
-    other: &[],
-};
-
-static P0_2: Prog = Prog {
-    start: 11,
-    insts: &[
-        Inst::Match,
-        Inst::Look(0, 0),
-        Inst::Save(5, 1),
-        Inst::Split(4, 2),
-        Inst::Set(&S0, 3),
-        Inst::Save(4, 3),
-        Inst::Save(3, 5),
-        Inst::Set(&S1, 6),
-        Inst::Split(7, 9),
-        Inst::Set(&S2, 8),
-        Inst::Set(&S3, 8),
-        Inst::Save(2, 10),
-    ],
-    settled: &[0x0, 0x0, 0x20, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO],
-};
-
-static S4: Set = Set {
     ascii: 0x00000000000000000000008400000000,
     other: &[],
 };
 
-static S5: Set = Set {
+static S2: Set = Set {
     ascii: 0x00000000000000002400000000000000,
     other: &[],
+};
+
+static S3: Set = Set {
+    ascii: 0xfffffffffffffffffffffffffffffbff,
+    other: &[(0x80, 0x10ffff)],
 };
 
 static P0_3: Prog = Prog {
@@ -190,14 +162,14 @@ static P0_3: Prog = Prog {
     insts: &[
         Inst::Match,
         Inst::Save(11, 0),
-        Inst::Set(&S4, 1),
+        Inst::Set(&S1, 1),
         Inst::Save(10, 2),
         Inst::Save(9, 3),
         Inst::Split(6, 4),
         Inst::Set(&S0, 5),
         Inst::Save(8, 5),
         Inst::Save(7, 7),
-        Inst::Set(&S5, 8),
+        Inst::Set(&S2, 8),
         Inst::Save(6, 9),
         Inst::Save(5, 10),
         Inst::Split(13, 11),
@@ -205,23 +177,23 @@ static P0_3: Prog = Prog {
         Inst::Save(4, 12),
         Inst::Save(3, 14),
         Inst::Split(15, 17),
-        Inst::Set(&S2, 16),
+        Inst::Set(&S3, 16),
         Inst::Save(2, 16),
     ],
     settled: &[0x0, 0x800, 0x800, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static S6: Set = Set {
+static S4: Set = Set {
     ascii: 0x000000000000000000000001f0003e00,
     other: &[(0x85, 0x85), (0xa0, 0xa0), (0x1680, 0x1680), (0x2000, 0x200a), (0x2028, 0x2029), (0x202f, 0x202f), (0x205f, 0x205f), (0x3000, 0x3000)],
 };
 
-static S7: Set = Set {
+static S5: Set = Set {
     ascii: 0x00000000100000000000000000000000,
     other: &[],
 };
 
-static S8: Set = Set {
+static S6: Set = Set {
     ascii: 0xfffffffffffffffff7fffff7fffffbff,
     other: &[(0x80, 0x10ffff)],
 };
@@ -232,22 +204,22 @@ static P0_4: Prog = Prog {
         Inst::Match,
         Inst::Save(15, 0),
         Inst::Split(3, 1),
-        Inst::Set(&S6, 2),
-        Inst::Set(&S6, 2),
+        Inst::Set(&S4, 2),
+        Inst::Set(&S4, 2),
         Inst::Save(14, 4),
         Inst::Save(13, 5),
-        Inst::Set(&S7, 6),
+        Inst::Set(&S5, 6),
         Inst::Save(12, 7),
         Inst::Save(11, 8),
         Inst::Split(11, 9),
-        Inst::Set(&S8, 10),
+        Inst::Set(&S6, 10),
         Inst::Save(10, 10),
         Inst::Save(9, 12),
         Inst::Split(15, 13),
         Inst::Set(&S0, 14),
         Inst::Save(8, 14),
         Inst::Save(7, 16),
-        Inst::Set(&S5, 17),
+        Inst::Set(&S2, 17),
         Inst::Save(6, 18),
         Inst::Save(5, 19),
         Inst::Split(22, 20),
@@ -255,18 +227,18 @@ static P0_4: Prog = Prog {
         Inst::Save(4, 21),
         Inst::Save(3, 23),
         Inst::Split(24, 26),
-        Inst::Set(&S2, 25),
+        Inst::Set(&S3, 25),
         Inst::Save(2, 25),
     ],
     settled: &[0x0, 0x8000, 0x8000, 0x8000, 0x8000, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static S9: Set = Set {
+static S7: Set = Set {
     ascii: 0xfffffffffffffffff7fffff6fffffbff,
     other: &[(0x80, 0x10ffff)],
 };
 
-static S10: Set = Set {
+static S8: Set = Set {
     ascii: 0x00000000000000000000000100000000,
     other: &[],
 };
@@ -278,20 +250,20 @@ static P0_5: Prog = Prog {
         Inst::Save(11, 0),
         Inst::Split(8, 1),
         Inst::Split(4, 2),
-        Inst::Set(&S9, 3),
-        Inst::Set(&S9, 3),
+        Inst::Set(&S7, 3),
+        Inst::Set(&S7, 3),
         Inst::Split(7, 5),
-        Inst::Set(&S10, 6),
-        Inst::Set(&S10, 6),
+        Inst::Set(&S8, 6),
+        Inst::Set(&S8, 6),
         Inst::Split(10, 2),
-        Inst::Set(&S9, 9),
+        Inst::Set(&S7, 9),
         Inst::Save(10, 9),
         Inst::Save(9, 11),
         Inst::Split(14, 12),
         Inst::Set(&S0, 13),
         Inst::Save(8, 13),
         Inst::Save(7, 15),
-        Inst::Set(&S5, 16),
+        Inst::Set(&S2, 16),
         Inst::Save(6, 17),
         Inst::Save(5, 18),
         Inst::Split(21, 19),
@@ -299,7 +271,7 @@ static P0_5: Prog = Prog {
         Inst::Save(4, 20),
         Inst::Save(3, 22),
         Inst::Split(23, 25),
-        Inst::Set(&S2, 24),
+        Inst::Set(&S3, 24),
         Inst::Save(2, 24),
     ],
     settled: &[0x0, 0x800, 0x800, 0x800, 0x800, 0x800, 0x800, 0x800, 0x800, 0x800, 0x800, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
@@ -322,7 +294,7 @@ static D1: Dfa = Dfa {
     table: &[8, 4, 4, 8, 8, 65535, 65535, 65535, 65535, 65535, 5, 5, 9, 6, 5, 1, 1, 7, 2, 3, 1, 1, 65535, 2, 1],
 };
 
-static S11: Set = Set {
+static S9: Set = Set {
     ascii: 0xffffffffffffffffffffff7bfffffbff,
     other: &[(0x80, 0x10ffff)],
 };
@@ -353,15 +325,15 @@ static P2_1: Prog = Prog {
         Inst::Set(&S0, 2),
         Inst::Save(8, 2),
         Inst::Save(7, 4),
-        Inst::Set(&S7, 5),
+        Inst::Set(&S5, 5),
         Inst::Save(6, 6),
         Inst::Save(5, 7),
         Inst::Split(10, 8),
-        Inst::Set(&S2, 9),
+        Inst::Set(&S3, 9),
         Inst::Save(4, 9),
         Inst::Save(3, 11),
         Inst::Split(14, 12),
-        Inst::Set(&S6, 13),
+        Inst::Set(&S4, 13),
         Inst::Save(2, 13),
     ],
     settled: &[0x0, 0x200, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],

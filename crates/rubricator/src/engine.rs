@@ -415,7 +415,8 @@ pub(crate) enum Piece {
     /// A fixed number of characters.
     Fixed(u16, u16),
     /// The characters of the set, at most as many as given; what follows
-    /// cannot start with one of them.
+    /// cannot start with one of them (before the rest), or what comes
+    /// before cannot end with one of them (after the rest).
     Run(u16, &'static Set, u32),
     /// What is left between the pieces before it and the fixed pieces after
     /// it.
@@ -461,10 +462,25 @@ pub(crate) fn layout(pieces: &[Piece], b: &[u8], start: usize, end: usize, slots
     let Some((i, group)) = rest else { return };
     let mut e = end;
     for piece in pieces.iter().skip(i + 1).rev() {
-        if let &Piece::Fixed(group, width) = piece {
-            let to = e;
-            e = back(b, e, usize::from(width)).unwrap_or(e);
-            set(slots, group, e, to);
+        let to = e;
+        match *piece {
+            Piece::Fixed(group, width) => {
+                e = back(b, e, usize::from(width)).unwrap_or(e);
+                set(slots, group, e, to);
+            }
+            Piece::Run(group, chars, max) => {
+                let mut n = 0;
+                while n < max
+                    && e > p
+                    && let Some(s) = char_start_before(b, e)
+                    && char_at(b, s).is_some_and(|c| chars.contains(c))
+                {
+                    e = s;
+                    n += 1;
+                }
+                set(slots, group, e, to);
+            }
+            Piece::Rest(_) => {}
         }
     }
     set(slots, group, p, e);

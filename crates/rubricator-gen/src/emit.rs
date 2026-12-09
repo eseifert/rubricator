@@ -567,9 +567,10 @@ enum Piece {
 }
 
 /// The pieces of a pattern that is a sequence of groups and other pieces
-/// whose bounds follow from the match, if it is one: pieces of fixed width,
-/// runs of a set that what follows cannot start with, and at most one other
-/// piece, followed by pieces of fixed width only.
+/// whose bounds follow from the match, if it is one: from the start, pieces
+/// of fixed width and runs of a set that what follows cannot start with;
+/// then at most one other piece; then pieces of fixed width and runs of a
+/// set that what comes before cannot end with (found from the end).
 fn layout(node: &Node) -> Option<Vec<Piece>> {
     let items = match node {
         Node::Concat(items) => items.as_slice(),
@@ -601,23 +602,67 @@ fn layout(node: &Node) -> Option<Vec<Piece>> {
             pieces.push(Piece::Fixed(group, width));
             continue;
         }
-        if rest {
-            return None;
-        }
         if let Node::Repeat { node, max, .. } = inner
             && let Node::Set(set) = &**node
-            && first(items.get(i + 1..).unwrap_or_default())
-                .intersect(set)
-                .ranges()
-                .is_empty()
         {
-            pieces.push(Piece::Run(group, set.clone(), *max));
-            continue;
+            // Before the rest, what follows must not start with the set;
+            // after it, what comes before must not end with it.
+            let apart = if rest {
+                last(items.get(..i).unwrap_or_default())
+            } else {
+                first(items.get(i + 1..).unwrap_or_default())
+            };
+            if apart.intersect(set).ranges().is_empty() {
+                pieces.push(Piece::Run(group, set.clone(), *max));
+                continue;
+            }
+        }
+        if rest {
+            return None;
         }
         rest = true;
         pieces.push(Piece::Rest(group));
     }
     Some(pieces)
+}
+
+/// The characters that a match of the sequence can end with (all of them
+/// before zero-width pieces and pieces that may match nothing).
+fn last(items: &[Node]) -> CharSet {
+    let mut out = CharSet::empty();
+    for item in items.iter().rev() {
+        let (set, nullable) = last_of(item);
+        out = out.union(&set);
+        if !nullable {
+            break;
+        }
+    }
+    out
+}
+
+/// The characters a match of `node` can end with, and whether it can match
+/// nothing.
+fn last_of(node: &Node) -> (CharSet, bool) {
+    match node {
+        Node::Concat(items) => {
+            let set = last(items);
+            (set, items.iter().all(|item| first_of(item).1))
+        }
+        Node::Group(_, inner) => last_of(inner),
+        Node::Alt(items) => {
+            items
+                .iter()
+                .fold((CharSet::empty(), false), |(set, nullable), item| {
+                    let (s, n) = last_of(item);
+                    (set.union(&s), nullable || n)
+                })
+        }
+        Node::Repeat { node, min, .. } => {
+            let (set, nullable) = last_of(node);
+            (set, nullable || *min == 0)
+        }
+        node => first_of(node),
+    }
 }
 
 /// The characters that a match of the sequence can start with (all of

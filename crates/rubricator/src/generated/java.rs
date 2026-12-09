@@ -90,7 +90,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             stack.push(4); }
             (0, 14) => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P0_14, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Rest(1), Piece::Run(2, &S5, 4294967295)], b, pos, end, &mut s);
+                {
                     cx.group(T::KeywordNamespace, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
@@ -406,49 +407,6 @@ static P0_5: Prog = Prog {
         Inst::Save(2, 32),
     ],
     settled: &[0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
-static S21: Set = Set {
-    ascii: 0x00002000000000000000000000000000,
-    other: &[],
-};
-
-static P0_14: Prog = Prog {
-    start: 30,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Split(3, 1),
-        Inst::Set(&S5, 2),
-        Inst::Set(&S5, 2),
-        Inst::Save(4, 4),
-        Inst::Save(3, 5),
-        Inst::Set(&S3, 6),
-        Inst::Set(&S6, 7),
-        Inst::Set(&S11, 8),
-        Inst::Set(&S12, 9),
-        Inst::Set(&S11, 10),
-        Inst::Set(&S14, 11),
-        Inst::Set(&S4, 6),
-        Inst::Set(&S7, 13),
-        Inst::Set(&S9, 14),
-        Inst::Set(&S0, 15),
-        Inst::Set(&S2, 16),
-        Inst::Set(&S21, 17),
-        Inst::Split(12, 18),
-        Inst::Split(21, 19),
-        Inst::Set(&S5, 20),
-        Inst::Set(&S5, 20),
-        Inst::Split(22, 6),
-        Inst::Set(&S11, 23),
-        Inst::Set(&S1, 24),
-        Inst::Set(&S2, 25),
-        Inst::Set(&S10, 26),
-        Inst::Set(&S21, 27),
-        Inst::Set(&S6, 28),
-        Inst::Save(2, 29),
-    ],
-    settled: &[0x0, 0x20, 0x20, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
 static A1: Atoms = Atoms {
