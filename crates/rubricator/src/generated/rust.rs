@@ -143,7 +143,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                 if pos >= b.len() {
                     return;
                 }
-                engine::no_match(b, base, &mut pos, &mut stack, cx);
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                 continue;
             }
         }

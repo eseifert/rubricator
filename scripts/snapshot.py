@@ -25,6 +25,12 @@ own, in Python's syntax; the lexer's flags apply to all of them. A rule is
 - the change of the state stack: ``pop = N`` (``#pop``, ``#pop:N``) or
   ``push = [...]`` (states, ``#pop`` and ``#push``, applied in order).
 
+A callback that a function of the lexer makes (a closure, as YAML's
+``save_indent(Text, start=True)``) is that function's name, with ``args``,
+the values the closure has (token types by name), by name. ``extended =
+true`` marks an ExtendedRegexLexer, whose callbacks move the position and
+may change the stack themselves.
+
 A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
 lexer that uses it); it is snapshot by the name of its file.
@@ -36,7 +42,8 @@ hand-written Rust function that does what the lexer's own
 hand-written lexer in place of the whole of a lexer that is no RegexLexer
 (the snapshot then has no states), ``callbacks`` the
 Rust functions for its callbacks (by their qualified names), and ``words``
-lists of words its Python code uses, each the union of attributes of a lexer
+lists of words its Python code uses, ``context`` the hand-written type of the
+context an ExtendedRegexLexer's callbacks share (as YamlLexerContext), each the union of attributes of a lexer
 made with the default options (``_functions``) or of modules
 (``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``), and ``patterns``
 regular expressions its Python code uses (attributes of the lexer or of
@@ -52,7 +59,7 @@ import sys
 import tomllib
 
 import pygments
-from pygments.lexer import RegexLexer
+from pygments.lexer import ExtendedRegexLexer, RegexLexer
 from pygments.lexers import find_lexer_class_by_name
 from pygments.token import _TokenType
 
@@ -90,11 +97,31 @@ def using(fn):
     return out
 
 
+def argument(v):
+    """A value a callback closes over: a token type (by name), or a plain
+    value."""
+    if type(v) is _TokenType:
+        return token_name(v)
+    if isinstance(v, (bool, int, str)):
+        return v
+    raise ValueError(f"callback argument {v!r}")
+
+
 def callback(fn):
+    """A callback: using(), or a Python function by its qualified name; a
+    function that a function of the lexer makes (a closure) by the name of
+    that function, with the values it closes over (``args``, by name)."""
     out = using(fn)
-    if out is None:
-        out = {"callback": f"{fn.__module__}.{fn.__qualname__}"}
-    return out
+    if out is not None:
+        return out
+    name = f"{fn.__module__}.{fn.__qualname__}"
+    if name.endswith(".<locals>.callback"):
+        out = {"callback": name.removesuffix(".<locals>.callback")}
+        args = closure(fn)
+        if args:
+            out["args"] = {k: argument(v) for k, v in sorted(args.items())}
+        return out
+    return {"callback": name}
 
 
 def action(rule, act):
@@ -186,6 +213,7 @@ def grammar(cls, extra):
         "filenames": list(cls.filenames),
         "mimetypes": list(cls.mimetypes),
         "flags": flags(getattr(cls, "flags", 0)),
+        "extended": issubclass(cls, ExtendedRegexLexer),
         "words": word_lists(lexer, extra.get("words", {})),
         "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,
@@ -230,6 +258,8 @@ def toml(g):
     ]
     for k in ("name", "class", "aliases", "filenames", "mimetypes", "flags"):
         lines.append(f"{k} = {value(g[k])}")
+    if g["extended"]:
+        lines.append("extended = true")
     if g["words"]:
         lines.append("")
         lines.append("[words]")
@@ -272,8 +302,9 @@ def main() -> None:
             sys.exit(f"{name}: {cls.__name__} is not a RegexLexer (and no lexer replaces it)")
         if (
             issubclass(cls, RegexLexer)
-            and cls.get_tokens_unprocessed is not RegexLexer.get_tokens_unprocessed
-            and not {"filter", "lexer"} & extra.keys()
+            and cls.get_tokens_unprocessed
+            not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
+            and not {"filter", "lexer", "context"} & extra.keys()
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
         out = GRAMMARS / f"{stem}.toml"

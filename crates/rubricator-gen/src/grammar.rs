@@ -18,6 +18,10 @@ pub(crate) struct Grammar {
     #[allow(dead_code)]
     pub(crate) mimetypes: Vec<String>,
     pub(crate) flags: Vec<String>,
+    /// Whether it is an `ExtendedRegexLexer` (whose callbacks move the
+    /// position and may change the stack themselves).
+    #[serde(default)]
+    pub(crate) extended: bool,
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
@@ -43,6 +47,9 @@ pub(crate) struct Override {
     /// The hand-written lexer (a `lex` of `crate::custom`) in place of the
     /// whole of Pygments' lexer.
     pub(crate) lexer: Option<String>,
+    /// The hand-written type (of `crate::custom`, with a default) of the
+    /// context that the callbacks of an `ExtendedRegexLexer` share.
+    pub(crate) context: Option<String>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,
@@ -78,6 +85,8 @@ pub(crate) struct Rule {
     pub(crate) using: Option<String>,
     pub(crate) state: Option<Vec<String>>,
     pub(crate) callback: Option<String>,
+    /// The values a callback closes over, by name.
+    pub(crate) args: Option<IndexMap<String, toml::Value>>,
     pub(crate) pop: Option<usize>,
     pub(crate) push: Option<Vec<String>>,
 }
@@ -95,6 +104,7 @@ pub(crate) enum Group {
     },
     Callback {
         callback: String,
+        args: Option<IndexMap<String, toml::Value>>,
     },
 }
 

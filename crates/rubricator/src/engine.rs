@@ -548,20 +548,22 @@ pub(crate) fn span(slots: &[usize], i: usize) -> Option<(usize, usize)> {
 }
 
 /// Pygments' `RegexLexer` where no rule matches at `*pos`: a line end
-/// resets the stack to the root state, any other character is an error.
+/// (a token of type `newline`: whitespace, or text in an
+/// `ExtendedRegexLexer`) resets the stack to the root state, any other
+/// character is an error.
 pub(crate) fn no_match(
     b: &[u8],
     base: usize,
     pos: &mut usize,
     stack: &mut Vec<u16>,
     cx: &mut Cx<'_>,
+    newline: Token,
 ) {
     let start = *pos;
     if b.get(start) == Some(&b'\n') {
         stack.clear();
         stack.push(0);
-        cx.out
-            .push(Token::Whitespace, base + start, base + start + 1);
+        cx.out.push(newline, base + start, base + start + 1);
         *pos += 1;
     } else {
         let len = match b.get(start) {

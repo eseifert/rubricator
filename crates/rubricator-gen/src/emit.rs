@@ -34,7 +34,7 @@ pub(crate) fn lexer(
     } else {
         reachable(grammar)?
     };
-    let mut emitter = Emitter::new(extra, other);
+    let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut lex = String::new();
     let mut dispatch = String::new();
     let mut actions = String::new();
@@ -77,43 +77,7 @@ pub(crate) fn lexer(
         name = grammar.name,
     );
     if !states.is_empty() {
-        write!(
-            lex,
-            "/// Lexes `t` (at `base` in the code) from the states of `stack` on, as\n\
-             /// Pygments' `RegexLexer.get_tokens_unprocessed` does.\n\
-             pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {{\n\
-             \x20   let b = t.as_bytes();\n\
-             \x20   let mut stack = stack.to_vec();\n\
-             \x20   let mut pos = 0;\n\
-             \x20   // Like Pygments, the rules are tried at the end of the text too,\n\
-             \x20   // where an empty match gives an empty token.\n\
-             \x20   loop {{\n\
-             \x20       if cx.fuel == 0 {{\n\
-             \x20           if pos < b.len() {{\n\
-             \x20               cx.out.push(T::Text, base + pos, base + b.len());\n\
-             \x20           }}\n\
-             \x20           return;\n\
-             \x20       }}\n\
-             \x20       let state = stack.last().copied().unwrap_or(0);\n\
-             \x20       let (rule, end) = match state {{\n\
-             {dispatch}\
-             \x20           _ => (NONE, pos),\n\
-             \x20       }};\n\
-             \x20       match (state, rule) {{\n\
-             {actions}\
-             \x20           _ => {{\n\
-             \x20               if pos >= b.len() {{\n\
-             \x20                   return;\n\
-             \x20               }}\n\
-             \x20               engine::no_match(b, base, &mut pos, &mut stack, cx);\n\
-             \x20               continue;\n\
-             \x20           }}\n\
-             \x20       }}\n\
-             \x20       pos = end;\n\
-             \x20   }}\n\
-             }}\n"
-        )
-        .ok();
+        lex = lex_function(grammar, extra, &dispatch, &actions);
     }
     Ok((
         format!(
@@ -157,6 +121,82 @@ fn words(grammar: &Grammar, extra: &Override) -> String {
         .ok();
     }
     words
+}
+
+/// `lex`, which follows Pygments' `RegexLexer.get_tokens_unprocessed` (or
+/// `ExtendedRegexLexer`'s) with the dispatch to the automata of the states
+/// and the actions of the rules.
+fn lex_function(grammar: &Grammar, extra: &Override, dispatch: &str, actions: &str) -> String {
+    let (kind, attribute, context, end, newline) = if grammar.extended {
+        let context = extra.context.as_ref().map_or("()".to_owned(), |c| {
+            format!("crate::custom::{c}::default()")
+        });
+        (
+            "ExtendedRegexLexer",
+            "#[allow(unused_mut, unused_variables)]\n",
+            format!("    let mut ctx = {context};\n"),
+            "mut end",
+            "Text",
+        )
+    } else {
+        ("RegexLexer", "", String::new(), "end", "Whitespace")
+    };
+    let mut lex = String::new();
+    write!(
+        lex,
+        "/// Lexes `t` (at `base` in the code) from the states of `stack` on, as\n\
+         /// Pygments' `{kind}.get_tokens_unprocessed` does.\n\
+         {attribute}\
+         pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {{\n\
+         \x20   let b = t.as_bytes();\n\
+         \x20   let mut stack = stack.to_vec();\n\
+         \x20   let mut pos = 0;\n\
+         {context}\
+         \x20   // Like Pygments, the rules are tried at the end of the text too,\n\
+         \x20   // where an empty match gives an empty token.\n\
+         \x20   loop {{\n\
+         \x20       if cx.fuel == 0 {{\n\
+         \x20           if pos < b.len() {{\n\
+         \x20               cx.out.push(T::Text, base + pos, base + b.len());\n\
+         \x20           }}\n\
+         \x20           return;\n\
+         \x20       }}\n\
+         \x20       let state = stack.last().copied().unwrap_or(0);\n\
+         \x20       let (rule, {end}) = match state {{\n\
+         {dispatch}\
+         \x20           _ => (NONE, pos),\n\
+         \x20       }};\n\
+         \x20       match (state, rule) {{\n\
+         {actions}\
+         \x20           _ => {{\n\
+         \x20               if pos >= b.len() {{\n\
+         \x20                   return;\n\
+         \x20               }}\n\
+         \x20               engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
+         \x20               continue;\n\
+         \x20           }}\n\
+         \x20       }}\n\
+         \x20       pos = end;\n\
+         \x20   }}\n\
+         }}\n"
+    )
+    .ok();
+    lex
+}
+
+/// The arguments of a callback (the values its closure has), in order, each
+/// after a comma.
+fn arguments(args: Option<&IndexMap<String, toml::Value>>) -> Result<String, String> {
+    let mut out = String::new();
+    for (name, value) in args.into_iter().flatten() {
+        match value {
+            toml::Value::Boolean(b) => write!(out, ", {b}").ok(),
+            toml::Value::Integer(i) => write!(out, ", {i}").ok(),
+            toml::Value::String(token) => write!(out, ", T::{}", tokens::variant(token)?).ok(),
+            _ => return Err(format!("argument {name} of a callback: {value}")),
+        };
+    }
+    Ok(out)
 }
 
 /// The items of `engine` that the code uses.
@@ -223,6 +263,8 @@ pub(crate) type Other<'a> = dyn Fn(&str) -> Result<(Vec<String>, String), String
 type StackFn<'a> = dyn Fn(Option<&Vec<String>>) -> Result<String, String> + 'a;
 
 struct Emitter<'o> {
+    /// Whether the grammar is an `ExtendedRegexLexer`'s.
+    extended: bool,
     /// The hand-written functions for the callbacks.
     callbacks: &'o IndexMap<String, String>,
     /// The rules (state, rule) that the backtracking matcher checks.
@@ -244,8 +286,9 @@ struct Emitter<'o> {
 }
 
 impl<'o> Emitter<'o> {
-    fn new(extra: &'o Override, other: &'o Other<'o>) -> Emitter<'o> {
+    fn new(extended: bool, extra: &'o Override, other: &'o Other<'o>) -> Emitter<'o> {
         Emitter {
+            extended,
             callbacks: &extra.callbacks,
             checked: Vec::new(),
             other,
@@ -650,14 +693,28 @@ impl<'o> Emitter<'o> {
             ))?;
             code.push('\n');
             code.push_str(&self.slots(regex, state, index)?);
-            write!(
-                code,
+            code.push_str(
                 "                    let [s0, s1, ..] = &mut s;\n\
-                 \x20                   (*s0, *s1) = (pos, end);\n\
-                 \x20                   crate::custom::{function}(cx, t, base, &s);\n\
-                 \x20               }}\n           "
-            )
-            .ok();
+                 \x20                   (*s0, *s1) = (pos, end);\n",
+            );
+            if self.extended {
+                // The callback moves the position itself (or not).
+                write!(
+                    code,
+                    "                    let mut p = pos;\n\
+                     \x20                   crate::custom::{function}(cx, t, base, &s, &mut p, &mut stack, &mut ctx{});\n\
+                     \x20                   end = p;\n",
+                    arguments(rule.args.as_ref())?
+                )
+                .ok();
+            } else {
+                writeln!(
+                    code,
+                    "                    crate::custom::{function}(cx, t, base, &s);"
+                )
+                .ok();
+            }
+            code.push_str("                }\n           ");
         } else if let Some(token) = &rule.token {
             let token = tokens::variant(token)?;
             if self.filter {
@@ -706,10 +763,23 @@ impl<'o> Emitter<'o> {
                         )
                         .ok();
                     }
-                    Group::Callback { callback } => {
-                        return Err(format!(
+                    Group::Callback { callback, args } => {
+                        let function = self.callbacks.get(callback).ok_or(format!(
                             "callback {callback} needs a hand-written replacement"
-                        ));
+                        ))?;
+                        if !self.extended {
+                            return Err(format!("callback {callback} in a group"));
+                        }
+                        // As bygroups calls it: with the group as the match.
+                        writeln!(
+                            code,
+                            "                    if let Some((a, e)) = engine::span(&s, {i}) {{\n\
+                             \x20                       let mut p = a;\n\
+                             \x20                       crate::custom::{function}(cx, t, base, &[a, e], &mut p, &mut stack, &mut ctx{});\n\
+                             \x20                   }}",
+                            arguments(args.as_ref())?
+                        )
+                        .ok();
                     }
                 }
             }
