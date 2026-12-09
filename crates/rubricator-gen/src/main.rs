@@ -73,7 +73,8 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let extra = load_override(name)?;
-    if extra.lexer.is_some() {
+    // A hand-written lexer needs a module only for the patterns it uses.
+    if extra.lexer.is_some() && grammar.patterns.is_empty() {
         return Ok(());
     }
     // A hand-written lexer has only its start (`root`).
@@ -86,9 +87,12 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
     };
     let (code, uses) =
         emit::lexer(&grammar, &extra, &file, &other).map_err(|e| format!("{file}: {e}"))?;
-    let enabled = features.get(name).and_then(toml::Value::as_array);
+    let feature = extra.feature.as_deref().unwrap_or(name);
+    let enabled = features.get(feature).and_then(toml::Value::as_array);
     for used in uses {
-        if !enabled.is_some_and(|list| list.iter().any(|f| f.as_str() == Some(&used))) {
+        if used != feature
+            && !enabled.is_some_and(|list| list.iter().any(|f| f.as_str() == Some(&used)))
+        {
             return Err(format!(
                 "crates/rubricator/Cargo.toml: feature {name} must enable {used}, which it uses"
             ));
@@ -120,24 +124,32 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
     let mut list = String::new();
     let mut arms = String::new();
     for name in names {
-        if !features.contains_key(name) {
+        let extra = load_override(name)?;
+        let feature = extra.feature.clone().unwrap_or_else(|| name.clone());
+        if !features.contains_key(&feature) {
             return Err(format!(
-                "crates/rubricator/Cargo.toml: no feature {name} (for grammars/{name}.toml)"
+                "crates/rubricator/Cargo.toml: no feature {feature} (for grammars/{name}.toml)"
             ));
         }
         let grammar = load(name)?;
         let module = module(name);
         let item = module.to_uppercase();
-        let cfg = format!("#[cfg(feature = \"{name}\")]");
-        let lex = if let Some(lexer) = load_override(name)?.lexer {
-            format!("crate::custom::{lexer}")
-        } else {
+        let cfg = format!("#[cfg(feature = \"{feature}\")]");
+        let lexer = extra.lexer;
+        if lexer.is_none() || !grammar.patterns.is_empty() {
             writeln!(
                 modules,
-                "{cfg}\n#[rustfmt::skip]\n#[allow(clippy::all, clippy::pedantic)]\nmod {module};"
+                "{cfg}\n#[rustfmt::skip]\n#[allow(clippy::all, clippy::pedantic)]\npub(crate) mod {module};"
             )
             .ok();
-            format!("{module}::lex")
+        }
+        if extra.feature.is_some() {
+            // Used by another lexer only.
+            continue;
+        }
+        let lex = match lexer {
+            Some(lexer) => format!("crate::custom::{lexer}"),
+            None => format!("{module}::lex"),
         };
         let aliases: Vec<String> = grammar.aliases.iter().map(|a| format!("{a:?}")).collect();
         writeln!(

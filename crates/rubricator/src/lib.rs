@@ -90,6 +90,8 @@ tokens! {
     Escape, "Escape", "escape", "esc";
     Error, "Error", "error", "err";
     Other, "Other", "other", "x";
+    OtherCode, "Other.Code", "other.code", "x-Code";
+    OtherTraceback, "Other.Traceback", "other.traceback", "x-Traceback";
     Keyword, "Keyword", "keyword", "k";
     KeywordConstant, "Keyword.Constant", "keyword.constant", "kc";
     KeywordDeclaration, "Keyword.Declaration", "keyword.declaration", "kd";
@@ -161,6 +163,7 @@ tokens! {
     GenericInserted, "Generic.Inserted", "generic.inserted", "gi";
     GenericOutput, "Generic.Output", "generic.output", "go";
     GenericPrompt, "Generic.Prompt", "generic.prompt", "gp";
+    GenericPromptVirtualEnv, "Generic.Prompt.VirtualEnv", "generic.prompt.virtualenv", "gp-VirtualEnv";
     GenericStrong, "Generic.Strong", "generic.strong", "gs";
     GenericSubheading, "Generic.Subheading", "generic.subheading", "gu";
     GenericEmphStrong, "Generic.EmphStrong", "generic.emphstrong", "ges";

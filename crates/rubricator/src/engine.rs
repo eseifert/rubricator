@@ -610,6 +610,83 @@ pub(crate) enum Inst {
     Fail,
 }
 
+/// Code put together from pieces of a text, with tokens of the text to
+/// insert between them, which [`Spliced::tokens`] lexes and puts together as
+/// Pygments' `do_insertions` does.
+#[derive(Default)]
+pub(crate) struct Spliced {
+    pub(crate) code: String,
+    /// Per piece: where it starts in the code and in the text.
+    runs: Vec<(usize, usize)>,
+    /// Where in the code, and the token (its range in the text).
+    insertions: Vec<(usize, Token, Range<usize>)>,
+}
+
+impl Spliced {
+    /// Adds `t[start..end]` to the code.
+    pub(crate) fn push(&mut self, t: &str, start: usize, end: usize) {
+        self.runs.push((self.code.len(), start));
+        self.code.push_str(t.get(start..end).unwrap_or_default());
+    }
+
+    /// Inserts the token (`start..end` in the text) at the end of the code.
+    pub(crate) fn insert(&mut self, token: Token, start: usize, end: usize) {
+        self.insertions.push((self.code.len(), token, start..end));
+    }
+
+    /// Whether there is anything to insert.
+    pub(crate) fn has_insertions(&self) -> bool {
+        !self.insertions.is_empty()
+    }
+
+    /// The tokens of the code (as `lex` makes them, in the code) and the
+    /// insertions, put together as `do_insertions` does, in the text: an
+    /// insertion goes before the token that ends after its place (splitting
+    /// it), and the empty tokens go, if there are insertions.
+    pub(crate) fn splice(&self, found: Vec<(Token, Range<usize>)>) -> Vec<(Token, Range<usize>)> {
+        // Where in the text a place in the code is: the pieces between
+        // insertions are runs of the text.
+        let at = |p: usize| {
+            let i = self
+                .runs
+                .partition_point(|&(c, _)| c <= p)
+                .saturating_sub(1);
+            self.runs.get(i).map_or(p, |&(c, t)| t + (p - c))
+        };
+        let piece = |token: Token, from: usize, to: usize| {
+            let start = at(from);
+            (token, start..start + (to - from))
+        };
+        if self.insertions.is_empty() {
+            return found
+                .into_iter()
+                .map(|(token, range)| piece(token, range.start, range.end))
+                .collect();
+        }
+        let mut out = Vec::with_capacity(found.len() + self.insertions.len());
+        let mut pending = self.insertions.iter().peekable();
+        for (token, range) in found {
+            let mut from = range.start;
+            while let Some((index, inserted, text)) = pending.peek() {
+                if range.end < *index {
+                    break;
+                }
+                if *index > from {
+                    out.push(piece(token, from, *index));
+                }
+                out.push((*inserted, text.clone()));
+                from = from.max(*index);
+                pending.next();
+            }
+            if from < range.end {
+                out.push(piece(token, from, range.end));
+            }
+        }
+        out.extend(pending.map(|(_, token, text)| (*token, text.clone())));
+        out
+    }
+}
+
 /// What [`backtrack`] goes back to.
 enum Back {
     /// Another way: the step and the position.

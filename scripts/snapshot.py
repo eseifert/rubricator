@@ -25,6 +25,10 @@ own, in Python's syntax; the lexer's flags apply to all of them. A rule is
 - the change of the state stack: ``pop = N`` (``#pop``, ``#pop:N``) or
   ``push = [...]`` (states, ``#pop`` and ``#push``, applied in order).
 
+A lexer that others use and that Pygments has no name for has an override
+file with ``class`` (its qualified name) and ``feature`` (the feature of the
+lexer that uses it); it is snapshot by the name of its file.
+
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
 hand-written Rust function that does what the lexer's own
@@ -34,8 +38,10 @@ hand-written lexer in place of the whole of a lexer that is no RegexLexer
 Rust functions for its callbacks (by their qualified names), and ``words``
 lists of words its Python code uses, each the union of attributes of a lexer
 made with the default options (``_functions``) or of modules
-(``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``). The snapshot gets
-those lists, sorted, as ``[words]``.
+(``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``), and ``patterns``
+regular expressions its Python code uses (attributes of the lexer or of
+modules, as for words). The snapshot gets those lists, sorted, as
+``[words]``, and the patterns with their flags as ``[patterns.NAME]``.
 """
 
 import importlib
@@ -137,14 +143,24 @@ def word_lists(lexer, words):
     """The word lists the override file asks for, each sorted."""
     out = {}
     for name, sources in words.items():
-        found = set()
-        for source in sources:
-            if "." in source:
-                module, _, attr = source.rpartition(".")
-                found |= set(getattr(importlib.import_module(module), attr))
-            else:
-                found |= set(getattr(lexer, source))
-        out[name] = sorted(found)
+        out[name] = sorted(set().union(*(source(lexer, s) for s in sources)))
+    return out
+
+
+def source(lexer, name):
+    """An attribute of the lexer, or of a module (by its qualified name)."""
+    if "." in name:
+        module, _, attr = name.rpartition(".")
+        return getattr(importlib.import_module(module), attr)
+    return getattr(lexer, name)
+
+
+def patterns(lexer, names):
+    """The patterns the override file asks for, with their flags."""
+    out = {}
+    for name, attr in names.items():
+        regex = source(lexer, attr)
+        out[name] = {"pattern": regex.pattern, "flags": flags(regex.flags)}
     return out
 
 
@@ -171,6 +187,7 @@ def grammar(cls, extra):
         "mimetypes": list(cls.mimetypes),
         "flags": flags(getattr(cls, "flags", 0)),
         "words": word_lists(lexer, extra.get("words", {})),
+        "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,
     }
 
@@ -220,6 +237,11 @@ def toml(g):
             lines.append(f"{key(name)} = [")
             lines.extend(f"    {value(w)}," for w in words)
             lines.append("]")
+    for name, pattern in g["patterns"].items():
+        lines.append("")
+        lines.append(f"[patterns.{key(name)}]")
+        for k, v in pattern.items():
+            lines.append(f"{k} = {value(v)}")
     for name, rules in g["states"].items():
         for rule in rules:
             lines.append("")
@@ -235,8 +257,17 @@ def main() -> None:
     names = sys.argv[1:] or sorted(p.stem for p in GRAMMARS.glob("*.toml") if "." not in p.stem)
     GRAMMARS.mkdir(exist_ok=True)
     for name in names:
-        cls = find_lexer_class_by_name(name)
-        extra = override(cls.aliases[0])
+        extra = override(name)
+        if "class" in extra:
+            # A lexer of Pygments that is not one of its lexers by name (one
+            # that others use), by its class.
+            module, _, attr = extra["class"].rpartition(".")
+            cls = getattr(importlib.import_module(module), attr)
+            stem = name
+        else:
+            cls = find_lexer_class_by_name(name)
+            stem = cls.aliases[0]
+            extra = override(stem)
         if not issubclass(cls, RegexLexer) and "lexer" not in extra:
             sys.exit(f"{name}: {cls.__name__} is not a RegexLexer (and no lexer replaces it)")
         if (
@@ -245,7 +276,7 @@ def main() -> None:
             and not {"filter", "lexer"} & extra.keys()
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
-        out = GRAMMARS / f"{cls.aliases[0]}.toml"
+        out = GRAMMARS / f"{stem}.toml"
         out.write_text(toml(grammar(cls, extra)), encoding="utf-8")
 
 

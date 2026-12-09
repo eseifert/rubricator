@@ -9,8 +9,10 @@
 //! snapshots hold, callbacks, which get the groups of a rule's match, and
 //! whole lexers in place of those Pygments writes in Python.
 
+use std::ops::Range;
+
 use crate::Token;
-use crate::engine::Cx;
+use crate::engine::{Cx, LexFn, Spliced};
 
 #[cfg(any(feature = "c", feature = "cpp"))]
 pub(crate) mod c_family;
@@ -24,6 +26,55 @@ pub(crate) mod markup;
 pub(crate) mod php;
 #[cfg(feature = "swift")]
 pub(crate) mod swift;
+
+/// Python's `str.isspace()`.
+fn is_space(c: char) -> bool {
+    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
+}
+
+/// The ends of the lines of `text` as Python's `str.splitlines(True)` splits
+/// it (after `\n`, `\r`, `\r\n`, `\v`, `\f`, `\x1c` to `\x1e`, `\x85`,
+/// `\u2028` and `\u2029`).
+fn line_ends(text: &str) -> Vec<usize> {
+    let mut ends = Vec::new();
+    let mut chars = text.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        let mut end = i + c.len_utf8();
+        match c {
+            '\r' => {
+                if let Some(&(_, '\n')) = chars.peek() {
+                    chars.next();
+                    end += 1;
+                }
+            }
+            '\n' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}'
+            | '\u{2029}' => {}
+            _ => continue,
+        }
+        ends.push(end);
+    }
+    if ends.last().copied().unwrap_or(0) < text.len() {
+        ends.push(text.len());
+    }
+    ends
+}
+
+/// Lexes the spliced code with `lex` and adds its tokens and insertions (as
+/// `do_insertions` puts them together); if that nests too deep, the code is
+/// plain text.
+fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: LexFn) {
+    for (token, range) in splice(cx, code, lex) {
+        cx.out.push(token, base + range.start, base + range.end);
+    }
+}
+
+/// The tokens of the spliced code (by `lex`) and its insertions, in the text.
+fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: LexFn) -> Vec<(Token, Range<usize>)> {
+    let found = cx
+        .tokens_of(lex, &code.code)
+        .unwrap_or_else(|| vec![(Token::Text, 0..code.code.len())]);
+    code.splice(found)
+}
 
 /// Whether the text of `b` from `start` to `end` is one of `words` (sorted).
 fn is_word(words: &[&str], b: &[u8], start: usize, end: usize) -> bool {

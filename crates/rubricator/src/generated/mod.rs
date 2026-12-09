@@ -11,123 +11,123 @@ use crate::engine::Info;
 #[cfg(feature = "bash")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod bash;
+pub(crate) mod bash;
 #[cfg(feature = "c")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod c;
+pub(crate) mod c;
 #[cfg(feature = "cmake")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod cmake;
+pub(crate) mod cmake;
 #[cfg(feature = "cpp")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod cpp;
+pub(crate) mod cpp;
 #[cfg(feature = "csharp")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod csharp;
+pub(crate) mod csharp;
 #[cfg(feature = "css")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod css;
+pub(crate) mod css;
 #[cfg(feature = "diff")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod diff;
+pub(crate) mod diff;
 #[cfg(feature = "docker")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod docker;
+pub(crate) mod docker;
 #[cfg(feature = "go")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod go;
+pub(crate) mod go;
 #[cfg(feature = "groovy")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod groovy;
+pub(crate) mod groovy;
 #[cfg(feature = "html")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod html;
+pub(crate) mod html;
 #[cfg(feature = "ini")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod ini;
+pub(crate) mod ini;
 #[cfg(feature = "java")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod java;
+pub(crate) mod java;
 #[cfg(feature = "javascript")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod javascript;
+pub(crate) mod javascript;
 #[cfg(feature = "jsx")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod jsx;
+pub(crate) mod jsx;
 #[cfg(feature = "kotlin")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod kotlin;
+pub(crate) mod kotlin;
 #[cfg(feature = "lua")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod lua;
+pub(crate) mod lua;
 #[cfg(feature = "markdown")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod markdown;
+pub(crate) mod markdown;
 #[cfg(feature = "php")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod php;
+pub(crate) mod php;
 #[cfg(feature = "pot")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod pot;
+pub(crate) mod pot;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod python;
+pub(crate) mod python;
 #[cfg(feature = "restructuredtext")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod restructuredtext;
+pub(crate) mod restructuredtext;
 #[cfg(feature = "rust")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod rust;
+pub(crate) mod rust;
 #[cfg(feature = "sql")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod sql;
+pub(crate) mod sql;
 #[cfg(feature = "swift")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod swift;
+pub(crate) mod swift;
 #[cfg(feature = "tex")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod tex;
+pub(crate) mod tex;
 #[cfg(feature = "toml")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod toml;
+pub(crate) mod toml;
 #[cfg(feature = "typescript")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod typescript;
+pub(crate) mod typescript;
 #[cfg(feature = "xml")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod xml;
+pub(crate) mod xml;
 #[cfg(feature = "zig")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
-mod zig;
+pub(crate) mod zig;
 
 /// Pygments' `TextLexer`.
 static TEXT: Info = Info {

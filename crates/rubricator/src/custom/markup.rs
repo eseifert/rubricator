@@ -8,13 +8,10 @@
 //! where rubricator does not).
 
 use crate::Token;
-use crate::engine::{Cx, Info, span};
+use crate::engine::{Cx, Info, Spliced, span};
 use crate::generated;
 
-/// Python's `str.isspace()`.
-fn is_space(c: char) -> bool {
-    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
-}
+use super::{is_space, line_ends};
 
 /// The lexer of a name (Python's `get_lexer_by_name(name.strip())`).
 fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
@@ -27,33 +24,6 @@ fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
     if let Some((start, end)) = span(s, i) {
         cx.out.push(token, base + start, base + end);
     }
-}
-
-/// The ends of the lines of `text` as Python's `str.splitlines(True)` splits
-/// it (after `\n`, `\r`, `\r\n`, `\v`, `\f`, `\x1c` to `\x1e`, `\x85`,
-/// ` ` and ` `).
-fn line_ends(text: &str) -> Vec<usize> {
-    let mut ends = Vec::new();
-    let mut chars = text.char_indices().peekable();
-    while let Some((i, c)) = chars.next() {
-        let mut end = i + c.len_utf8();
-        match c {
-            '\r' => {
-                if let Some(&(_, '\n')) = chars.peek() {
-                    chars.next();
-                    end += 1;
-                }
-            }
-            '\n' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}'
-            | '\u{2029}' => {}
-            _ => continue,
-        }
-        ends.push(end);
-    }
-    if ends.last().copied().unwrap_or(0) < text.len() {
-        ends.push(text.len());
-    }
-    ends
 }
 
 /// `RstLexer._handle_sourcecode`: a `code` (`sourcecode`, `code-block`)
@@ -86,67 +56,29 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
     };
     // Without the first `indent` characters of each line longer than that,
     // which go back in as plain text where they were (`do_insertions`).
-    let block = t.get(start..end).unwrap_or_default();
-    let mut code = String::with_capacity(block.len());
-    // Per line that loses its indentation: where in the code, and the
-    // indentation (in `block`).
-    let mut insertions: Vec<(usize, usize, usize)> = Vec::new();
-    // Where in `block` each run of the code starts, by where in the code.
-    let mut runs: Vec<(usize, usize)> = Vec::new();
-    let mut from = 0;
-    for to in line_ends(block) {
-        let line = block.get(from..to).unwrap_or_default();
+    let mut code = Spliced::default();
+    let mut from = start;
+    for to in line_ends(t.get(start..end).unwrap_or_default()) {
+        let to = start + to;
+        let line = t.get(from..to).unwrap_or_default();
         let cut = if line.chars().count() > indent {
             line.char_indices().nth(indent).map_or(0, |(i, _)| i)
         } else {
             0
         };
         if cut > 0 {
-            insertions.push((code.len(), from, from + cut));
+            code.insert(Token::Text, from, from + cut);
         }
-        runs.push((code.len(), from + cut));
-        code.push_str(line.get(cut..).unwrap_or_default());
+        code.push(t, from + cut, to);
         from = to;
     }
-    let Some(found) = cx.tokens_of(lexer.lex, &code) else {
-        cx.out.push(Token::Text, base + start, base + end);
-        return;
-    };
-    let at = |p: usize| {
-        let i = runs.partition_point(|&(c, _)| c <= p).saturating_sub(1);
-        runs.get(i).map_or(p, |&(c, b)| b + (p - c))
-    };
-    let base = base + start;
-    if insertions.is_empty() {
-        for (token, range) in found {
-            let p = at(range.start);
-            cx.out.push(token, base + p, base + p + range.len());
-        }
-        return;
-    }
-    // With insertions, `do_insertions` drops the empty tokens.
-    let mut pending = insertions.iter().peekable();
-    for (token, range) in found {
-        let mut piece = range.start;
-        while let Some(&&(index, a, e)) = pending.peek() {
-            if range.end < index {
-                break;
+    match cx.tokens_of(lexer.lex, &code.code) {
+        Some(found) => {
+            for (token, range) in code.splice(found) {
+                cx.out.push(token, base + range.start, base + range.end);
             }
-            if index > piece {
-                let p = at(piece);
-                cx.out.push(token, base + p, base + p + (index - piece));
-            }
-            cx.out.push(Token::Text, base + a, base + e);
-            piece = piece.max(index);
-            pending.next();
         }
-        if piece < range.end {
-            let p = at(piece);
-            cx.out.push(token, base + p, base + p + (range.end - piece));
-        }
-    }
-    for &(_, a, e) in pending {
-        cx.out.push(Token::Text, base + a, base + e);
+        None => cx.out.push(Token::Text, base + start, base + end),
     }
 }
 

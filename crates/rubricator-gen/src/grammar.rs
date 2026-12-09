@@ -21,6 +21,9 @@ pub(crate) struct Grammar {
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// Regular expressions of the lexer's Python code (see the override).
+    #[serde(default)]
+    pub(crate) patterns: IndexMap<String, Pattern>,
     /// None for a lexer written by hand (see the override).
     #[serde(default)]
     pub(crate) states: IndexMap<String, Vec<Rule>>,
@@ -31,6 +34,12 @@ pub(crate) struct Grammar {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Override {
+    /// The class of a lexer that is not one of Pygments' lexers by name (for
+    /// the snapshot); it is not in the list of lexers.
+    #[allow(dead_code)]
+    pub(crate) class: Option<String>,
+    /// The feature of such a lexer (that of the lexer that uses it).
+    pub(crate) feature: Option<String>,
     /// The hand-written lexer (a `lex` of `crate::custom`) in place of the
     /// whole of Pygments' lexer.
     pub(crate) lexer: Option<String>,
@@ -41,11 +50,23 @@ pub(crate) struct Override {
     #[allow(dead_code)]
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// Where the snapshot's patterns come from (for the snapshot).
+    #[allow(dead_code)]
+    #[serde(default)]
+    pub(crate) patterns: IndexMap<String, String>,
     /// The hand-written functions (of `crate::custom`) for the lexer's
     /// callbacks, by their qualified names in Python; each gets the match's
     /// groups.
     #[serde(default)]
     pub(crate) callbacks: IndexMap<String, String>,
+}
+
+/// A regular expression of a lexer's Python code.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Pattern {
+    pub(crate) pattern: String,
+    pub(crate) flags: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
