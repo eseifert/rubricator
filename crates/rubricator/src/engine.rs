@@ -433,6 +433,7 @@ fn char_len(b: &[u8], p: usize) -> usize {
 
 /// The positions of the groups of a match from `start` to `end` of a rule
 /// that is a sequence of pieces whose bounds follow from the match.
+#[allow(clippy::many_single_char_names)]
 pub(crate) fn layout(pieces: &[Piece], b: &[u8], start: usize, end: usize, slots: &mut [usize]) {
     let mut p = start;
     let mut rest = None;

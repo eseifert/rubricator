@@ -20,6 +20,10 @@ mod diff;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod go;
+#[cfg(feature = "html")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod html;
 #[cfg(feature = "ini")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -87,6 +91,13 @@ static GO: Info = Info {
     name: "Go",
     aliases: &["go", "golang"],
     lex: go::lex,
+};
+
+#[cfg(feature = "html")]
+static HTML: Info = Info {
+    name: "HTML",
+    aliases: &["html"],
+    lex: html::lex,
 };
 
 #[cfg(feature = "ini")]
@@ -168,6 +179,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &DIFF,
     #[cfg(feature = "go")]
     &GO,
+    #[cfg(feature = "html")]
+    &HTML,
     #[cfg(feature = "ini")]
     &INI,
     #[cfg(feature = "java")]
@@ -200,6 +213,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "diff" | "udiff" => Some(&DIFF),
         #[cfg(feature = "go")]
         "go" | "golang" => Some(&GO),
+        #[cfg(feature = "html")]
+        "html" => Some(&HTML),
         #[cfg(feature = "ini")]
         "ini" | "cfg" | "dosini" => Some(&INI),
         #[cfg(feature = "java")]

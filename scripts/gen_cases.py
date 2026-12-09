@@ -106,6 +106,12 @@ FRAGMENTS = {
         "url(x.png)", 'url("x")', "calc(1px + 2%)", "rgba(0,0,0,.5)", '"', "'", '"s\\"q"', "\\", "/*",
         "*/", "/* c */", "@media", "@import", "@font-face", "@keyframes", "screen", "and", "é", "/",
     ],
+    "html": [
+        "<", ">", "</", "/>", "<p", "</p>", "<div class=\"x\">", "<br/>", "<!DOCTYPE html>", "<!--", "-->",
+        "<script>", "</script>", "<style>", "</style>", "<script type=\"x\">", " ", "\n", "\t", "attr", "=",
+        '"v"', "'v'", "v", "text", "&amp;", "&#233;", "&", ";", "var x = 1;", "a { color: red }", "{", "}",
+        "<![CDATA[", "]]>", "<?", "?>", "é", ":", "-",
+    ],
     "jsx": [
         "<", ">", "</", "/>", "<div", "</div>", "<Foo.Bar", "<>", "</>", " ", "\n", "className", "=",
         '"x"', "'x'", "{", "}", "{x}", "{...p}", "text", "&amp;", "=>", "return", "const", "x", "(",

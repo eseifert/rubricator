@@ -16,11 +16,25 @@ use crate::nfa::{self, Inst, LookDef, Looks, Nfa};
 use crate::parse::{self, Assert, Flags, Node};
 use crate::tokens;
 
-/// The generated module of `grammar` (read from `file`).
-pub(crate) fn lexer(grammar: &Grammar, file: &str) -> Result<String, String> {
+/// The generated module of `grammar` (read from `file`), and the other
+/// grammars whose lexers it uses; `other` gives the states of another
+/// grammar (by its name), as [`reachable`] lists them.
+pub(crate) fn lexer(
+    grammar: &Grammar,
+    file: &str,
+    other: &dyn Fn(&str) -> Result<Vec<String>, String>,
+) -> Result<(String, Vec<String>), String> {
     let flags = Flags::from_letters(&grammar.flags)?;
     let states = reachable(grammar)?;
-    let mut emitter = Emitter::default();
+    let mut emitter = Emitter {
+        other,
+        uses: Vec::new(),
+        looks: Looks::default(),
+        code: String::new(),
+        atoms: HashMap::new(),
+        sets: HashMap::new(),
+        look_code: Vec::new(),
+    };
     let mut lex = String::new();
     let mut dispatch = String::new();
     let mut actions = String::new();
@@ -100,10 +114,13 @@ pub(crate) fn lexer(grammar: &Grammar, file: &str) -> Result<String, String> {
          }}\n"
     )
     .ok();
-    Ok(format!(
-        "{header}{lex}\n{look}\n{code}",
-        look = emitter.look_function(),
-        code = emitter.code
+    Ok((
+        format!(
+            "{header}{lex}\n{look}\n{code}",
+            look = emitter.look_function(),
+            code = emitter.code
+        ),
+        emitter.uses,
     ))
 }
 
@@ -125,7 +142,7 @@ fn imports(code: &str, actions: &str) -> String {
 }
 
 /// The states `root` leads to, root first, in the order they are found.
-fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
+pub(crate) fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
     let mut found = vec!["root".to_owned()];
     let mut queue = VecDeque::from(["root".to_owned()]);
     while let Some(name) = queue.pop_front() {
@@ -163,8 +180,15 @@ fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-#[derive(Default)]
-struct Emitter {
+/// The stack of states (as code) of a list of this grammar's states.
+type StackFn<'a> = dyn Fn(Option<&Vec<String>>) -> Result<String, String> + 'a;
+
+struct Emitter<'o> {
+    /// The states of another grammar (by its name), as `reachable` lists
+    /// them.
+    other: &'o dyn Fn(&str) -> Result<Vec<String>, String>,
+    /// The other grammars whose lexers this one uses.
+    uses: Vec<String>,
     looks: Looks,
     /// Statics and functions.
     code: String,
@@ -174,7 +198,7 @@ struct Emitter {
     look_code: Vec<String>,
 }
 
-impl Emitter {
+impl Emitter<'_> {
     fn atoms(&mut self, atoms: &Atoms) -> String {
         if let Some(name) = self.atoms.get(atoms) {
             return name.clone();
@@ -272,6 +296,35 @@ impl Emitter {
         Ok(())
     }
 
+    /// The `lex` and the stack of states of `using(...)`: this lexer's
+    /// (`own` makes its stacks) or another's (`using`, a grammar's name).
+    fn using(
+        &mut self,
+        using: &str,
+        state: Option<&Vec<String>>,
+        own: &StackFn<'_>,
+    ) -> Result<(String, String), String> {
+        if using == "this" {
+            return Ok(("lex".to_owned(), own(state)?));
+        }
+        let states = (self.other)(using)?;
+        let mut ids = vec!["0".to_owned()];
+        for name in state.into_iter().flatten() {
+            let id = states
+                .iter()
+                .position(|s| s == name)
+                .ok_or(format!("no state {name} in {using}"))?;
+            ids.push(id.to_string());
+        }
+        if !self.uses.iter().any(|u| u == using) {
+            self.uses.push(using.to_owned());
+        }
+        Ok((
+            format!("super::{}::lex", using.replace('-', "_")),
+            format!("&[{}]", ids.join(", ")),
+        ))
+    }
+
     /// The code of a rule: its tokens and its changes of the stack.
     #[allow(clippy::too_many_lines)]
     fn action(
@@ -288,9 +341,9 @@ impl Emitter {
                 .position(|s| s == name)
                 .ok_or(format!("no state {name}"))
         };
-        let stack = |list: &Option<Vec<String>>| -> Result<String, String> {
+        let stack = |list: Option<&Vec<String>>| -> Result<String, String> {
             let mut ids = vec!["0".to_owned()];
-            for name in list.iter().flatten() {
+            for name in list.into_iter().flatten() {
                 ids.push(state_id(name)?.to_string());
             }
             Ok(format!("&[{}]", ids.join(", ")))
@@ -309,15 +362,8 @@ impl Emitter {
             )
             .ok();
         } else if let Some(using) = &rule.using {
-            if using != "this" {
-                return Err(format!("using({using}) is not supported yet"));
-            }
-            write!(
-                code,
-                " cx.using(lex, t, base, pos, end, {});",
-                stack(&rule.state)?
-            )
-            .ok();
+            let (lex, stack) = self.using(using, rule.state.as_ref(), &stack)?;
+            write!(code, " cx.using({lex}, t, base, pos, end, {stack});").ok();
         } else if let Some(groups) = &rule.groups {
             if groups.len() > regex.groups as usize {
                 return Err("bygroups with more actions than groups".into());
@@ -371,15 +417,12 @@ impl Emitter {
                         .ok();
                     }
                     Group::Using { using, state } => {
-                        if using != "this" {
-                            return Err(format!("using({using}) is not supported yet"));
-                        }
+                        let (lex, stack) = self.using(using, state.as_ref(), &stack)?;
                         writeln!(
                             code,
                             "                    if let Some((a, e)) = engine::span(&s, {i}) {{\n\
-                             \x20                       cx.using(lex, t, base, a, e, {});\n\
-                             \x20                   }}",
-                            stack(state)?
+                             \x20                       cx.using({lex}, t, base, a, e, {stack});\n\
+                             \x20                   }}"
                         )
                         .ok();
                     }
@@ -522,7 +565,11 @@ impl Emitter {
                         let kind = if ahead { "lookahead" } else { "lookbehind" };
                         self.dfa(&table, &format!("The pattern of a {kind}."), &dfa)?;
                         if ahead {
-                            format!("{not}(engine::run(&{table}, b, p, fuel).0 != NONE)")
+                            if negate {
+                                format!("engine::run(&{table}, b, p, fuel).0 == NONE")
+                            } else {
+                                format!("engine::run(&{table}, b, p, fuel).0 != NONE")
+                            }
                         } else {
                             format!(
                                 "{not}engine::back(b, p, {width})\

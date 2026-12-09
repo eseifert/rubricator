@@ -920,7 +920,7 @@ fn look(id: u16, b: &[u8], p: usize, fuel: &mut usize) -> bool {
         1 => engine::line_end(b, p),
         2 => p == 0,
         3 => engine::boundary(b, p, false),
-        4 => !(engine::run(&L4, b, p, fuel).0 != NONE),
+        4 => engine::run(&L4, b, p, fuel).0 == NONE,
         5 => !engine::prev_in(b, p, &S22),
         _ => false,
     }

@@ -138,11 +138,11 @@ fn look(id: u16, b: &[u8], p: usize, fuel: &mut usize) -> bool {
     match id {
         0 => engine::line_end(b, p),
         1 => p == 0,
-        2 => (engine::run(&L2, b, p, fuel).0 != NONE),
+        2 => engine::run(&L2, b, p, fuel).0 != NONE,
         3 => engine::line_start(b, p),
         4 => engine::next_in(b, p, &S1),
         5 => engine::boundary(b, p, false),
-        6 => (engine::run(&L6, b, p, fuel).0 != NONE),
+        6 => engine::run(&L6, b, p, fuel).0 != NONE,
         7 => !engine::boundary(b, p, false),
         8 => engine::next_in(b, p, &S2),
         _ => false,

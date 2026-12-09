@@ -251,7 +251,7 @@ impl Lexer {
             if text.get(range.clone()).is_some_and(|t| t.ends_with('\n')) {
                 range.end -= 1;
             }
-            if range.is_empty() {
+            if range.start == range.end {
                 tokens.pop();
             }
         }

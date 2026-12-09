@@ -57,10 +57,21 @@ fn module(name: &str) -> String {
     name.replace('-', "_")
 }
 
-fn generate(name: &str) -> Result<(), String> {
+/// Writes the lexer of a grammar; checks that the feature of its name
+/// enables the lexers it uses.
+fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
-    let code = emit::lexer(&grammar, &file).map_err(|e| format!("{file}: {e}"))?;
+    let other = |other: &str| emit::reachable(&load(other)?);
+    let (code, uses) = emit::lexer(&grammar, &file, &other).map_err(|e| format!("{file}: {e}"))?;
+    let enabled = features.get(name).and_then(toml::Value::as_array);
+    for used in uses {
+        if !enabled.is_some_and(|list| list.iter().any(|f| f.as_str() == Some(&used))) {
+            return Err(format!(
+                "crates/rubricator/Cargo.toml: feature {name} must enable {used}, which it uses"
+            ));
+        }
+    }
     let out = root().join(format!(
         "crates/rubricator/src/generated/{}.rs",
         module(name)
@@ -69,27 +80,25 @@ fn generate(name: &str) -> Result<(), String> {
 }
 
 /// The features of the library's manifest.
-fn features() -> Result<Vec<String>, String> {
+fn features() -> Result<toml::Table, String> {
     let file = root().join("crates/rubricator/Cargo.toml");
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-    let manifest: toml::Table = toml::from_str(&text).map_err(|e| e.to_string())?;
-    Ok(manifest
-        .get("features")
-        .and_then(toml::Value::as_table)
-        .map(|t| t.keys().cloned().collect())
-        .unwrap_or_default())
+    let mut manifest: toml::Table = toml::from_str(&text).map_err(|e| e.to_string())?;
+    Ok(match manifest.remove("features") {
+        Some(toml::Value::Table(features)) => features,
+        _ => toml::Table::new(),
+    })
 }
 
 /// `generated/mod.rs`: the modules and the list of lexers, each behind the
 /// feature of its name.
-fn registry(names: &[String]) -> Result<(), String> {
-    let features = features()?;
+fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
     let mut modules = String::new();
     let mut statics = String::new();
     let mut list = String::new();
     let mut arms = String::new();
     for name in names {
-        if !features.contains(name) {
+        if !features.contains_key(name) {
             return Err(format!(
                 "crates/rubricator/Cargo.toml: no feature {name} (for grammars/{name}.toml)"
             ));
@@ -153,13 +162,14 @@ fn run(args: &[String]) -> Result<(), String> {
     } else {
         args.to_vec()
     };
+    let features = features()?;
     let mut errors = Vec::new();
     for name in &names {
-        if let Err(e) = generate(name) {
+        if let Err(e) = generate(name, &features) {
             errors.push(e);
         }
     }
-    if let Err(e) = registry(&all) {
+    if let Err(e) = registry(&all, &features) {
         errors.push(e);
     }
     if errors.is_empty() {

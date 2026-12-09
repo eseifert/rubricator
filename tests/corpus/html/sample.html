@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- A sample that tries the corners of HTML. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sample &amp; test &#233;</title>
+  <style type="text/css">
+    body > p { color: #333; margin: 0 auto; }
+    a:hover::after { content: "\2192"; }
+  </style>
+  <script>
+    const x = 1 < 2 && "</div>".length > 0;
+    function f(a) { return a ? `t ${a}` : /re/g; }
+  </script>
+  <script type="module">import { a } from './a.js'; a()</script>
+  <style>p{}</style>
+</head>
+<body class=bare id='single' data-x="double" hidden>
+  <p>Text with <b>bold</b>, <br/> and <img src="a.png" alt=""/>.</p>
+  <![CDATA[ raw ]]>
+  <?php echo 1; ?>
+  < not a tag
+  <input type="checkbox" checked disabled>
+</body>
+</html>
