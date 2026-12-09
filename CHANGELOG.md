@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
+The first release: 48 of Pygments' lexers (languages, sessions and templates), generated from Pygments 2.21's grammars, which give Pygments' tokens.
+
 ### Added
 
 - Token types of Pygments with their short and long class names; `Lexer::by_name` and `is_pygments_name` know Pygments' names of lexers.
@@ -15,3 +19,6 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Lexers for shell sessions (`console`), Python console sessions (`pycon`) and Python tracebacks (`pytb`).
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
+
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/eseifert/rubricator/releases/tag/v0.1.0

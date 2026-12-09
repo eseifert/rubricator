@@ -5,17 +5,17 @@
 [![docs.rs](https://img.shields.io/docsrs/rubricator)](https://docs.rs/rubricator)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**Pygments' lexers, compiled to Rust: the same tokens, 40 to 190 times as fast.**
+**Pygments' lexers, compiled to Rust: the same tokens, about 40 to 190 times as fast.**
 
 rubricator splits source code into tokens of [Pygments](https://pygments.org)' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments (and docutils and Sphinx with it) would and use Pygments' style sheets. Its lexers are generated from Pygments' own grammars. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
 - **Pygments' tokens.** Identical to Pygments 2.21 on the fixtures in CI and on more than 84,000 files of real code: CPython, Go, the JDK, Linux, Node.js, Boost, crates and more ([Compatibility](#compatibility-with-pygments)).
-- **Fast.** 28 to 170 MiB/s on one core, 40 to 190 times as fast as Pygments and 90 times or more as fast as syntect ([Performance](#performance)).
+- **Fast.** 28 to 170 MiB/s on one core, about 40 to 190 times as fast as Pygments and 90 times or more as fast as syntect ([Performance](#performance)).
 - **Safe for untrusted code.** Time linear in the length of the code on any input, no panics, no `unsafe` code, fuzzed and checked with hostile input for every lexer.
 - **Small to embed.** No dependencies and no regular expression engine at run time; a Cargo feature per language, to build only those needed.
 - **Pygments' names.** Lexers by Pygments' names and aliases, and by file name and MIME type as Pygments picks them.
 
-> **Status:** early development, before 0.1. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
+> **Status:** version 0.1, the first release. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -50,12 +50,12 @@ C, C++, C#, CSS, Dockerfile, Go, Groovy, HTML, Java, JavaScript, JSX, JSON, Kotl
 
 | Language | rubricator | Pygments 2.21 | Ratio |
 |---|---:|---:|---:|
-| Python (CPython 3.14 standard library) | 82 MiB/s | 0.43 MiB/s | 191× |
-| Go (Go 1.27 standard library) | 93 MiB/s | 0.51 MiB/s | 182× |
-| Rust (crates from crates.io) | 92 MiB/s | 0.52 MiB/s | 177× |
-| JavaScript (Node.js 26) | 78 MiB/s | 0.68 MiB/s | 115× |
-| C (Linux 6.19) | 44 MiB/s | 0.45 MiB/s | 98× |
-| TeX/LaTeX (TeX Live) | 168 MiB/s | 1.88 MiB/s | 89× |
+| Python (CPython 3.14 standard library) | 80 MiB/s | 0.42 MiB/s | 191× |
+| Go (Go 1.27 standard library) | 91 MiB/s | 0.51 MiB/s | 178× |
+| Rust (crates from crates.io) | 94 MiB/s | 0.53 MiB/s | 177× |
+| JavaScript (Node.js 26) | 79 MiB/s | 0.69 MiB/s | 114× |
+| C (Linux 6.19) | 43 MiB/s | 0.45 MiB/s | 95× |
+| TeX/LaTeX (TeX Live) | 167 MiB/s | 1.89 MiB/s | 89× |
 
 One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory. [docs/performance.md](docs/performance.md) has the figures for 18 languages, the comparison with tree-sitter and syntect, and how to measure them again.
 
