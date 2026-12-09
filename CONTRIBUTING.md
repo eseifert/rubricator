@@ -60,6 +60,17 @@ With `RUBRICATOR_GEN_DEBUG=1`, the generator tells how long the automaton of eac
 
 A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubricator/Cargo.toml` (in `default` too; the generator refuses a grammar without one), and a directory of fixtures in `tests/corpus`.
 
+## Comparing with Pygments on a corpus
+
+The fixtures are small; before a change to the generator or a lexer is done, compare the lexers concerned with Pygments on real code (a list of files, one path per line):
+
+```sh
+python3 -I scripts/pygments_tokens.py go < files.txt > go.jsonl       # Pygments' tokens (once)
+cargo run --release --example compare -- go < go.jsonl               # rubricator's, file by file
+```
+
+[docs/compatibility.md](docs/compatibility.md) lists the corpora the lexers were checked on.
+
 ## Rules
 
 - **No `unsafe`** (forbidden workspace-wide).
