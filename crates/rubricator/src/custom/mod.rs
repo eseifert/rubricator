@@ -30,6 +30,8 @@ pub(crate) mod php;
 pub(crate) mod sessions;
 #[cfg(feature = "swift")]
 pub(crate) mod swift;
+#[cfg(feature = "yaml")]
+pub(crate) mod yaml;
 
 /// Python's `str.isspace()`.
 fn is_space(c: char) -> bool {

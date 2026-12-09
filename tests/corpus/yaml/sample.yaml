@@ -1,0 +1,40 @@
+%YAML 1.2
+%TAG !e! tag:example.org,2026:
+---
+# A sample that tries the corners of YAML.
+name: rubricator
+version: 0.1.0
+plain: a plain
+  scalar over lines
+quoted: "double \"quoted\" é"
+single: 'it''s'
+anchors:
+  base: &base {a: 1, b: [x, y]}
+  copy: *base
+  merged:
+    <<: *base
+    c: !!str 3
+list:
+  - one
+  - two: 2
+    three: 3
+  -   - nested
+      - deeper
+literal: |
+  line one
+
+  line two
+folded: >2-
+    indented
+    text
+explicit: !e!thing
+? complex key
+: complex value
+empty:
+nulls: [~, null, Null]
+bools: [true, false, yes]
+numbers: [0x1F, 0o17, 1.5e3, .inf, -.nan]
+date: 2026-12-09
+...
+---
+second: document

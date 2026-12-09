@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' YamlLexer does in Python: its callbacks keep track of the
+# indentation in a context of their own (YamlLexerContext).
+context = "yaml::Context"
+
+[callbacks]
+"pygments.lexers.data.YamlLexer.something" = "yaml::something"
+"pygments.lexers.data.YamlLexer.reset_indent" = "yaml::reset_indent"
+"pygments.lexers.data.YamlLexer.save_indent" = "yaml::save_indent"
+"pygments.lexers.data.YamlLexer.set_indent" = "yaml::set_indent"
+"pygments.lexers.data.YamlLexer.set_block_scalar_indent" = "yaml::set_block_scalar_indent"
+"pygments.lexers.data.YamlLexer.parse_block_scalar_empty_line" = "yaml::parse_block_scalar_empty_line"
+"pygments.lexers.data.YamlLexer.parse_block_scalar_indent" = "yaml::parse_block_scalar_indent"
+"pygments.lexers.data.YamlLexer.parse_plain_scalar_indent" = "yaml::parse_plain_scalar_indent"

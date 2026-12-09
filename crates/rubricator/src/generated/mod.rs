@@ -144,6 +144,10 @@ pub(crate) mod typescript;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod xml;
+#[cfg(feature = "yaml")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod yaml;
 #[cfg(feature = "zig")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -401,6 +405,13 @@ static XML: Info = Info {
     lex: xml::lex,
 };
 
+#[cfg(feature = "yaml")]
+static YAML: Info = Info {
+    name: "YAML",
+    aliases: &["yaml", "yml"],
+    lex: yaml::lex,
+};
+
 #[cfg(feature = "zig")]
 static ZIG: Info = Info {
     name: "Zig",
@@ -481,6 +492,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TYPESCRIPT,
     #[cfg(feature = "xml")]
     &XML,
+    #[cfg(feature = "yaml")]
+    &YAML,
     #[cfg(feature = "zig")]
     &ZIG,
 ];
@@ -559,6 +572,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "typescript" | "ts" => Some(&TYPESCRIPT),
         #[cfg(feature = "xml")]
         "xml" => Some(&XML),
+        #[cfg(feature = "yaml")]
+        "yaml" | "yml" => Some(&YAML),
         #[cfg(feature = "zig")]
         "zig" => Some(&ZIG),
         _ => None,

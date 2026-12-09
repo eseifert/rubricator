@@ -167,6 +167,9 @@ fn hostile_input_is_linear() {
         ("pycon", ">>> x = (\n"),
         ("pycon", "Traceback (most recent call last):\n"),
         ("make", "ifeq \\\n"),
+        ("yaml", "- "),
+        ("yaml", "a: |\n  "),
+        ("yaml", " x\n"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

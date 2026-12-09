@@ -9,7 +9,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Token types of Pygments with their short and long class names; `Lexer::by_name` and `is_pygments_name` know Pygments' names of lexers.
 - Lexers generated from Pygments 2.21's grammars, which give Pygments' tokens in time linear in the length of the code: Python and TeX/LaTeX.
 - Lexers for C, C++, C#, Go, Java, Kotlin, Groovy, Rust, Swift, Zig, Lua, PHP, SQL, bash, CMake, Makefiles and Dockerfiles.
-- Lexers for JavaScript, TypeScript, JSX, HTML, CSS, XML, JSON, Markdown, reStructuredText, INI, TOML, gettext catalogs and diff.
+- Lexers for JavaScript, TypeScript, JSX, HTML, CSS, XML, JSON, YAML, Markdown, reStructuredText, INI, TOML, gettext catalogs and diff.
 - Bazel's Starlark, through the Python lexer, as in Pygments.
 - Lexers for shell sessions (`console`), Python console sessions (`pycon`) and Python tracebacks (`pytb`).
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.

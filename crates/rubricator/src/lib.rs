@@ -87,6 +87,7 @@ macro_rules! tokens {
 tokens! {
     Text, "Text", "text", "";
     Whitespace, "Text.Whitespace", "text.whitespace", "w";
+    WhitespaceError, "Text.Whitespace.Error", "text.whitespace.error", "w-Error";
     Escape, "Escape", "escape", "esc";
     Error, "Error", "error", "err";
     Other, "Other", "other", "x";
@@ -122,6 +123,7 @@ tokens! {
     NameVariableMagic, "Name.Variable.Magic", "name.variable.magic", "vm";
     Literal, "Literal", "literal", "l";
     Date, "Literal.Date", "literal.date", "ld";
+    ScalarPlain, "Literal.Scalar.Plain", "literal.scalar.plain", "l-Scalar-Plain";
     String, "Literal.String", "literal.string", "s";
     StringAffix, "Literal.String.Affix", "literal.string.affix", "sa";
     StringBacktick, "Literal.String.Backtick", "literal.string.backtick", "sb";
@@ -148,6 +150,7 @@ tokens! {
     OperatorWord, "Operator.Word", "operator.word", "ow";
     Punctuation, "Punctuation", "punctuation", "p";
     PunctuationMarker, "Punctuation.Marker", "punctuation.marker", "pm";
+    PunctuationIndicator, "Punctuation.Indicator", "punctuation.indicator", "p-Indicator";
     Comment, "Comment", "comment", "c";
     CommentHashbang, "Comment.Hashbang", "comment.hashbang", "ch";
     CommentMultiline, "Comment.Multiline", "comment.multiline", "cm";

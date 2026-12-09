@@ -18,7 +18,7 @@ categories.workspace = true
 
 [features]
 # One feature per lexer, named after its grammar (`grammars/NAME.toml`).
-default = ["basemake", "bash", "c", "cmake", "console", "cpp", "csharp", "css", "diff", "docker", "go", "groovy", "html", "ini", "java", "javascript", "json", "jsx", "kotlin", "lua", "make", "markdown", "php", "pot", "pycon", "pytb", "python", "restructuredtext", "rust", "sql", "swift", "tex", "toml", "typescript", "xml", "zig"]
+default = ["basemake", "bash", "c", "cmake", "console", "cpp", "csharp", "css", "diff", "docker", "go", "groovy", "html", "ini", "java", "javascript", "json", "jsx", "kotlin", "lua", "make", "markdown", "php", "pot", "pycon", "pytb", "python", "restructuredtext", "rust", "sql", "swift", "tex", "toml", "typescript", "xml", "yaml", "zig"]
 basemake = ["bash"]
 bash = []
 c = []
@@ -54,6 +54,7 @@ tex = []
 toml = []
 typescript = []
 xml = []
+yaml = []
 zig = []
 
 [dependencies]

@@ -9,6 +9,7 @@
 const TOKENS: &[(&str, &str)] = &[
     ("Text", "Text"),
     ("Text.Whitespace", "Whitespace"),
+    ("Text.Whitespace.Error", "WhitespaceError"),
     ("Escape", "Escape"),
     ("Error", "Error"),
     ("Other", "Other"),
@@ -44,6 +45,7 @@ const TOKENS: &[(&str, &str)] = &[
     ("Name.Variable.Magic", "NameVariableMagic"),
     ("Literal", "Literal"),
     ("Literal.Date", "Date"),
+    ("Literal.Scalar.Plain", "ScalarPlain"),
     ("Literal.String", "String"),
     ("Literal.String.Affix", "StringAffix"),
     ("Literal.String.Backtick", "StringBacktick"),
@@ -70,6 +72,7 @@ const TOKENS: &[(&str, &str)] = &[
     ("Operator.Word", "OperatorWord"),
     ("Punctuation", "Punctuation"),
     ("Punctuation.Marker", "PunctuationMarker"),
+    ("Punctuation.Indicator", "PunctuationIndicator"),
     ("Comment", "Comment"),
     ("Comment.Hashbang", "CommentHashbang"),
     ("Comment.Multiline", "CommentMultiline"),
