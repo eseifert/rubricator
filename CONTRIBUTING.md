@@ -68,3 +68,13 @@ A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubri
 <!-- REUSE-IgnoreStart -->
 - **Every file carries SPDX headers** (`SPDX-FileCopyrightText` and `SPDX-License-Identifier: MIT OR Apache-2.0`), or is covered by `REUSE.toml`. Code generated from Pygments adds its holder and license (`BSD-2-Clause`) and goes into `COPYRIGHT.md`.
 <!-- REUSE-IgnoreEnd -->
+
+## Releases
+
+Releases are made from signed tags; nothing is published by hand. `.github/workflows/release.yml` checks that the tag is signed by a maintainer, is on `main` and passed CI, that the version and the changelog agree (`scripts/release_check.py`), compares the API with the previous release (`cargo-semver-checks`), packages the crate with an SBOM, attests them, publishes the crate to crates.io (trusted publishing, in the `release` environment) and makes the GitHub release with the changelog's section as its notes.
+
+1. Measure the speed again and update the figures in the README (`bench/by_language.sh`, and `cargo run --release` in `bench` for the comparison with other highlighters).
+2. Move the entries of "Unreleased" in `CHANGELOG.md` to a section `## [X.Y.Z] - YYYY-MM-DD`, and set the version in `Cargo.toml` (`workspace.package` and `workspace.dependencies`, if any).
+3. Commit, push, wait for CI, then tag and push the tag: `git tag -s vX.Y.Z -m "rubricator X.Y.Z"` and `git push origin vX.Y.Z`.
+
+Once, before the first release: on crates.io, the crate's trusted publisher is this repository's `release.yml` in the environment `release`; on GitHub, that environment allows only tags `v*`.
