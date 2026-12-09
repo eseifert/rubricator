@@ -76,6 +76,10 @@ mod lua;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod php;
+#[cfg(feature = "pot")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod pot;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -239,6 +243,13 @@ static PHP: Info = Info {
     lex: php::lex,
 };
 
+#[cfg(feature = "pot")]
+static POT: Info = Info {
+    name: "Gettext Catalog",
+    aliases: &["pot", "po"],
+    lex: pot::lex,
+};
+
 #[cfg(feature = "python")]
 static PYTHON: Info = Info {
     name: "Python",
@@ -339,6 +350,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &LUA,
     #[cfg(feature = "php")]
     &PHP,
+    #[cfg(feature = "pot")]
+    &POT,
     #[cfg(feature = "python")]
     &PYTHON,
     #[cfg(feature = "rust")]
@@ -397,6 +410,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "lua" => Some(&LUA),
         #[cfg(feature = "php")]
         "php" | "php3" | "php4" | "php5" => Some(&PHP),
+        #[cfg(feature = "pot")]
+        "pot" | "po" => Some(&POT),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "rust")]

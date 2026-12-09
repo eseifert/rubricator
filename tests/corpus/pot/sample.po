@@ -1,0 +1,28 @@
+# A sample that tries the corners of gettext catalogs.
+# Translators: someone
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: sample 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. A comment for translators.
+#: src/main.c:42 src/util.c:7
+#, c-format, python-format
+msgctxt "menu"
+msgid "Open %s"
+msgstr "Öffnen %s"
+
+msgid "One file"
+msgid_plural "%d files"
+msgstr[0] "Eine Datei"
+msgstr[1] "%d Dateien"
+
+#| msgid "Old text"
+#~ msgid "Obsolete"
+#~ msgstr "Veraltet"
+
+msgid "Escapes \"quoted\" \t and\n"
+"a second line"
+msgstr ""
