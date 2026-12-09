@@ -159,6 +159,7 @@ static S3: Set = Set {
 
 static P0_3: Prog = Prog {
     start: 18,
+    slots: 12,
     insts: &[
         Inst::Match,
         Inst::Save(11, 0),
@@ -200,6 +201,7 @@ static S6: Set = Set {
 
 static P0_4: Prog = Prog {
     start: 27,
+    slots: 16,
     insts: &[
         Inst::Match,
         Inst::Save(15, 0),
@@ -245,6 +247,7 @@ static S8: Set = Set {
 
 static P0_5: Prog = Prog {
     start: 26,
+    slots: 12,
     insts: &[
         Inst::Match,
         Inst::Save(11, 0),
@@ -318,6 +321,7 @@ static D2: Dfa = Dfa {
 
 static P2_1: Prog = Prog {
     start: 15,
+    slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),

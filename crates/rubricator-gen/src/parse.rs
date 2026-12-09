@@ -5,8 +5,9 @@
 //! (`CPython` 3.14), into a syntax tree whose character sets already apply
 //! the flags (ignoring case, `.` matching line ends, ASCII classes).
 //!
-//! Not supported, as no finite automaton can match them: backreferences,
-//! conditional groups, atomic groups and possessive repeats. `\N{...}` is
+//! Backreferences (`\\1`, `(?P=name)`) are parsed, for rules that a
+//! backtracking matcher checks (no finite automaton can match them). Not
+//! supported: conditional groups, atomic groups and possessive repeats. `\N{...}` is
 //! not supported either (it needs Unicode's names).
 
 use crate::charset::{Category, CharSet};
@@ -95,6 +96,8 @@ pub(crate) enum Node {
     },
     /// Never matches (`(?!)`).
     Fail,
+    /// What group `.0` matched (`\\1`, `(?P=name)`).
+    Backref(u32),
 }
 
 /// A parsed regular expression.
@@ -111,6 +114,7 @@ pub(crate) fn parse(pattern: &str, flags: Flags) -> Result<Regex, String> {
         chars: pattern.chars().collect(),
         pos: 0,
         groups: 0,
+        names: Vec::new(),
     };
     let flags = parser.global_flags(flags)?;
     let node = parser.alternation(flags, 0)?;
@@ -127,6 +131,8 @@ struct Parser {
     chars: Vec<char>,
     pos: usize,
     groups: u32,
+    /// The named groups.
+    names: Vec<(String, u32)>,
 }
 
 /// What an escape outside a class stands for.
@@ -134,6 +140,7 @@ enum Escape {
     Char(u32),
     Set(CharSet),
     Assert(Assert),
+    Backref(u32),
 }
 
 const WHITESPACE: &[char] = &[' ', '\t', '\n', '\r', '\u{b}', '\u{c}'];
@@ -230,6 +237,7 @@ impl Parser {
                     Escape::Char(c) => literal(c, flags),
                     Escape::Set(set) => Node::Set(set),
                     Escape::Assert(a) => Node::Assert(a),
+                    Escape::Backref(group) => self.backref(group, flags)?,
                 },
                 '[' => self.class(flags)?,
                 '.' => Node::Set(if flags.dotall {
@@ -339,13 +347,20 @@ impl Parser {
         let mut inner = flags;
         let mut capture = true;
         let mut look = None;
+        let mut name = None;
         if self.eat('?') {
             match self.next() {
                 Some('P') => {
                     if self.eat('<') {
-                        while self.next().is_some_and(|c| c != '>') {}
+                        name = Some(self.name('>')?);
+                    } else if self.eat('=') {
+                        let name = self.name(')')?;
+                        let Some(&(_, group)) = self.names.iter().find(|(n, _)| *n == name) else {
+                            return self.error("unknown group name");
+                        };
+                        return self.backref(group, flags).map(Some);
                     } else {
-                        return self.error("backreferences are not supported");
+                        return self.error("unknown extension");
                     }
                 }
                 Some(':') => capture = false,
@@ -385,6 +400,9 @@ impl Parser {
         }
         let index = if capture && look.is_none() {
             self.groups += 1;
+            if let Some(name) = name {
+                self.names.push((name, self.groups));
+            }
             Some(self.groups)
         } else {
             None
@@ -403,6 +421,29 @@ impl Parser {
             (None, Some(index)) => Node::Group(index, Box::new(node)),
             (None, None) => node,
         }))
+    }
+
+    /// The name of a group, up to `end`.
+    fn name(&mut self, end: char) -> Result<String, String> {
+        let mut name = String::new();
+        loop {
+            match self.next() {
+                Some(c) if c == end => return Ok(name),
+                Some(c) => name.push(c),
+                None => return self.error("missing end of group name"),
+            }
+        }
+    }
+
+    /// A backreference to a group that is closed.
+    fn backref(&self, group: u32, flags: Flags) -> Result<Node, String> {
+        if group == 0 || group > self.groups {
+            return self.error("invalid group reference");
+        }
+        if flags.ignore_case {
+            return self.error("backreferences ignoring case are not supported");
+        }
+        Ok(Node::Backref(group))
     }
 
     /// After `\` outside a class.
@@ -438,7 +479,13 @@ impl Parser {
                     }
                     Escape::Char(value)
                 } else {
-                    return self.error("backreferences are not supported");
+                    // A group: one digit, or two.
+                    let mut group = c.to_digit(10).unwrap_or(0);
+                    if let Some(d) = self.peek().and_then(|d| d.to_digit(10)) {
+                        self.pos += 1;
+                        group = group * 10 + d;
+                    }
+                    Escape::Backref(group)
                 }
             }
             c => Escape::Char(self.char_escape(c)?),
@@ -634,7 +681,14 @@ mod tests {
         assert_eq!(p("(?#c)a"), set("a"));
         assert_eq!(p("(?!)"), Node::Fail);
         assert!(parse("a**", Flags::default()).is_err());
-        assert!(parse("(a)\\1", Flags::default()).is_err());
+        let group = || Node::Group(1, Box::new(set("a")));
+        assert_eq!(p("(a)\\1"), Node::Concat(vec![group(), Node::Backref(1)]));
+        assert_eq!(
+            p("(?P<n>a)(?P=n)"),
+            Node::Concat(vec![group(), Node::Backref(1)])
+        );
+        assert!(parse("\\1(a)", Flags::default()).is_err());
+        assert!(parse("(a)(?P=m)", Flags::default()).is_err());
         assert!(parse("^*", Flags::default()).is_err());
     }
 

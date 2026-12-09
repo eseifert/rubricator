@@ -226,6 +226,7 @@ static S10: Set = Set {
 
 static P1_4: Prog = Prog {
     start: 49,
+    slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),

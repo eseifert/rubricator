@@ -26,6 +26,8 @@ pub(crate) enum Inst {
     Save(u32, usize),
     /// Goes on if the look (an index into `Looks`) holds at the position.
     Look(usize, usize),
+    /// Matches what group `.0` matched (for the backtracking matcher only).
+    Backref(u32, usize),
     /// A match of the rule.
     Match(u32),
     Fail,
@@ -146,6 +148,12 @@ impl Builder<'_> {
                 max,
                 greedy,
             } => self.repeat(node, *min, *max, *greedy, next),
+            Node::Backref(group) => {
+                if !self.captures {
+                    return Err("backreference in an automaton".into());
+                }
+                self.push(Inst::Backref(*group, next))
+            }
         }
     }
 
@@ -221,7 +229,7 @@ pub(crate) fn build(patterns: &[&Node], looks: &mut Looks, captures: bool) -> Re
 pub(crate) fn fixed_width(node: &Node) -> Option<u32> {
     match node {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => Some(0),
-        Node::Fail => None,
+        Node::Fail | Node::Backref(_) => None,
         Node::Set(_) => Some(1),
         Node::Group(_, inner) => fixed_width(inner),
         Node::Concat(items) => items

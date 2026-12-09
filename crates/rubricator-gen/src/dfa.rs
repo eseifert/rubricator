@@ -327,7 +327,8 @@ impl Builder<'_> {
                     Err(needs) => return needs,
                 },
                 Some(Inst::Match(rule)) => return Closure::Done(Some(*rule), sets),
-                Some(Inst::Fail) | None => {}
+                // The automata of states have no backreferences.
+                Some(Inst::Fail | Inst::Backref(..)) | None => {}
             }
         }
         Closure::Done(None, sets)

@@ -999,6 +999,7 @@ static S9: Set = Set {
 
 static P0_9: Prog = Prog {
     start: 19,
+    slots: 6,
     insts: &[
         Inst::Match,
         Inst::Look(4, 0),
@@ -1061,6 +1062,7 @@ static S16: Set = Set {
 
 static P0_12: Prog = Prog {
     start: 35,
+    slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
@@ -1114,6 +1116,7 @@ static S18: Set = Set {
 
 static P0_13: Prog = Prog {
     start: 37,
+    slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
@@ -1191,6 +1194,7 @@ static S21: Set = Set {
 
 static P1_0: Prog = Prog {
     start: 13,
+    slots: 8,
     insts: &[
         Inst::Match,
         Inst::Save(7, 0),

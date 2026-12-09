@@ -46,17 +46,9 @@ pub(crate) fn lexer(
                 .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
             regexes.push(regex);
         }
-        let nodes: Vec<&Node> = regexes.iter().map(|r| &r.node).collect();
-        let nfa = nfa::build(&nodes, &mut emitter.looks, false)
+        emitter
+            .state(id, name, &regexes, &mut dispatch)
             .map_err(|e| format!("state {name}: {e}"))?;
-        let dfa = dfa::build(&nfa, &emitter.looks).map_err(|e| format!("state {name}: {e}"))?;
-        let table = format!("D{id}");
-        emitter.dfa(&table, &format!("The rules of state `{name}`."), &dfa)?;
-        writeln!(
-            dispatch,
-            "            {id} => engine::run(&{table}, b, pos, &mut cx.fuel),"
-        )
-        .ok();
         for (r, (rule, regex)) in rules.iter().zip(&regexes).enumerate() {
             let code = emitter
                 .action(rule, regex, &states, id, r)
@@ -246,6 +238,93 @@ impl Emitter<'_> {
         name
     }
 
+    /// The automata of the rules of state `id` (`name`), and its arm of
+    /// the dispatch: the automaton, or a function that checks the rules
+    /// with backreferences (gates in the automata, see [`gate`]) with the
+    /// backtracking matcher, and goes on with the rules after a rule that
+    /// does not match.
+    fn state(
+        &mut self,
+        id: usize,
+        name: &str,
+        regexes: &[parse::Regex],
+        dispatch: &mut String,
+    ) -> Result<(), String> {
+        // Rules with backreferences are gates in the automata (see `gate`),
+        // checked by the backtracking matcher.
+        let gated: Vec<Node> = regexes
+            .iter()
+            .map(|r| {
+                if has_backref(&r.node) {
+                    gate(&r.node)
+                } else {
+                    r.node.clone()
+                }
+            })
+            .collect();
+        let table = format!("D{id}");
+        self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated)?;
+        let backrefs: Vec<usize> = (0..regexes.len())
+            .filter(|&r| regexes.get(r).is_some_and(|r| has_backref(&r.node)))
+            .collect();
+        if backrefs.is_empty() {
+            writeln!(
+                dispatch,
+                "            {id} => engine::run(&{table}, b, pos, &mut cx.fuel),"
+            )
+            .ok();
+        } else {
+            let mut code = format!(
+                "/// The rule of state `{name}` that matches at `pos`, with the rules\n\
+             /// that have backreferences checked.\n\
+             fn s{id}(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {{\n\
+             \x20   let mut found = engine::run(&{table}, b, pos, &mut cx.fuel);\n"
+            );
+            for &k in &backrefs {
+                let regex = regexes.get(k).ok_or("no rule")?;
+                check_backtracking(&regex.node).map_err(|e| format!("pattern {k}: {e}"))?;
+                let prog = format!("B{id}_{k}");
+                let nfa = nfa::build(&[&regex.node], &mut self.looks, true)?;
+                self.prog(&prog, &nfa, regex.groups)?;
+                let next = k + 1;
+                let fallback = if next < gated.len() {
+                    let table = format!("D{id}_{next}");
+                    self.state_dfa(
+                        &table,
+                        &format!("The rules of state `{name}` from rule {next} on."),
+                        gated.get(next..).unwrap_or_default(),
+                    )?;
+                    format!("engine::offset(engine::run(&{table}, b, pos, &mut cx.fuel), {next})")
+                } else {
+                    "(NONE, pos)".to_owned()
+                };
+                write!(
+                    code,
+                    "    if found.0 == {k} {{\n\
+                 \x20       if let Some(end) = engine::backtrack(&{prog}, look, b, pos, cx) {{\n\
+                 \x20           return ({k}, end);\n\
+                 \x20       }}\n\
+                 \x20       found = {fallback};\n\
+                 \x20   }}\n"
+                )
+                .ok();
+            }
+            code.push_str("    found\n}\n\n");
+            self.code.push_str(&code);
+            writeln!(dispatch, "            {id} => s{id}(b, pos, cx),").ok();
+        }
+        Ok(())
+    }
+
+    /// The static `name` of the automaton of the rules of a state (or of
+    /// those from one on).
+    fn state_dfa(&mut self, name: &str, doc: &str, rules: &[Node]) -> Result<(), String> {
+        let nodes: Vec<&Node> = rules.iter().collect();
+        let nfa = nfa::build(&nodes, &mut self.looks, false)?;
+        let dfa = dfa::build(&nfa, &self.looks)?;
+        self.dfa(name, doc, &dfa)
+    }
+
     /// The static `name` of the automaton (an `engine::Dfa`).
     fn dfa(&mut self, name: &str, doc: &str, dfa: &Dfa) -> Result<(), String> {
         let atoms = self.atoms(&dfa.atoms);
@@ -374,7 +453,10 @@ impl Emitter<'_> {
                 "\n                let mut s = [usize::MAX; {slots}];\n"
             )
             .ok();
-            if let Some(pieces) = layout(&regex.node) {
+            if has_backref(&regex.node) {
+                // The backtracking matcher found the groups.
+                code.push_str("                cx.marks(&mut s);\n                {\n");
+            } else if let Some(pieces) = layout(&regex.node) {
                 let mut list = Vec::new();
                 for piece in pieces {
                     list.push(match piece {
@@ -462,6 +544,7 @@ impl Emitter<'_> {
                 Inst::Set(set, next) => Step::Set(*set, *next),
                 Inst::Save(slot, next) => Step::Save(*slot as usize, *next),
                 Inst::Look(look, next) => Step::Look(*look, *next),
+                Inst::Backref(group, next) => Step::Backref(*group as usize, *next),
                 Inst::Match(_) => Step::Match,
                 Inst::Fail => Step::Fail,
                 Inst::Split(targets) => match targets.as_slice() {
@@ -501,6 +584,9 @@ impl Emitter<'_> {
                 Step::Look(look, next) => {
                     write!(code, "Inst::Look({look}, {next})").ok();
                 }
+                Step::Backref(group, next) => {
+                    write!(code, "Inst::Backref({group}, {next})").ok();
+                }
                 Step::Match => code.push_str("Inst::Match"),
                 Step::Fail => code.push_str("Inst::Fail"),
             }
@@ -518,9 +604,10 @@ impl Emitter<'_> {
             .collect();
         writeln!(
             self.code,
-            "static {name}: Prog = Prog {{\n    start: {start},\n    insts: &[\n{code}    ],\n    settled: &[{}],\n}};\n",
+            "static {name}: Prog = Prog {{\n    start: {start},\n    slots: {slots},\n    insts: &[\n{code}    ],\n    settled: &[{}],\n}};\n",
             settled.join(", "),
             start = nfa.start,
+            slots = 2 * (groups + 1),
         )
         .ok();
         Ok(())
@@ -732,6 +819,7 @@ fn first_of(node: &Node) -> (CharSet, bool) {
     match node {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => (CharSet::empty(), true),
         Node::Fail => (CharSet::empty(), false),
+        Node::Backref(_) => (CharSet::full(), true),
         Node::Set(set) => (set.clone(), false),
         Node::Group(_, inner) => first_of(inner),
         Node::Concat(items) => {
@@ -753,9 +841,63 @@ fn first_of(node: &Node) -> (CharSet, bool) {
     }
 }
 
+fn has_backref(node: &Node) -> bool {
+    match node {
+        Node::Backref(_) => true,
+        Node::Concat(items) | Node::Alt(items) => items.iter().any(has_backref),
+        Node::Repeat { node, .. } | Node::Look { node, .. } | Node::Group(_, node) => {
+            has_backref(node)
+        }
+        Node::Empty | Node::Set(_) | Node::Assert(_) | Node::Fail => false,
+    }
+}
+
+/// A pattern without backreferences that matches the start of every match
+/// of `node` (where `node` matches, it matches): what comes before the first
+/// backreference. The automaton of a state has it in place of the rule; if
+/// it wins, the backtracking matcher checks the rule.
+fn gate(node: &Node) -> Node {
+    if !has_backref(node) {
+        return node.clone();
+    }
+    match node {
+        Node::Concat(items) => {
+            let mut out = Vec::new();
+            for item in items {
+                if has_backref(item) {
+                    out.push(gate(item));
+                    break;
+                }
+                out.push(item.clone());
+            }
+            Node::Concat(out)
+        }
+        Node::Alt(items) => Node::Alt(items.iter().map(gate).collect()),
+        Node::Group(i, inner) => Node::Group(*i, Box::new(gate(inner))),
+        Node::Repeat { node, min, .. } if *min > 0 => gate(node),
+        _ => Node::Empty,
+    }
+}
+
+/// Whether the backtracking matcher matches `node` as Python does: it has
+/// no repeat of what may match nothing (where Python ends the repeat).
+fn check_backtracking(node: &Node) -> Result<(), String> {
+    match node {
+        Node::Repeat { node, max, .. } => {
+            if max.is_none() && first_of(node).1 {
+                return Err("repeat of what may match nothing, with a backreference".into());
+            }
+            check_backtracking(node)
+        }
+        Node::Concat(items) | Node::Alt(items) => items.iter().try_for_each(check_backtracking),
+        Node::Look { node, .. } | Node::Group(_, node) => check_backtracking(node),
+        _ => Ok(()),
+    }
+}
+
 fn has_group(node: &Node) -> bool {
     match node {
-        Node::Group(..) => true,
+        Node::Group(..) | Node::Backref(_) => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_group),
         Node::Repeat { node, .. } | Node::Look { node, .. } => has_group(node),
         Node::Empty | Node::Set(_) | Node::Assert(_) | Node::Fail => false,
@@ -769,6 +911,7 @@ enum Step {
     Split(usize, usize),
     Save(usize, usize),
     Look(usize, usize),
+    Backref(usize, usize),
     Match,
     Fail,
 }
@@ -801,7 +944,7 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let at = |values: &[u64], i: usize| values.get(i).copied().unwrap_or(0);
     // Whether a character may be consumed further on (1) or not (0).
     let consumes = fix(vec![0; n], &|v, inst| match inst {
-        Step::Set(..) => 1,
+        Step::Set(..) | Step::Backref(..) => 1,
         Step::Split(a, b) => at(v, a) | at(v, b),
         Step::Save(_, next) | Step::Look(_, next) => at(v, next),
         Step::Match | Step::Fail => 0,
@@ -809,13 +952,13 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let any = fix(vec![0; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) | at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
         Step::Match | Step::Fail => 0,
     });
     let must = fix(vec![u64::MAX; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
         Step::Match => 0,
         Step::Fail => u64::MAX,
     });
@@ -824,7 +967,7 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let late = fix(vec![1; n], &|v, inst| match inst {
         Step::Save(_, next) => u64::from(at(&consumes, next) == 0) & at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) => at(v, next),
+        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(_, next) => at(v, next),
         Step::Match | Step::Fail => 1,
     });
     (0..n)

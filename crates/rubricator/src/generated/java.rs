@@ -277,6 +277,7 @@ static S15: Set = Set {
 
 static P0_0: Prog = Prog {
     start: 57,
+    slots: 8,
     insts: &[
         Inst::Match,
         Inst::Look(0, 0),
@@ -370,6 +371,7 @@ static S20: Set = Set {
 
 static P0_5: Prog = Prog {
     start: 33,
+    slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),

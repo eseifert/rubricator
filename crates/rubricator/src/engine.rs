@@ -359,6 +359,10 @@ pub(crate) struct Cx<'o> {
     pub(crate) fuel: usize,
     depth: u32,
     threads: Threads,
+    /// The slots of the last match of [`backtrack`].
+    marks: Vec<usize>,
+    /// The stack of [`backtrack`].
+    frames: Vec<Back>,
 }
 
 impl<'o> Cx<'o> {
@@ -368,6 +372,8 @@ impl<'o> Cx<'o> {
             fuel: len.saturating_mul(64).saturating_add(4096),
             depth: 0,
             threads: Threads::default(),
+            marks: Vec::new(),
+            frames: Vec::new(),
         }
     }
 
@@ -395,6 +401,13 @@ impl<'o> Cx<'o> {
             self,
         );
         self.depth -= 1;
+    }
+
+    /// The slots of the last match of [`backtrack`].
+    pub(crate) fn marks(&self, slots: &mut [usize]) {
+        for (slot, &mark) in slots.iter_mut().zip(&self.marks) {
+            *slot = mark;
+        }
     }
 
     /// The token of group `i` (Pygments' `bygroups`), if it took part and
@@ -565,13 +578,127 @@ pub(crate) enum Inst {
     Save(u16, u16),
     /// Goes on if the look holds.
     Look(u16, u16),
+    /// Consumes what the group matched (for [`backtrack`] only).
+    Backref(u16, u16),
     Match,
     Fail,
+}
+
+/// What [`backtrack`] goes back to.
+enum Back {
+    /// Another way: the step and the position.
+    Try(u16, usize),
+    /// A slot's value before the way that failed.
+    Restore(u16, usize),
+}
+
+/// The end of the match of `prog` at `start` as Python's backtracking finds
+/// it (for rules with backreferences; their groups go to `Cx::marks`), or
+/// None. Every step takes from the budget: without any left, there is no
+/// match (and the lexer makes the rest plain text).
+#[allow(clippy::many_single_char_names)]
+pub(crate) fn backtrack(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    start: usize,
+    cx: &mut Cx<'_>,
+) -> Option<usize> {
+    let Cx {
+        fuel,
+        marks,
+        frames,
+        ..
+    } = cx;
+    marks.clear();
+    marks.resize(usize::from(prog.slots), usize::MAX);
+    frames.clear();
+    frames.push(Back::Try(prog.start, start));
+    while let Some(frame) = frames.pop() {
+        let (mut pc, mut p) = match frame {
+            Back::Restore(slot, value) => {
+                if let Some(m) = marks.get_mut(usize::from(slot)) {
+                    *m = value;
+                }
+                continue;
+            }
+            Back::Try(pc, p) => (pc, p),
+        };
+        loop {
+            if *fuel == 0 {
+                return None;
+            }
+            *fuel -= 1;
+            match prog.insts.get(usize::from(pc)) {
+                Some(Inst::Set(set, next)) => match char_at(b, p) {
+                    Some(c) if set.contains(c) => {
+                        p += char_len(b, p);
+                        pc = *next;
+                    }
+                    _ => break,
+                },
+                Some(&Inst::Split(first, second)) => {
+                    frames.push(Back::Try(second, p));
+                    pc = first;
+                }
+                Some(&Inst::Save(slot, next)) => {
+                    if let Some(m) = marks.get_mut(usize::from(slot)) {
+                        frames.push(Back::Restore(slot, *m));
+                        *m = p;
+                    }
+                    pc = next;
+                }
+                Some(&Inst::Look(id, next)) => {
+                    if !look(id, b, p, fuel) {
+                        break;
+                    }
+                    pc = next;
+                }
+                Some(&Inst::Backref(group, next)) => {
+                    let group = usize::from(group);
+                    let (Some(&s), Some(&e)) = (marks.get(2 * group), marks.get(2 * group + 1))
+                    else {
+                        break;
+                    };
+                    let Some(text) = b.get(s..e) else { break };
+                    if !b.get(p..).is_some_and(|rest| rest.starts_with(text)) {
+                        break;
+                    }
+                    *fuel = fuel.saturating_sub(text.len());
+                    p += text.len();
+                    pc = next;
+                }
+                Some(Inst::Match) => {
+                    if let Some(m) = marks.get_mut(0) {
+                        *m = start;
+                    }
+                    if let Some(m) = marks.get_mut(1) {
+                        *m = p;
+                    }
+                    return Some(p);
+                }
+                Some(Inst::Fail) | None => break,
+            }
+        }
+    }
+    None
+}
+
+/// The rule found by the automaton of the rules from `first` on, numbered
+/// among all rules of the state.
+pub(crate) fn offset(found: (u16, usize), first: u16) -> (u16, usize) {
+    if found.0 == NONE {
+        found
+    } else {
+        (found.0.saturating_add(first), found.1)
+    }
 }
 
 /// The automaton of a rule with groups.
 pub(crate) struct Prog {
     pub(crate) start: u16,
+    /// The number of slots (two per group, group 0 included).
+    pub(crate) slots: u16,
     pub(crate) insts: &'static [Inst],
     /// Per step, the slots that every way from it to the match records
     /// after its last character, if no other slot is recorded on the way
@@ -816,7 +943,7 @@ fn add(
             }
             // The slots as they are now are the match's.
             Some(Inst::Match) => return true,
-            Some(Inst::Fail) | None => {}
+            Some(Inst::Fail | Inst::Backref(..)) | None => {}
         }
     }
     false
