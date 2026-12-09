@@ -99,6 +99,18 @@ FRAGMENTS = {
         "+", "-", " ", "@@ -1 +1 @@", "@@", "diff --git a/x b/x", "index 1..2", "--- a/x", "+++ b/x",
         "\n", "x", "!", "*", "***", "Only in", "\\ No newline at end of file", "\t", "=", "é",
     ],
+    "css": [
+        "a", "div", ".class", "#id", ":hover", "::before", "[href]", "[a='b' i]", "*", ">", "+", "~", ",",
+        " ", "\n", "\t", "{", "}", "(", ")", ":", ";", "color", "margin", "-webkit-x", "--var", "var(--x)",
+        "red", "#fff", "#12345678", "1", "1.5", ".5", "10px", "2em", "50%", "-1", "1e3", "!important",
+        "url(x.png)", 'url("x")', "calc(1px + 2%)", "rgba(0,0,0,.5)", '"', "'", '"s\\"q"', "\\", "/*",
+        "*/", "/* c */", "@media", "@import", "@font-face", "@keyframes", "screen", "and", "é", "/",
+    ],
+    "jsx": [
+        "<", ">", "</", "/>", "<div", "</div>", "<Foo.Bar", "<>", "</>", " ", "\n", "className", "=",
+        '"x"', "'x'", "{", "}", "{x}", "{...p}", "text", "&amp;", "=>", "return", "const", "x", "(",
+        ")", ".", ",", ";", "1", "`", "${", "//", "/*", "*/", "a < b", "é", "@", "#",
+    ],
     "latex": [
         "\\begin{equation}", "\\end{equation}", "\\begin{align*}", "\\end{align*}", "\\begin{itemize}",
         "\\[", "\\]", "\\(", "\\)", "$", "$$", "\\alpha", "\\", "\\\\", "\\@", "\\:", "\\x_y", "[opt]",

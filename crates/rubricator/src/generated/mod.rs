@@ -8,6 +8,10 @@
 
 use crate::engine::Info;
 
+#[cfg(feature = "css")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod css;
 #[cfg(feature = "diff")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -28,6 +32,10 @@ mod java;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod javascript;
+#[cfg(feature = "jsx")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod jsx;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -58,6 +66,13 @@ static TEXT: Info = Info {
     name: "Text only",
     aliases: &["text"],
     lex: crate::engine::text,
+};
+
+#[cfg(feature = "css")]
+static CSS: Info = Info {
+    name: "CSS",
+    aliases: &["css"],
+    lex: css::lex,
 };
 
 #[cfg(feature = "diff")]
@@ -93,6 +108,13 @@ static JAVASCRIPT: Info = Info {
     name: "JavaScript",
     aliases: &["javascript", "js"],
     lex: javascript::lex,
+};
+
+#[cfg(feature = "jsx")]
+static JSX: Info = Info {
+    name: "JSX",
+    aliases: &["jsx", "react"],
+    lex: jsx::lex,
 };
 
 #[cfg(feature = "python")]
@@ -140,6 +162,8 @@ static ZIG: Info = Info {
 /// The lexers, by grammar.
 pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
+    #[cfg(feature = "css")]
+    &CSS,
     #[cfg(feature = "diff")]
     &DIFF,
     #[cfg(feature = "go")]
@@ -150,6 +174,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVA,
     #[cfg(feature = "javascript")]
     &JAVASCRIPT,
+    #[cfg(feature = "jsx")]
+    &JSX,
     #[cfg(feature = "python")]
     &PYTHON,
     #[cfg(feature = "tex")]
@@ -168,6 +194,8 @@ pub(crate) static LEXERS: &[&Info] = &[
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
         "text" => Some(&TEXT),
+        #[cfg(feature = "css")]
+        "css" => Some(&CSS),
         #[cfg(feature = "diff")]
         "diff" | "udiff" => Some(&DIFF),
         #[cfg(feature = "go")]
@@ -178,6 +206,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
         "javascript" | "js" => Some(&JAVASCRIPT),
+        #[cfg(feature = "jsx")]
+        "jsx" | "react" => Some(&JSX),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "tex")]
