@@ -26,7 +26,7 @@ pub(crate) fn lexer(
     grammar: &Grammar,
     extra: &Override,
     file: &str,
-    other: &dyn Fn(&str) -> Result<Vec<String>, String>,
+    other: &Other<'_>,
 ) -> Result<(String, Vec<String>), String> {
     let flags = Flags::from_letters(&grammar.flags)?;
     let states = reachable(grammar)?;
@@ -215,6 +215,10 @@ pub(crate) fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
+/// The states of another grammar (by its name), as [`reachable`] lists
+/// them, and the path of its `lex` from a generated module.
+pub(crate) type Other<'a> = dyn Fn(&str) -> Result<(Vec<String>, String), String> + 'a;
+
 /// The stack of states (as code) of a list of this grammar's states.
 type StackFn<'a> = dyn Fn(Option<&Vec<String>>) -> Result<String, String> + 'a;
 
@@ -227,7 +231,7 @@ struct Emitter<'o> {
     filter: bool,
     /// The states of another grammar (by its name), as `reachable` lists
     /// them.
-    other: &'o dyn Fn(&str) -> Result<Vec<String>, String>,
+    other: &'o Other<'o>,
     /// The other grammars whose lexers this one uses.
     uses: Vec<String>,
     looks: Looks,
@@ -500,7 +504,7 @@ impl Emitter<'_> {
         if using == "this" {
             return Ok(("lex".to_owned(), own(state)?));
         }
-        let states = (self.other)(using)?;
+        let (states, lex) = (self.other)(using)?;
         let mut ids = vec!["0".to_owned()];
         for name in state.into_iter().flatten() {
             let id = states
@@ -512,10 +516,7 @@ impl Emitter<'_> {
         if !self.uses.iter().any(|u| u == using) {
             self.uses.push(using.to_owned());
         }
-        Ok((
-            format!("super::{}::lex", using.replace('-', "_")),
-            format!("&[{}]", ids.join(", ")),
-        ))
+        Ok((lex, format!("&[{}]", ids.join(", "))))
     }
 
     /// The code of a rule: its tokens and its changes of the stack.

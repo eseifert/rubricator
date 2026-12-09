@@ -36,6 +36,10 @@ mod css;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod diff;
+#[cfg(feature = "docker")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod docker;
 #[cfg(feature = "go")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -179,6 +183,13 @@ static DIFF: Info = Info {
     name: "Diff",
     aliases: &["diff", "udiff"],
     lex: diff::lex,
+};
+
+#[cfg(feature = "docker")]
+static DOCKER: Info = Info {
+    name: "Docker",
+    aliases: &["docker", "dockerfile"],
+    lex: docker::lex,
 };
 
 #[cfg(feature = "go")]
@@ -359,6 +370,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CSS,
     #[cfg(feature = "diff")]
     &DIFF,
+    #[cfg(feature = "docker")]
+    &DOCKER,
     #[cfg(feature = "go")]
     &GO,
     #[cfg(feature = "groovy")]
@@ -425,6 +438,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "css" => Some(&CSS),
         #[cfg(feature = "diff")]
         "diff" | "udiff" => Some(&DIFF),
+        #[cfg(feature = "docker")]
+        "docker" | "dockerfile" => Some(&DOCKER),
         #[cfg(feature = "go")]
         "go" | "golang" => Some(&GO),
         #[cfg(feature = "groovy")]

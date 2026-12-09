@@ -189,6 +189,11 @@ FRAGMENTS = {
         "true", "false", "null", "nul", "1", "-1", "1.5", "1e3", "+", ".", "//", "// c\n", "/*", "*/", "/",
         "'", "x", "é",
     ],
+    "docker": [
+        "FROM ", "RUN ", "CMD ", "ENTRYPOINT ", "ENV ", "ARG ", "COPY ", "ADD ", "LABEL ", "USER ", "SHELL ",
+        "VOLUME ", "ONBUILD ", "HEALTHCHECK ", "AS ", "debian:12", "echo $X", "${X}", "&&", "\\\n", '["a", "b"]',
+        "[", "]", '"', "'", "=", " ", "\n", "\t", "#", "# c\n", "x", "--flag", "é",
+    ],
     "css": [
         "a", "div", ".class", "#id", ":hover", "::before", "[href]", "[a='b' i]", "*", ">", "+", "~", ",",
         " ", "\n", "\t", "{", "}", "(", ")", ":", ";", "color", "margin", "-webkit-x", "--var", "var(--x)",
