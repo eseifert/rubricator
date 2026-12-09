@@ -155,6 +155,11 @@ fn hostile_input_is_linear() {
         ("c", "x * y(z) "),
         ("cpp", "a::b c::d("),
         ("php", "<?php <<<A\nAB"),
+        ("rst", "===\nx\n"),
+        ("rst", "- a\n  b\n"),
+        ("rst", ".. code:: python\n\n   x\n"),
+        ("rst", "::\n\n  a\n"),
+        ("markdown", "```python\nx\n"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' RstLexer does in Python: code directives are lexed with the
+# lexer of their language.
+
+[callbacks]
+"pygments.lexers.markup.RstLexer._handle_sourcecode" = "markup::rst_sourcecode"

@@ -173,6 +173,17 @@ FRAGMENTS = {
         '"', "#", "# c\n", "#, fuzzy\n", "#: src/x.c:1\n", "#. note\n", "#~ ", "#| ", " ", "\t", "\n", "x",
         "[", "]", "1", "é",
     ],
+    "restructuredtext": [
+        "Title\n", "=====\n", "-----\n", "\n", " ", "   ", "\t", "*em*", "**strong**", "``lit``", "`x`",
+        ":ref:`t`", "link_", "[#]_", "- ", "1. ", "#. ", ":Field: v\n", ".. note:: x\n",
+        ".. code-block:: python\n\n   x = 1\n", ".. code:: nolang\n\n  y\n", "::\n\n    raw\n", ".. _t: u\n",
+        ".. |s| replace:: x\n", "|s|", "+---+\n", "| a |\n", "x", "é",
+    ],
+    "markdown": [
+        "# ", "## ", "\n", " ", "  ", "\t", "*", "**", "_", "`", "``", "~~", "x", "text", "[a](b)", "![i](p)",
+        "<https://x>", "- ", "* ", "1. ", "- [ ] ", "> ", "```python\nx = 1\n```\n", "```\nplain\n```\n",
+        "```nolang\ny\n```\n", "    code\n", "---\n", "| a |", "<b>", "\\", "é",
+    ],
     "css": [
         "a", "div", ".class", "#id", ":hover", "::before", "[href]", "[a='b' i]", "*", ">", "+", "~", ",",
         " ", "\n", "\t", "{", "}", "(", ")", ":", ";", "color", "margin", "-webkit-x", "--var", "var(--x)",

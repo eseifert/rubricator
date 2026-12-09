@@ -2,11 +2,11 @@
 // SPDX-FileCopyrightText: 2006-2025 the Pygments team
 // SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
 
-//! What Pygments' lexers do in Python beyond their rules, by hand: the
-//! filters that the override files (`grammars/NAME.override.toml`) name,
-//! which the generated lexers call for each token of their rules (as the
-//! lexers' own `get_tokens_unprocessed` change them), with the lists of
-//! words the snapshots hold.
+//! What Pygments' lexers do in Python beyond their rules, by hand, as the
+//! override files (`grammars/NAME.override.toml`) name them: filters, which
+//! the generated lexers call for each token of their rules (as the lexers'
+//! own `get_tokens_unprocessed` change them) with the lists of words the
+//! snapshots hold, and callbacks, which get the groups of a rule's match.
 
 use crate::Token;
 use crate::engine::Cx;
@@ -15,6 +15,8 @@ use crate::engine::Cx;
 pub(crate) mod c_family;
 #[cfg(feature = "lua")]
 pub(crate) mod lua;
+#[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+pub(crate) mod markup;
 #[cfg(feature = "php")]
 pub(crate) mod php;
 #[cfg(feature = "swift")]

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' MarkdownLexer does in Python: fenced code blocks are lexed
+# with the lexer of their language.
+
+[callbacks]
+"pygments.lexers.markup.MarkdownLexer._handle_codeblock" = "markup::markdown_codeblock"

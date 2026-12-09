@@ -72,6 +72,10 @@ mod kotlin;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod lua;
+#[cfg(feature = "markdown")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod markdown;
 #[cfg(feature = "php")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -84,6 +88,10 @@ mod pot;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod python;
+#[cfg(feature = "restructuredtext")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod restructuredtext;
 #[cfg(feature = "rust")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -236,6 +244,13 @@ static LUA: Info = Info {
     lex: lua::lex,
 };
 
+#[cfg(feature = "markdown")]
+static MARKDOWN: Info = Info {
+    name: "Markdown",
+    aliases: &["markdown", "md"],
+    lex: markdown::lex,
+};
+
 #[cfg(feature = "php")]
 static PHP: Info = Info {
     name: "PHP",
@@ -255,6 +270,13 @@ static PYTHON: Info = Info {
     name: "Python",
     aliases: &["python", "py", "sage", "python3", "py3", "bazel", "starlark", "pyi"],
     lex: python::lex,
+};
+
+#[cfg(feature = "restructuredtext")]
+static RESTRUCTUREDTEXT: Info = Info {
+    name: "reStructuredText",
+    aliases: &["restructuredtext", "rst", "rest"],
+    lex: restructuredtext::lex,
 };
 
 #[cfg(feature = "rust")]
@@ -348,12 +370,16 @@ pub(crate) static LEXERS: &[&Info] = &[
     &KOTLIN,
     #[cfg(feature = "lua")]
     &LUA,
+    #[cfg(feature = "markdown")]
+    &MARKDOWN,
     #[cfg(feature = "php")]
     &PHP,
     #[cfg(feature = "pot")]
     &POT,
     #[cfg(feature = "python")]
     &PYTHON,
+    #[cfg(feature = "restructuredtext")]
+    &RESTRUCTUREDTEXT,
     #[cfg(feature = "rust")]
     &RUST,
     #[cfg(feature = "sql")]
@@ -408,12 +434,16 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "kotlin" => Some(&KOTLIN),
         #[cfg(feature = "lua")]
         "lua" => Some(&LUA),
+        #[cfg(feature = "markdown")]
+        "markdown" | "md" => Some(&MARKDOWN),
         #[cfg(feature = "php")]
         "php" | "php3" | "php4" | "php5" => Some(&PHP),
         #[cfg(feature = "pot")]
         "pot" | "po" => Some(&POT),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
+        #[cfg(feature = "restructuredtext")]
+        "restructuredtext" | "rst" | "rest" => Some(&RESTRUCTUREDTEXT),
         #[cfg(feature = "rust")]
         "rust" | "rs" => Some(&RUST),
         #[cfg(feature = "sql")]
