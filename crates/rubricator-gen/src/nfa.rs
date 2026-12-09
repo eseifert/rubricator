@@ -26,6 +26,10 @@ pub(crate) enum Inst {
     Save(u32, usize),
     /// Goes on if the look (an index into `Looks`) holds at the position.
     Look(usize, usize),
+    /// Goes on if the program from `.1` (which ends in `Match`) matches here
+    /// (does not, if `.0`): a lookahead with a backreference (for the
+    /// backtracking matcher only).
+    SubLook(bool, usize, usize),
     /// Matches what group `.0` matched (for the backtracking matcher only).
     Backref(u32, bool, usize),
     /// A match of the rule.
@@ -134,6 +138,21 @@ impl Builder<'_> {
                 node,
                 ahead,
                 negate,
+            } if crate::emit::has_backref(node) => {
+                if !self.captures || !*ahead {
+                    return Err("backreference in a lookbehind or an automaton".into());
+                }
+                if has_capture(node) {
+                    return Err("group in a lookahead with a backreference".into());
+                }
+                let matched = self.push(Inst::Match(u32::MAX))?;
+                let body = self.compile(node, matched)?;
+                self.push(Inst::SubLook(*negate, body, next))
+            }
+            Node::Look {
+                node,
+                ahead,
+                negate,
             } => {
                 let look = self.looks.intern(LookDef::Around {
                     node: (**node).clone(),
@@ -222,6 +241,16 @@ pub(crate) fn build(patterns: &[&Node], looks: &mut Looks, captures: bool) -> Re
         _ => builder.push(Inst::Split(starts))?,
     };
     Ok(builder.nfa)
+}
+
+/// Whether `node` has a capturing group.
+fn has_capture(node: &Node) -> bool {
+    match node {
+        Node::Group(..) => true,
+        Node::Concat(items) | Node::Alt(items) => items.iter().any(has_capture),
+        Node::Repeat { node, .. } | Node::Look { node, .. } => has_capture(node),
+        _ => false,
+    }
 }
 
 /// The number of characters every match of `node` has, if it is fixed (as

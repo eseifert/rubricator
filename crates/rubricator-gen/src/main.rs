@@ -78,12 +78,15 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
         return Ok(());
     }
     // A hand-written lexer has only its start (`root`).
-    let other = |other: &str| match load_override(other)?.lexer {
-        Some(lexer) => Ok((vec!["root".to_owned()], format!("crate::custom::{lexer}"))),
-        None => Ok((
-            emit::reachable(&load(other)?)?,
-            format!("super::{}::lex", module(other)),
-        )),
+    let other = |other: &str| {
+        let extra = load_override(other)?;
+        match extra.lexer {
+            Some(lexer) => Ok((vec!["root".to_owned()], format!("crate::custom::{lexer}"))),
+            None => Ok((
+                emit::reachable(&load(other)?, &extra.entries)?,
+                format!("super::{}::lex", module(other)),
+            )),
+        }
     };
     let (code, uses) =
         emit::lexer(&grammar, &extra, &file, &other).map_err(|e| format!("{file}: {e}"))?;

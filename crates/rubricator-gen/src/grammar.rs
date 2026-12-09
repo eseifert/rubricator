@@ -50,6 +50,9 @@ pub(crate) struct Override {
     /// The hand-written type (of `crate::custom`, with a default) of the
     /// context that the callbacks of an `ExtendedRegexLexer` share.
     pub(crate) context: Option<String>,
+    /// States that hand-written code starts in (besides `root`).
+    #[serde(default)]
+    pub(crate) entries: Vec<String>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,

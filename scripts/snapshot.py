@@ -43,7 +43,8 @@ hand-written lexer in place of the whole of a lexer that is no RegexLexer
 (the snapshot then has no states), ``callbacks`` the
 Rust functions for its callbacks (by their qualified names), and ``words``
 lists of words its Python code uses, ``context`` the hand-written type of the
-context an ExtendedRegexLexer's callbacks share (as YamlLexerContext), each the union of attributes of a lexer
+context an ExtendedRegexLexer's callbacks share (as YamlLexerContext),
+``entries`` states that hand-written code starts in, each the union of attributes of a lexer
 made with the default options (``_functions``) or of modules
 (``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``), and ``patterns``
 regular expressions its Python code uses (attributes of the lexer or of

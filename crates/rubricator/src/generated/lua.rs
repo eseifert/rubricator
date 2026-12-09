@@ -20,7 +20,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             if pos < b.len() {
                 cx.out.push(T::Text, base + pos, base + b.len());
             }
-            return;
+            break;
         }
         let state = stack.last().copied().unwrap_or(0);
         let (rule, end) = match state {
@@ -101,7 +101,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             (8, 4) => { emit(cx, b, base, T::NameAttribute, pos, end); }
             _ => {
                 if pos >= b.len() {
-                    return;
+                    break;
                 }
                 engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                 continue;

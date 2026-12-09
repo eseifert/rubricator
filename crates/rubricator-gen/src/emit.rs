@@ -32,7 +32,7 @@ pub(crate) fn lexer(
     let states = if grammar.states.is_empty() {
         Vec::new()
     } else {
-        reachable(grammar)?
+        reachable(grammar, &extra.entries)?
     };
     let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut lex = String::new();
@@ -77,7 +77,7 @@ pub(crate) fn lexer(
         name = grammar.name,
     );
     if !states.is_empty() {
-        lex = lex_function(grammar, extra, &dispatch, &actions);
+        lex = lex_function(grammar, extra, &states, &dispatch, &actions);
     }
     Ok((
         format!(
@@ -126,62 +126,96 @@ fn words(grammar: &Grammar, extra: &Override) -> String {
 /// `lex`, which follows Pygments' `RegexLexer.get_tokens_unprocessed` (or
 /// `ExtendedRegexLexer`'s) with the dispatch to the automata of the states
 /// and the actions of the rules.
-fn lex_function(grammar: &Grammar, extra: &Override, dispatch: &str, actions: &str) -> String {
-    let (kind, attribute, context, end, newline) = if grammar.extended {
-        let context = extra.context.as_ref().map_or("()".to_owned(), |c| {
-            format!("crate::custom::{c}::default()")
-        });
-        (
-            "ExtendedRegexLexer",
-            "#[allow(unused_mut, unused_variables)]\n",
-            format!("    let mut ctx = {context};\n"),
-            "mut end",
-            "Text",
+fn lex_function(
+    grammar: &Grammar,
+    extra: &Override,
+    states: &[String],
+    dispatch: &str,
+    actions: &str,
+) -> String {
+    let lex_loop = |newline: &str, end: &str| {
+        format!(
+            "    // Like Pygments, the rules are tried at the end of the text too,\n\
+             \x20   // where an empty match gives an empty token.\n\
+             \x20   loop {{\n\
+             \x20       if cx.fuel == 0 {{\n\
+             \x20           if pos < b.len() {{\n\
+             \x20               cx.out.push(T::Text, base + pos, base + b.len());\n\
+             \x20           }}\n\
+             \x20           break;\n\
+             \x20       }}\n\
+             \x20       let state = stack.last().copied().unwrap_or(0);\n\
+             \x20       let (rule, {end}) = match state {{\n\
+             {dispatch}\
+             \x20           _ => (NONE, pos),\n\
+             \x20       }};\n\
+             \x20       match (state, rule) {{\n\
+             {actions}\
+             \x20           _ => {{\n\
+             \x20               if pos >= b.len() {{\n\
+             \x20                   break;\n\
+             \x20               }}\n\
+             \x20               engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
+             \x20               continue;\n\
+             \x20           }}\n\
+             \x20       }}\n\
+             \x20       pos = end;\n\
+             \x20   }}\n"
         )
-    } else {
-        ("RegexLexer", "", String::new(), "end", "Whitespace")
     };
-    let mut lex = String::new();
-    write!(
-        lex,
-        "/// Lexes `t` (at `base` in the code) from the states of `stack` on, as\n\
-         /// Pygments' `{kind}.get_tokens_unprocessed` does.\n\
-         {attribute}\
+    if !grammar.extended {
+        return format!(
+            "/// Lexes `t` (at `base` in the code) from the states of `stack` on, as\n\
+             /// Pygments' `RegexLexer.get_tokens_unprocessed` does.\n\
+             pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {{\n\
+             \x20   let b = t.as_bytes();\n\
+             \x20   let mut stack = stack.to_vec();\n\
+             \x20   let mut pos = 0;\n\
+             {}\
+             }}\n",
+            lex_loop("Whitespace", "end")
+        );
+    }
+    let context = extra
+        .context
+        .as_ref()
+        .map_or("()".to_owned(), |c| format!("crate::custom::{c}"));
+    let mut ids = String::new();
+    for (id, name) in states.iter().enumerate() {
+        writeln!(
+            ids,
+            "    pub(crate) const {}: u16 = {id};",
+            name.to_uppercase().replace(['-', ' '], "_")
+        )
+        .ok();
+    }
+    format!(
+        "/// The ids of the states.\n\
+         #[allow(dead_code)]\n\
+         pub(crate) mod states {{\n{ids}}}\n\n\
+         /// Lexes `t` (at `base` in the code) from the states of `stack` on, as\n\
+         /// Pygments' `ExtendedRegexLexer.get_tokens_unprocessed` does.\n\
          pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {{\n\
-         \x20   let b = t.as_bytes();\n\
          \x20   let mut stack = stack.to_vec();\n\
-         \x20   let mut pos = 0;\n\
-         {context}\
-         \x20   // Like Pygments, the rules are tried at the end of the text too,\n\
-         \x20   // where an empty match gives an empty token.\n\
-         \x20   loop {{\n\
-         \x20       if cx.fuel == 0 {{\n\
-         \x20           if pos < b.len() {{\n\
-         \x20               cx.out.push(T::Text, base + pos, base + b.len());\n\
-         \x20           }}\n\
-         \x20           return;\n\
-         \x20       }}\n\
-         \x20       let state = stack.last().copied().unwrap_or(0);\n\
-         \x20       let (rule, {end}) = match state {{\n\
-         {dispatch}\
-         \x20           _ => (NONE, pos),\n\
-         \x20       }};\n\
-         \x20       match (state, rule) {{\n\
-         {actions}\
-         \x20           _ => {{\n\
-         \x20               if pos >= b.len() {{\n\
-         \x20                   return;\n\
-         \x20               }}\n\
-         \x20               engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
-         \x20               continue;\n\
-         \x20           }}\n\
-         \x20       }}\n\
-         \x20       pos = end;\n\
-         \x20   }}\n\
-         }}\n"
+         \x20   let mut ctx = <{context}>::default();\n\
+         \x20   run(t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx);\n\
+         }}\n\n\
+         /// The loop of `ExtendedRegexLexer.get_tokens_unprocessed` on a context:\n\
+         /// lexes `t` from `*at` (which it moves) up to `end` (Python's `ctx.end`,\n\
+         /// where the text ends for the rules) with the stack of states and the\n\
+         /// context, which callbacks may call again.\n\
+         #[allow(unused_mut, unused_variables, clippy::too_many_arguments)]\n\
+         pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut Vec<u16>, ctx: &mut {context}, cx: &mut Cx<'_>) {{\n\
+         \x20   let b = t.as_bytes();\n\
+         \x20   let b = b.get(..end).unwrap_or(b);\n\
+         \x20   let mut stack = std::mem::take(outer);\n\
+         \x20   let mut pos = *at;\n\
+         {}\
+         \x20   *at = pos;\n\
+         \x20   *outer = stack;\n\
+         }}\n",
+        lex_loop("Text", "mut end")
     )
-    .ok();
-    lex
 }
 
 /// The arguments of a callback (the values its closure has), in order, each
@@ -216,10 +250,12 @@ fn imports(code: &str, actions: &str) -> String {
     out.join(", ")
 }
 
-/// The states `root` leads to, root first, in the order they are found.
-pub(crate) fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
+/// The states `root` and the `entries` lead to, root first, in the order
+/// they are found.
+pub(crate) fn reachable(grammar: &Grammar, entries: &[String]) -> Result<Vec<String>, String> {
     let mut found = vec!["root".to_owned()];
-    let mut queue = VecDeque::from(["root".to_owned()]);
+    found.extend(entries.iter().filter(|e| *e != "root").cloned());
+    let mut queue: VecDeque<String> = found.iter().cloned().collect();
     while let Some(name) = queue.pop_front() {
         let rules = grammar
             .states
@@ -372,7 +408,16 @@ impl<'o> Emitter<'o> {
                 .zip(&checked)
                 .map(|(r, &c)| if c { gate(&r.node) } else { r.node.clone() })
                 .collect();
-            match self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated) {
+            let started = std::time::Instant::now();
+            let built = self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated);
+            if std::env::var_os("RUBRICATOR_GEN_DEBUG").is_some() {
+                eprintln!(
+                    "state {name}: {:?} {:?}",
+                    started.elapsed(),
+                    built.as_ref().err()
+                );
+            }
+            match built {
                 Ok(()) => break gated,
                 Err(e) if e.starts_with(dfa::TOO_LARGE) => {
                     let largest = (0..regexes.len())
@@ -702,7 +747,7 @@ impl<'o> Emitter<'o> {
                 write!(
                     code,
                     "                    let mut p = pos;\n\
-                     \x20                   crate::custom::{function}(cx, t, base, &s, &mut p, &mut stack, &mut ctx{});\n\
+                     \x20                   crate::custom::{function}(cx, t, base, &s, &mut p, &mut stack, ctx{});\n\
                      \x20                   end = p;\n",
                     arguments(rule.args.as_ref())?
                 )
@@ -775,7 +820,7 @@ impl<'o> Emitter<'o> {
                             code,
                             "                    if let Some((a, e)) = engine::span(&s, {i}) {{\n\
                              \x20                       let mut p = a;\n\
-                             \x20                       crate::custom::{function}(cx, t, base, &[a, e], &mut p, &mut stack, &mut ctx{});\n\
+                             \x20                       crate::custom::{function}(cx, t, base, &[a, e], &mut p, &mut stack, ctx{});\n\
                              \x20                   }}",
                             arguments(args.as_ref())?
                         )
@@ -815,6 +860,7 @@ impl<'o> Emitter<'o> {
                 Inst::Backref(group, ignore_case, next) => {
                     Step::Backref(*group as usize, *ignore_case, *next)
                 }
+                Inst::SubLook(negate, body, next) => Step::SubLook(*negate, *body, *next),
                 Inst::Match(_) => Step::Match,
                 Inst::Fail => Step::Fail,
                 Inst::Split(targets) => match targets.as_slice() {
@@ -856,6 +902,9 @@ impl<'o> Emitter<'o> {
                 }
                 Step::Backref(group, ignore_case, next) => {
                     write!(code, "Inst::Backref({group}, {ignore_case}, {next})").ok();
+                }
+                Step::SubLook(negate, body, next) => {
+                    write!(code, "Inst::SubLook({negate}, {body}, {next})").ok();
                 }
                 Step::Match => code.push_str("Inst::Match"),
                 Step::Fail => code.push_str("Inst::Fail"),
@@ -1111,7 +1160,7 @@ fn first_of(node: &Node) -> (CharSet, bool) {
     }
 }
 
-fn has_backref(node: &Node) -> bool {
+pub(crate) fn has_backref(node: &Node) -> bool {
     match node {
         Node::Backref(..) => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_backref),
@@ -1209,6 +1258,7 @@ enum Step {
     Save(usize, usize),
     Look(usize, usize),
     Backref(usize, bool, usize),
+    SubLook(bool, usize, usize),
     Match,
     Fail,
 }
@@ -1243,19 +1293,25 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let consumes = fix(vec![0; n], &|v, inst| match inst {
         Step::Set(..) | Step::Backref(..) => 1,
         Step::Split(a, b) => at(v, a) | at(v, b),
-        Step::Save(_, next) | Step::Look(_, next) => at(v, next),
+        Step::Save(_, next) | Step::Look(_, next) | Step::SubLook(.., next) => at(v, next),
         Step::Match | Step::Fail => 0,
     });
     let any = fix(vec![0; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) | at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
+        Step::Set(_, next)
+        | Step::Look(_, next)
+        | Step::Backref(.., next)
+        | Step::SubLook(.., next) => at(v, next),
         Step::Match | Step::Fail => 0,
     });
     let must = fix(vec![u64::MAX; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
+        Step::Set(_, next)
+        | Step::Look(_, next)
+        | Step::Backref(.., next)
+        | Step::SubLook(.., next) => at(v, next),
         Step::Match => 0,
         Step::Fail => u64::MAX,
     });
@@ -1264,7 +1320,10 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     let late = fix(vec![1; n], &|v, inst| match inst {
         Step::Save(_, next) => u64::from(at(&consumes, next) == 0) & at(v, next),
         Step::Split(a, b) => at(v, a) & at(v, b),
-        Step::Set(_, next) | Step::Look(_, next) | Step::Backref(.., next) => at(v, next),
+        Step::Set(_, next)
+        | Step::Look(_, next)
+        | Step::Backref(.., next)
+        | Step::SubLook(.., next) => at(v, next),
         Step::Match | Step::Fail => 1,
     });
     (0..n)

@@ -56,6 +56,8 @@ The lexers in `crates/rubricator/src/generated` are generated from the snapshots
 cargo run --release -p rubricator-gen
 ```
 
+With `RUBRICATOR_GEN_DEBUG=1`, the generator tells how long the automaton of each state took to build.
+
 A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubricator/Cargo.toml` (in `default` too; the generator refuses a grammar without one), and a directory of fixtures in `tests/corpus`.
 
 ## Rules

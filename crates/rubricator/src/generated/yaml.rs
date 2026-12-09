@@ -7,14 +7,44 @@
 use crate::Token as T;
 use crate::engine::{self, Atoms, Cx, Dfa, Inst, NONE, Piece, Prog, Set};
 
+/// The ids of the states.
+#[allow(dead_code)]
+pub(crate) mod states {
+    pub(crate) const ROOT: u16 = 0;
+    pub(crate) const YAML_DIRECTIVE: u16 = 1;
+    pub(crate) const TAG_DIRECTIVE: u16 = 2;
+    pub(crate) const BLOCK_LINE: u16 = 3;
+    pub(crate) const INDENTATION: u16 = 4;
+    pub(crate) const IGNORED_LINE: u16 = 5;
+    pub(crate) const BLOCK_SCALAR_CONTENT: u16 = 6;
+    pub(crate) const BLOCK_SCALAR_HEADER: u16 = 7;
+    pub(crate) const FLOW_SEQUENCE: u16 = 8;
+    pub(crate) const FLOW_MAPPING: u16 = 9;
+    pub(crate) const SINGLE_QUOTED_SCALAR: u16 = 10;
+    pub(crate) const DOUBLE_QUOTED_SCALAR: u16 = 11;
+    pub(crate) const PLAIN_SCALAR_IN_BLOCK_CONTEXT: u16 = 12;
+    pub(crate) const PLAIN_SCALAR_IN_FLOW_CONTEXT: u16 = 13;
+    pub(crate) const PLAIN_SCALAR_IN_BLOCK_CONTEXT_NEW_LINE: u16 = 14;
+}
+
 /// Lexes `t` (at `base` in the code) from the states of `stack` on, as
 /// Pygments' `ExtendedRegexLexer.get_tokens_unprocessed` does.
-#[allow(unused_mut, unused_variables)]
 pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
-    let b = t.as_bytes();
     let mut stack = stack.to_vec();
-    let mut pos = 0;
-    let mut ctx = crate::custom::yaml::Context::default();
+    let mut ctx = <crate::custom::yaml::Context>::default();
+    run(t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx);
+}
+
+/// The loop of `ExtendedRegexLexer.get_tokens_unprocessed` on a context:
+/// lexes `t` from `*at` (which it moves) up to `end` (Python's `ctx.end`,
+/// where the text ends for the rules) with the stack of states and the
+/// context, which callbacks may call again.
+#[allow(unused_mut, unused_variables, clippy::too_many_arguments)]
+pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut Vec<u16>, ctx: &mut crate::custom::yaml::Context, cx: &mut Cx<'_>) {
+    let b = t.as_bytes();
+    let b = b.get(..end).unwrap_or(b);
+    let mut stack = std::mem::take(outer);
+    let mut pos = *at;
     // Like Pygments, the rules are tried at the end of the text too,
     // where an empty match gives an empty token.
     loop {
@@ -22,7 +52,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             if pos < b.len() {
                 cx.out.push(T::Text, base + pos, base + b.len());
             }
-            return;
+            break;
         }
         let state = stack.last().copied().unwrap_or(0);
         let (rule, mut end) = match state {
@@ -55,7 +85,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameTag);
+                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameTag);
                     end = p;
                 }
             stack.push(1); }
@@ -67,7 +97,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameTag);
+                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameTag);
                     end = p;
                 }
             stack.push(2); }
@@ -79,7 +109,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameNamespace);
+                    crate::custom::yaml::reset_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameNamespace);
                     end = p;
                 }
             stack.push(3); }
@@ -91,7 +121,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, true, T::Whitespace);
+                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, ctx, true, T::Whitespace);
                     end = p;
                 }
             stack.push(3); stack.push(4); }
@@ -120,7 +150,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 1); }
@@ -132,7 +162,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameTag, base, &s, 1);
                     if let Some((a, e)) = engine::span(&s, 2) {
                         let mut p = a;
-                        crate::custom::yaml::set_indent(cx, t, base, &[a, e], &mut p, &mut stack, &mut ctx, true, T::Punctuation);
+                        crate::custom::yaml::set_indent(cx, t, base, &[a, e], &mut p, &mut stack, ctx, true, T::Punctuation);
                     }
                 }
             }
@@ -148,7 +178,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::set_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, true, T::PunctuationIndicator);
+                    crate::custom::yaml::set_indent(cx, t, base, &s, &mut p, &mut stack, ctx, true, T::PunctuationIndicator);
                     end = p;
                 }
             }
@@ -165,7 +195,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameVariable);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameVariable);
                     end = p;
                 }
             stack.push(12); }
@@ -177,7 +207,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 2); }
@@ -189,7 +219,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, false, T::Whitespace);
+                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, ctx, false, T::Whitespace);
                     end = p;
                 }
             }
@@ -201,7 +231,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::set_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, false, T::PunctuationIndicator);
+                    crate::custom::yaml::set_indent(cx, t, base, &s, &mut p, &mut stack, ctx, false, T::PunctuationIndicator);
                     end = p;
                 }
             }
@@ -213,7 +243,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, false, T::Whitespace);
+                    crate::custom::yaml::save_indent(cx, t, base, &s, &mut p, &mut stack, ctx, false, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 1); }
@@ -229,7 +259,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::parse_block_scalar_empty_line(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameConstant, T::Whitespace);
+                    crate::custom::yaml::parse_block_scalar_empty_line(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameConstant, T::Whitespace);
                     end = p;
                 }
             }
@@ -241,7 +271,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::parse_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::parse_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             }
@@ -253,7 +283,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::set_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::PunctuationIndicator);
+                    crate::custom::yaml::set_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::PunctuationIndicator);
                     end = p;
                 }
             stack.push(5); }
@@ -264,7 +294,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::set_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::PunctuationIndicator);
+                    crate::custom::yaml::set_block_scalar_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::PunctuationIndicator);
                     end = p;
                 }
             stack.push(5); }
@@ -288,7 +318,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameVariable);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameVariable);
                     end = p;
                 }
             stack.push(13); }
@@ -321,7 +351,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameVariable);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameVariable);
                     end = p;
                 }
             stack.push(13); }
@@ -349,7 +379,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 1); }
@@ -366,7 +396,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 1); }
@@ -386,7 +416,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::NameNamespace);
+                    crate::custom::yaml::something(cx, t, base, &s, &mut p, &mut stack, ctx, T::NameNamespace);
                     end = p;
                 }
             engine::pop(&mut stack, 3); }
@@ -398,13 +428,13 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
-                    crate::custom::yaml::parse_plain_scalar_indent(cx, t, base, &s, &mut p, &mut stack, &mut ctx, T::Whitespace);
+                    crate::custom::yaml::parse_plain_scalar_indent(cx, t, base, &s, &mut p, &mut stack, ctx, T::Whitespace);
                     end = p;
                 }
             engine::pop(&mut stack, 1); }
             _ => {
                 if pos >= b.len() {
-                    return;
+                    break;
                 }
                 engine::no_match(b, base, &mut pos, &mut stack, cx, T::Text);
                 continue;
@@ -412,6 +442,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         }
         pos = end;
     }
+    *at = pos;
+    *outer = stack;
 }
 
 /// Whether the look holds at `p`.

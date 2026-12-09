@@ -608,6 +608,10 @@ pub(crate) enum Inst {
     /// Consumes what the group matched, ignoring case if so (for
     /// [`backtrack`] only).
     Backref(u16, bool, u16),
+    /// Goes on if the steps from the second (up to their `Match`) match
+    /// here, or if they do not if the first is true: a lookahead with a
+    /// backreference (for [`backtrack`] only).
+    SubLook(bool, u16, u16),
     Match,
     Fail,
 }
@@ -718,8 +722,36 @@ pub(crate) fn backtrack(
     marks.clear();
     marks.resize(usize::from(prog.slots), usize::MAX);
     frames.clear();
-    frames.push(Back::Try(prog.start, start));
-    while let Some(frame) = frames.pop() {
+    let end = descend(prog, look, b, prog.start, start, marks, frames, fuel)?;
+    if let Some(m) = marks.get_mut(0) {
+        *m = start;
+    }
+    if let Some(m) = marks.get_mut(1) {
+        *m = end;
+    }
+    Some(end)
+}
+
+/// The end of the first match of the steps from `pc` at `p` (as Python's
+/// backtracking finds it), with the frames above those there now; they are
+/// gone again after. Lookaheads with backreferences descend once more (as
+/// deep as the pattern nests them).
+#[allow(clippy::many_single_char_names, clippy::too_many_arguments)]
+fn descend(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    pc: u16,
+    p: usize,
+    marks: &mut [usize],
+    frames: &mut Vec<Back>,
+    fuel: &mut usize,
+) -> Option<usize> {
+    let floor = frames.len();
+    frames.push(Back::Try(pc, p));
+    let mut found = None;
+    'frames: while frames.len() > floor {
+        let Some(frame) = frames.pop() else { break };
         let (mut pc, mut p) = match frame {
             Back::Restore(slot, value) => {
                 if let Some(m) = marks.get_mut(usize::from(slot)) {
@@ -731,7 +763,7 @@ pub(crate) fn backtrack(
         };
         loop {
             if *fuel == 0 {
-                return None;
+                break 'frames;
             }
             *fuel -= 1;
             match prog.insts.get(usize::from(pc)) {
@@ -759,6 +791,13 @@ pub(crate) fn backtrack(
                     }
                     pc = next;
                 }
+                Some(&Inst::SubLook(negate, body, next)) => {
+                    let holds = descend(prog, look, b, body, p, marks, frames, fuel).is_some();
+                    if holds == negate {
+                        break;
+                    }
+                    pc = next;
+                }
                 Some(&Inst::Backref(group, ignore_case, next)) => {
                     let group = usize::from(group);
                     let (Some(&s), Some(&e)) = (marks.get(2 * group), marks.get(2 * group + 1))
@@ -774,19 +813,15 @@ pub(crate) fn backtrack(
                     pc = next;
                 }
                 Some(Inst::Match) => {
-                    if let Some(m) = marks.get_mut(0) {
-                        *m = start;
-                    }
-                    if let Some(m) = marks.get_mut(1) {
-                        *m = p;
-                    }
-                    return Some(p);
+                    found = Some(p);
+                    break 'frames;
                 }
                 Some(Inst::Fail) | None => break,
             }
         }
     }
-    None
+    frames.truncate(floor);
+    found
 }
 
 /// The length of what at `p` is `text` (ignoring case as Python's `re` does
@@ -1073,7 +1108,7 @@ fn add(
             }
             // The slots as they are now are the match's.
             Some(Inst::Match) => return true,
-            Some(Inst::Fail | Inst::Backref(..)) | None => {}
+            Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..)) | None => {}
         }
     }
     false

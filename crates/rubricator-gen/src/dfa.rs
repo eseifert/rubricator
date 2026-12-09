@@ -324,6 +324,9 @@ impl Builder<'_> {
                 Some(Inst::Set(..)) => sets.push(s),
                 Some(Inst::Split(targets)) => stack.extend(targets.iter().rev()),
                 Some(Inst::Save(_, to)) => stack.push(*to),
+                // Where a step that comes first already went, the look
+                // changes nothing (and needs no test).
+                Some(Inst::Look(_, to)) if self.seen.get(*to) == Some(&self.generation) => {}
                 Some(Inst::Look(look, to)) => match self.look(*look, prev, next, tested) {
                     Ok(true) => stack.push(*to),
                     Ok(false) => {}
@@ -331,7 +334,7 @@ impl Builder<'_> {
                 },
                 Some(Inst::Match(rule)) => return Closure::Done(Some(*rule), sets),
                 // The automata of states have no backreferences.
-                Some(Inst::Fail | Inst::Backref(..)) | None => {}
+                Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..)) | None => {}
             }
         }
         Closure::Done(None, sets)
