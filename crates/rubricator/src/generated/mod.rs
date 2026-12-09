@@ -8,10 +8,18 @@
 
 use crate::engine::Info;
 
+#[cfg(feature = "diff")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod diff;
 #[cfg(feature = "go")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod go;
+#[cfg(feature = "ini")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod ini;
 #[cfg(feature = "java")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -28,10 +36,22 @@ mod python;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod tex;
+#[cfg(feature = "toml")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod toml;
 #[cfg(feature = "typescript")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod typescript;
+#[cfg(feature = "xml")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod xml;
+#[cfg(feature = "zig")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod zig;
 
 /// Pygments' `TextLexer`.
 static TEXT: Info = Info {
@@ -40,11 +60,25 @@ static TEXT: Info = Info {
     lex: crate::engine::text,
 };
 
+#[cfg(feature = "diff")]
+static DIFF: Info = Info {
+    name: "Diff",
+    aliases: &["diff", "udiff"],
+    lex: diff::lex,
+};
+
 #[cfg(feature = "go")]
 static GO: Info = Info {
     name: "Go",
     aliases: &["go", "golang"],
     lex: go::lex,
+};
+
+#[cfg(feature = "ini")]
+static INI: Info = Info {
+    name: "INI",
+    aliases: &["ini", "cfg", "dosini"],
+    lex: ini::lex,
 };
 
 #[cfg(feature = "java")]
@@ -75,6 +109,13 @@ static TEX: Info = Info {
     lex: tex::lex,
 };
 
+#[cfg(feature = "toml")]
+static TOML: Info = Info {
+    name: "TOML",
+    aliases: &["toml"],
+    lex: toml::lex,
+};
+
 #[cfg(feature = "typescript")]
 static TYPESCRIPT: Info = Info {
     name: "TypeScript",
@@ -82,11 +123,29 @@ static TYPESCRIPT: Info = Info {
     lex: typescript::lex,
 };
 
+#[cfg(feature = "xml")]
+static XML: Info = Info {
+    name: "XML",
+    aliases: &["xml"],
+    lex: xml::lex,
+};
+
+#[cfg(feature = "zig")]
+static ZIG: Info = Info {
+    name: "Zig",
+    aliases: &["zig"],
+    lex: zig::lex,
+};
+
 /// The lexers, by grammar.
 pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
+    #[cfg(feature = "diff")]
+    &DIFF,
     #[cfg(feature = "go")]
     &GO,
+    #[cfg(feature = "ini")]
+    &INI,
     #[cfg(feature = "java")]
     &JAVA,
     #[cfg(feature = "javascript")]
@@ -95,16 +154,26 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PYTHON,
     #[cfg(feature = "tex")]
     &TEX,
+    #[cfg(feature = "toml")]
+    &TOML,
     #[cfg(feature = "typescript")]
     &TYPESCRIPT,
+    #[cfg(feature = "xml")]
+    &XML,
+    #[cfg(feature = "zig")]
+    &ZIG,
 ];
 
 /// The lexer of an alias (in lowercase).
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
         "text" => Some(&TEXT),
+        #[cfg(feature = "diff")]
+        "diff" | "udiff" => Some(&DIFF),
         #[cfg(feature = "go")]
         "go" | "golang" => Some(&GO),
+        #[cfg(feature = "ini")]
+        "ini" | "cfg" | "dosini" => Some(&INI),
         #[cfg(feature = "java")]
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
@@ -113,8 +182,14 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "tex")]
         "tex" | "latex" => Some(&TEX),
+        #[cfg(feature = "toml")]
+        "toml" => Some(&TOML),
         #[cfg(feature = "typescript")]
         "typescript" | "ts" => Some(&TYPESCRIPT),
+        #[cfg(feature = "xml")]
+        "xml" => Some(&XML),
+        #[cfg(feature = "zig")]
+        "zig" => Some(&ZIG),
         _ => None,
     }
 }

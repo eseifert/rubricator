@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A sample that tries the corners of XML. -->
+<!DOCTYPE note SYSTEM "note.dtd" [
+  <!ENTITY writer "Writer">
+]>
+<root xmlns:x="urn:example" attr='single' other="double">
+  <x:item id="1">Text &amp; an entity &#233; &writer;</x:item>
+  <empty/>
+  <spaced   a = "1"   />
+  <![CDATA[ <not> a tag ]]>
+  <?processing instruction?>
+  <text>é and more</text>
+</root>

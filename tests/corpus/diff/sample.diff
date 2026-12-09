@@ -1,0 +1,17 @@
+diff --git a/src/main.rs b/src/main.rs
+index 83db48f..bf269f4 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,5 +1,6 @@
+ fn main() {
+-    println!("Hello");
++    println!("Hello, world");
++    // a new line
+ }
+ 
+\ No newline at end of file
+Only in b: new.txt
+*** context.txt	2026-01-01
+--- context.txt	2026-01-02
+***************
+! changed line
