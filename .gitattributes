@@ -9,3 +9,4 @@ tests/corpus/** -text
 
 # Generated from Pygments: shown collapsed in diffs on GitHub.
 grammars/*.toml linguist-generated
+crates/rubricator/src/generated/*.rs linguist-generated

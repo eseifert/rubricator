@@ -2,9 +2,9 @@
 
 Fast syntax highlighting with the lexers of [Pygments](https://pygments.org), compiled to Rust.
 
-rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust code: they take time linear in the length of the code, never backtrack, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
+rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust tables: they take time linear in the length of the code, never backtrack, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
-> **Status:** early development. There are lexers for Python and TeX/LaTeX, ported to Rust by hand and checked against Pygments; the generator that will compile Pygments' other lexers is being written. [docs/design.md](docs/design.md) describes the design.
+> **Status:** early development. There are lexers for Python and TeX/LaTeX, generated from Pygments' grammars and checked against Pygments: their tokens are Pygments' for all of CPython's standard library and 394 TeX files. On one core they lex Python at about 75 MiB/s and TeX at about 140 MiB/s (Pygments, through docutils: about 0.25 MiB/s). More of Pygments' lexers are to follow. [docs/design.md](docs/design.md) describes the design.
 
 ```rust
 use rubricator::{Lexer, Token};

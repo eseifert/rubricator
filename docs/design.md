@@ -19,7 +19,7 @@ Every lexer is checked against Pygments: tokens identical for sample files and r
 
 ## Performance and safety
 
-- Target: 100 to 200 MiB/s for typical languages on one core.
+- Target: 100 to 200 MiB/s for typical languages on one core. The lexers' tables are run by one loop (`engine::run`) that skips runs of characters that keep a state where it is (identifiers, text, comments, string contents) in a tight pass, records a match one character late instead of testing what follows, and stops on the states that lead nowhere; rules with groups mostly get them from where their match starts and ends.
 - Linear time: the generated code counts the steps of its automata; past a budget proportional to the input, the rest of the code is one plain token.
 - No allocation per token beyond the token list; no panics on any input; no recursion without a bound (nested lexing of an embedded language has a depth limit).
 

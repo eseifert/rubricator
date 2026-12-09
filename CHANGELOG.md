@@ -6,4 +6,4 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
-- Token types of Pygments with their short and long class names, lookup of lexers by Pygments' names and aliases (`Lexer::by_name`, `is_pygments_name`), and lexers for Python and TeX/LaTeX, ported from Pygments 2.21 by hand, which give Pygments' tokens (checked on sample files, snippets of corner cases and, outside CI, CPython's standard library and 400 TeX files) and take time linear in the length of the code.
+- Token types of Pygments with their short and long class names, lookup of lexers by Pygments' names and aliases (`Lexer::by_name`, `is_pygments_name`), and lexers for Python and TeX/LaTeX, generated from the grammars of Pygments 2.21, which give Pygments' tokens (checked on sample files, snippets of corner cases and, outside CI, CPython's standard library and 394 TeX files) and take time linear in the length of the code.

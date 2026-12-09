@@ -130,7 +130,7 @@ impl Category {
         let ranges = |list: &[(u32, u32)]| CharSet::from_ranges(list.iter().copied());
         match (self, ascii) {
             (Category::Digit, true) => CharSet::range(0x30, 0x39),
-            (Category::Digit, false) => ranges(lib_tables::DECIMAL),
+            (Category::Digit, false) => ranges(crate::tables::DECIMAL),
             (Category::Word, true) => {
                 CharSet::from_ranges([(0x30, 0x39), (0x41, 0x5a), (0x5f, 0x5f), (0x61, 0x7a)])
             }

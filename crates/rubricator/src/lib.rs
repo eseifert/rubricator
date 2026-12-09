@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2006-2025 the Pygments team
 // SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
 
-//! Syntax highlighting with the lexers of Pygments, ported to Rust.
+//! Syntax highlighting with the lexers of Pygments, compiled to Rust.
 //!
 //! rubricator splits code into tokens of Pygments' token types, exactly as
 //! Pygments' lexers do, so that tools can highlight code as Pygments would
@@ -15,9 +15,14 @@
 //! tokens, adjacent tokens of the same type joined, without the line end
 //! Pygments adds at the end (as docutils' `code_analyzer` gives them).
 //!
-//! The lexers are scanners that follow Pygments' states and rules: they
-//! take time linear in the length of the code, never backtrack and need no
-//! regular expression engine.
+//! The lexers are generated from Pygments' grammars: per state of a
+//! grammar, a deterministic automaton finds the rule that Pygments' regular
+//! expressions would match, and the lexer follows Pygments' states and
+//! rules. They never backtrack and need no regular expression engine. Input
+//! that would make Pygments' regular expressions look far ahead again and
+//! again exhausts a budget of steps proportional to the length of the code,
+//! after which the rest of the code is one plain token: lexing takes time
+//! linear in the length of the code on any input.
 //!
 //! ```
 //! use rubricator::{Lexer, Token};
@@ -32,8 +37,8 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
-mod chars;
-mod lexers;
+mod engine;
+mod generated;
 mod tables;
 
 macro_rules! tokens {
@@ -213,10 +218,17 @@ impl Lexer {
     /// type and removes that final line end again.
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
         let text = prepare(code);
-        let mut out = Out::default();
+        // About one token per four bytes of code.
+        let mut out = Out {
+            tokens: Vec::with_capacity(text.len() / 4 + 16),
+        };
         match self.0 {
-            Language::Python => lexers::python::lex(&text, 0, &mut out, 0),
-            Language::Tex => lexers::tex::lex(&text, &mut out),
+            Language::Python => {
+                generated::python::lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
+            }
+            Language::Tex => {
+                generated::tex::lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
+            }
             Language::Text => out.push(Token::Text, 0, text.len()),
         }
         let mut tokens = out.tokens;

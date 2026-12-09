@@ -1,0 +1,801 @@
+// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+// SPDX-FileCopyrightText: 2006-2025 the Pygments team
+// SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
+
+//! What the generated lexers (`crate::generated`) share: classes of
+//! characters, the tests of assertions, a matcher of capture groups, the
+//! budget of steps and what Pygments' `RegexLexer` does where no rule
+//! matches.
+//!
+//! The generated code matches the rules of a state with a deterministic
+//! automaton over *atoms*, classes of characters its patterns do not tell
+//! apart: ASCII characters by a table, others by a sorted list of runs.
+
+use crate::Out;
+use crate::Token;
+use crate::tables::ALNUM;
+
+/// No rule matched.
+pub(crate) const NONE: u16 = u16::MAX;
+
+/// How deep `using(this)` lexes within itself; beyond, the text is plain.
+const MAX_DEPTH: u32 = 32;
+
+/// The classes of characters of an automaton.
+pub(crate) struct Atoms {
+    pub(crate) ascii: [u8; 128],
+    /// From U+0080 on: the first character of each run of characters of
+    /// one atom, and the atom.
+    pub(crate) other: &'static [(u32, u8)],
+}
+
+/// A set of characters: a bit per ASCII character, and sorted ranges.
+pub(crate) struct Set {
+    pub(crate) ascii: u128,
+    pub(crate) other: &'static [(u32, u32)],
+}
+
+impl Set {
+    pub(crate) fn contains(&self, c: u32) -> bool {
+        if c < 0x80 {
+            return self.ascii >> c & 1 == 1;
+        }
+        let i = self.other.partition_point(|&(_, hi)| hi < c);
+        self.other.get(i).is_some_and(|&(lo, _)| lo <= c)
+    }
+}
+
+/// The character at `p` (not ASCII, `b` being UTF-8) and its length.
+fn decode(b: &[u8], p: usize) -> (u32, usize) {
+    let first = b.get(p).map_or(0, |&c| u32::from(c));
+    let cont = |i: usize| b.get(p + i).map_or(0, |&c| u32::from(c & 0x3f));
+    if first < 0xe0 {
+        ((first & 0x1f) << 6 | cont(1), 2)
+    } else if first < 0xf0 {
+        ((first & 0x0f) << 12 | cont(1) << 6 | cont(2), 3)
+    } else {
+        (
+            (first & 0x07) << 18 | cont(1) << 12 | cont(2) << 6 | cont(3),
+            4,
+        )
+    }
+}
+
+/// The character at `p`, if there is one.
+#[inline]
+fn char_at(b: &[u8], p: usize) -> Option<u32> {
+    let &c = b.get(p)?;
+    Some(if c < 0x80 {
+        u32::from(c)
+    } else {
+        decode(b, p).0
+    })
+}
+
+/// The start of the character before `p`, if there is one.
+#[inline]
+fn char_start_before(b: &[u8], p: usize) -> Option<usize> {
+    let mut i = p.checked_sub(1)?;
+    while i > 0 && b.get(i).is_some_and(|&c| c & 0xc0 == 0x80) {
+        i -= 1;
+    }
+    Some(i)
+}
+
+/// The atom of the character at `*p`, moving past it; None at the end.
+#[inline(always)] // In the hot loop of `run` (measured).
+#[allow(clippy::inline_always)]
+fn atom(b: &[u8], p: &mut usize, atoms: &Atoms) -> Option<u8> {
+    let &c = b.get(*p)?;
+    if c < 0x80 {
+        *p += 1;
+        return Some(atoms.ascii.get(usize::from(c)).copied().unwrap_or(0));
+    }
+    Some(atom_other(b, p, atoms))
+}
+
+/// The atom of the non-ASCII character at `*p`, moving past it.
+#[cold]
+#[inline(never)]
+fn atom_other(b: &[u8], p: &mut usize, atoms: &Atoms) -> u8 {
+    if let [(_, atom)] = atoms.other {
+        // One atom for all: no need to decode.
+        *p += match b.get(*p) {
+            Some(&c) if c >= 0xf0 => 4,
+            Some(&c) if c >= 0xe0 => 3,
+            _ => 2,
+        };
+        return *atom;
+    }
+    let (c, len) = decode(b, *p);
+    *p += len;
+    let i = atoms.other.partition_point(|&(start, _)| start <= c);
+    atoms
+        .other
+        .get(i.wrapping_sub(1))
+        .map_or(0, |&(_, atom)| atom)
+}
+
+/// No next state.
+const DEAD: u16 = u16::MAX;
+
+/// A deterministic automaton that matches the rules of a state (or the
+/// pattern of a lookaround) at a position, as tables.
+///
+/// Its states are *leaves* and *tree nodes*: a tree node tests a look and
+/// goes on to a leaf or a tree node (numbered after the leaves). A leaf has
+/// the rule that matched before the last character (the automaton knows a
+/// match only once it sees the character after it), the rule that matches if
+/// the text ends, and its transitions: a row of `table` (one state per atom,
+/// shared by leaves with the same row) but for one atom, its exception.
+pub(crate) struct Dfa {
+    pub(crate) atoms: &'static Atoms,
+    pub(crate) look: LookFn,
+    /// The state to start in at the start of the text (0) or after a
+    /// character of atom `a` (`a + 1`); just one if it is the same.
+    pub(crate) starts: &'static [u16],
+    /// The first terminal leaf: they lead nowhere and come last.
+    pub(crate) terminals: u16,
+    /// Per leaf: the rule that matched before the last character and the
+    /// rule that matches at the end of the text (`NONE` if none), the atom
+    /// of the exception (`NONE` if none), its next state, where its row
+    /// starts in `table`, and its mask in `stays` (0: none).
+    pub(crate) leaves: &'static [(u16, u16, u16, u16, u32, u16)],
+    /// Per byte, whether it is (part of) a character that leads a leaf back
+    /// to itself (which `run` skips in a tight loop; see [`stay`]): ASCII
+    /// characters, and bytes from 0x80 on if every other character does.
+    pub(crate) stays: &'static [[bool; 256]],
+    /// Per tree node: the look, the next state if it holds and if not.
+    pub(crate) trees: &'static [(u16, u16, u16)],
+    /// Rows of next states (`DEAD`: none), one entry per atom.
+    pub(crate) table: &'static [u16],
+}
+
+/// The table of `Dfa::stays` of a mask of ASCII characters (bits 0 to 63
+/// in `low`, 64 to 127 in `high`), and of the other characters (`other`).
+pub(crate) const fn stay(low: u64, high: u64, other: bool) -> [bool; 256] {
+    let mut table = [other; 256];
+    let mut c = 0;
+    while c < 64 {
+        // Evaluated when compiling: indexing out of bounds would not build.
+        #[allow(clippy::indexing_slicing)]
+        {
+            table[c] = low >> c & 1 == 1;
+            table[c + 64] = high >> c & 1 == 1;
+        }
+        c += 1;
+    }
+    table
+}
+
+/// The atom of the character before `p` (+ 1), 0 at the start.
+fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
+    match char_start_before(b, p) {
+        Some(mut i) => atom(b, &mut i, atoms).map_or(0, |a| usize::from(a) + 1),
+        None => 0,
+    }
+}
+
+/// The rule of `dfa` that matches at `p0` (the first in order, as Python's
+/// `re` tries them) and the end of its match, or `NONE`.
+// Inlined into each state's call, its tables become constants (measured).
+#[inline(always)]
+#[allow(clippy::many_single_char_names, clippy::inline_always)]
+pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usize) {
+    let leaves = dfa.leaves.len();
+    let mut p = p0;
+    // Where the last character started.
+    let mut q = p0;
+    let mut matched = (NONE, p0);
+    let start = if dfa.starts.len() == 1 {
+        dfa.starts.first().copied()
+    } else {
+        dfa.starts.get(atom_before(b, p0, dfa.atoms)).copied()
+    };
+    let mut s = usize::from(start.unwrap_or(DEAD));
+    loop {
+        if s >= leaves {
+            s = resolve(dfa, s, b, p, fuel);
+        }
+        // The leaves that lead to leaves.
+        let next = loop {
+            let Some(&(delayed, eoi, except, to, row, stay)) = dfa.leaves.get(s) else {
+                break DEAD;
+            };
+            if stay != 0
+                && let Some(table) = dfa.stays.get(usize::from(stay))
+            {
+                let rest = b.get(p..).unwrap_or_default();
+                // An index of a byte into 256 entries is always in bounds.
+                #[allow(clippy::indexing_slicing)]
+                let n = rest
+                    .iter()
+                    .position(|&c| !table[usize::from(c)])
+                    .unwrap_or(rest.len());
+                if n > 0 {
+                    p += n;
+                    // The start of the last character (which may not be
+                    // ASCII if all others lead back too).
+                    q = char_start_before(b, p).unwrap_or(p - 1);
+                }
+            }
+            if delayed != NONE {
+                matched = (delayed, q);
+            }
+            q = p;
+            let Some(a) = atom(b, &mut p, dfa.atoms) else {
+                if eoi != NONE {
+                    matched = (eoi, q);
+                }
+                break DEAD;
+            };
+            let next = if u16::from(a) == except {
+                to
+            } else {
+                dfa.table
+                    .get(row as usize + usize::from(a))
+                    .copied()
+                    .unwrap_or(DEAD)
+            };
+            if next >= dfa.terminals {
+                break next;
+            }
+            s = usize::from(next);
+        };
+        if next == DEAD {
+            break;
+        }
+        s = usize::from(next);
+        if s < leaves {
+            // A terminal leaf: its match, and no further.
+            if let Some(&(delayed, ..)) = dfa.leaves.get(s)
+                && delayed != NONE
+            {
+                matched = (delayed, q);
+            }
+            break;
+        }
+    }
+    *fuel = fuel.saturating_sub(p - p0 + 1);
+    matched
+}
+
+/// The leaf that the tree node `s` leads to at `p`.
+#[cold]
+#[inline(never)]
+fn resolve(dfa: &Dfa, mut s: usize, b: &[u8], p: usize, fuel: &mut usize) -> usize {
+    let leaves = dfa.leaves.len();
+    while s >= leaves {
+        let Some(&(look, yes, no)) = dfa.trees.get(s - leaves) else {
+            return usize::from(DEAD);
+        };
+        s = usize::from(if (dfa.look)(look, b, p, fuel) {
+            yes
+        } else {
+            no
+        });
+    }
+    s
+}
+
+/// Whether the character at `p` is in the set.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn next_in(b: &[u8], p: usize, set: &Set) -> bool {
+    char_at(b, p).is_some_and(|c| set.contains(c))
+}
+
+/// Whether the character before `p` is in the set.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn prev_in(b: &[u8], p: usize, set: &Set) -> bool {
+    char_start_before(b, p)
+        .and_then(|i| char_at(b, i))
+        .is_some_and(|c| set.contains(c))
+}
+
+/// The position `n` characters before `p`, if there are as many.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn back(b: &[u8], p: usize, n: usize) -> Option<usize> {
+    let mut p = p;
+    for _ in 0..n {
+        p = char_start_before(b, p)?;
+    }
+    Some(p)
+}
+
+/// Python's `\w` (with `re.ASCII` if `ascii`): `str.isalnum()` or `_`.
+fn word(c: Option<u32>, ascii: bool) -> bool {
+    c.is_some_and(|c| {
+        if c < 0x80 {
+            (c as u8).is_ascii_alphanumeric() || c == u32::from(b'_')
+        } else if ascii {
+            false
+        } else {
+            let i = ALNUM.partition_point(|&(_, hi)| hi < c);
+            ALNUM.get(i).is_some_and(|&(lo, _)| lo <= c)
+        }
+    })
+}
+
+/// Python's `\b` (with `re.ASCII` if `ascii`).
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn boundary(b: &[u8], p: usize, ascii: bool) -> bool {
+    let before = char_start_before(b, p).and_then(|i| char_at(b, i));
+    word(before, ascii) != word(char_at(b, p), ascii)
+}
+
+/// `^` with `re.MULTILINE`.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn line_start(b: &[u8], p: usize) -> bool {
+    p == 0 || b.get(p - 1) == Some(&b'\n')
+}
+
+/// `$` with `re.MULTILINE`.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn line_end(b: &[u8], p: usize) -> bool {
+    p >= b.len() || b.get(p) == Some(&b'\n')
+}
+
+/// `$` without `re.MULTILINE`.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn text_end_or_final_newline(b: &[u8], p: usize) -> bool {
+    p >= b.len() || p + 1 == b.len() && b.get(p) == Some(&b'\n')
+}
+
+/// The state of a lexer that lexes a text: where the tokens go, the steps
+/// it may still take and how deep `using(this)` nests.
+pub(crate) struct Cx<'o> {
+    pub(crate) out: &'o mut Out,
+    /// Steps of the automata left: on input that makes the rules look far
+    /// ahead again and again, the rest of the text is plain once it runs
+    /// out, which keeps the time linear.
+    pub(crate) fuel: usize,
+    depth: u32,
+    threads: Threads,
+}
+
+impl<'o> Cx<'o> {
+    pub(crate) fn new(out: &'o mut Out, len: usize) -> Cx<'o> {
+        Cx {
+            out,
+            fuel: len.saturating_mul(64).saturating_add(4096),
+            depth: 0,
+            threads: Threads::default(),
+        }
+    }
+
+    /// Lexes `t[start..end]` with `lex` (Pygments' `using`), or makes it
+    /// plain text if that nests too deep.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn using(
+        &mut self,
+        lex: fn(&str, usize, &[u16], &mut Cx<'_>),
+        t: &str,
+        base: usize,
+        start: usize,
+        end: usize,
+        stack: &[u16],
+    ) {
+        if self.depth >= MAX_DEPTH {
+            self.out.push(Token::Text, base + start, base + end);
+            return;
+        }
+        self.depth += 1;
+        lex(
+            t.get(start..end).unwrap_or_default(),
+            base + start,
+            stack,
+            self,
+        );
+        self.depth -= 1;
+    }
+
+    /// The token of group `i` (Pygments' `bygroups`), if it took part and
+    /// is not empty.
+    pub(crate) fn group(&mut self, token: Token, base: usize, slots: &[usize], i: usize) {
+        if let (Some(&start), Some(&end)) = (slots.get(2 * i), slots.get(2 * i + 1))
+            && start < end
+            && end != usize::MAX
+        {
+            self.out.push(token, base + start, base + end);
+        }
+    }
+}
+
+/// A piece of a rule that is a sequence of pieces whose bounds follow from
+/// the match (see [`layout`]); each with its group (0: none).
+pub(crate) enum Piece {
+    /// A fixed number of characters.
+    Fixed(u16, u16),
+    /// The characters of the set, at most as many as given; what follows
+    /// cannot start with one of them.
+    Run(u16, &'static Set, u32),
+    /// What is left between the pieces before it and the fixed pieces after
+    /// it.
+    Rest(u16),
+}
+
+/// The length of the character at `p` (1 at the end).
+fn char_len(b: &[u8], p: usize) -> usize {
+    match b.get(p) {
+        Some(&c) if c >= 0x80 => decode(b, p).1,
+        _ => 1,
+    }
+}
+
+/// The positions of the groups of a match from `start` to `end` of a rule
+/// that is a sequence of pieces whose bounds follow from the match.
+pub(crate) fn layout(pieces: &[Piece], b: &[u8], start: usize, end: usize, slots: &mut [usize]) {
+    let mut p = start;
+    let mut rest = None;
+    for (i, piece) in pieces.iter().enumerate() {
+        let from = p;
+        match *piece {
+            Piece::Fixed(group, width) => {
+                for _ in 0..width {
+                    p += char_len(b, p);
+                }
+                set(slots, group, from, p);
+            }
+            Piece::Run(group, chars, max) => {
+                let mut n = 0;
+                while n < max && p < end && char_at(b, p).is_some_and(|c| chars.contains(c)) {
+                    p += char_len(b, p);
+                    n += 1;
+                }
+                set(slots, group, from, p);
+            }
+            Piece::Rest(group) => {
+                rest = Some((i, group));
+                break;
+            }
+        }
+    }
+    let Some((i, group)) = rest else { return };
+    let mut e = end;
+    for piece in pieces.iter().skip(i + 1).rev() {
+        if let &Piece::Fixed(group, width) = piece {
+            let to = e;
+            e = back(b, e, usize::from(width)).unwrap_or(e);
+            set(slots, group, e, to);
+        }
+    }
+    set(slots, group, p, e);
+}
+
+fn set(slots: &mut [usize], group: u16, start: usize, end: usize) {
+    if group != 0 {
+        let i = 2 * usize::from(group);
+        if let Some(s) = slots.get_mut(i) {
+            *s = start;
+        }
+        if let Some(s) = slots.get_mut(i + 1) {
+            *s = end;
+        }
+    }
+}
+
+/// The span of group `i`, if it took part in the match.
+pub(crate) fn span(slots: &[usize], i: usize) -> Option<(usize, usize)> {
+    match (slots.get(2 * i), slots.get(2 * i + 1)) {
+        (Some(&start), Some(&end)) if start != usize::MAX && end != usize::MAX => {
+            Some((start, end))
+        }
+        _ => None,
+    }
+}
+
+/// Pygments' `RegexLexer` where no rule matches at `*pos`: a line end
+/// resets the stack to the root state, any other character is an error.
+pub(crate) fn no_match(
+    b: &[u8],
+    base: usize,
+    pos: &mut usize,
+    stack: &mut Vec<u16>,
+    cx: &mut Cx<'_>,
+) {
+    let start = *pos;
+    if b.get(start) == Some(&b'\n') {
+        stack.clear();
+        stack.push(0);
+        cx.out
+            .push(Token::Whitespace, base + start, base + start + 1);
+        *pos += 1;
+    } else {
+        let len = match b.get(start) {
+            Some(&c) if c >= 0x80 => decode(b, start).1,
+            _ => 1,
+        };
+        cx.out.push(Token::Error, base + start, base + start + len);
+        *pos += len;
+    }
+    cx.fuel = cx.fuel.saturating_sub(1);
+}
+
+/// Pops `n` states (Pygments' `#pop:n`), keeping the root state.
+pub(crate) fn pop(stack: &mut Vec<u16>, n: usize) {
+    stack.truncate(stack.len().saturating_sub(n).max(1));
+}
+
+/// Pygments' `#pop` in a list of new states.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn pop_one(stack: &mut Vec<u16>) {
+    if stack.len() > 1 {
+        stack.pop();
+    }
+}
+
+/// Pygments' `#push`.
+#[allow(dead_code)] // Used by the lexers whose grammars need it.
+pub(crate) fn push_top(stack: &mut Vec<u16>) {
+    if let Some(&top) = stack.last() {
+        stack.push(top);
+    }
+}
+
+/// A step of the automaton of a rule with groups (see [`captures`]).
+pub(crate) enum Inst {
+    /// Consumes a character of the set and goes on.
+    Set(&'static Set, u16),
+    /// Goes on with the first, then the second.
+    Split(u16, u16),
+    /// Records the position in a slot.
+    Save(u16, u16),
+    /// Goes on if the look holds.
+    Look(u16, u16),
+    Match,
+    #[allow(dead_code)] // Used by the lexers whose grammars need it.
+    Fail,
+}
+
+/// The automaton of a rule with groups.
+pub(crate) struct Prog {
+    pub(crate) start: u16,
+    pub(crate) insts: &'static [Inst],
+    /// Per step, the slots that every way from it to the match records
+    /// after its last character, if no other slot is recorded on the way
+    /// (`u64::MAX` if not): once every thread is at such a step with the
+    /// same slots, the rest of the slots are the end of the match.
+    pub(crate) settled: &'static [u64],
+}
+
+/// A test of the text at a position (the looks of a grammar).
+pub(crate) type LookFn = fn(u16, &[u8], usize, &mut usize) -> bool;
+
+#[derive(Default)]
+struct Threads {
+    current: Vec<u16>,
+    next: Vec<u16>,
+    /// The slots of the threads, `slots.len()` per thread.
+    current_slots: Vec<usize>,
+    next_slots: Vec<usize>,
+    seen: Vec<u32>,
+    generation: u32,
+    stack: Vec<Frame>,
+    scratch: Vec<usize>,
+}
+
+enum Frame {
+    Explore(u16),
+    Restore(usize, usize),
+}
+
+/// The positions of the groups of the match of `prog` from `start` to
+/// `end` (which the automaton of the state found) into `slots` (group i in
+/// slots 2i and 2i + 1, `usize::MAX` where a group took no part), as
+/// Python's backtracking sets them: a Pike VM that keeps the threads in
+/// the order of preference.
+#[allow(clippy::too_many_lines)]
+pub(crate) fn captures(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    start: usize,
+    end: usize,
+    cx: &mut Cx<'_>,
+    slots: &mut [usize],
+) -> bool {
+    let th = &mut cx.threads;
+    let fuel = &mut cx.fuel;
+    let n = slots.len();
+    if th.seen.len() < prog.insts.len() {
+        th.seen.resize(prog.insts.len(), 0);
+    }
+    th.current.clear();
+    th.current_slots.clear();
+    th.scratch.clear();
+    th.scratch.resize(n, usize::MAX);
+    th.generation = th.generation.wrapping_add(1);
+    let mut matched = false;
+    let mut pos = start;
+    {
+        let Threads {
+            next,
+            next_slots,
+            seen,
+            generation,
+            stack,
+            scratch,
+            ..
+        } = th;
+        next.clear();
+        next_slots.clear();
+        if add(
+            prog,
+            look,
+            b,
+            pos,
+            fuel,
+            prog.start,
+            scratch,
+            (next, next_slots),
+            seen,
+            *generation,
+            stack,
+        ) && pos == end
+        {
+            slots.copy_from_slice(scratch);
+            matched = true;
+        }
+    }
+    std::mem::swap(&mut th.current, &mut th.next);
+    std::mem::swap(&mut th.current_slots, &mut th.next_slots);
+    while !matched && pos < end && !th.current.is_empty() {
+        if settled(prog, th, n, end, slots) {
+            return true;
+        }
+        let Some(c) = char_at(b, pos) else { break };
+        let len = match b.get(pos) {
+            Some(&c) if c >= 0x80 => decode(b, pos).1,
+            _ => 1,
+        };
+        let next_pos = pos + len;
+        *fuel = fuel.saturating_sub(th.current.len());
+        th.generation = th.generation.wrapping_add(1);
+        th.next.clear();
+        th.next_slots.clear();
+        let Threads {
+            current,
+            next,
+            current_slots,
+            next_slots,
+            seen,
+            generation,
+            stack,
+            scratch,
+        } = th;
+        for (i, &pc) in current.iter().enumerate() {
+            let Some(Inst::Set(set, to)) = prog.insts.get(usize::from(pc)) else {
+                continue;
+            };
+            if !set.contains(c) {
+                continue;
+            }
+            scratch.clear();
+            scratch.extend_from_slice(current_slots.get(i * n..(i + 1) * n).unwrap_or_default());
+            if add(
+                prog,
+                look,
+                b,
+                next_pos,
+                fuel,
+                *to,
+                scratch,
+                (next, next_slots),
+                seen,
+                *generation,
+                stack,
+            ) {
+                if next_pos == end {
+                    slots.copy_from_slice(scratch);
+                    matched = true;
+                }
+                // Threads after a match are never preferred to it.
+                break;
+            }
+        }
+        std::mem::swap(&mut th.current, &mut th.next);
+        std::mem::swap(&mut th.current_slots, &mut th.next_slots);
+        pos = next_pos;
+    }
+    matched
+}
+
+/// Whether every thread is at a step whose remaining slots are the end of
+/// the match, with the same slots; if so, `slots` gets them.
+fn settled(prog: &Prog, th: &Threads, n: usize, end: usize, slots: &mut [usize]) -> bool {
+    let Some(&first) = th.current.first() else {
+        return false;
+    };
+    let mask = prog
+        .settled
+        .get(usize::from(first))
+        .copied()
+        .unwrap_or(u64::MAX);
+    if mask == u64::MAX {
+        return false;
+    }
+    let Some(first_slots) = th.current_slots.get(..n) else {
+        return false;
+    };
+    for (i, &pc) in th.current.iter().enumerate().skip(1) {
+        if prog.settled.get(usize::from(pc)) != Some(&mask)
+            || th.current_slots.get(i * n..(i + 1) * n) != Some(first_slots)
+        {
+            return false;
+        }
+    }
+    slots.copy_from_slice(first_slots);
+    for (i, slot) in slots.iter_mut().enumerate() {
+        if i < 64 && mask >> i & 1 == 1 {
+            *slot = end;
+        }
+    }
+    true
+}
+
+/// Adds the threads that `pc` leads to at `pos` without consuming, in
+/// order, to `list`; true if one of them matches (the rest are dropped,
+/// and `scratch` has the slots of the match).
+#[allow(clippy::too_many_arguments)]
+fn add(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    pos: usize,
+    fuel: &mut usize,
+    pc: u16,
+    scratch: &mut [usize],
+    list: (&mut Vec<u16>, &mut Vec<usize>),
+    seen: &mut [u32],
+    generation: u32,
+    stack: &mut Vec<Frame>,
+) -> bool {
+    let (threads, slots) = list;
+    stack.clear();
+    stack.push(Frame::Explore(pc));
+    while let Some(frame) = stack.pop() {
+        let pc = match frame {
+            Frame::Restore(slot, value) => {
+                if let Some(s) = scratch.get_mut(slot) {
+                    *s = value;
+                }
+                continue;
+            }
+            Frame::Explore(pc) => pc,
+        };
+        let Some(mark) = seen.get_mut(usize::from(pc)) else {
+            continue;
+        };
+        if *mark == generation {
+            continue;
+        }
+        *mark = generation;
+        match prog.insts.get(usize::from(pc)) {
+            Some(Inst::Set(..)) => {
+                threads.push(pc);
+                slots.extend_from_slice(scratch);
+            }
+            Some(&Inst::Split(first, second)) => {
+                stack.push(Frame::Explore(second));
+                stack.push(Frame::Explore(first));
+            }
+            Some(&Inst::Save(slot, to)) => {
+                let slot = usize::from(slot);
+                if let Some(s) = scratch.get_mut(slot) {
+                    stack.push(Frame::Restore(slot, *s));
+                    *s = pos;
+                }
+                stack.push(Frame::Explore(to));
+            }
+            Some(&Inst::Look(id, to)) => {
+                if look(id, b, pos, fuel) {
+                    stack.push(Frame::Explore(to));
+                }
+            }
+            // The slots as they are now are the match's.
+            Some(Inst::Match) => return true,
+            Some(Inst::Fail) | None => {}
+        }
+    }
+    false
+}
