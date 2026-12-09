@@ -188,3 +188,43 @@ fn hostile_input_is_linear() {
         );
     }
 }
+
+/// Every lexer stays linear on units of hostile input: openers that are
+/// never closed and the like, and snippets of its corner cases
+/// (`tests/corpus/*/random.json`), each repeated. Slow in a debug build:
+/// `cargo test --release -- --ignored`.
+#[test]
+#[ignore = "slow in debug builds; CI runs it in release"]
+fn every_lexer_is_linear() {
+    const UNITS: &[&str] = &[
+        "\"", "'", "`", "\"\"\"", "'''", "/*", "<!--", "(", "[", "{", "<", "<a ", "\\", "\\\n",
+        "#", "$", "${", "$(", "%", "@", "&", "|", "<<A\n", "<<-'A'\n", "r#\"", "#[==[", "a b(",
+        "x = /", "{%", "{{", "a: |\n ", "- ", ">>> ", "$ a \\\n", " \t", "\n\n", "é",
+    ];
+    let corpus = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/corpus");
+    let mut slow = Vec::new();
+    for lexer in Lexer::all() {
+        let mut units: Vec<String> = UNITS.iter().map(|u| (*u).to_owned()).collect();
+        for alias in lexer.aliases() {
+            let path = corpus.join(alias).join("random.json");
+            if let Ok(bytes) = fs::read(&path) {
+                let cases: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+                for case in cases.as_array().unwrap().iter().take(40) {
+                    units.push(case["code"].as_str().unwrap().to_owned());
+                }
+            }
+        }
+        for unit in &units {
+            let small = time(lexer, unit, 1_000);
+            let large = time(lexer, unit, 8_000);
+            // Eight times the input; quadratic time would take 64 times as long.
+            if large > small * 24 + Duration::from_millis(30) {
+                slow.push(format!(
+                    "{} {unit:?}: {small:?} for 1,000, {large:?} for 8,000",
+                    lexer.name()
+                ));
+            }
+        }
+    }
+    assert!(slow.is_empty(), "not linear:\n{}", slow.join("\n"));
+}

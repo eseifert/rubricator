@@ -21,3 +21,17 @@ path = "fuzz_targets/highlight.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "hand_written"
+path = "fuzz_targets/hand_written.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "lookup"
+path = "fuzz_targets/lookup.rs"
+test = false
+doc = false
+bench = false

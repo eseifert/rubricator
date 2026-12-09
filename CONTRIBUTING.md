@@ -20,7 +20,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
 ```
 
-CI also runs on macOS and Windows, checks the MSRV (1.94), regenerates the snapshots, the tables and the expected tokens with the pinned Pygments, fuzzes briefly, and runs `cargo-deny` and `reuse lint`.
+`cargo test --release --all-features -- --ignored` checks that every lexer takes linear time on units of hostile input (slow in a debug build). CI also runs on macOS and Windows, checks the MSRV (1.94), regenerates the snapshots, the tables and the expected tokens with the pinned Pygments, fuzzes briefly, and runs `cargo-deny` and `reuse lint`.
 
 User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md).
 

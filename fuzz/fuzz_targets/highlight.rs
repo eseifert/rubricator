@@ -3,7 +3,8 @@
 
 //! Highlights arbitrary text with a lexer (chosen by the first byte) and checks that the tokens,
 //! put together, are the text as the lexers prepare it (line ends turned
-//! into `\n`, without blank lines at the start and the end). Any panic,
+//! into `\n`, without blank lines at the start and the end, but for the
+//! last line end after an empty last token). Any panic,
 //! hang or excessive allocation is a bug.
 
 #![no_main]
@@ -27,5 +28,11 @@ fuzz_target!(|data: &[u8]| {
     }
     let code = code.strip_prefix('\u{feff}').unwrap_or(code);
     let prepared = code.replace("\r\n", "\n").replace('\r', "\n");
-    assert_eq!(joined, prepared.trim_matches('\n'));
+    // docutils removes the final line end from the last token only: after
+    // an empty last token (an empty match at the end), it stays.
+    let trimmed = prepared.trim_matches('\n');
+    assert!(
+        joined == trimmed || joined.strip_suffix('\n') == Some(trimmed),
+        "{joined:?} is not {trimmed:?}"
+    );
 });
