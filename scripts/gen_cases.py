@@ -194,6 +194,20 @@ FRAGMENTS = {
         "VOLUME ", "ONBUILD ", "HEALTHCHECK ", "AS ", "debian:12", "echo $X", "${X}", "&&", "\\\n", '["a", "b"]',
         "[", "]", '"', "'", "=", " ", "\n", "\t", "#", "# c\n", "x", "--flag", "é",
     ],
+    "console": [
+        "$ ", "# ", "% ", "> ", "(venv) ", "user@host:~$ ", "ls", " -la", "echo $X", "\\\n", "\n", " ", "output",
+        "x", "|", "'", '"', "é",
+    ],
+    "pycon": [
+        ">>> ", "... ", ">>>", "...", "\n", "x = 1", "print(x)", "def f():", "    return 1", "1", "'s'",
+        "Traceback (most recent call last):\n", '  File "x.py", line 1, in <module>\n', "ValueError: x\n",
+        "KeyboardInterrupt\n", "output", " ", "é",
+    ],
+    "make": [
+        "all:", "x.o: x.c", "\t", "$(CC)", "${X}", "$@", "$<", "%.o", "X = 1", "X := y", "X ?= z", "+=",
+        "ifeq (a,b)", "else", "endif", "define X", "endef", "include x.mk", ".PHONY:", ".if", "# c", "\\",
+        "\n", " ", "@echo x", ";", "é",
+    ],
     "css": [
         "a", "div", ".class", "#id", ":hover", "::before", "[href]", "[a='b' i]", "*", ">", "+", "~", ",",
         " ", "\n", "\t", "{", "}", "(", ")", ":", ";", "color", "margin", "-webkit-x", "--var", "var(--x)",

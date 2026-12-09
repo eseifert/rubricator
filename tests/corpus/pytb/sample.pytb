@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/runpy.py", line 198, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "app.py", line 12, in <module>
+    main()
+    ~~~~^^
+ValueError: invalid literal for int() with base 10: 'x'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "app.py", line 14, in <module>
+    raise RuntimeError("failed") from e
+RuntimeError: failed

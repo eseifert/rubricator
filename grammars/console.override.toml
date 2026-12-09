@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' BashSessionLexer is Python code, not rules: prompts (and their
+# virtual environments) with commands for the bash lexer, and output.
+lexer = "sessions::console"
+
+[patterns]
+venv = "_venv"
+ps1 = "_ps1rgx"

@@ -8,6 +8,10 @@
 
 use crate::engine::Info;
 
+#[cfg(feature = "basemake")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod basemake;
 #[cfg(feature = "bash")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -20,6 +24,10 @@ pub(crate) mod c;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod cmake;
+#[cfg(feature = "console")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod console;
 #[cfg(feature = "cpp")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -76,6 +84,10 @@ pub(crate) mod kotlin;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod lua;
+#[cfg(feature = "make")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod make;
 #[cfg(feature = "markdown")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -88,6 +100,14 @@ pub(crate) mod php;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod pot;
+#[cfg(feature = "pycon")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod pycon_base;
+#[cfg(feature = "pytb")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod pytb;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -136,6 +156,13 @@ static TEXT: Info = Info {
     lex: crate::engine::text,
 };
 
+#[cfg(feature = "basemake")]
+static BASEMAKE: Info = Info {
+    name: "Base Makefile",
+    aliases: &["basemake"],
+    lex: basemake::lex,
+};
+
 #[cfg(feature = "bash")]
 static BASH: Info = Info {
     name: "Bash",
@@ -155,6 +182,13 @@ static CMAKE: Info = Info {
     name: "CMake",
     aliases: &["cmake"],
     lex: cmake::lex,
+};
+
+#[cfg(feature = "console")]
+static CONSOLE: Info = Info {
+    name: "Bash Session",
+    aliases: &["console", "shell-session"],
+    lex: crate::custom::sessions::console,
 };
 
 #[cfg(feature = "cpp")]
@@ -262,6 +296,13 @@ static LUA: Info = Info {
     lex: lua::lex,
 };
 
+#[cfg(feature = "make")]
+static MAKE: Info = Info {
+    name: "Makefile",
+    aliases: &["make", "makefile", "mf", "bsdmake"],
+    lex: crate::custom::make::lex,
+};
+
 #[cfg(feature = "markdown")]
 static MARKDOWN: Info = Info {
     name: "Markdown",
@@ -281,6 +322,20 @@ static POT: Info = Info {
     name: "Gettext Catalog",
     aliases: &["pot", "po"],
     lex: pot::lex,
+};
+
+#[cfg(feature = "pycon")]
+static PYCON: Info = Info {
+    name: "Python console session",
+    aliases: &["pycon", "python-console"],
+    lex: crate::custom::sessions::pycon,
+};
+
+#[cfg(feature = "pytb")]
+static PYTB: Info = Info {
+    name: "Python Traceback",
+    aliases: &["pytb", "py3tb"],
+    lex: pytb::lex,
 };
 
 #[cfg(feature = "python")]
@@ -356,12 +411,16 @@ static ZIG: Info = Info {
 /// The lexers, by grammar.
 pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
+    #[cfg(feature = "basemake")]
+    &BASEMAKE,
     #[cfg(feature = "bash")]
     &BASH,
     #[cfg(feature = "c")]
     &C,
     #[cfg(feature = "cmake")]
     &CMAKE,
+    #[cfg(feature = "console")]
+    &CONSOLE,
     #[cfg(feature = "cpp")]
     &CPP,
     #[cfg(feature = "csharp")]
@@ -392,12 +451,18 @@ pub(crate) static LEXERS: &[&Info] = &[
     &KOTLIN,
     #[cfg(feature = "lua")]
     &LUA,
+    #[cfg(feature = "make")]
+    &MAKE,
     #[cfg(feature = "markdown")]
     &MARKDOWN,
     #[cfg(feature = "php")]
     &PHP,
     #[cfg(feature = "pot")]
     &POT,
+    #[cfg(feature = "pycon")]
+    &PYCON,
+    #[cfg(feature = "pytb")]
+    &PYTB,
     #[cfg(feature = "python")]
     &PYTHON,
     #[cfg(feature = "restructuredtext")]
@@ -424,12 +489,16 @@ pub(crate) static LEXERS: &[&Info] = &[
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
         "text" => Some(&TEXT),
+        #[cfg(feature = "basemake")]
+        "basemake" => Some(&BASEMAKE),
         #[cfg(feature = "bash")]
         "bash" | "sh" | "ksh" | "zsh" | "shell" | "openrc" => Some(&BASH),
         #[cfg(feature = "c")]
         "c" => Some(&C),
         #[cfg(feature = "cmake")]
         "cmake" => Some(&CMAKE),
+        #[cfg(feature = "console")]
+        "console" | "shell-session" => Some(&CONSOLE),
         #[cfg(feature = "cpp")]
         "cpp" | "c++" => Some(&CPP),
         #[cfg(feature = "csharp")]
@@ -460,12 +529,18 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "kotlin" => Some(&KOTLIN),
         #[cfg(feature = "lua")]
         "lua" => Some(&LUA),
+        #[cfg(feature = "make")]
+        "make" | "makefile" | "mf" | "bsdmake" => Some(&MAKE),
         #[cfg(feature = "markdown")]
         "markdown" | "md" => Some(&MARKDOWN),
         #[cfg(feature = "php")]
         "php" | "php3" | "php4" | "php5" => Some(&PHP),
         #[cfg(feature = "pot")]
         "pot" | "po" => Some(&POT),
+        #[cfg(feature = "pycon")]
+        "pycon" | "python-console" => Some(&PYCON),
+        #[cfg(feature = "pytb")]
+        "pytb" | "py3tb" => Some(&PYTB),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "restructuredtext")]

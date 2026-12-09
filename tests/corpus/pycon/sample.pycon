@@ -1,0 +1,22 @@
+>>> import math
+>>> def area(r):
+...     return math.pi * r ** 2
+...
+>>> area(2)
+12.566370614359172
+>>> print("a\nb")
+a
+b
+>>> 1 / 0
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ZeroDivisionError: division by zero
+>>> raise KeyboardInterrupt
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+KeyboardInterrupt
+>>>
+  File "<stdin>", line 1
+    x = (
+        ^
+SyntaxError: '(' was never closed

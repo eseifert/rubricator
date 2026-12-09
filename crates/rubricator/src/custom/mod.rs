@@ -20,10 +20,14 @@ pub(crate) mod c_family;
 pub(crate) mod json;
 #[cfg(feature = "lua")]
 pub(crate) mod lua;
+#[cfg(feature = "make")]
+pub(crate) mod make;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
 #[cfg(feature = "php")]
 pub(crate) mod php;
+#[cfg(any(feature = "console", feature = "pycon"))]
+pub(crate) mod sessions;
 #[cfg(feature = "swift")]
 pub(crate) mod swift;
 

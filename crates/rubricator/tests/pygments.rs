@@ -162,6 +162,11 @@ fn hostile_input_is_linear() {
         ("markdown", "```python\nx\n"),
         ("json", "\"a\" "),
         ("json", "/* "),
+        ("console", "$ a \\\n"),
+        ("console", "(v) [a@b c] $ "),
+        ("pycon", ">>> x = (\n"),
+        ("pycon", "Traceback (most recent call last):\n"),
+        ("make", "ifeq \\\n"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

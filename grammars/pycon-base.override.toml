@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that Pygments' PythonConsoleLexer delegates to: prompts and
+# output, with the code and tracebacks for the Python and traceback lexers.
+class = "pygments.lexers.python._PythonConsoleLexerBase"
+feature = "pycon"
