@@ -17,6 +17,9 @@ categories.workspace = true
 publish = false
 
 [dependencies]
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+toml = { version = "1", features = ["preserve_order"] }
 
 [lints]
 workspace = true
