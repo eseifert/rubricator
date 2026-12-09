@@ -29,6 +29,7 @@ pub(crate) fn delegating(
 ) -> Result<(String, Vec<String>), String> {
     let (_, root) = other(&delegate.root)?;
     let (_, language) = other(&delegate.language)?;
+    // REUSE-IgnoreStart
     let code = format!(
         "// SPDX-FileCopyrightText: 2006-2025 the Pygments team\n\
          // SPDX-License-Identifier: BSD-2-Clause\n\n\
@@ -48,6 +49,7 @@ pub(crate) fn delegating(
         needle = delegate.needle,
         variant = tokens::variant(&delegate.needle)?,
     );
+    // REUSE-IgnoreEnd
     Ok((code, vec![delegate.root.clone(), delegate.language.clone()]))
 }
 
@@ -119,6 +121,7 @@ pub(crate) fn lexer(
     let words = words(grammar, extra);
     emitter.code.insert_str(0, &words);
 
+    // REUSE-IgnoreStart
     let header = format!(
         "// SPDX-FileCopyrightText: 2006-2025 the Pygments team\n\
          // SPDX-License-Identifier: BSD-2-Clause\n\n\
@@ -137,6 +140,7 @@ pub(crate) fn lexer(
         ),
         name = grammar.name,
     );
+    // REUSE-IgnoreEnd
     if !states.is_empty() {
         lex = lex_function(grammar, extra, &states, &dispatch);
     }

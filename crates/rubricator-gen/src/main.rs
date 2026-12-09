@@ -173,6 +173,7 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
         )
         .ok();
     }
+    // REUSE-IgnoreStart
     let code = format!(
         "// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>\n\
          // SPDX-License-Identifier: MIT OR Apache-2.0\n\n\
@@ -196,6 +197,7 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
          \x20   }}\n\
          }}\n"
     );
+    // REUSE-IgnoreEnd
     let out = root().join("crates/rubricator/src/generated/mod.rs");
     std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))
 }
