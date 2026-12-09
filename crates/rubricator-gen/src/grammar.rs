@@ -36,6 +36,11 @@ pub(crate) struct Override {
     #[allow(dead_code)]
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// The hand-written functions (of `crate::custom`) for the lexer's
+    /// callbacks, by their qualified names in Python; each gets the match's
+    /// groups.
+    #[serde(default)]
+    pub(crate) callbacks: IndexMap<String, String>,
 }
 
 #[derive(Debug, Deserialize)]

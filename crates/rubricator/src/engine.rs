@@ -11,6 +11,8 @@
 //! automaton over *atoms*, classes of characters its patterns do not tell
 //! apart: ASCII characters by a table, others by a sorted list of runs.
 
+use std::ops::Range;
+
 use crate::Out;
 use crate::Token;
 use crate::tables::ALNUM;
@@ -401,6 +403,29 @@ impl<'o> Cx<'o> {
             self,
         );
         self.depth -= 1;
+    }
+
+    /// The tokens `lex` makes of the whole of `text` (which need not be part
+    /// of the code: their ranges are in `text`), not joined, or None if that
+    /// nests too deep. They take from this lexer's budget.
+    pub(crate) fn tokens_of(
+        &mut self,
+        lex: LexFn,
+        text: &str,
+    ) -> Option<Vec<(Token, Range<usize>)>> {
+        if self.depth >= MAX_DEPTH {
+            return None;
+        }
+        let mut out = Out {
+            join: false,
+            ..Out::default()
+        };
+        let mut cx = Cx::new(&mut out, 0);
+        cx.fuel = self.fuel;
+        cx.depth = self.depth + 1;
+        lex(text, 0, &[0], &mut cx);
+        self.fuel = cx.fuel;
+        Some(out.tokens)
     }
 
     /// The slots of the last match of [`backtrack`].

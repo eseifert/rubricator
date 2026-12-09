@@ -28,7 +28,8 @@ own, in Python's syntax; the lexer's flags apply to all of them. A rule is
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
 hand-written Rust function that does what the lexer's own
-``get_tokens_unprocessed`` does to the tokens of its rules, and ``words``
+``get_tokens_unprocessed`` does to the tokens of its rules, ``callbacks`` the
+Rust functions for its callbacks (by their qualified names), and ``words``
 lists of words its Python code uses, each the union of attributes of a lexer
 made with the default options (``_functions``) or of modules
 (``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``). The snapshot gets

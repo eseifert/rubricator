@@ -8,6 +8,8 @@
 
 use std::collections::{HashMap, VecDeque};
 
+use indexmap::IndexMap;
+
 use std::fmt::Write;
 
 use crate::charset::CharSet;
@@ -29,6 +31,7 @@ pub(crate) fn lexer(
     let flags = Flags::from_letters(&grammar.flags)?;
     let states = reachable(grammar)?;
     let mut emitter = Emitter {
+        callbacks: &extra.callbacks,
         checked: Vec::new(),
         other,
         filter: extra.filter.is_some(),
@@ -216,6 +219,8 @@ pub(crate) fn reachable(grammar: &Grammar) -> Result<Vec<String>, String> {
 type StackFn<'a> = dyn Fn(Option<&Vec<String>>) -> Result<String, String> + 'a;
 
 struct Emitter<'o> {
+    /// The hand-written functions for the callbacks.
+    callbacks: &'o IndexMap<String, String>,
     /// The rules (state, rule) that the backtracking matcher checks.
     checked: Vec<(usize, usize)>,
     /// Whether the tokens of the rules go through `emit` (a filter).
@@ -433,6 +438,57 @@ impl Emitter<'_> {
         Ok(())
     }
 
+    /// The code that finds the groups of a rule's match into `s` (group i in
+    /// `s[2 * i]` and `s[2 * i + 1]`, the whole match in `s[0]` and `s[1]`)
+    /// and opens a block where they are known.
+    fn slots(
+        &mut self,
+        regex: &parse::Regex,
+        state: usize,
+        index: usize,
+    ) -> Result<String, String> {
+        let mut code = String::new();
+        let slots = 2 * (regex.groups as usize + 1);
+        write!(
+            code,
+            "\n                let mut s = [usize::MAX; {slots}];\n"
+        )
+        .ok();
+        if self.checked.contains(&(state, index)) {
+            // The backtracking matcher found the groups.
+            code.push_str("                cx.marks(&mut s);\n                {\n");
+        } else if let Some(pieces) = layout(&regex.node) {
+            let mut list = Vec::new();
+            for piece in pieces {
+                list.push(match piece {
+                    Piece::Fixed(g, w) => format!("Piece::Fixed({g}, {w})"),
+                    Piece::Run(g, set, max) => {
+                        let set = self.set(&set);
+                        format!("Piece::Run({g}, &{set}, {})", max.unwrap_or(u32::MAX))
+                    }
+                    Piece::Rest(g) => format!("Piece::Rest({g})"),
+                });
+            }
+            write!(
+                code,
+                "                engine::layout(&[{}], b, pos, end, &mut s);\n\
+                     \x20               {{\n",
+                list.join(", ")
+            )
+            .ok();
+        } else {
+            let prog = format!("P{state}_{index}");
+            let nfa = nfa::build(&[&regex.node], &mut self.looks, true)?;
+            self.prog(&prog, &nfa, regex.groups)?;
+            writeln!(
+                code,
+                "                if engine::captures(&{prog}, look, b, pos, end, cx, &mut s) {{"
+            )
+            .ok();
+        }
+        Ok(code)
+    }
+
     /// The `lex` and the stack of states of `using(...)`: this lexer's
     /// (`own` makes its stacks) or another's (`using`, a grammar's name).
     fn using(
@@ -487,11 +543,20 @@ impl Emitter<'_> {
         };
         let mut code = String::new();
         if let Some(callback) = &rule.callback {
-            return Err(format!(
+            let function = self.callbacks.get(callback).ok_or(format!(
                 "callback {callback} needs a hand-written replacement"
-            ));
-        }
-        if let Some(token) = &rule.token {
+            ))?;
+            code.push('\n');
+            code.push_str(&self.slots(regex, state, index)?);
+            write!(
+                code,
+                "                    let [s0, s1, ..] = &mut s;\n\
+                 \x20                   (*s0, *s1) = (pos, end);\n\
+                 \x20                   crate::custom::{function}(cx, t, base, &s);\n\
+                 \x20               }}\n           "
+            )
+            .ok();
+        } else if let Some(token) = &rule.token {
             let token = tokens::variant(token)?;
             if self.filter {
                 write!(code, " emit(cx, b, base, T::{token}, pos, end);").ok();
@@ -505,44 +570,7 @@ impl Emitter<'_> {
             if groups.len() > regex.groups as usize {
                 return Err("bygroups with more actions than groups".into());
             }
-            let slots = 2 * (regex.groups as usize + 1);
-            write!(
-                code,
-                "\n                let mut s = [usize::MAX; {slots}];\n"
-            )
-            .ok();
-            if self.checked.contains(&(state, index)) {
-                // The backtracking matcher found the groups.
-                code.push_str("                cx.marks(&mut s);\n                {\n");
-            } else if let Some(pieces) = layout(&regex.node) {
-                let mut list = Vec::new();
-                for piece in pieces {
-                    list.push(match piece {
-                        Piece::Fixed(g, w) => format!("Piece::Fixed({g}, {w})"),
-                        Piece::Run(g, set, max) => {
-                            let set = self.set(&set);
-                            format!("Piece::Run({g}, &{set}, {})", max.unwrap_or(u32::MAX))
-                        }
-                        Piece::Rest(g) => format!("Piece::Rest({g})"),
-                    });
-                }
-                write!(
-                    code,
-                    "                engine::layout(&[{}], b, pos, end, &mut s);\n\
-                     \x20               {{\n",
-                    list.join(", ")
-                )
-                .ok();
-            } else {
-                let prog = format!("P{state}_{index}");
-                let nfa = nfa::build(&[&regex.node], &mut self.looks, true)?;
-                self.prog(&prog, &nfa, regex.groups)?;
-                writeln!(
-                    code,
-                    "                if engine::captures(&{prog}, look, b, pos, end, cx, &mut s) {{"
-                )
-                .ok();
-            }
+            code.push_str(&self.slots(regex, state, index)?);
             for (i, group) in groups.iter().enumerate() {
                 let i = i + 1;
                 match group {

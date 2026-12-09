@@ -37,9 +37,10 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
-mod custom;
 // Each lexer uses the parts its grammar needs: with lexers left out (or
 // none needing a part), parts go unused.
+#[allow(dead_code)]
+mod custom;
 #[allow(dead_code)]
 mod engine;
 // Generated (by `rubricator-gen`), and kept as it is written.
@@ -291,6 +292,7 @@ impl Lexer {
         // About one token per four bytes of code.
         let mut out = Out {
             tokens: Vec::with_capacity(text.len() / 4 + 16),
+            join: true,
         };
         (self.0.lex)(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
         let mut tokens = out.tokens;
@@ -314,6 +316,15 @@ impl Lexer {
 pub fn is_pygments_name(name: &str) -> bool {
     let name = name.to_lowercase();
     tables::PYGMENTS_NAMES.binary_search(&name.as_str()).is_ok()
+}
+
+impl Default for Out {
+    fn default() -> Out {
+        Out {
+            tokens: Vec::new(),
+            join: true,
+        }
+    }
 }
 
 /// Whether `name` matches the pattern as Python's `fnmatch.translate` makes
@@ -406,9 +417,12 @@ fn prepare(code: &str) -> Cow<'_, str> {
 
 /// The tokens a lexer makes, adjacent ones of the same type joined (as
 /// docutils' `Lexer.merge` joins them).
-#[derive(Debug, Default)]
+#[derive(Debug)]
 struct Out {
     tokens: Vec<(Token, Range<usize>)>,
+    /// Whether adjacent tokens of the same type are joined (as docutils
+    /// does with all of them in the end).
+    join: bool,
 }
 
 impl Out {
@@ -420,6 +434,7 @@ impl Out {
             return;
         }
         if let Some((last, range)) = self.tokens.last_mut()
+            && self.join
             && *last == token
             && range.end == start
         {
