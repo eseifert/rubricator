@@ -9,19 +9,26 @@
 //! first. Following its epsilon steps in that order gives the steps that
 //! consume the next character and, if a rule matches here, the rule; the
 //! steps after a match are dropped, as backtracking never gets to them.
-//! Where an epsilon step depends on a look (an assertion, a lookaround),
-//! the kernel has a decision tree: the looks it needs, tested at the
-//! position, lead to its *leaves*, each of which has the rule that matches
-//! (if one does) and, per class of characters (*atom*), the next kernel.
 //!
 //! Atoms are the classes of characters that no set of the automaton tells
 //! apart, so that the automaton has a transition per atom, not per
 //! character.
+//!
+//! Epsilon steps may depend on looks (assertions, lookarounds). Most test
+//! the character before the position or the one after, which the automaton
+//! knows without testing: a kernel records what it needs to know of the
+//! character before (the atom that led to it tells), and the next atom
+//! tells the character after. A kernel's match therefore depends on the next
+//! atom: it is recorded one step late, in the kernel the atom leads to
+//! (`delayed`), or at the end of the text (`eoi`). Other looks (lookarounds
+//! of more than a character) are tested at the position: a kernel that needs
+//! them has a decision tree over them that leads to its *leaves*.
 
 use std::collections::HashMap;
 
-use crate::charset::{CharSet, MAX};
-use crate::nfa::{Inst, Nfa};
+use crate::charset::{Category, CharSet, MAX};
+use crate::nfa::{Inst, LookDef, Looks, Nfa};
+use crate::parse::{Assert, Node};
 
 /// The most kernels an automaton may have.
 const MAX_KERNELS: usize = 50_000;
@@ -110,15 +117,17 @@ impl Atoms {
 /// The decision tree of a kernel.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Tree {
-    /// A look: the tree if it holds, and if not.
+    /// A look tested at the position: the tree if it holds, and if not.
     Look(usize, Box<Tree>, Box<Tree>),
     Leaf(usize),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct Leaf {
-    /// The rule that matches here.
-    pub(crate) matched: Option<u32>,
+    /// The rule that matched before the last character (it ends there).
+    pub(crate) delayed: Option<u32>,
+    /// The rule that matches here if the text ends here.
+    pub(crate) eoi: Option<u32>,
     /// The next kernel per atom.
     pub(crate) next: Vec<Option<usize>>,
 }
@@ -126,50 +135,179 @@ pub(crate) struct Leaf {
 #[derive(Debug, Clone)]
 pub(crate) struct Dfa {
     pub(crate) atoms: Atoms,
-    /// The decision tree of each kernel; the first is the start.
+    /// The kernel to start in after each atom (index 1 for atom 0, ...),
+    /// or at the start of the text (index 0).
+    pub(crate) starts: Vec<usize>,
+    /// The decision tree of each kernel.
     pub(crate) kernels: Vec<Tree>,
     pub(crate) leaves: Vec<Leaf>,
 }
 
+/// Whether there is no character before the position (bit of `prev`).
+const NO_PREVIOUS: u64 = 1 << 63;
+
+/// How the automaton learns whether a look holds.
+#[derive(Debug, Clone, Copy)]
+enum Kind {
+    /// The character before is in the feature's set, or there is none
+    /// (`none`).
+    Prev {
+        feature: Option<usize>,
+        none: bool,
+        negate: bool,
+    },
+    /// The character after is in the feature's set, or there is none.
+    Next {
+        feature: Option<usize>,
+        eoi: bool,
+        negate: bool,
+    },
+    /// The characters before and after differ in the feature (`\b`).
+    Boundary { feature: usize, negate: bool },
+    /// Tested at the position.
+    Test,
+}
+
+/// What the automaton knows of the character after the position.
+#[derive(Debug, Clone, Copy)]
+enum Next {
+    Unknown,
+    End,
+    Atom(usize),
+}
+
 /// The result of following the epsilon steps of a kernel.
 enum Closure {
-    /// The look must be known first.
+    /// The look must be tested first.
     Needs(usize),
+    /// The character after must be known first.
+    NeedsNext,
     /// The rule that matches, and the steps that consume a character.
     Done(Option<u32>, Vec<usize>),
 }
 
+/// A kernel: its steps, what it knows of the character before (a mask of
+/// features, `NO_PREVIOUS`), and the rule that matched one character ago.
+type Kernel = (Vec<usize>, u64, Option<u32>);
+
 struct Builder<'n> {
     nfa: &'n Nfa,
+    kinds: Vec<Kind>,
+    /// Per set of the automaton, its atoms.
     members: Vec<Vec<usize>>,
-    /// The number of atoms.
+    /// Per feature, whether each atom is in it.
+    features: Vec<Vec<bool>>,
     atoms: usize,
-    kernels: Vec<Vec<usize>>,
-    kernel_index: HashMap<Vec<usize>, usize>,
+    kernels: Vec<Kernel>,
+    kernel_index: HashMap<Kernel, usize>,
     leaves: Vec<Leaf>,
-    leaf_index: HashMap<(Option<u32>, Vec<usize>), usize>,
+    leaf_index: HashMap<Leaf, usize>,
     seen: Vec<u32>,
     generation: u32,
 }
 
 impl Builder<'_> {
-    fn kernel(&mut self, steps: Vec<usize>) -> Result<usize, String> {
-        if let Some(&k) = self.kernel_index.get(&steps) {
+    fn kernel(&mut self, kernel: Kernel) -> Result<usize, String> {
+        if let Some(&k) = self.kernel_index.get(&kernel) {
             return Ok(k);
         }
         if self.kernels.len() >= MAX_KERNELS {
             return Err(format!("more than {MAX_KERNELS} states"));
         }
-        self.kernels.push(steps.clone());
-        self.kernel_index.insert(steps, self.kernels.len() - 1);
+        self.kernels.push(kernel.clone());
+        self.kernel_index.insert(kernel, self.kernels.len() - 1);
         Ok(self.kernels.len() - 1)
     }
 
-    /// Follows the epsilon steps from `kernel` in order, with the looks of
-    /// `known` (the others unknown).
-    fn closure(&mut self, kernel: &[usize], known: &[(usize, bool)]) -> Closure {
+    /// The bits of the character before that the looks reachable from
+    /// `steps` without consuming need.
+    fn relevant(&mut self, steps: &[usize]) -> u64 {
         self.generation += 1;
-        let mut stack: Vec<usize> = kernel.iter().rev().copied().collect();
+        let mut stack: Vec<usize> = steps.to_vec();
+        let mut mask = 0;
+        while let Some(s) = stack.pop() {
+            let Some(seen) = self.seen.get_mut(s) else {
+                continue;
+            };
+            if *seen == self.generation {
+                continue;
+            }
+            *seen = self.generation;
+            match self.nfa.insts.get(s) {
+                Some(Inst::Split(targets)) => stack.extend(targets),
+                Some(Inst::Save(_, next)) => stack.push(*next),
+                Some(Inst::Look(look, next)) => {
+                    match self.kinds.get(*look) {
+                        Some(&Kind::Prev { feature, none, .. }) => {
+                            mask |= feature.map_or(0, |f| 1 << f);
+                            if none {
+                                mask |= NO_PREVIOUS;
+                            }
+                        }
+                        Some(&Kind::Boundary { feature, .. }) => mask |= 1 << feature,
+                        _ => {}
+                    }
+                    stack.push(*next);
+                }
+                _ => {}
+            }
+        }
+        mask
+    }
+
+    /// Whether a look holds, as far as the automaton knows.
+    fn look(
+        &self,
+        look: usize,
+        prev: u64,
+        next: Next,
+        tested: &[(usize, bool)],
+    ) -> Result<bool, Closure> {
+        let in_next = |feature: Option<usize>, eoi: bool| match next {
+            Next::Unknown => Err(Closure::NeedsNext),
+            Next::End => Ok(eoi),
+            Next::Atom(a) => Ok(feature
+                .and_then(|f| self.features.get(f))
+                .and_then(|atoms| atoms.get(a))
+                .copied()
+                .unwrap_or(false)),
+        };
+        match self.kinds.get(look).copied().unwrap_or(Kind::Test) {
+            Kind::Prev {
+                feature,
+                none,
+                negate,
+            } => {
+                let hit =
+                    feature.is_some_and(|f| prev >> f & 1 == 1) || none && prev & NO_PREVIOUS != 0;
+                Ok(hit != negate)
+            }
+            Kind::Next {
+                feature,
+                eoi,
+                negate,
+            } => Ok(in_next(feature, eoi)? != negate),
+            Kind::Boundary { feature, negate } => {
+                let before = prev >> feature & 1 == 1;
+                Ok((before != in_next(Some(feature), false)?) != negate)
+            }
+            Kind::Test => match tested.iter().find(|(l, _)| *l == look) {
+                Some(&(_, holds)) => Ok(holds),
+                None => Err(Closure::Needs(look)),
+            },
+        }
+    }
+
+    /// Follows the epsilon steps from `steps` in order.
+    fn closure(
+        &mut self,
+        steps: &[usize],
+        prev: u64,
+        next: Next,
+        tested: &[(usize, bool)],
+    ) -> Closure {
+        self.generation += 1;
+        let mut stack: Vec<usize> = steps.iter().rev().copied().collect();
         let mut sets = Vec::new();
         while let Some(s) = stack.pop() {
             let Some(seen) = self.seen.get_mut(s) else {
@@ -182,11 +320,11 @@ impl Builder<'_> {
             match self.nfa.insts.get(s) {
                 Some(Inst::Set(..)) => sets.push(s),
                 Some(Inst::Split(targets)) => stack.extend(targets.iter().rev()),
-                Some(Inst::Save(_, next)) => stack.push(*next),
-                Some(Inst::Look(look, next)) => match known.iter().find(|(l, _)| l == look) {
-                    Some((_, true)) => stack.push(*next),
-                    Some((_, false)) => {}
-                    None => return Closure::Needs(*look),
+                Some(Inst::Save(_, to)) => stack.push(*to),
+                Some(Inst::Look(look, to)) => match self.look(*look, prev, next, tested) {
+                    Ok(true) => stack.push(*to),
+                    Ok(false) => {}
+                    Err(needs) => return needs,
                 },
                 Some(Inst::Match(rule)) => return Closure::Done(Some(*rule), sets),
                 Some(Inst::Fail) | None => {}
@@ -195,68 +333,174 @@ impl Builder<'_> {
         Closure::Done(None, sets)
     }
 
-    fn tree(&mut self, kernel: &[usize], known: &mut Vec<(usize, bool)>) -> Result<Tree, String> {
-        match self.closure(kernel, known) {
-            Closure::Needs(look) => {
-                known.push((look, true));
-                let yes = self.tree(kernel, known)?;
-                if let Some(last) = known.last_mut() {
-                    last.1 = false;
-                }
-                let no = self.tree(kernel, known)?;
-                known.pop();
-                Ok(if yes == no {
-                    yes
-                } else {
-                    Tree::Look(look, Box::new(yes), Box::new(no))
-                })
+    fn tree(&mut self, k: usize, tested: &mut Vec<(usize, bool)>) -> Result<Tree, String> {
+        let Some((steps, prev, delayed)) = self.kernels.get(k).cloned() else {
+            return Err("no kernel".into());
+        };
+        // The rule and steps per atom, and at the end.
+        let mut per_atom = Vec::with_capacity(self.atoms);
+        let eoi;
+        match self.closure(&steps, prev, Next::Unknown, tested) {
+            Closure::Needs(look) => return self.branch(k, look, tested),
+            Closure::Done(rule, sets) => {
+                per_atom = vec![(rule, sets); self.atoms];
+                eoi = rule;
             }
-            Closure::Done(matched, sets) => Ok(Tree::Leaf(self.leaf(matched, sets)?)),
-        }
-    }
-
-    fn leaf(&mut self, matched: Option<u32>, sets: Vec<usize>) -> Result<usize, String> {
-        let key = (matched, sets);
-        if let Some(&leaf) = self.leaf_index.get(&key) {
-            return Ok(leaf);
-        }
-        let (matched, sets) = key.clone();
-        let count = self.atoms;
-        let mut next: Vec<Vec<usize>> = vec![Vec::new(); count];
-        for &s in &sets {
-            if let Some(&Inst::Set(set, target)) = self.nfa.insts.get(s) {
-                for &atom in self.members.get(set).into_iter().flatten() {
-                    if let Some(list) = next.get_mut(atom)
-                        && !list.contains(&target)
-                    {
-                        list.push(target);
+            Closure::NeedsNext => {
+                for a in 0..self.atoms {
+                    match self.closure(&steps, prev, Next::Atom(a), tested) {
+                        Closure::Needs(look) => return self.branch(k, look, tested),
+                        Closure::Done(rule, sets) => per_atom.push((rule, sets)),
+                        Closure::NeedsNext => return Err("next character unknown".into()),
                     }
                 }
+                eoi = match self.closure(&steps, prev, Next::End, tested) {
+                    Closure::Needs(look) => return self.branch(k, look, tested),
+                    Closure::Done(rule, _) => rule,
+                    Closure::NeedsNext => return Err("next character unknown".into()),
+                };
             }
         }
-        let mut targets = Vec::with_capacity(count);
-        for steps in next {
-            targets.push(if steps.is_empty() {
-                None
-            } else {
-                Some(self.kernel(steps)?)
-            });
+        let mut next = Vec::with_capacity(self.atoms);
+        for (a, (rule, sets)) in per_atom.into_iter().enumerate() {
+            let mut targets: Vec<usize> = Vec::new();
+            for &s in &sets {
+                if let Some(&Inst::Set(set, target)) = self.nfa.insts.get(s)
+                    && self
+                        .members
+                        .get(set)
+                        .is_some_and(|atoms| atoms.contains(&a))
+                    && !targets.contains(&target)
+                {
+                    targets.push(target);
+                }
+            }
+            if targets.is_empty() && rule.is_none() {
+                next.push(None);
+                continue;
+            }
+            let prev = self.prev_of(a) & self.relevant(&targets);
+            next.push(Some(self.kernel((targets, prev, rule))?));
         }
-        self.leaves.push(Leaf {
-            matched,
-            next: targets,
-        });
-        self.leaf_index.insert(key, self.leaves.len() - 1);
-        Ok(self.leaves.len() - 1)
+        let leaf = Leaf { delayed, eoi, next };
+        let n = self.leaves.len();
+        let i = *self.leaf_index.entry(leaf.clone()).or_insert(n);
+        if i == n {
+            self.leaves.push(leaf);
+        }
+        Ok(Tree::Leaf(i))
+    }
+
+    fn branch(
+        &mut self,
+        k: usize,
+        look: usize,
+        tested: &mut Vec<(usize, bool)>,
+    ) -> Result<Tree, String> {
+        tested.push((look, true));
+        let yes = self.tree(k, tested)?;
+        if let Some(last) = tested.last_mut() {
+            last.1 = false;
+        }
+        let no = self.tree(k, tested)?;
+        tested.pop();
+        Ok(if yes == no {
+            yes
+        } else {
+            Tree::Look(look, Box::new(yes), Box::new(no))
+        })
+    }
+
+    /// The features of the characters of an atom.
+    fn prev_of(&self, atom: usize) -> u64 {
+        self.features
+            .iter()
+            .enumerate()
+            .filter(|(_, atoms)| atoms.get(atom).copied().unwrap_or(false))
+            .fold(0, |mask, (f, _)| mask | 1 << f)
     }
 }
 
 /// The deterministic automaton of `nfa`, matching at a position.
-pub(crate) fn build(nfa: &Nfa) -> Result<Dfa, String> {
-    let (atoms, members) = Atoms::new(&nfa.sets)?;
+#[allow(clippy::too_many_lines)]
+pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
+    // The sets that looks test the characters around the position against.
+    let mut features: Vec<CharSet> = Vec::new();
+    let mut feature = |set: CharSet| {
+        let i = features.iter().position(|f| *f == set).unwrap_or_else(|| {
+            features.push(set);
+            features.len() - 1
+        });
+        Some(i)
+    };
+    let newline = CharSet::single(u32::from('\n'));
+    let kinds: Vec<Kind> = looks
+        .defs
+        .iter()
+        .map(|def| match def {
+            LookDef::Assert(Assert::TextStart) => Kind::Prev {
+                feature: None,
+                none: true,
+                negate: false,
+            },
+            LookDef::Assert(Assert::LineStart) => Kind::Prev {
+                feature: feature(newline.clone()),
+                none: true,
+                negate: false,
+            },
+            LookDef::Assert(Assert::TextEnd) => Kind::Next {
+                feature: None,
+                eoi: true,
+                negate: false,
+            },
+            LookDef::Assert(Assert::LineEnd) => Kind::Next {
+                feature: feature(newline.clone()),
+                eoi: true,
+                negate: false,
+            },
+            LookDef::Assert(Assert::Boundary { ascii } | Assert::NotBoundary { ascii }) => {
+                Kind::Boundary {
+                    feature: feature(Category::Word.set(*ascii)).unwrap_or(0),
+                    negate: matches!(def, LookDef::Assert(Assert::NotBoundary { .. })),
+                }
+            }
+            LookDef::Around {
+                node: Node::Set(set),
+                ahead,
+                negate,
+            } => {
+                if *ahead {
+                    Kind::Next {
+                        feature: feature(set.clone()),
+                        eoi: false,
+                        negate: *negate,
+                    }
+                } else {
+                    Kind::Prev {
+                        feature: feature(set.clone()),
+                        none: false,
+                        negate: *negate,
+                    }
+                }
+            }
+            LookDef::Assert(Assert::TextEndOrFinalNewline) | LookDef::Around { .. } => Kind::Test,
+        })
+        .collect();
+    if features.len() >= 63 {
+        return Err("too many sets in looks".into());
+    }
+    let mut sets = nfa.sets.clone();
+    sets.extend(features.iter().cloned());
+    let (atoms, mut members) = Atoms::new(&sets)?;
+    let feature_members = members.split_off(nfa.sets.len());
     let mut builder = Builder {
         nfa,
+        kinds,
         members,
+        features: feature_members
+            .iter()
+            .map(|list| (0..atoms.count).map(|a| list.contains(&a)).collect())
+            .collect(),
         atoms: atoms.count,
         kernels: Vec::new(),
         kernel_index: HashMap::new(),
@@ -265,15 +509,21 @@ pub(crate) fn build(nfa: &Nfa) -> Result<Dfa, String> {
         seen: vec![0; nfa.insts.len()],
         generation: 0,
     };
-    builder.kernel(vec![nfa.start])?;
+    let relevant = builder.relevant(&[nfa.start]);
+    let mut starts = vec![builder.kernel((vec![nfa.start], NO_PREVIOUS & relevant, None))?];
+    for a in 0..atoms.count {
+        let prev = builder.prev_of(a) & relevant;
+        starts.push(builder.kernel((vec![nfa.start], prev, None))?);
+    }
     let mut trees = Vec::new();
-    let mut i = 0;
-    while let Some(kernel) = builder.kernels.get(i).cloned() {
-        trees.push(builder.tree(&kernel, &mut Vec::new())?);
-        i += 1;
+    let mut k = 0;
+    while k < builder.kernels.len() {
+        trees.push(builder.tree(k, &mut Vec::new())?);
+        k += 1;
     }
     Ok(minimize(&Dfa {
         atoms,
+        starts,
         kernels: trees,
         leaves: builder.leaves,
     }))
@@ -281,7 +531,7 @@ pub(crate) fn build(nfa: &Nfa) -> Result<Dfa, String> {
 
 /// The automaton with equivalent kernels merged (Moore's algorithm):
 /// kernels are equivalent if their trees test the same looks and lead to
-/// leaves with the same rule and equivalent next kernels.
+/// leaves with the same rules and equivalent next kernels.
 fn minimize(dfa: &Dfa) -> Dfa {
     let mut block = vec![0usize; dfa.kernels.len()];
     let mut count = 1;
@@ -319,6 +569,11 @@ fn minimize(dfa: &Dfa) -> Dfa {
     }
     Dfa {
         atoms: dfa.atoms.clone(),
+        starts: dfa
+            .starts
+            .iter()
+            .map(|&k| block.get(k).copied().unwrap_or(0))
+            .collect(),
         kernels,
         leaves,
     }
@@ -334,7 +589,8 @@ fn signature_of(tree: &Tree, dfa: &Dfa, block: &[usize], out: &mut Vec<usize>) {
         Tree::Leaf(leaf) => {
             out.push(0);
             if let Some(leaf) = dfa.leaves.get(*leaf) {
-                out.push(leaf.matched.map_or(0, |r| r as usize + 1));
+                out.push(leaf.delayed.map_or(0, |r| r as usize + 1));
+                out.push(leaf.eoi.map_or(0, |r| r as usize + 1));
                 out.extend(
                     leaf.next
                         .iter()
@@ -361,11 +617,13 @@ fn remap(
         Tree::Leaf(leaf) => {
             let leaf = dfa.leaves.get(*leaf).map_or_else(
                 || Leaf {
-                    matched: None,
+                    delayed: None,
+                    eoi: None,
                     next: Vec::new(),
                 },
                 |leaf| Leaf {
-                    matched: leaf.matched,
+                    delayed: leaf.delayed,
+                    eoi: leaf.eoi,
                     next: leaf
                         .next
                         .iter()

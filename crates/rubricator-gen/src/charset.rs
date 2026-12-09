@@ -76,7 +76,6 @@ impl CharSet {
         CharSet(out)
     }
 
-    #[cfg(test)]
     pub(crate) fn intersect(&self, other: &CharSet) -> CharSet {
         self.negate().union(&other.negate()).negate()
     }
