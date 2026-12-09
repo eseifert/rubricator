@@ -37,6 +37,7 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
+mod custom;
 // Each lexer uses the parts its grammar needs: with lexers left out (or
 // none needing a part), parts go unused.
 #[allow(dead_code)]

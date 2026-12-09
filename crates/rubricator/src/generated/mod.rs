@@ -12,10 +12,22 @@ use crate::engine::Info;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod bash;
+#[cfg(feature = "c")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod c;
 #[cfg(feature = "cmake")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod cmake;
+#[cfg(feature = "cpp")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod cpp;
+#[cfg(feature = "csharp")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod csharp;
 #[cfg(feature = "css")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -56,6 +68,14 @@ mod jsx;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod kotlin;
+#[cfg(feature = "lua")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod lua;
+#[cfg(feature = "php")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod php;
 #[cfg(feature = "python")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -68,6 +88,10 @@ mod rust;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod sql;
+#[cfg(feature = "swift")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod swift;
 #[cfg(feature = "tex")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -103,11 +127,32 @@ static BASH: Info = Info {
     lex: bash::lex,
 };
 
+#[cfg(feature = "c")]
+static C: Info = Info {
+    name: "C",
+    aliases: &["c"],
+    lex: c::lex,
+};
+
 #[cfg(feature = "cmake")]
 static CMAKE: Info = Info {
     name: "CMake",
     aliases: &["cmake"],
     lex: cmake::lex,
+};
+
+#[cfg(feature = "cpp")]
+static CPP: Info = Info {
+    name: "C++",
+    aliases: &["cpp", "c++"],
+    lex: cpp::lex,
+};
+
+#[cfg(feature = "csharp")]
+static CSHARP: Info = Info {
+    name: "C#",
+    aliases: &["csharp", "c#", "cs"],
+    lex: csharp::lex,
 };
 
 #[cfg(feature = "css")]
@@ -180,6 +225,20 @@ static KOTLIN: Info = Info {
     lex: kotlin::lex,
 };
 
+#[cfg(feature = "lua")]
+static LUA: Info = Info {
+    name: "Lua",
+    aliases: &["lua"],
+    lex: lua::lex,
+};
+
+#[cfg(feature = "php")]
+static PHP: Info = Info {
+    name: "PHP",
+    aliases: &["php", "php3", "php4", "php5"],
+    lex: php::lex,
+};
+
 #[cfg(feature = "python")]
 static PYTHON: Info = Info {
     name: "Python",
@@ -199,6 +258,13 @@ static SQL: Info = Info {
     name: "SQL",
     aliases: &["sql"],
     lex: sql::lex,
+};
+
+#[cfg(feature = "swift")]
+static SWIFT: Info = Info {
+    name: "Swift",
+    aliases: &["swift"],
+    lex: swift::lex,
 };
 
 #[cfg(feature = "tex")]
@@ -241,8 +307,14 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
     #[cfg(feature = "bash")]
     &BASH,
+    #[cfg(feature = "c")]
+    &C,
     #[cfg(feature = "cmake")]
     &CMAKE,
+    #[cfg(feature = "cpp")]
+    &CPP,
+    #[cfg(feature = "csharp")]
+    &CSHARP,
     #[cfg(feature = "css")]
     &CSS,
     #[cfg(feature = "diff")]
@@ -263,12 +335,18 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JSX,
     #[cfg(feature = "kotlin")]
     &KOTLIN,
+    #[cfg(feature = "lua")]
+    &LUA,
+    #[cfg(feature = "php")]
+    &PHP,
     #[cfg(feature = "python")]
     &PYTHON,
     #[cfg(feature = "rust")]
     &RUST,
     #[cfg(feature = "sql")]
     &SQL,
+    #[cfg(feature = "swift")]
+    &SWIFT,
     #[cfg(feature = "tex")]
     &TEX,
     #[cfg(feature = "toml")]
@@ -287,8 +365,14 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "text" => Some(&TEXT),
         #[cfg(feature = "bash")]
         "bash" | "sh" | "ksh" | "zsh" | "shell" | "openrc" => Some(&BASH),
+        #[cfg(feature = "c")]
+        "c" => Some(&C),
         #[cfg(feature = "cmake")]
         "cmake" => Some(&CMAKE),
+        #[cfg(feature = "cpp")]
+        "cpp" | "c++" => Some(&CPP),
+        #[cfg(feature = "csharp")]
+        "csharp" | "c#" | "cs" => Some(&CSHARP),
         #[cfg(feature = "css")]
         "css" => Some(&CSS),
         #[cfg(feature = "diff")]
@@ -309,12 +393,18 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "jsx" | "react" => Some(&JSX),
         #[cfg(feature = "kotlin")]
         "kotlin" => Some(&KOTLIN),
+        #[cfg(feature = "lua")]
+        "lua" => Some(&LUA),
+        #[cfg(feature = "php")]
+        "php" | "php3" | "php4" | "php5" => Some(&PHP),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "rust")]
         "rust" | "rs" => Some(&RUST),
         #[cfg(feature = "sql")]
         "sql" => Some(&SQL),
+        #[cfg(feature = "swift")]
+        "swift" => Some(&SWIFT),
         #[cfg(feature = "tex")]
         "tex" | "latex" => Some(&TEX),
         #[cfg(feature = "toml")]

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' LuaLexer does in Python: a builtin name that is not one of
+# the functions of Lua's standard modules is a name, split at its dot.
+filter = "lua::functions"
+
+[words]
+functions = ["_functions"]

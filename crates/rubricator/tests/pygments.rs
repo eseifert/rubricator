@@ -150,6 +150,11 @@ fn hostile_input_is_linear() {
         ("bash", "<<EOF\nEO"),
         ("bash", "<<a "),
         ("cmake", "#[==[ ]=]"),
+        ("c", "int f("),
+        ("c", "a b /* */ c ("),
+        ("c", "x * y(z) "),
+        ("cpp", "a::b c::d("),
+        ("php", "<?php <<<A\nAB"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

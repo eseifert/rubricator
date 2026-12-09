@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SwiftLexer does in Python: names (and class names) of
+# Cocoa's interfaces, protocols and primitives are pseudo builtins.
+filter = "swift::cocoa"
+
+[words]
+cocoa = [
+    "pygments.lexers._cocoa_builtins.COCOA_INTERFACES",
+    "pygments.lexers._cocoa_builtins.COCOA_PROTOCOLS",
+    "pygments.lexers._cocoa_builtins.COCOA_PRIMITIVES",
+]
