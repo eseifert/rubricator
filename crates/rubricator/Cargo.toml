@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "rubricator"
+description = "Fast syntax highlighting with Pygments' lexers, compiled to Rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The lexers are generated from Pygments' (see COPYRIGHT.md).
+license = "(MIT OR Apache-2.0) AND BSD-2-Clause"
+repository.workspace = true
+readme.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

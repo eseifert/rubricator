@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/eseifert/rubricator"
+readme = "README.md"
+authors = ["Erich Seifert <dev@erichseifert.de>"]
+keywords = ["syntax-highlighting", "lexer", "pygments", "tokenizer", "highlight"]
+categories = ["parser-implementations", "text-processing"]
+
+[workspace.dependencies]
+rubricator = { path = "crates/rubricator", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# Lexers index and cast a lot; these are reviewed case by case instead.
+cast_possible_truncation = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# Panics in library code are bugs: surface them in review.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
