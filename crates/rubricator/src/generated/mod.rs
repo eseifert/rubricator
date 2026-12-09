@@ -40,10 +40,18 @@ pub(crate) mod csharp;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod css;
+#[cfg(feature = "css+django")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod css_django;
 #[cfg(feature = "diff")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod diff;
+#[cfg(feature = "django")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod django;
 #[cfg(feature = "docker")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -56,10 +64,22 @@ pub(crate) mod go;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod groovy;
+#[cfg(feature = "handlebars")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod handlebars;
 #[cfg(feature = "html")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod html;
+#[cfg(feature = "html+django")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod html_django;
+#[cfg(feature = "html+handlebars")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod html_handlebars;
 #[cfg(feature = "ini")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -72,6 +92,10 @@ pub(crate) mod java;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod javascript;
+#[cfg(feature = "javascript+django")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod javascript_django;
 #[cfg(feature = "jsx")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -128,6 +152,10 @@ pub(crate) mod rust;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod sql;
+#[cfg(feature = "sql+jinja")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod sql_jinja;
 #[cfg(feature = "swift")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -148,10 +176,18 @@ pub(crate) mod typescript;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod xml;
+#[cfg(feature = "xml+django")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod xml_django;
 #[cfg(feature = "yaml")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod yaml;
+#[cfg(feature = "yaml+jinja")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod yaml_jinja;
 #[cfg(feature = "zig")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -220,11 +256,25 @@ static CSS: Info = Info {
     lex: css::lex,
 };
 
+#[cfg(feature = "css+django")]
+static CSS_DJANGO: Info = Info {
+    name: "CSS+Django/Jinja",
+    aliases: &["css+django", "css+jinja"],
+    lex: css_django::lex,
+};
+
 #[cfg(feature = "diff")]
 static DIFF: Info = Info {
     name: "Diff",
     aliases: &["diff", "udiff"],
     lex: diff::lex,
+};
+
+#[cfg(feature = "django")]
+static DJANGO: Info = Info {
+    name: "Django/Jinja",
+    aliases: &["django", "jinja"],
+    lex: django::lex,
 };
 
 #[cfg(feature = "docker")]
@@ -248,11 +298,32 @@ static GROOVY: Info = Info {
     lex: groovy::lex,
 };
 
+#[cfg(feature = "handlebars")]
+static HANDLEBARS: Info = Info {
+    name: "Handlebars",
+    aliases: &["handlebars"],
+    lex: handlebars::lex,
+};
+
 #[cfg(feature = "html")]
 static HTML: Info = Info {
     name: "HTML",
     aliases: &["html"],
     lex: html::lex,
+};
+
+#[cfg(feature = "html+django")]
+static HTML_DJANGO: Info = Info {
+    name: "HTML+Django/Jinja",
+    aliases: &["html+django", "html+jinja", "htmldjango"],
+    lex: html_django::lex,
+};
+
+#[cfg(feature = "html+handlebars")]
+static HTML_HANDLEBARS: Info = Info {
+    name: "HTML+Handlebars",
+    aliases: &["html+handlebars"],
+    lex: html_handlebars::lex,
 };
 
 #[cfg(feature = "ini")]
@@ -274,6 +345,13 @@ static JAVASCRIPT: Info = Info {
     name: "JavaScript",
     aliases: &["javascript", "js"],
     lex: javascript::lex,
+};
+
+#[cfg(feature = "javascript+django")]
+static JAVASCRIPT_DJANGO: Info = Info {
+    name: "JavaScript+Django/Jinja",
+    aliases: &["javascript+django", "js+django", "javascript+jinja", "js+jinja"],
+    lex: javascript_django::lex,
 };
 
 #[cfg(feature = "json")]
@@ -381,6 +459,13 @@ static SQL: Info = Info {
     lex: sql::lex,
 };
 
+#[cfg(feature = "sql+jinja")]
+static SQL_JINJA: Info = Info {
+    name: "SQL+Jinja",
+    aliases: &["sql+jinja"],
+    lex: sql_jinja::lex,
+};
+
 #[cfg(feature = "swift")]
 static SWIFT: Info = Info {
     name: "Swift",
@@ -416,11 +501,25 @@ static XML: Info = Info {
     lex: xml::lex,
 };
 
+#[cfg(feature = "xml+django")]
+static XML_DJANGO: Info = Info {
+    name: "XML+Django/Jinja",
+    aliases: &["xml+django", "xml+jinja"],
+    lex: xml_django::lex,
+};
+
 #[cfg(feature = "yaml")]
 static YAML: Info = Info {
     name: "YAML",
     aliases: &["yaml", "yml"],
     lex: yaml::lex,
+};
+
+#[cfg(feature = "yaml+jinja")]
+static YAML_JINJA: Info = Info {
+    name: "YAML+Jinja",
+    aliases: &["yaml+jinja", "salt", "sls"],
+    lex: yaml_jinja::lex,
 };
 
 #[cfg(feature = "zig")]
@@ -449,22 +548,34 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CSHARP,
     #[cfg(feature = "css")]
     &CSS,
+    #[cfg(feature = "css+django")]
+    &CSS_DJANGO,
     #[cfg(feature = "diff")]
     &DIFF,
+    #[cfg(feature = "django")]
+    &DJANGO,
     #[cfg(feature = "docker")]
     &DOCKER,
     #[cfg(feature = "go")]
     &GO,
     #[cfg(feature = "groovy")]
     &GROOVY,
+    #[cfg(feature = "handlebars")]
+    &HANDLEBARS,
     #[cfg(feature = "html")]
     &HTML,
+    #[cfg(feature = "html+django")]
+    &HTML_DJANGO,
+    #[cfg(feature = "html+handlebars")]
+    &HTML_HANDLEBARS,
     #[cfg(feature = "ini")]
     &INI,
     #[cfg(feature = "java")]
     &JAVA,
     #[cfg(feature = "javascript")]
     &JAVASCRIPT,
+    #[cfg(feature = "javascript+django")]
+    &JAVASCRIPT_DJANGO,
     #[cfg(feature = "json")]
     &JSON,
     #[cfg(feature = "jsx")]
@@ -495,6 +606,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &RUST,
     #[cfg(feature = "sql")]
     &SQL,
+    #[cfg(feature = "sql+jinja")]
+    &SQL_JINJA,
     #[cfg(feature = "swift")]
     &SWIFT,
     #[cfg(feature = "tex")]
@@ -505,8 +618,12 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TYPESCRIPT,
     #[cfg(feature = "xml")]
     &XML,
+    #[cfg(feature = "xml+django")]
+    &XML_DJANGO,
     #[cfg(feature = "yaml")]
     &YAML,
+    #[cfg(feature = "yaml+jinja")]
+    &YAML_JINJA,
     #[cfg(feature = "zig")]
     &ZIG,
 ];
@@ -531,22 +648,34 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "csharp" | "c#" | "cs" => Some(&CSHARP),
         #[cfg(feature = "css")]
         "css" => Some(&CSS),
+        #[cfg(feature = "css+django")]
+        "css+django" | "css+jinja" => Some(&CSS_DJANGO),
         #[cfg(feature = "diff")]
         "diff" | "udiff" => Some(&DIFF),
+        #[cfg(feature = "django")]
+        "django" | "jinja" => Some(&DJANGO),
         #[cfg(feature = "docker")]
         "docker" | "dockerfile" => Some(&DOCKER),
         #[cfg(feature = "go")]
         "go" | "golang" => Some(&GO),
         #[cfg(feature = "groovy")]
         "groovy" => Some(&GROOVY),
+        #[cfg(feature = "handlebars")]
+        "handlebars" => Some(&HANDLEBARS),
         #[cfg(feature = "html")]
         "html" => Some(&HTML),
+        #[cfg(feature = "html+django")]
+        "html+django" | "html+jinja" | "htmldjango" => Some(&HTML_DJANGO),
+        #[cfg(feature = "html+handlebars")]
+        "html+handlebars" => Some(&HTML_HANDLEBARS),
         #[cfg(feature = "ini")]
         "ini" | "cfg" | "dosini" => Some(&INI),
         #[cfg(feature = "java")]
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
         "javascript" | "js" => Some(&JAVASCRIPT),
+        #[cfg(feature = "javascript+django")]
+        "javascript+django" | "js+django" | "javascript+jinja" | "js+jinja" => Some(&JAVASCRIPT_DJANGO),
         #[cfg(feature = "json")]
         "json" | "json-object" => Some(&JSON),
         #[cfg(feature = "jsx")]
@@ -577,6 +706,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "rust" | "rs" => Some(&RUST),
         #[cfg(feature = "sql")]
         "sql" => Some(&SQL),
+        #[cfg(feature = "sql+jinja")]
+        "sql+jinja" => Some(&SQL_JINJA),
         #[cfg(feature = "swift")]
         "swift" => Some(&SWIFT),
         #[cfg(feature = "tex")]
@@ -587,8 +718,12 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "typescript" | "ts" => Some(&TYPESCRIPT),
         #[cfg(feature = "xml")]
         "xml" => Some(&XML),
+        #[cfg(feature = "xml+django")]
+        "xml+django" | "xml+jinja" => Some(&XML_DJANGO),
         #[cfg(feature = "yaml")]
         "yaml" | "yml" => Some(&YAML),
+        #[cfg(feature = "yaml+jinja")]
+        "yaml+jinja" | "salt" | "sls" => Some(&YAML_JINJA),
         #[cfg(feature = "zig")]
         "zig" => Some(&ZIG),
         _ => None,

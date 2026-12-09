@@ -141,6 +141,7 @@ tokens! {
     StringSingle, "Literal.String.Single", "literal.string.single", "s1";
     StringSymbol, "Literal.String.Symbol", "literal.string.symbol", "ss";
     Number, "Literal.Number", "literal.number", "m";
+    NumberAttribute, "Literal.Number.Attribute", "literal.number.attribute", "m-Attribute";
     NumberBin, "Literal.Number.Bin", "literal.number.bin", "mb";
     NumberFloat, "Literal.Number.Float", "literal.number.float", "mf";
     NumberHex, "Literal.Number.Hex", "literal.number.hex", "mh";

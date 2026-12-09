@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# A sample that tries the corners of Django/Jinja templates in HTML. #}
+{% load static i18n %}
+{% block content %}
+<ul class="{{ css_class|default:'list' }}">
+  {% for item in items|dictsort:"name" %}
+    <li id="item-{{ forloop.counter }}">{{ item.name|upper }} &amp; {{ item.price|floatformat:2 }}</li>
+  {% empty %}
+    <li>{% trans "Nothing here" %}</li>
+  {% endfor %}
+</ul>
+{% if user.is_authenticated and not user.is_staff %}
+  <p>Hello, {{ user.get_full_name }}!</p>
+{% elif x > 1 %}
+{% else %}
+{% endif %}
+{%- set greeting = 'hi' ~ name -%}
+{{ greeting | e }}
+{% raw %}{{ not a variable }}{% endraw %}
+<script>var data = {{ data|tojson }};</script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{{!-- A sample that tries the corners of Handlebars. --}}
+<div class="entry {{#if active}}active{{/if}}">
+  <h1>{{title}}</h1>
+  {{{body}}}
+  {{#each comments as |comment index|}}
+    <p>{{index}}: {{comment.author.name}} {{> commentPartial comment=comment}}</p>
+  {{else}}
+    <p>No comments</p>
+  {{/each}}
+  {{#with author}}{{firstName}} {{lastName}}{{/with}}
+  {{helper "string" 42 true key=value}}
+  {{~trimmed~}}
+  \{{escaped}}
+</div>

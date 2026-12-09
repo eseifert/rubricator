@@ -1,0 +1,10 @@
+# A sample of YAML with Jinja (as in Ansible or Salt).
+{% set port = 8080 %}
+server:
+  name: {{ inventory_hostname }}
+  port: {{ port | int }}
+  hosts:
+{% for host in groups['web'] %}
+    - {{ host }}
+{% endfor %}
+  debug: {{ debug | default(false) | lower }}
