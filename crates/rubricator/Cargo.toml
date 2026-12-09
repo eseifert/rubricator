@@ -15,6 +15,8 @@ readme.workspace = true
 authors.workspace = true
 keywords.workspace = true
 categories.workspace = true
+# The tests need the fixtures of the repository.
+exclude = ["tests/"]
 
 [features]
 # One feature per lexer, named after its grammar (`grammars/NAME.toml`).

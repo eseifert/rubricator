@@ -8,6 +8,8 @@ Its lexers are ported or generated from the grammars of Pygments, and its charac
 |---|---|---|---|
 | `crates/rubricator/src/lib.rs`, `crates/rubricator/src/engine.rs`, `crates/rubricator-gen/src/tokens.rs` | Pygments' token types and `RegexLexer` | 2006-2025 the Pygments team | BSD-2-Clause |
 | `crates/rubricator/src/generated/*.rs` | Pygments' lexers (generated from `grammars`) | 2006-2025 the Pygments team | BSD-2-Clause |
+| `crates/rubricator/src/custom/*.rs` | The Python code of Pygments' lexers (ported) | 2006-2025 the Pygments team | BSD-2-Clause |
 | `grammars/*.toml` | Pygments' lexers (snapshots of their rules) | 2006-2025 the Pygments team | BSD-2-Clause |
-| `crates/rubricator/src/tables.rs` | Pygments' lexer names; the Unicode Character Database (through Python's `unicodedata`) | 2006-2025 the Pygments team; 1991-2026 Unicode, Inc. | BSD-2-Clause, Unicode-3.0 |
+| `crates/rubricator/src/tables.rs` | Pygments' lexer names, file name patterns and MIME types; the Unicode Character Database (through Python's `unicodedata`) | 2006-2025 the Pygments team; 1991-2026 Unicode, Inc. | BSD-2-Clause, Unicode-3.0 |
+| `tests/lookups.json` | Pygments' file name patterns and MIME types | 2006-2025 the Pygments team | BSD-2-Clause |
 | `crates/rubricator-gen/src/tables.rs` | The Unicode Character Database (through Python's `unicodedata` and `re`) | 1991-2026 Unicode, Inc. | Unicode-3.0 |
