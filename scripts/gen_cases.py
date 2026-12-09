@@ -106,6 +106,14 @@ FRAGMENTS = {
         "url(x.png)", 'url("x")', "calc(1px + 2%)", "rgba(0,0,0,.5)", '"', "'", '"s\\"q"', "\\", "/*",
         "*/", "/* c */", "@media", "@import", "@font-face", "@keyframes", "screen", "and", "é", "/",
     ],
+    "groovy": [
+        "def", "class", "interface", "trait", "import", "package", "static", "return", "if", "else", "for",
+        "in", "as", "new", "assert", "switch", "case", "default", "@Ann", " ", "\t", "\n", "x", "_", "$x",
+        "(", ")", "{", "}", "[", "]", ",", ";", ".", "?.", "*.", ".&", "?:", "<=>", "->", "..", "..<", ":",
+        "=", "==~", "=~", "+", "-", "*", "/", "/re/", "$/x/$", "1", "1L", "1G", "0x1F", "0b1", "1.5e3",
+        "'", '"', "'''", '"""', '"${x}"', '"$x"', "\\", "//", "// c\n", "/*", "*/", "#!", "null", "true",
+        "é",
+    ],
     "html": [
         "<", ">", "</", "/>", "<p", "</p>", "<div class=\"x\">", "<br/>", "<!DOCTYPE html>", "<!--", "-->",
         "<script>", "</script>", "<style>", "</style>", "<script type=\"x\">", " ", "\n", "\t", "attr", "=",

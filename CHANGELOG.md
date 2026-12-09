@@ -7,5 +7,5 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Added
 
 - Token types of Pygments with their short and long class names, lookup of lexers by Pygments' names and aliases (`Lexer::by_name`, `is_pygments_name`), and lexers for Python and TeX/LaTeX, generated from the grammars of Pygments 2.21, which give Pygments' tokens (checked on sample files, snippets of corner cases and, outside CI, CPython's standard library and 394 TeX files) and take time linear in the length of the code.
-- Lexers for Go, Java, Kotlin, JavaScript, JSX, TypeScript, SQL, HTML (with CSS and JavaScript in it), CSS, Zig, INI, TOML, XML and diff, checked on Go's standard library, the JDK's sources, Node.js' JavaScript, JSX, TypeScript and Kotlin code, SQL, HTML, CSS, INI, TOML and XML files and patches.
+- Lexers for Go, Java, Kotlin, Groovy, JavaScript, JSX, TypeScript, SQL, HTML (with CSS and JavaScript in it), CSS, Zig, INI, TOML, XML and diff, checked on Go's standard library, the JDK's sources, Node.js' JavaScript, JSX, TypeScript, Kotlin and Groovy code, SQL, HTML, CSS, INI, TOML and XML files and patches.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.

@@ -18,10 +18,11 @@ categories.workspace = true
 
 [features]
 # One feature per lexer, named after its grammar (`grammars/NAME.toml`).
-default = ["css", "diff", "go", "html", "ini", "java", "javascript", "jsx", "kotlin", "python", "sql", "tex", "toml", "typescript", "xml", "zig"]
+default = ["css", "diff", "go", "groovy", "html", "ini", "java", "javascript", "jsx", "kotlin", "python", "sql", "tex", "toml", "typescript", "xml", "zig"]
 css = []
 diff = []
 go = []
+groovy = []
 html = ["css", "javascript"]
 ini = []
 java = []
