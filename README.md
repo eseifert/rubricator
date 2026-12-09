@@ -17,6 +17,13 @@ assert_eq!(tokens.next(), Some((Token::NameBuiltin, "print")));
 
 Every token has Pygments' type, with its short class name (`nb`, as Pygments' HTML formatter writes it) and its long one (`name builtin`, as docutils writes it).
 
+Each lexer is behind a Cargo feature named after its grammar (`python`, `tex`, ...), all of them on by default; `Lexer::all` lists the lexers a build has. To build only some:
+
+```toml
+[dependencies]
+rubricator = { version = "0.1", default-features = false, features = ["python"] }
+```
+
 ## Speed
 
 Highlighting CPython 3.14's standard library (1,870 files, 35 MiB) and 394 TeX files (6.9 MiB), whole files in memory, on one core of an AMD Ryzen 7 4800H (fastest of three rounds, measured with [`bench`](bench/src/main.rs)):

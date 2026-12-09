@@ -5,13 +5,14 @@
 //! lexers (`grammars/NAME.toml`) into `crates/rubricator/src/generated/`.
 //!
 //! Usage: `cargo run -p rubricator-gen [NAME...]` (by default, the lexers
-//! in `LEXERS`).
+//! of all grammars, and the list of lexers, `generated/mod.rs`).
 //!
 //! Each pattern is parsed as Python's `re` parses it (`parse`), the rules
 //! of each state become one nondeterministic automaton (`nfa`) and then a
 //! deterministic one that finds the match Python's backtracking finds
 //! (`dfa`), which is written out as Rust code (`emit`).
 
+use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -24,42 +25,157 @@ mod parse;
 mod tables;
 mod tokens;
 
-/// The lexers rubricator generates (by their grammars' names).
-const LEXERS: &[&str] = &["python", "tex"];
-
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn generate(name: &str) -> Result<(), String> {
+/// The names of the grammars (`grammars/NAME.toml`), sorted.
+fn grammars() -> Result<Vec<String>, String> {
+    let dir = root().join("grammars");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        if let Some(name) = path.file_name().and_then(|n| n.to_str())
+            && let Some(stem) = name.strip_suffix(".toml")
+            && !stem.contains('.')
+        {
+            names.push(stem.to_owned());
+        }
+    }
+    names.sort();
+    Ok(names)
+}
+
+fn load(name: &str) -> Result<grammar::Grammar, String> {
     let file = format!("grammars/{name}.toml");
     let text = std::fs::read_to_string(root().join(&file)).map_err(|e| format!("{file}: {e}"))?;
-    let grammar = grammar::load(&text).map_err(|e| format!("{file}: {e}"))?;
+    grammar::load(&text).map_err(|e| format!("{file}: {e}"))
+}
+
+/// The module of a grammar's lexer.
+fn module(name: &str) -> String {
+    name.replace('-', "_")
+}
+
+fn generate(name: &str) -> Result<(), String> {
+    let file = format!("grammars/{name}.toml");
+    let grammar = load(name)?;
     let code = emit::lexer(&grammar, &file).map_err(|e| format!("{file}: {e}"))?;
     let out = root().join(format!(
         "crates/rubricator/src/generated/{}.rs",
-        name.replace('-', "_")
+        module(name)
     ));
     std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))
 }
 
-fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    let names: Vec<&str> = if args.is_empty() {
-        LEXERS.to_vec()
-    } else {
-        args.iter().map(String::as_str).collect()
-    };
-    let mut ok = true;
+/// The features of the library's manifest.
+fn features() -> Result<Vec<String>, String> {
+    let file = root().join("crates/rubricator/Cargo.toml");
+    let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let manifest: toml::Table = toml::from_str(&text).map_err(|e| e.to_string())?;
+    Ok(manifest
+        .get("features")
+        .and_then(toml::Value::as_table)
+        .map(|t| t.keys().cloned().collect())
+        .unwrap_or_default())
+}
+
+/// `generated/mod.rs`: the modules and the list of lexers, each behind the
+/// feature of its name.
+fn registry(names: &[String]) -> Result<(), String> {
+    let features = features()?;
+    let mut modules = String::new();
+    let mut statics = String::new();
+    let mut list = String::new();
+    let mut arms = String::new();
     for name in names {
+        if !features.contains(name) {
+            return Err(format!(
+                "crates/rubricator/Cargo.toml: no feature {name} (for grammars/{name}.toml)"
+            ));
+        }
+        let grammar = load(name)?;
+        let module = module(name);
+        let item = module.to_uppercase();
+        let cfg = format!("#[cfg(feature = \"{name}\")]");
+        writeln!(
+            modules,
+            "{cfg}\n#[rustfmt::skip]\n#[allow(clippy::all, clippy::pedantic)]\nmod {module};"
+        )
+        .ok();
+        let aliases: Vec<String> = grammar.aliases.iter().map(|a| format!("{a:?}")).collect();
+        writeln!(
+            statics,
+            "{cfg}\nstatic {item}: Info = Info {{\n    name: {:?},\n    aliases: &[{}],\n    lex: {module}::lex,\n}};\n",
+            grammar.name,
+            aliases.join(", ")
+        )
+        .ok();
+        writeln!(list, "    {cfg}\n    &{item},").ok();
+        writeln!(
+            arms,
+            "        {cfg}\n        {} => Some(&{item}),",
+            aliases.join(" | ")
+        )
+        .ok();
+    }
+    let code = format!(
+        "// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>\n\
+         // SPDX-License-Identifier: MIT OR Apache-2.0\n\n\
+         //! The lexers generated from Pygments' grammars by `rubricator-gen`, one\n\
+         //! module per language, each behind the Cargo feature of its name; do\n\
+         //! not edit. Each has `lex`, which lexes a text from a stack of states\n\
+         //! (the root state is 0).\n\n\
+         use crate::engine::Info;\n\n\
+         {modules}\n\
+         /// Pygments' `TextLexer`.\n\
+         static TEXT: Info = Info {{\n    name: \"Text only\",\n    aliases: &[\"text\"],\n    lex: crate::engine::text,\n}};\n\n\
+         {statics}\
+         /// The lexers, by grammar.\n\
+         pub(crate) static LEXERS: &[&Info] = &[\n    &TEXT,\n{list}];\n\n\
+         /// The lexer of an alias (in lowercase).\n\
+         pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {{\n\
+         \x20   match alias {{\n\
+         \x20       \"text\" => Some(&TEXT),\n\
+         {arms}\
+         \x20       _ => None,\n\
+         \x20   }}\n\
+         }}\n"
+    );
+    let out = root().join("crates/rubricator/src/generated/mod.rs");
+    std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))
+}
+
+fn run(args: &[String]) -> Result<(), String> {
+    let all = grammars()?;
+    let names: Vec<String> = if args.is_empty() {
+        all.clone()
+    } else {
+        args.to_vec()
+    };
+    let mut errors = Vec::new();
+    for name in &names {
         if let Err(e) = generate(name) {
-            eprintln!("rubricator-gen: {e}");
-            ok = false;
+            errors.push(e);
         }
     }
-    if ok {
-        ExitCode::SUCCESS
+    if let Err(e) = registry(&all) {
+        errors.push(e);
+    }
+    if errors.is_empty() {
+        Ok(())
     } else {
-        ExitCode::FAILURE
+        Err(errors.join("\nrubricator-gen: "))
+    }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("rubricator-gen: {e}");
+            ExitCode::FAILURE
+        }
     }
 }

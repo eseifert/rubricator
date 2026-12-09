@@ -15,6 +15,21 @@ use crate::Out;
 use crate::Token;
 use crate::tables::ALNUM;
 
+/// A lexer: Pygments' name of it, its aliases and its `lex`.
+pub(crate) struct Info {
+    pub(crate) name: &'static str,
+    pub(crate) aliases: &'static [&'static str],
+    pub(crate) lex: LexFn,
+}
+
+/// Lexes a text (at an offset in the code) from a stack of states.
+pub(crate) type LexFn = fn(&str, usize, &[u16], &mut Cx<'_>);
+
+/// Pygments' `TextLexer`: the text as one plain token.
+pub(crate) fn text(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
+    cx.out.push(Token::Text, base, base + t.len());
+}
+
 /// No rule matched.
 pub(crate) const NONE: u16 = u16::MAX;
 
@@ -279,13 +294,11 @@ fn resolve(dfa: &Dfa, mut s: usize, b: &[u8], p: usize, fuel: &mut usize) -> usi
 }
 
 /// Whether the character at `p` is in the set.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn next_in(b: &[u8], p: usize, set: &Set) -> bool {
     char_at(b, p).is_some_and(|c| set.contains(c))
 }
 
 /// Whether the character before `p` is in the set.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn prev_in(b: &[u8], p: usize, set: &Set) -> bool {
     char_start_before(b, p)
         .and_then(|i| char_at(b, i))
@@ -293,7 +306,6 @@ pub(crate) fn prev_in(b: &[u8], p: usize, set: &Set) -> bool {
 }
 
 /// The position `n` characters before `p`, if there are as many.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn back(b: &[u8], p: usize, n: usize) -> Option<usize> {
     let mut p = p;
     for _ in 0..n {
@@ -317,26 +329,22 @@ fn word(c: Option<u32>, ascii: bool) -> bool {
 }
 
 /// Python's `\b` (with `re.ASCII` if `ascii`).
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn boundary(b: &[u8], p: usize, ascii: bool) -> bool {
     let before = char_start_before(b, p).and_then(|i| char_at(b, i));
     word(before, ascii) != word(char_at(b, p), ascii)
 }
 
 /// `^` with `re.MULTILINE`.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn line_start(b: &[u8], p: usize) -> bool {
     p == 0 || b.get(p - 1) == Some(&b'\n')
 }
 
 /// `$` with `re.MULTILINE`.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn line_end(b: &[u8], p: usize) -> bool {
     p >= b.len() || b.get(p) == Some(&b'\n')
 }
 
 /// `$` without `re.MULTILINE`.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn text_end_or_final_newline(b: &[u8], p: usize) -> bool {
     p >= b.len() || p + 1 == b.len() && b.get(p) == Some(&b'\n')
 }
@@ -368,7 +376,7 @@ impl<'o> Cx<'o> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn using(
         &mut self,
-        lex: fn(&str, usize, &[u16], &mut Cx<'_>),
+        lex: LexFn,
         t: &str,
         base: usize,
         start: usize,
@@ -517,7 +525,6 @@ pub(crate) fn pop(stack: &mut Vec<u16>, n: usize) {
 }
 
 /// Pygments' `#pop` in a list of new states.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn pop_one(stack: &mut Vec<u16>) {
     if stack.len() > 1 {
         stack.pop();
@@ -525,7 +532,6 @@ pub(crate) fn pop_one(stack: &mut Vec<u16>) {
 }
 
 /// Pygments' `#push`.
-#[allow(dead_code)] // Used by the lexers whose grammars need it.
 pub(crate) fn push_top(stack: &mut Vec<u16>) {
     if let Some(&top) = stack.last() {
         stack.push(top);
@@ -543,7 +549,6 @@ pub(crate) enum Inst {
     /// Goes on if the look holds.
     Look(u16, u16),
     Match,
-    #[allow(dead_code)] // Used by the lexers whose grammars need it.
     Fail,
 }
 

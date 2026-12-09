@@ -37,7 +37,12 @@
 use std::borrow::Cow;
 use std::ops::Range;
 
+// Each lexer uses the parts its grammar needs: with lexers left out (or
+// none needing a part), parts go unused.
+#[allow(dead_code)]
 mod engine;
+// Generated (by `rubricator-gen`), and kept as it is written.
+#[rustfmt::skip]
 mod generated;
 mod tables;
 
@@ -182,32 +187,46 @@ impl Highlighted<'_> {
 
 /// A lexer of a language.
 ///
-/// The lexers so far: Python (`python`, `py`, `python3`, ...), TeX and
-/// LaTeX (`tex`, `latex`), and plain text (`text`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Lexer(Language);
+/// [`Lexer::all`] lists the lexers rubricator has; each is behind the Cargo
+/// feature of its grammar's name (all are on by default).
+#[derive(Clone, Copy)]
+pub struct Lexer(&'static engine::Info);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Language {
-    Python,
-    Tex,
-    /// Pygments' `TextLexer`: the code as one plain token.
-    Text,
+impl PartialEq for Lexer {
+    fn eq(&self, other: &Lexer) -> bool {
+        std::ptr::eq(self.0, other.0)
+    }
+}
+
+impl Eq for Lexer {}
+
+impl std::fmt::Debug for Lexer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("Lexer").field(&self.0.name).finish()
+    }
 }
 
 impl Lexer {
     /// The lexer of a language by one of Pygments' names for it
     /// (`get_lexer_by_name`, ignoring case), if rubricator has one.
     pub fn by_name(name: &str) -> Option<Lexer> {
-        let language = match name.to_lowercase().as_str() {
-            "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => {
-                Language::Python
-            }
-            "tex" | "latex" => Language::Tex,
-            "text" => Language::Text,
-            _ => return None,
-        };
-        Some(Lexer(language))
+        generated::by_alias(&name.to_lowercase()).map(Lexer)
+    }
+
+    /// The lexers rubricator has (with the features it is built with).
+    pub fn all() -> impl Iterator<Item = Lexer> {
+        generated::LEXERS.iter().map(|info| Lexer(info))
+    }
+
+    /// Pygments' name of the lexer (`Python`, `TeX`).
+    pub fn name(self) -> &'static str {
+        self.0.name
+    }
+
+    /// Pygments' aliases of the lexer (`python`, `py`, ...), the names
+    /// [`Lexer::by_name`] knows it by.
+    pub fn aliases(self) -> &'static [&'static str] {
+        self.0.aliases
     }
 
     /// Splits `code` into tokens.
@@ -222,15 +241,7 @@ impl Lexer {
         let mut out = Out {
             tokens: Vec::with_capacity(text.len() / 4 + 16),
         };
-        match self.0 {
-            Language::Python => {
-                generated::python::lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
-            }
-            Language::Tex => {
-                generated::tex::lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
-            }
-            Language::Text => out.push(Token::Text, 0, text.len()),
-        }
+        (self.0.lex)(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
         let mut tokens = out.tokens;
         // docutils removes the line end Pygments adds (`removesuffix`).
         if let Some((_, range)) = tokens.last_mut()

@@ -85,6 +85,15 @@ fn names() {
     assert!(
         is_pygments_name("Haskell") && is_pygments_name("python") && !is_pygments_name("nolang")
     );
+    let python = Lexer::by_name("py").unwrap();
+    assert_eq!(python.name(), "Python");
+    assert!(python.aliases().contains(&"python3"));
+    for lexer in Lexer::all() {
+        for alias in lexer.aliases() {
+            assert_eq!(Lexer::by_name(alias), Some(lexer), "{alias}");
+            assert!(is_pygments_name(alias), "{alias}");
+        }
+    }
     assert_eq!(Token::KeywordConstant.short_name(), "kc");
     let long: Vec<_> = Token::Whitespace.long_classes().collect();
     assert_eq!(long, ["whitespace"]);

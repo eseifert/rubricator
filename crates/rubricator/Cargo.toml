@@ -16,6 +16,12 @@ authors.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
+[features]
+# One feature per lexer, named after its grammar (`grammars/NAME.toml`).
+default = ["python", "tex"]
+python = []
+tex = []
+
 [dependencies]
 
 [dev-dependencies]

@@ -34,6 +34,12 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --all-features
       - run: cargo doc --workspace --no-deps --all-features
+      - name: Builds with each lexer alone, and with none
+        run: |
+          cargo clippy -p rubricator --no-default-features
+          for f in $(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "rubricator") | .features | keys[] | select(. != "default")'); do
+            cargo clippy -p rubricator --no-default-features --features "$f"
+          done
       - name: Generated lexers are up to date
         run: |
           cargo run --release -p rubricator-gen

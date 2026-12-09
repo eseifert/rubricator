@@ -50,11 +50,13 @@ python3 -I scripts/gen_cases.py
 
 `snapshot.py NAME` adds the snapshot of the lexer Pygments knows by `NAME` (named after its first alias); without names, it writes the existing ones again.
 
-The lexers in `crates/rubricator/src/generated` are generated from the snapshots; never edit them by hand either. After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
+The lexers in `crates/rubricator/src/generated` are generated from the snapshots, one module per grammar, and the list of lexers (`mod.rs`) with them; never edit them by hand either. After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
 
 ```sh
 cargo run --release -p rubricator-gen
 ```
+
+A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubricator/Cargo.toml` (in `default` too; the generator refuses a grammar without one), and a directory of fixtures in `tests/corpus`.
 
 ## Rules
 

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Highlights arbitrary text with each lexer and checks that the tokens,
+//! Highlights arbitrary text with a lexer (chosen by the first byte) and checks that the tokens,
 //! put together, are the text as the lexers prepare it (line ends turned
 //! into `\n`, without blank lines at the start and the end). Any panic,
 //! hang or excessive allocation is a bug.
@@ -11,8 +11,6 @@
 use libfuzzer_sys::fuzz_target;
 use rubricator::Lexer;
 
-const LANGUAGES: &[&str] = &["python", "latex", "text"];
-
 fuzz_target!(|data: &[u8]| {
     let Some((&first, rest)) = data.split_first() else {
         return;
@@ -20,10 +18,8 @@ fuzz_target!(|data: &[u8]| {
     let Ok(code) = std::str::from_utf8(rest) else {
         return;
     };
-    let language = LANGUAGES[usize::from(first) % LANGUAGES.len()];
-    let Some(lexer) = Lexer::by_name(language) else {
-        return;
-    };
+    let lexers: Vec<Lexer> = Lexer::all().collect();
+    let lexer = lexers[usize::from(first) % lexers.len()];
     let highlighted = lexer.highlight(code);
     let mut joined = String::new();
     for (_, text) in highlighted.iter() {

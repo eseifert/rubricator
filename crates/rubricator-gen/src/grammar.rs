@@ -12,7 +12,6 @@ use serde::Deserialize;
 pub(crate) struct Grammar {
     pub(crate) name: String,
     pub(crate) class: String,
-    #[allow(dead_code)]
     pub(crate) aliases: Vec<String>,
     #[allow(dead_code)]
     pub(crate) filenames: Vec<String>,
