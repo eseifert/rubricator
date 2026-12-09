@@ -116,6 +116,10 @@ pub(crate) mod python;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 pub(crate) mod restructuredtext;
+#[cfg(feature = "ruby")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+pub(crate) mod ruby;
 #[cfg(feature = "rust")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -356,6 +360,13 @@ static RESTRUCTUREDTEXT: Info = Info {
     lex: restructuredtext::lex,
 };
 
+#[cfg(feature = "ruby")]
+static RUBY: Info = Info {
+    name: "Ruby",
+    aliases: &["ruby", "rb", "duby"],
+    lex: ruby::lex,
+};
+
 #[cfg(feature = "rust")]
 static RUST: Info = Info {
     name: "Rust",
@@ -478,6 +489,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PYTHON,
     #[cfg(feature = "restructuredtext")]
     &RESTRUCTUREDTEXT,
+    #[cfg(feature = "ruby")]
+    &RUBY,
     #[cfg(feature = "rust")]
     &RUST,
     #[cfg(feature = "sql")]
@@ -558,6 +571,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
         #[cfg(feature = "restructuredtext")]
         "restructuredtext" | "rst" | "rest" => Some(&RESTRUCTUREDTEXT),
+        #[cfg(feature = "ruby")]
+        "ruby" | "rb" | "duby" => Some(&RUBY),
         #[cfg(feature = "rust")]
         "rust" | "rs" => Some(&RUST),
         #[cfg(feature = "sql")]

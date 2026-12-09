@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' RubyLexer does in Python: here-documents (whose bodies
+# follow the line that opens them) and strings with interpolation.
+context = "ruby::Context"
+# Where the callbacks of interpolation start.
+entries = ["interpolated-regex", "interpolated-string"]
+
+[callbacks]
+"pygments.lexers.ruby.RubyLexer.heredoc_callback" = "ruby::heredoc"
+"pygments.lexers.ruby.RubyLexer.gen_rubystrings_rules.<locals>.intp_regex_callback" = "ruby::interpolated_regex"
+"pygments.lexers.ruby.RubyLexer.gen_rubystrings_rules.<locals>.intp_string_callback" = "ruby::interpolated_string"

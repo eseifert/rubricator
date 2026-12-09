@@ -37,6 +37,7 @@ const TOKENS: &[(&str, &str)] = &[
     ("Name.Label", "NameLabel"),
     ("Name.Namespace", "NameNamespace"),
     ("Name.Other", "NameOther"),
+    ("Name.Operator", "NameOperator"),
     ("Name.Tag", "NameTag"),
     ("Name.Variable", "NameVariable"),
     ("Name.Variable.Class", "NameVariableClass"),

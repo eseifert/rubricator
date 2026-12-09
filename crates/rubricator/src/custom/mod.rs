@@ -26,6 +26,8 @@ pub(crate) mod make;
 pub(crate) mod markup;
 #[cfg(feature = "php")]
 pub(crate) mod php;
+#[cfg(feature = "ruby")]
+pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
 pub(crate) mod sessions;
 #[cfg(feature = "swift")]

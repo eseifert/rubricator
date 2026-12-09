@@ -170,6 +170,11 @@ fn hostile_input_is_linear() {
         ("yaml", "- "),
         ("yaml", "a: |\n  "),
         ("yaml", " x\n"),
+        ("ruby", "<<A\n"),
+        ("ruby", "<<A <<B\n"),
+        ("ruby", "%r{"),
+        ("ruby", "%Q("),
+        ("ruby", "x = /"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

@@ -115,6 +115,7 @@ tokens! {
     NameLabel, "Name.Label", "name.label", "nl";
     NameNamespace, "Name.Namespace", "name.namespace", "nn";
     NameOther, "Name.Other", "name.other", "nx";
+    NameOperator, "Name.Operator", "name.operator", "n-Operator";
     NameTag, "Name.Tag", "name.tag", "nt";
     NameVariable, "Name.Variable", "name.variable", "nv";
     NameVariableClass, "Name.Variable.Class", "name.variable.class", "vc";
