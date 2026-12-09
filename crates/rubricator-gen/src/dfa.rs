@@ -31,7 +31,7 @@ use crate::nfa::{Inst, LookDef, Looks, Nfa};
 use crate::parse::{Assert, Node};
 
 /// The most kernels an automaton may have.
-const MAX_KERNELS: usize = 20_000;
+pub(crate) const MAX_KERNELS: usize = 20_000;
 
 /// The start of the error of an automaton that would be too large.
 pub(crate) const TOO_LARGE: &str = "more than";
@@ -218,6 +218,8 @@ type Kernel = (Vec<usize>, u64, Option<u32>);
 
 struct Builder<'n> {
     nfa: &'n Nfa,
+    /// The most kernels.
+    limit: usize,
     /// The trees of transitions with deferred tests (`DEFERRED + i`).
     deferred: Vec<Tree>,
     kinds: Vec<Kind>,
@@ -239,8 +241,8 @@ impl Builder<'_> {
         if let Some(&k) = self.kernel_index.get(&kernel) {
             return Ok(k);
         }
-        if self.kernels.len() >= MAX_KERNELS {
-            return Err(format!("{TOO_LARGE} {MAX_KERNELS} states"));
+        if self.kernels.len() >= self.limit {
+            return Err(format!("{TOO_LARGE} {} states", self.limit));
         }
         self.kernels.push(kernel.clone());
         self.kernel_index.insert(kernel, self.kernels.len() - 1);
@@ -474,6 +476,27 @@ impl Builder<'_> {
         }
     }
 
+    /// Sorts the threads of each rule that needs no order among them (they
+    /// come together, as the rules are tried in order), so that kernels
+    /// that differ only in their order are one.
+    fn unorder(&self, targets: &mut [usize]) {
+        let rule = |s: usize| self.nfa.rules.get(s).copied().unwrap_or(u32::MAX);
+        let mut start = 0;
+        while start < targets.len() {
+            let r = targets.get(start).map_or(u32::MAX, |&s| rule(s));
+            let mut end = start + 1;
+            while end < targets.len() && targets.get(end).is_some_and(|&s| rule(s) == r) {
+                end += 1;
+            }
+            if self.nfa.unordered.get(r as usize).copied().unwrap_or(false)
+                && let Some(run) = targets.get_mut(start..end)
+            {
+                run.sort_unstable();
+            }
+            start = end;
+        }
+    }
+
     /// The kernel that atom `a` leads to from the steps `sets` (when `rule`
     /// matches before it), or None.
     fn transition(
@@ -498,6 +521,7 @@ impl Builder<'_> {
             if targets.is_empty() && rule.is_none() {
                 return Ok(None);
             }
+            self.unorder(&mut targets);
             let prev = self.prev_of(a) & self.relevant(&targets);
             Ok(Some(self.kernel((targets, prev, rule))?))
         }
@@ -535,7 +559,7 @@ impl Builder<'_> {
 
 /// The deterministic automaton of `nfa`, matching at a position.
 #[allow(clippy::too_many_lines)]
-pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
+pub(crate) fn build(nfa: &Nfa, looks: &Looks, limit: usize) -> Result<Dfa, String> {
     // The sets that looks test the characters around the position against.
     let mut features: Vec<CharSet> = Vec::new();
     let feature = |features: &mut Vec<CharSet>, set: CharSet| {
@@ -641,6 +665,7 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
     let feature_members = members.split_off(nfa.sets.len());
     let mut builder = Builder {
         nfa,
+        limit,
         deferred: Vec::new(),
         kinds,
         members,

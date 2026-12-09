@@ -40,6 +40,11 @@ pub(crate) enum Inst {
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Nfa {
     pub(crate) insts: Vec<Inst>,
+    /// The rule of each step (`u32::MAX` for the split between them).
+    pub(crate) rules: Vec<u32>,
+    /// Per rule, whether its threads need no order among themselves (a
+    /// gate, whose match only tells that the rule may match).
+    pub(crate) unordered: Vec<bool>,
     pub(crate) sets: Vec<CharSet>,
     pub(crate) start: usize,
 }
@@ -235,11 +240,16 @@ pub(crate) fn build(patterns: &[&Node], looks: &mut Looks, captures: bool) -> Re
         let index = u32::try_from(i).map_err(|_| "too many rules")?;
         let matched = builder.push(Inst::Match(index))?;
         starts.push(builder.compile(node, matched)?);
+        let n = builder.nfa.insts.len();
+        builder.nfa.rules.resize(n, index);
     }
     builder.nfa.start = match starts.as_slice() {
         [start] => *start,
         _ => builder.push(Inst::Split(starts))?,
     };
+    let n = builder.nfa.insts.len();
+    builder.nfa.rules.resize(n, u32::MAX);
+    builder.nfa.unordered = vec![false; patterns.len()];
     Ok(builder.nfa)
 }
 

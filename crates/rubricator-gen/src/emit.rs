@@ -440,40 +440,9 @@ impl<'o> Emitter<'o> {
         regexes: &[parse::Regex],
         dispatch: &mut String,
     ) -> Result<(), String> {
-        // Rules with backreferences are gates in the automata (see `gate`),
-        // checked by the backtracking matcher; so are the largest rules of
-        // a state whose automaton would be too large otherwise.
-        let mut checked: Vec<bool> = regexes.iter().map(|r| has_backref(&r.node)).collect();
         let table = format!("D{id}");
-        let gated = loop {
-            let gated: Vec<Node> = regexes
-                .iter()
-                .zip(&checked)
-                .map(|(r, &c)| if c { gate(&r.node) } else { r.node.clone() })
-                .collect();
-            let started = std::time::Instant::now();
-            let built = self.state_dfa(&table, &format!("The rules of state `{name}`."), &gated);
-            if std::env::var_os("RUBRICATOR_GEN_DEBUG").is_some() {
-                eprintln!(
-                    "state {name}: {:?} {:?}",
-                    started.elapsed(),
-                    built.as_ref().err()
-                );
-            }
-            match built {
-                Ok(()) => break gated,
-                Err(e) if e.starts_with(dfa::TOO_LARGE) => {
-                    let largest = (0..regexes.len())
-                        .filter(|&r| !checked.get(r).copied().unwrap_or(true))
-                        .max_by_key(|&r| regexes.get(r).map_or(0, |r| size(&r.node)));
-                    let Some(r) = largest.and_then(|r| checked.get_mut(r)) else {
-                        return Err(e);
-                    };
-                    *r = true;
-                }
-                Err(e) => return Err(e),
-            }
-        };
+        let (gated, unordered, modes) = self.gates(&table, name, regexes)?;
+        let checked: Vec<bool> = modes.iter().map(|m| *m != Gate::No).collect();
         let backrefs: Vec<usize> = (0..regexes.len())
             .filter(|&r| checked.get(r).copied().unwrap_or(false))
             .collect();
@@ -502,6 +471,7 @@ impl<'o> Emitter<'o> {
                         &table,
                         &format!("The rules of state `{name}` from rule {next} on."),
                         gated.get(next..).unwrap_or_default(),
+                        unordered.get(next..).unwrap_or_default(),
                     )?;
                     format!("engine::offset(engine::run(&{table}, b, pos, &mut cx.fuel), {next})")
                 } else {
@@ -567,6 +537,7 @@ impl<'o> Emitter<'o> {
                 &table,
                 &format!("The pattern `{name}`."),
                 std::slice::from_ref(&regex.node),
+                &[false],
             ) {
                 Ok(()) => false,
                 Err(e) if e.starts_with(dfa::TOO_LARGE) => true,
@@ -574,7 +545,12 @@ impl<'o> Emitter<'o> {
             };
         if checked {
             check_backtracking(&regex.node)?;
-            self.state_dfa(&table, &format!("The start of pattern `{name}`."), &gated)?;
+            self.state_dfa(
+                &table,
+                &format!("The start of pattern `{name}`."),
+                &gated,
+                &[false],
+            )?;
             let prog = format!("B{id}_0");
             let nfa = nfa::build(&[&regex.node], &mut self.looks, true)?;
             self.prog(&prog, &nfa, regex.groups)?;
@@ -611,12 +587,149 @@ impl<'o> Emitter<'o> {
         Ok(())
     }
 
+    /// The rules of a state as its automaton has them (each as it is, or a
+    /// gate), whether their threads need no order, and how each is in it.
+    #[allow(clippy::type_complexity)]
+    fn gates(
+        &mut self,
+        table: &str,
+        name: &str,
+        regexes: &[parse::Regex],
+    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>), String> {
+        // Rules with backreferences are gates in the automata (see `gate`),
+        // checked by the backtracking matcher; so are the largest rules of
+        // a state whose automaton would be too large otherwise: first whole
+        // (their threads without order among them, which keeps the automaton
+        // small), then, if that does not do, their start.
+        let mut modes: Vec<Gate> = regexes
+            .iter()
+            .map(|r| {
+                if has_backref(&r.node) {
+                    Gate::Prefix(0)
+                } else {
+                    Gate::No
+                }
+            })
+            .collect();
+        loop {
+            let gated: Vec<Node> = regexes
+                .iter()
+                .zip(&modes)
+                .map(|(r, mode)| match *mode {
+                    Gate::Prefix(0) => gate(&r.node),
+                    Gate::Prefix(n) => prefix(&r.node, n),
+                    Gate::No => r.node.clone(),
+                })
+                .collect();
+            let unordered: Vec<bool> = modes
+                .iter()
+                .zip(regexes)
+                .map(|(m, r)| matches!(m, Gate::Prefix(n) if *n > 0 || !has_backref(&r.node)))
+                .collect();
+            let started = std::time::Instant::now();
+            let built = self.state_dfa(
+                table,
+                &format!("The rules of state `{name}`."),
+                &gated,
+                &unordered,
+            );
+            if std::env::var_os("RUBRICATOR_GEN_DEBUG").is_some() {
+                eprintln!(
+                    "state {name}: {:?} {:?} {:?}",
+                    started.elapsed(),
+                    built.as_ref().err(),
+                    modes
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, m)| **m != Gate::No)
+                        .collect::<Vec<_>>()
+                );
+            }
+            match built {
+                Ok(()) => {
+                    if std::env::var_os("RUBRICATOR_GEN_DEBUG").is_some() {
+                        for (r, m) in modes.iter().enumerate() {
+                            if *m != Gate::No {
+                                eprintln!("state {name}: rule {r} gate {m:?}");
+                            }
+                        }
+                    }
+                    return Ok((gated, unordered, modes));
+                }
+                Err(e) if e.starts_with(dfa::TOO_LARGE) => {
+                    // A new gate (whole) for the heaviest rule that has none
+                    // (by its repeats without bound, which make automata
+                    // grow, then by its size), if it has about as many as the
+                    // heaviest; else the gate of the most pieces shorter by a
+                    // piece.
+                    let weight = |r: usize| {
+                        regexes
+                            .get(r)
+                            .map_or((0, 0), |r| (repeats(&r.node), size(&r.node)))
+                    };
+                    let heaviest = (0..regexes.len()).map(weight).max().unwrap_or((0, 0));
+                    let new = (0..regexes.len())
+                        .filter(|&r| modes.get(r) == Some(&Gate::No))
+                        .max_by_key(|&r| weight(r))
+                        .filter(|&r| weight(r).0 * 2 >= heaviest.0 && heaviest.0 > 0);
+                    let shorter = (0..regexes.len())
+                        .filter(|&r| matches!(modes.get(r), Some(Gate::Prefix(n)) if *n > 0))
+                        .max_by_key(|&r| {
+                            let n = match modes.get(r) {
+                                Some(Gate::Prefix(n)) => *n,
+                                _ => 0,
+                            };
+                            (n, gated.get(r).map_or(0, size))
+                        });
+                    match (new, shorter) {
+                        (Some(r), _) => {
+                            if let (Some(m), Some(regex)) = (modes.get_mut(r), regexes.get(r)) {
+                                *m = Gate::Prefix(pieces(&regex.node));
+                            }
+                        }
+                        (None, Some(r)) => {
+                            if let Some(Gate::Prefix(n)) = modes.get_mut(r) {
+                                *n -= 1;
+                            }
+                        }
+                        (None, None) => {
+                            // The heaviest of the others, whole.
+                            let r = (0..regexes.len())
+                                .filter(|&r| modes.get(r) == Some(&Gate::No))
+                                .max_by_key(|&r| weight(r))
+                                .ok_or(e)?;
+                            if let (Some(m), Some(regex)) = (modes.get_mut(r), regexes.get(r)) {
+                                *m = Gate::Prefix(pieces(&regex.node));
+                            }
+                        }
+                    }
+                }
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
     /// The static `name` of the automaton of the rules of a state (or of
     /// those from one on).
-    fn state_dfa(&mut self, name: &str, doc: &str, rules: &[Node]) -> Result<(), String> {
+    fn state_dfa(
+        &mut self,
+        name: &str,
+        doc: &str,
+        rules: &[Node],
+        unordered: &[bool],
+    ) -> Result<(), String> {
+        // Gates keep the automaton smaller.
+        let limit = if unordered.contains(&true) {
+            GATED_KERNELS
+        } else {
+            dfa::MAX_KERNELS
+        };
         let nodes: Vec<&Node> = rules.iter().collect();
-        let nfa = nfa::build(&nodes, &mut self.looks, false)?;
-        let dfa = dfa::build(&nfa, &self.looks)?;
+        let mut nfa = nfa::build(&nodes, &mut self.looks, false)?;
+        for (slot, &u) in nfa.unordered.iter_mut().zip(unordered) {
+            *slot = u;
+        }
+        let dfa = dfa::build(&nfa, &self.looks, limit)?;
         self.dfa(name, doc, &dfa)
     }
 
@@ -1011,7 +1124,7 @@ impl<'o> Emitter<'o> {
                             nfa::fixed_width(&node).ok_or("lookbehind of variable width")?
                         };
                         let nfa = nfa::build(&[&node], &mut self.looks, false)?;
-                        let dfa = dfa::build(&nfa, &self.looks)?;
+                        let dfa = dfa::build(&nfa, &self.looks, dfa::MAX_KERNELS)?;
                         let table = format!("L{i}");
                         let kind = if ahead { "lookahead" } else { "lookbehind" };
                         self.dfa(&table, &format!("The pattern of a {kind}."), &dfa)?;
@@ -1213,6 +1326,47 @@ pub(crate) fn has_backref(node: &Node) -> bool {
             has_backref(node)
         }
         Node::Empty | Node::Set(_) | Node::Assert(_) | Node::Fail => false,
+    }
+}
+
+/// How a rule is in the automaton of its state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Gate {
+    /// As it is.
+    No,
+    /// As a gate (checked by the backtracking matcher): its first pieces
+    /// (see [`prefix`]), whose threads need no order among them, or with
+    /// none, its start (see [`gate`]).
+    Prefix(usize),
+}
+
+/// The most kernels of the automaton of a state with gates.
+const GATED_KERNELS: usize = 4000;
+
+/// The number of pieces of a pattern (see [`prefix`]).
+fn pieces(node: &Node) -> usize {
+    match node {
+        Node::Concat(items) => items.len(),
+        _ => 1,
+    }
+}
+
+/// The first `n` pieces of a pattern (a sequence), which match where it
+/// matches.
+fn prefix(node: &Node, n: usize) -> Node {
+    match node {
+        Node::Concat(items) => Node::Concat(items.iter().take(n).cloned().collect()),
+        node => node.clone(),
+    }
+}
+
+/// The number of repeats without bound of a pattern.
+fn repeats(node: &Node) -> usize {
+    match node {
+        Node::Concat(items) | Node::Alt(items) => items.iter().map(repeats).sum(),
+        Node::Repeat { node, max, .. } => usize::from(max.is_none()) + repeats(node),
+        Node::Look { node, .. } | Node::Group(_, node) => repeats(node),
+        _ => 0,
     }
 }
 
