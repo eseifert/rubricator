@@ -122,8 +122,19 @@ impl Atoms {
 pub(crate) enum Tree {
     /// A look tested at the position: the tree if it holds, and if not.
     Look(usize, Box<Tree>, Box<Tree>),
+    /// A look tested where the last character started (after a transition
+    /// on a character that the look needs to be tested for).
+    LookBefore(usize, Box<Tree>, Box<Tree>),
     Leaf(usize),
+    /// Goes on with the tree of a kernel (after a test after a transition).
+    Kernel(usize),
+    /// No next state.
+    Dead,
 }
+
+/// Where the transitions of deferred tests (see `Tree::LookBefore`) are
+/// numbered from: after the kernels, once they are all known.
+const DEFERRED: usize = 1 << 40;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct Leaf {
@@ -167,8 +178,20 @@ enum Kind {
     },
     /// The characters before and after differ in the feature (`\b`).
     Boundary { feature: usize, negate: bool },
-    /// Tested at the position.
-    Test,
+    /// Tested at the position; with what must hold of the character after
+    /// (`Some(.., true)`) or before for it to hold, if anything: in the
+    /// feature's set (or there is none, at the end of the text if `eoi`),
+    /// and whether the test is negated.
+    Test(Option<(Pre, bool)>),
+}
+
+/// What must hold of a character next to the position for a look to hold.
+#[derive(Debug, Clone, Copy)]
+struct Pre {
+    feature: Option<usize>,
+    ahead: bool,
+    /// Whether it may hold at the end of the text (ahead) or at its start.
+    edge: bool,
 }
 
 /// What the automaton knows of the character after the position.
@@ -195,6 +218,8 @@ type Kernel = (Vec<usize>, u64, Option<u32>);
 
 struct Builder<'n> {
     nfa: &'n Nfa,
+    /// The trees of transitions with deferred tests (`DEFERRED + i`).
+    deferred: Vec<Tree>,
     kinds: Vec<Kind>,
     /// Per set of the automaton, its atoms.
     members: Vec<Vec<usize>>,
@@ -248,6 +273,12 @@ impl Builder<'_> {
                             }
                         }
                         Some(&Kind::Boundary { feature, .. }) => mask |= 1 << feature,
+                        Some(&Kind::Test(Some((pre, _)))) if !pre.ahead => {
+                            mask |= pre.feature.map_or(0, |f| 1 << f);
+                            if pre.edge {
+                                mask |= NO_PREVIOUS;
+                            }
+                        }
                         _ => {}
                     }
                     stack.push(*next);
@@ -275,7 +306,7 @@ impl Builder<'_> {
                 .copied()
                 .unwrap_or(false)),
         };
-        match self.kinds.get(look).copied().unwrap_or(Kind::Test) {
+        match self.kinds.get(look).copied().unwrap_or(Kind::Test(None)) {
             Kind::Prev {
                 feature,
                 none,
@@ -294,10 +325,27 @@ impl Builder<'_> {
                 let before = prev >> feature & 1 == 1;
                 Ok((before != in_next(Some(feature), false)?) != negate)
             }
-            Kind::Test => match tested.iter().find(|(l, _)| *l == look) {
-                Some(&(_, holds)) => Ok(holds),
-                None => Err(Closure::Needs(look)),
-            },
+            Kind::Test(pre) => {
+                if let Some((pre, negate)) = pre {
+                    if pre.ahead && pre.edge && matches!(next, Next::End) {
+                        // At the end of the text (`$` without `re.M`).
+                        return Ok(!negate);
+                    }
+                    let possible = if pre.ahead {
+                        in_next(pre.feature, pre.edge)?
+                    } else {
+                        pre.feature.is_some_and(|f| prev >> f & 1 == 1)
+                            || pre.edge && prev & NO_PREVIOUS != 0
+                    };
+                    if !possible {
+                        return Ok(negate);
+                    }
+                }
+                match tested.iter().find(|(l, _)| *l == look) {
+                    Some(&(_, holds)) => Ok(holds),
+                    None => Err(Closure::Needs(look)),
+                }
+            }
         }
     }
 
@@ -356,7 +404,8 @@ impl Builder<'_> {
             Closure::NeedsNext => {
                 for a in 0..self.atoms {
                     match self.closure(&steps, prev, Next::Atom(a), tested) {
-                        Closure::Needs(look) => return self.branch(k, look, tested),
+                        // Only after this atom: tested where it starts.
+                        Closure::Needs(_) => per_atom.push((None, Vec::new())),
                         Closure::Done(rule, sets) => per_atom.push((rule, sets)),
                         Closure::NeedsNext => return Err("next character unknown".into()),
                     }
@@ -370,8 +419,72 @@ impl Builder<'_> {
         }
         let mut next = Vec::with_capacity(self.atoms);
         for (a, (rule, sets)) in per_atom.into_iter().enumerate() {
+            if let Closure::Needs(_) = self.closure(&steps, prev, Next::Atom(a), tested) {
+                let mut tested_here = tested.clone();
+                next.push(match self.deferred(&steps, prev, a, &mut tested_here)? {
+                    Tree::Dead => None,
+                    Tree::Kernel(k) => Some(k),
+                    tree => {
+                        self.deferred.push(tree);
+                        Some(DEFERRED + self.deferred.len() - 1)
+                    }
+                });
+                continue;
+            }
+            next.push(self.transition(a, rule, &sets)?);
+        }
+        let leaf = Leaf { delayed, eoi, next };
+        let n = self.leaves.len();
+        let i = *self.leaf_index.entry(leaf.clone()).or_insert(n);
+        if i == n {
+            self.leaves.push(leaf);
+        }
+        Ok(Tree::Leaf(i))
+    }
+
+    /// The tree of the transition on atom `a` from `steps` whose looks need
+    /// tests (made where the atom's character starts).
+    fn deferred(
+        &mut self,
+        steps: &[usize],
+        prev: u64,
+        a: usize,
+        tested: &mut Vec<(usize, bool)>,
+    ) -> Result<Tree, String> {
+        match self.closure(steps, prev, Next::Atom(a), tested) {
+            Closure::Needs(look) => {
+                tested.push((look, true));
+                let yes = self.deferred(steps, prev, a, tested)?;
+                if let Some(last) = tested.last_mut() {
+                    last.1 = false;
+                }
+                let no = self.deferred(steps, prev, a, tested)?;
+                tested.pop();
+                Ok(if yes == no {
+                    yes
+                } else {
+                    Tree::LookBefore(look, Box::new(yes), Box::new(no))
+                })
+            }
+            Closure::Done(rule, sets) => Ok(match self.transition(a, rule, &sets)? {
+                Some(k) => Tree::Kernel(k),
+                None => Tree::Dead,
+            }),
+            Closure::NeedsNext => Err("next character unknown".into()),
+        }
+    }
+
+    /// The kernel that atom `a` leads to from the steps `sets` (when `rule`
+    /// matches before it), or None.
+    fn transition(
+        &mut self,
+        a: usize,
+        rule: Option<u32>,
+        sets: &[usize],
+    ) -> Result<Option<usize>, String> {
+        {
             let mut targets: Vec<usize> = Vec::new();
-            for &s in &sets {
+            for &s in sets {
                 if let Some(&Inst::Set(set, target)) = self.nfa.insts.get(s)
                     && self
                         .members
@@ -383,19 +496,11 @@ impl Builder<'_> {
                 }
             }
             if targets.is_empty() && rule.is_none() {
-                next.push(None);
-                continue;
+                return Ok(None);
             }
             let prev = self.prev_of(a) & self.relevant(&targets);
-            next.push(Some(self.kernel((targets, prev, rule))?));
+            Ok(Some(self.kernel((targets, prev, rule))?))
         }
-        let leaf = Leaf { delayed, eoi, next };
-        let n = self.leaves.len();
-        let i = *self.leaf_index.entry(leaf.clone()).or_insert(n);
-        if i == n {
-            self.leaves.push(leaf);
-        }
-        Ok(Tree::Leaf(i))
     }
 
     fn branch(
@@ -433,7 +538,7 @@ impl Builder<'_> {
 pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
     // The sets that looks test the characters around the position against.
     let mut features: Vec<CharSet> = Vec::new();
-    let mut feature = |set: CharSet| {
+    let feature = |features: &mut Vec<CharSet>, set: CharSet| {
         let i = features.iter().position(|f| *f == set).unwrap_or_else(|| {
             features.push(set);
             features.len() - 1
@@ -451,7 +556,7 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
                 negate: false,
             },
             LookDef::Assert(Assert::LineStart) => Kind::Prev {
-                feature: feature(newline.clone()),
+                feature: feature(&mut features, newline.clone()),
                 none: true,
                 negate: false,
             },
@@ -461,13 +566,13 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
                 negate: false,
             },
             LookDef::Assert(Assert::LineEnd) => Kind::Next {
-                feature: feature(newline.clone()),
+                feature: feature(&mut features, newline.clone()),
                 eoi: true,
                 negate: false,
             },
             LookDef::Assert(Assert::Boundary { ascii } | Assert::NotBoundary { ascii }) => {
                 Kind::Boundary {
-                    feature: feature(Category::Word.set(*ascii)).unwrap_or(0),
+                    feature: feature(&mut features, Category::Word.set(*ascii)).unwrap_or(0),
                     negate: matches!(def, LookDef::Assert(Assert::NotBoundary { .. })),
                 }
             }
@@ -478,19 +583,53 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
             } => {
                 if *ahead {
                     Kind::Next {
-                        feature: feature(set.clone()),
+                        feature: feature(&mut features, set.clone()),
                         eoi: false,
                         negate: *negate,
                     }
                 } else {
                     Kind::Prev {
-                        feature: feature(set.clone()),
+                        feature: feature(&mut features, set.clone()),
                         none: false,
                         negate: *negate,
                     }
                 }
             }
-            LookDef::Assert(Assert::TextEndOrFinalNewline) | LookDef::Around { .. } => Kind::Test,
+            // The end, or a line end that is the last character.
+            LookDef::Assert(Assert::TextEndOrFinalNewline) => Kind::Test(Some((
+                Pre {
+                    feature: feature(&mut features, newline.clone()),
+                    ahead: true,
+                    edge: true,
+                },
+                false,
+            ))),
+            // A lookaround of more than a character must start (end) with
+            // a character it can start (end) with, unless it can match
+            // nothing.
+            LookDef::Around {
+                node,
+                ahead,
+                negate,
+            } => {
+                let (set, nullable) = if *ahead {
+                    crate::emit::first_of(node)
+                } else {
+                    crate::emit::last_of(node)
+                };
+                // (Within the features a kernel can tell apart.)
+                let known = features.contains(&set) || features.len() < 48;
+                Kind::Test((!nullable && known).then(|| {
+                    (
+                        Pre {
+                            feature: feature(&mut features, set),
+                            ahead: *ahead,
+                            edge: false,
+                        },
+                        *negate,
+                    )
+                }))
+            }
         })
         .collect();
     if features.len() >= 63 {
@@ -502,6 +641,7 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
     let feature_members = members.split_off(nfa.sets.len());
     let mut builder = Builder {
         nfa,
+        deferred: Vec::new(),
         kinds,
         members,
         features: feature_members
@@ -528,11 +668,22 @@ pub(crate) fn build(nfa: &Nfa, looks: &Looks) -> Result<Dfa, String> {
         trees.push(builder.tree(k, &mut Vec::new())?);
         k += 1;
     }
+    // The deferred tests come after the kernels.
+    let count = trees.len();
+    let mut leaves = builder.leaves;
+    for leaf in &mut leaves {
+        for n in leaf.next.iter_mut().flatten() {
+            if *n >= DEFERRED {
+                *n = count + (*n - DEFERRED);
+            }
+        }
+    }
+    trees.append(&mut builder.deferred);
     Ok(minimize(&Dfa {
         atoms,
         starts,
         kernels: trees,
-        leaves: builder.leaves,
+        leaves,
     }))
 }
 
@@ -588,11 +739,13 @@ fn minimize(dfa: &Dfa) -> Dfa {
 
 fn signature_of(tree: &Tree, dfa: &Dfa, block: &[usize], out: &mut Vec<usize>) {
     match tree {
-        Tree::Look(look, yes, no) => {
-            out.extend([1, *look]);
+        Tree::Look(look, yes, no) | Tree::LookBefore(look, yes, no) => {
+            out.extend([if matches!(tree, Tree::Look(..)) { 1 } else { 2 }, *look]);
             signature_of(yes, dfa, block, out);
             signature_of(no, dfa, block, out);
         }
+        Tree::Kernel(k) => out.extend([3, block.get(*k).copied().unwrap_or(0)]),
+        Tree::Dead => out.push(4),
         Tree::Leaf(leaf) => {
             out.push(0);
             if let Some(leaf) = dfa.leaves.get(*leaf) {
@@ -621,6 +774,13 @@ fn remap(
             Box::new(remap(yes, dfa, block, leaves, leaf_index)),
             Box::new(remap(no, dfa, block, leaves, leaf_index)),
         ),
+        Tree::LookBefore(look, yes, no) => Tree::LookBefore(
+            *look,
+            Box::new(remap(yes, dfa, block, leaves, leaf_index)),
+            Box::new(remap(no, dfa, block, leaves, leaf_index)),
+        ),
+        Tree::Kernel(k) => Tree::Kernel(block.get(*k).copied().unwrap_or(0)),
+        Tree::Dead => Tree::Dead,
         Tree::Leaf(leaf) => {
             let leaf = dfa.leaves.get(*leaf).map_or_else(
                 || Leaf {

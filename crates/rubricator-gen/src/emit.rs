@@ -69,7 +69,11 @@ pub(crate) fn lexer(
     let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut lex = String::new();
     let mut dispatch = String::new();
-    let mut actions = String::new();
+    let (end, newline) = if grammar.extended {
+        ("mut end", "Text")
+    } else {
+        ("end", "Whitespace")
+    };
     for (id, name) in states.iter().enumerate() {
         let rules = grammar.states.get(name).ok_or(format!("no state {name}"))?;
         let mut regexes = Vec::with_capacity(rules.len());
@@ -78,15 +82,37 @@ pub(crate) fn lexer(
                 .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
             regexes.push(regex);
         }
+        let mut find = String::new();
         emitter
-            .state(id, name, &regexes, &mut dispatch)
+            .state(id, name, &regexes, &mut find)
             .map_err(|e| format!("state {name}: {e}"))?;
+        write!(
+            dispatch,
+            "            {id} => {{\n\
+             \x20               let (rule, {end}) = {find};\n\
+             \x20               match rule {{\n"
+        )
+        .ok();
         for (r, (rule, regex)) in rules.iter().zip(&regexes).enumerate() {
             let code = emitter
                 .action(rule, regex, &states, id, r)
                 .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
-            writeln!(actions, "            ({id}, {r}) => {{{code}}}").ok();
+            writeln!(dispatch, "                    {r} => {{{code}}}").ok();
         }
+        write!(
+            dispatch,
+            "                    _ => {{\n\
+             \x20                       if pos >= b.len() {{\n\
+             \x20                           break;\n\
+             \x20                       }}\n\
+             \x20                       engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
+             \x20                       continue;\n\
+             \x20                   }}\n\
+             \x20               }}\n\
+             \x20               pos = end;\n\
+             \x20           }}\n"
+        )
+        .ok();
     }
     emitter.patterns(grammar, states.len())?;
     emitter.lookarounds()?;
@@ -105,11 +131,14 @@ pub(crate) fn lexer(
             "use crate::Token as T;\n"
         },
         class = grammar.class.rsplit('.').next().unwrap_or_default(),
-        imports = imports(&emitter.code, &actions),
+        imports = imports(
+            &format!("{}{}", emitter.code, emitter.look_function()),
+            &dispatch
+        ),
         name = grammar.name,
     );
     if !states.is_empty() {
-        lex = lex_function(grammar, extra, &states, &dispatch, &actions);
+        lex = lex_function(grammar, extra, &states, &dispatch);
     }
     Ok((
         format!(
@@ -158,14 +187,8 @@ fn words(grammar: &Grammar, extra: &Override) -> String {
 /// `lex`, which follows Pygments' `RegexLexer.get_tokens_unprocessed` (or
 /// `ExtendedRegexLexer`'s) with the dispatch to the automata of the states
 /// and the actions of the rules.
-fn lex_function(
-    grammar: &Grammar,
-    extra: &Override,
-    states: &[String],
-    dispatch: &str,
-    actions: &str,
-) -> String {
-    let lex_loop = |newline: &str, end: &str| {
+fn lex_function(grammar: &Grammar, extra: &Override, states: &[String], dispatch: &str) -> String {
+    let lex_loop = || {
         format!(
             "    // Like Pygments, the rules are tried at the end of the text too,\n\
              \x20   // where an empty match gives an empty token.\n\
@@ -176,22 +199,10 @@ fn lex_function(
              \x20           }}\n\
              \x20           break;\n\
              \x20       }}\n\
-             \x20       let state = stack.last().copied().unwrap_or(0);\n\
-             \x20       let (rule, {end}) = match state {{\n\
+             \x20       match stack.last().copied().unwrap_or(0) {{\n\
              {dispatch}\
-             \x20           _ => (NONE, pos),\n\
-             \x20       }};\n\
-             \x20       match (state, rule) {{\n\
-             {actions}\
-             \x20           _ => {{\n\
-             \x20               if pos >= b.len() {{\n\
-             \x20                   break;\n\
-             \x20               }}\n\
-             \x20               engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
-             \x20               continue;\n\
-             \x20           }}\n\
+             \x20           _ => break,\n\
              \x20       }}\n\
-             \x20       pos = end;\n\
              \x20   }}\n"
         )
     };
@@ -205,7 +216,7 @@ fn lex_function(
              \x20   let mut pos = 0;\n\
              {}\
              }}\n",
-            lex_loop("Whitespace", "end")
+            lex_loop()
         );
     }
     let context = extra
@@ -246,7 +257,7 @@ fn lex_function(
          \x20   *at = pos;\n\
          \x20   *outer = stack;\n\
          }}\n",
-        lex_loop("Text", "mut end")
+        lex_loop()
     )
 }
 
@@ -275,7 +286,7 @@ fn imports(code: &str, actions: &str) -> String {
         ("Prog", ": Prog"),
         ("Set", ": Set"),
     ] {
-        if code.contains(sign) || actions.contains(sign) || item == "NONE" {
+        if code.contains(sign) || actions.contains(sign) {
             out.push(item);
         }
     }
@@ -417,8 +428,8 @@ impl<'o> Emitter<'o> {
         name
     }
 
-    /// The automata of the rules of state `id` (`name`), and its arm of
-    /// the dispatch: the automaton, or a function that checks the rules
+    /// The automata of the rules of state `id` (`name`), and (into
+    /// `dispatch`) what finds its rule: the automaton, or a function that checks the rules
     /// with backreferences (gates in the automata, see [`gate`]) with the
     /// backtracking matcher, and goes on with the rules after a rule that
     /// does not match.
@@ -470,11 +481,7 @@ impl<'o> Emitter<'o> {
             self.checked.push((id, r));
         }
         if backrefs.is_empty() {
-            writeln!(
-                dispatch,
-                "            {id} => engine::run(&{table}, b, pos, &mut cx.fuel),"
-            )
-            .ok();
+            write!(dispatch, "engine::run(&{table}, b, pos, &mut cx.fuel)").ok();
         } else {
             let mut code = format!(
                 "/// The rule of state `{name}` that matches at `pos`, with the rules\n\
@@ -513,7 +520,7 @@ impl<'o> Emitter<'o> {
             }
             code.push_str("    found\n}\n\n");
             self.code.push_str(&code);
-            writeln!(dispatch, "            {id} => s{id}(b, pos, cx),").ok();
+            write!(dispatch, "s{id}(b, pos, cx)").ok();
         }
         Ok(())
     }
@@ -630,6 +637,9 @@ impl<'o> Emitter<'o> {
              \x20   trees: &[{trees}],\n\
              \x20   stays: &[[false; 256], {stays}],\n\
              \x20   table: &[{table}],\n\
+             \x20   dense: &[{dense}],\n\
+             \x20   width: {width},\n\
+             \x20   hot: {hot},\n\
              }};\n",
             starts = list(t.starts.iter().map(u16::to_string).collect()),
             terminals = t.terminals,
@@ -658,6 +668,9 @@ impl<'o> Emitter<'o> {
                     .collect()
             ),
             table = list(t.table.iter().map(u16::to_string).collect()),
+            dense = list(t.dense.iter().map(u16::to_string).collect()),
+            width = t.width,
+            hot = t.hot,
         )
         .ok();
         Ok(())
@@ -1127,7 +1140,7 @@ fn last(items: &[Node]) -> CharSet {
 
 /// The characters a match of `node` can end with, and whether it can match
 /// nothing.
-fn last_of(node: &Node) -> (CharSet, bool) {
+pub(crate) fn last_of(node: &Node) -> (CharSet, bool) {
     match node {
         Node::Concat(items) => {
             let set = last(items);
@@ -1166,7 +1179,7 @@ fn first(items: &[Node]) -> CharSet {
 
 /// The characters a match of `node` can start with, and whether it can
 /// match nothing.
-fn first_of(node: &Node) -> (CharSet, bool) {
+pub(crate) fn first_of(node: &Node) -> (CharSet, bool) {
     match node {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => (CharSet::empty(), true),
         Node::Fail => (CharSet::empty(), false),
@@ -1383,7 +1396,15 @@ struct Tables {
     stays: Vec<(u128, bool)>,
     trees: Vec<(u16, u16, u16)>,
     table: Vec<u16>,
+    /// The rows of the hot leaves, `width` entries each.
+    dense: Vec<u16>,
+    width: usize,
+    /// The number of hot leaves (they come first).
+    hot: usize,
 }
+
+/// The most bytes of rows of hot leaves per automaton.
+const DENSE_BUDGET: usize = 16 * 1024;
 
 impl Tables {
     #[allow(clippy::too_many_lines)]
@@ -1393,14 +1414,26 @@ impl Tables {
         let leaves = dfa.leaves.len();
         // States: the leaves, then the nodes of the trees.
         let mut trees: Vec<(u16, u16, u16)> = Vec::new();
-        let mut kernels = Vec::with_capacity(dfa.kernels.len());
-        for tree in &dfa.kernels {
-            kernels.push(flatten(tree, leaves, &mut trees)?);
+        // Those that go on with other kernels after those.
+        let mut ids: Vec<Option<u16>> = vec![None; dfa.kernels.len()];
+        for later in [false, true] {
+            for (k, tree) in dfa.kernels.iter().enumerate() {
+                if has_kernel(tree) == later {
+                    let id = flatten(tree, leaves, &mut trees, &ids)?;
+                    if let Some(slot) = ids.get_mut(k) {
+                        *slot = Some(id);
+                    }
+                }
+            }
         }
+        let kernels: Vec<u16> = ids.into_iter().map(|id| id.unwrap_or(NONE)).collect();
         if leaves + trees.len() >= usize::from(NONE) {
             return Err("automaton too large for its tables".into());
         }
         let width = dfa.atoms.count;
+        // The first leaves (the hot ones) get rows of their own, as many as
+        // the budget has room for.
+        let hot = (DENSE_BUDGET / (2 * width.max(1))).min(terminals);
         let rows: Vec<Vec<u16>> = dfa
             .leaves
             .iter()
@@ -1414,10 +1447,10 @@ impl Tables {
         // Rows used most first, so that the others can be one of them with
         // an exception.
         let mut frequency: HashMap<&Vec<u16>, usize> = HashMap::new();
-        for row in &rows {
+        for row in rows.iter().skip(hot) {
             *frequency.entry(row).or_default() += 1;
         }
-        let mut order: Vec<usize> = (0..rows.len()).collect();
+        let mut order: Vec<usize> = (hot..rows.len()).collect();
         order.sort_by_key(|&i| {
             std::cmp::Reverse(
                 rows.get(i)
@@ -1492,6 +1525,9 @@ impl Tables {
             .collect::<Result<_, _>>()
             .map_err(|_| "too many masks")?;
         Ok(Tables {
+            dense: rows.iter().take(hot).flatten().copied().collect(),
+            width,
+            hot,
             terminals: u16::try_from(terminals).map_err(|_| "too many leaves")?,
             stays,
             starts: {
@@ -1530,6 +1566,13 @@ fn renumber(tree: &Tree, new_index: &[usize]) -> Tree {
             Box::new(renumber(yes, new_index)),
             Box::new(renumber(no, new_index)),
         ),
+        Tree::LookBefore(look, yes, no) => Tree::LookBefore(
+            *look,
+            Box::new(renumber(yes, new_index)),
+            Box::new(renumber(no, new_index)),
+        ),
+        Tree::Kernel(k) => Tree::Kernel(*k),
+        Tree::Dead => Tree::Dead,
     }
 }
 
@@ -1537,7 +1580,55 @@ fn renumber(tree: &Tree, new_index: &[usize]) -> Tree {
 /// the number of the others.
 fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
     let terminal = |leaf: &dfa::Leaf| leaf.next.iter().all(Option::is_none);
-    let mut order: Vec<usize> = (0..dfa.leaves.len()).collect();
+    // The leaves in the order a search breadth first from the starts finds
+    // them (the first are those near the start of a token, which run the
+    // most), then those it does not find.
+    let mut seen = vec![false; dfa.leaves.len()];
+    let mut order: Vec<usize> = Vec::with_capacity(dfa.leaves.len());
+    let mut queue: VecDeque<usize> = VecDeque::new();
+    let mut visit = |tree: &Tree, order: &mut Vec<usize>, queue: &mut VecDeque<usize>| {
+        let mut trees = vec![tree];
+        while let Some(t) = trees.pop() {
+            match t {
+                Tree::Leaf(l) => {
+                    if let Some(s) = seen.get_mut(*l)
+                        && !*s
+                    {
+                        *s = true;
+                        order.push(*l);
+                        queue.push_back(*l);
+                    }
+                }
+                Tree::Look(_, yes, no) | Tree::LookBefore(_, yes, no) => {
+                    trees.push(no);
+                    trees.push(yes);
+                }
+                Tree::Kernel(k) => trees.extend(dfa.kernels.get(*k)),
+                Tree::Dead => {}
+            }
+        }
+    };
+    for &k in &dfa.starts {
+        if let Some(tree) = dfa.kernels.get(k) {
+            visit(tree, &mut order, &mut queue);
+        }
+    }
+    while let Some(l) = queue.pop_front() {
+        for k in dfa
+            .leaves
+            .get(l)
+            .iter()
+            .flat_map(|leaf| leaf.next.iter().flatten())
+        {
+            if let Some(tree) = dfa.kernels.get(*k) {
+                visit(tree, &mut order, &mut queue);
+            }
+        }
+    }
+    let mut rest: Vec<usize> = (0..dfa.leaves.len())
+        .filter(|&i| !order.contains(&i))
+        .collect();
+    order.append(&mut rest);
     order.sort_by_key(|&i| dfa.leaves.get(i).is_some_and(terminal));
     let mut new_index = vec![0; order.len()];
     for (new, &old) in order.iter().enumerate() {
@@ -1567,15 +1658,47 @@ fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
 
 /// The state of a decision tree: its leaf, or its root node (added to
 /// `trees`, numbered after the `leaves`).
-fn flatten(tree: &Tree, leaves: usize, trees: &mut Vec<(u16, u16, u16)>) -> Result<u16, String> {
+/// Kernels (`Tree::Kernel`) are the states `kernels` has for them. A look
+/// tested where the last character started has `BEFORE` set.
+fn flatten(
+    tree: &Tree,
+    leaves: usize,
+    trees: &mut Vec<(u16, u16, u16)>,
+    kernels: &[Option<u16>],
+) -> Result<u16, String> {
     match tree {
         Tree::Leaf(leaf) => u16::try_from(*leaf).map_err(|_| "too many leaves".into()),
-        Tree::Look(look, yes, no) => {
-            let yes = flatten(yes, leaves, trees)?;
-            let no = flatten(no, leaves, trees)?;
-            let look = u16::try_from(*look).map_err(|_| "too many looks")?;
+        Tree::Kernel(k) => kernels
+            .get(*k)
+            .copied()
+            .flatten()
+            .ok_or_else(|| "kernel not flattened yet".into()),
+        Tree::Dead => Ok(NONE),
+        Tree::Look(look, yes, no) | Tree::LookBefore(look, yes, no) => {
+            let yes = flatten(yes, leaves, trees, kernels)?;
+            let no = flatten(no, leaves, trees, kernels)?;
+            let mut look = u16::try_from(*look)
+                .ok()
+                .filter(|&l| l < BEFORE)
+                .ok_or("too many looks")?;
+            if matches!(tree, Tree::LookBefore(..)) {
+                look |= BEFORE;
+            }
             trees.push((look, yes, no));
             u16::try_from(leaves + trees.len() - 1).map_err(|_| "too many states".into())
         }
+    }
+}
+
+/// The bit of a tree node's look that tests it where the last character
+/// started (`engine::BEFORE`).
+const BEFORE: u16 = 0x8000;
+
+/// Whether the tree goes on with other kernels' trees.
+fn has_kernel(tree: &Tree) -> bool {
+    match tree {
+        Tree::Kernel(_) => true,
+        Tree::Look(_, yes, no) | Tree::LookBefore(_, yes, no) => has_kernel(yes) || has_kernel(no),
+        Tree::Leaf(_) | Tree::Dead => false,
     }
 }

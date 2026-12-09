@@ -99,38 +99,26 @@ fn char_start_before(b: &[u8], p: usize) -> Option<usize> {
     Some(i)
 }
 
-/// The atom of the character at `*p`, moving past it; None at the end.
-#[inline(always)] // In the hot loop of `run` (measured).
-#[allow(clippy::inline_always)]
-fn atom(b: &[u8], p: &mut usize, atoms: &Atoms) -> Option<u8> {
-    let &c = b.get(*p)?;
-    if c < 0x80 {
-        *p += 1;
-        return Some(atoms.ascii.get(usize::from(c)).copied().unwrap_or(0));
-    }
-    Some(atom_other(b, p, atoms))
-}
-
-/// The atom of the non-ASCII character at `*p`, moving past it.
+/// The atom of the non-ASCII character at `p` and where the next starts.
 #[cold]
 #[inline(never)]
-fn atom_other(b: &[u8], p: &mut usize, atoms: &Atoms) -> u8 {
+fn atom_other(b: &[u8], p: usize, atoms: &Atoms) -> (u8, usize) {
     if let [(_, atom)] = atoms.other {
         // One atom for all: no need to decode.
-        *p += match b.get(*p) {
+        let len = match b.get(p) {
             Some(&c) if c >= 0xf0 => 4,
             Some(&c) if c >= 0xe0 => 3,
             _ => 2,
         };
-        return *atom;
+        return (*atom, p + len);
     }
-    let (c, len) = decode(b, *p);
-    *p += len;
+    let (c, len) = decode(b, p);
     let i = atoms.other.partition_point(|&(start, _)| start <= c);
-    atoms
+    let atom = atoms
         .other
         .get(i.wrapping_sub(1))
-        .map_or(0, |&(_, atom)| atom)
+        .map_or(0, |&(_, atom)| atom);
+    (atom, p + len)
 }
 
 /// No next state.
@@ -166,6 +154,11 @@ pub(crate) struct Dfa {
     pub(crate) trees: &'static [(u16, u16, u16)],
     /// Rows of next states (`DEAD`: none), one entry per atom.
     pub(crate) table: &'static [u16],
+    /// The rows of the hot leaves (the first `hot`), `width` entries each:
+    /// their next state per atom (`DEAD`: none), without exception.
+    pub(crate) dense: &'static [u16],
+    pub(crate) width: usize,
+    pub(crate) hot: usize,
 }
 
 /// The table of `Dfa::stays` of a mask of ASCII characters (bits 0 to 63
@@ -187,9 +180,14 @@ pub(crate) const fn stay(low: u64, high: u64, other: bool) -> [bool; 256] {
 
 /// The atom of the character before `p` (+ 1), 0 at the start.
 fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
-    match char_start_before(b, p) {
-        Some(mut i) => atom(b, &mut i, atoms).map_or(0, |a| usize::from(a) + 1),
+    match p.checked_sub(1).and_then(|i| b.get(i)) {
         None => 0,
+        Some(&c) if c < 0x80 => {
+            usize::from(atoms.ascii.get(usize::from(c)).copied().unwrap_or(0)) + 1
+        }
+        Some(_) => {
+            char_start_before(b, p).map_or(0, |i| usize::from(atom_other(b, i, atoms).0) + 1)
+        }
     }
 }
 
@@ -199,11 +197,12 @@ fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
 #[inline(always)]
 #[allow(clippy::many_single_char_names, clippy::inline_always)]
 pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usize) {
-    let leaves = dfa.leaves.len();
+    let leaves = dfa.leaves;
+    let ascii = &dfa.atoms.ascii;
     let mut p = p0;
     // Where the last character started.
     let mut q = p0;
-    let mut matched = (NONE, p0);
+    let (mut rule, mut end) = (NONE, p0);
     let start = if dfa.starts.len() == 1 {
         dfa.starts.first().copied()
     } else {
@@ -211,42 +210,41 @@ pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usi
     };
     let mut s = usize::from(start.unwrap_or(DEAD));
     loop {
-        if s >= leaves {
-            s = resolve(dfa, s, b, p, fuel);
+        if s >= leaves.len() {
+            s = resolve(dfa, s, b, p, q, fuel);
         }
         // The leaves that lead to leaves.
         let next = loop {
-            let Some(&(delayed, eoi, except, to, row, stay)) = dfa.leaves.get(s) else {
+            let Some(&(delayed, eoi, except, to, row, stay)) = leaves.get(s) else {
                 break DEAD;
             };
-            if stay != 0
-                && let Some(table) = dfa.stays.get(usize::from(stay))
-            {
-                let rest = b.get(p..).unwrap_or_default();
-                // An index of a byte into 256 entries is always in bounds.
-                #[allow(clippy::indexing_slicing)]
-                let n = rest
-                    .iter()
-                    .position(|&c| !table[usize::from(c)])
-                    .unwrap_or(rest.len());
-                if n > 0 {
-                    p += n;
-                    // The start of the last character (which may not be
-                    // ASCII if all others lead back too).
-                    q = char_start_before(b, p).unwrap_or(p - 1);
-                }
+            if stay != 0 {
+                p = skip(dfa, stay, b, p, &mut q);
             }
             if delayed != NONE {
-                matched = (delayed, q);
+                (rule, end) = (delayed, q);
             }
             q = p;
-            let Some(a) = atom(b, &mut p, dfa.atoms) else {
+            let Some(&c) = b.get(p) else {
                 if eoi != NONE {
-                    matched = (eoi, q);
+                    (rule, end) = (eoi, p);
                 }
                 break DEAD;
             };
-            let next = if u16::from(a) == except {
+            let a = if c < 0x80 {
+                p += 1;
+                ascii.get(usize::from(c)).copied().unwrap_or(0)
+            } else {
+                let (a, next) = atom_other(b, p, dfa.atoms);
+                p = next;
+                a
+            };
+            let next = if s < dfa.hot {
+                dfa.dense
+                    .get(s * dfa.width + usize::from(a))
+                    .copied()
+                    .unwrap_or(DEAD)
+            } else if u16::from(a) == except {
                 to
             } else {
                 dfa.table
@@ -263,30 +261,63 @@ pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usi
             break;
         }
         s = usize::from(next);
-        if s < leaves {
+        if s < leaves.len() {
             // A terminal leaf: its match, and no further.
-            if let Some(&(delayed, ..)) = dfa.leaves.get(s)
+            if let Some(&(delayed, ..)) = leaves.get(s)
                 && delayed != NONE
             {
-                matched = (delayed, q);
+                (rule, end) = (delayed, q);
             }
             break;
         }
     }
     *fuel = fuel.saturating_sub(p - p0 + 1);
-    matched
+    (rule, end)
 }
 
-/// The leaf that the tree node `s` leads to at `p`.
+/// Past the characters from `p` on that lead the leaf back to itself (its
+/// mask `stay` in `Dfa::stays`); `q` gets where the last of them starts.
+#[inline]
+fn skip(dfa: &Dfa, stay: u16, b: &[u8], p: usize, last: &mut usize) -> usize {
+    let Some(table) = dfa.stays.get(usize::from(stay)) else {
+        return p;
+    };
+    let rest = b.get(p..).unwrap_or_default();
+    // An index of a byte into 256 entries is always in bounds.
+    #[allow(clippy::indexing_slicing)]
+    let count = rest
+        .iter()
+        .position(|&c| !table[usize::from(c)])
+        .unwrap_or(rest.len());
+    if count == 0 {
+        return p;
+    }
+    let end = p + count;
+    // The start of the last character (which may not be ASCII if all others
+    // lead back too).
+    *last = match b.get(end - 1) {
+        Some(&c) if c < 0x80 => end - 1,
+        _ => char_start_before(b, end).unwrap_or(end - 1),
+    };
+    end
+}
+
+/// The bit of a look of a tree node that tests it at the start of the last
+/// character (`q`), not at the position.
+const BEFORE: u16 = 0x8000;
+
+/// The leaf that the tree node `s` leads to at `p` (or `q`, the start of the
+/// last character, for looks that are tested there).
 #[cold]
 #[inline(never)]
-fn resolve(dfa: &Dfa, mut s: usize, b: &[u8], p: usize, fuel: &mut usize) -> usize {
+fn resolve(dfa: &Dfa, mut s: usize, b: &[u8], p: usize, q: usize, fuel: &mut usize) -> usize {
     let leaves = dfa.leaves.len();
     while s >= leaves {
         let Some(&(look, yes, no)) = dfa.trees.get(s - leaves) else {
             return usize::from(DEAD);
         };
-        s = usize::from(if (dfa.look)(look, b, p, fuel) {
+        let at = if look & BEFORE != 0 { q } else { p };
+        s = usize::from(if (dfa.look)(look & !BEFORE, b, at, fuel) {
             yes
         } else {
             no
