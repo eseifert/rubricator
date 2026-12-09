@@ -15,6 +15,8 @@ let mut tokens = highlighted.iter();
 assert_eq!(tokens.next(), Some((Token::NameBuiltin, "print")));
 ```
 
+`Lexer::for_filename` picks the lexer as Pygments' `get_lexer_for_filename` does (without looking at the code), and `Lexer::for_mimetype` as `get_lexer_for_mimetype`; both give none where Pygments would pick a lexer rubricator does not have.
+
 Every token has Pygments' type, with its short class name (`nb`, as Pygments' HTML formatter writes it) and its long one (`name builtin`, as docutils writes it).
 
 Each lexer is behind a Cargo feature named after its grammar (`python`, `tex`, ...), all of them on by default; `Lexer::all` lists the lexers a build has. To build only some:

@@ -13,7 +13,8 @@ end Pygments adds at the end (as rubricator gives them, and as docutils'
 classes are the parts of the token type's name in lowercase, without
 ``token`` and ``text``, joined by spaces. ``random.json`` gets snippets made of
 each language's FRAGMENTS (with a fixed seed), with their tokens, which try
-the lexers' corner cases. rubricator's lexers must give exactly these tokens.
+the lexers' corner cases. rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
+lexers Pygments picks for file names and MIME types.
 """
 
 import json
@@ -22,10 +23,11 @@ import random
 import sys
 
 import pygments
-from pygments.lexers import get_lexer_by_name
+from pygments.lexers import LEXERS, find_lexer_class_for_filename, get_lexer_by_name, get_lexer_for_mimetype
 
 PYGMENTS_VERSION = "2.21.0"
 CORPUS = pathlib.Path("tests/corpus")
+LOOKUPS = pathlib.Path("tests/lookups.json")
 SNIPPETS = 200
 
 FRAGMENTS = {
@@ -172,9 +174,53 @@ def tokens(code, language):
     return out
 
 
+def filename_for(pattern):
+    """A file name that the pattern matches."""
+    out, i = [], 0
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "*":
+            out.append("x")
+        elif c == "?":
+            out.append("y")
+        elif c == "[" and "]" in pattern[i + 2:]:
+            end = pattern.index("]", i + 2)
+            out.append(pattern[i + 1])
+            i = end
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def lookups():
+    """The first alias of the lexer Pygments picks for file names (one per
+    pattern of its lexers, and others) and for its MIME types ("" if
+    none, or if the lexer has no alias)."""
+    names = {filename_for(p) for _, _, _, filenames, _ in LEXERS.values() for p in filenames}
+    names |= {"README", "x", "", ".hidden", "dir/sub/main.py", "dir\\win.rs", "x.PY", "Makefile.am", "x.tar.gz"}
+    out = {"filenames": [], "mimetypes": []}
+    for name in sorted(names):
+        cls = find_lexer_class_for_filename(name)
+        out["filenames"].append([name, cls.aliases[0] if cls and cls.aliases else ""])
+    for mime in sorted({m for _, _, _, _, mimetypes in LEXERS.values() for m in mimetypes} | {"text/nothing"}):
+        try:
+            lexer = get_lexer_for_mimetype(mime)
+            alias = lexer.aliases[0] if lexer.aliases else ""
+        except pygments.util.ClassNotFound:
+            alias = ""
+        out["mimetypes"].append([mime, alias])
+    return out
+
+
 def main() -> None:
     if pygments.__version__ != PYGMENTS_VERSION:
         sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
+    found = lookups()
+    LOOKUPS.write_text(
+        '{\n"filenames": ' + lines(found["filenames"]) + ',\n"mimetypes": ' + lines(found["mimetypes"]) + "}\n",
+        encoding="utf-8",
+    )
     for directory in sorted(p for p in CORPUS.iterdir() if p.is_dir()):
         language = directory.name
         for source in sorted(directory.iterdir()):

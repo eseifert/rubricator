@@ -92,7 +92,7 @@ jobs:
       - run: python -I scripts/gen_tables.py
       - run: python -I scripts/gen_cases.py
       - name: Generated files are up to date
-        run: git diff --exit-code -- grammars tests/corpus crates/rubricator/src/tables.rs crates/rubricator-gen/src/tables.rs
+        run: git diff --exit-code -- grammars tests/corpus tests/lookups.json crates/rubricator/src/tables.rs crates/rubricator-gen/src/tables.rs
 
   fuzz:
     name: fuzz (short run)

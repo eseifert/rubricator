@@ -8,12 +8,14 @@ Usage: python3 -I scripts/gen_tables.py
 Pygments' regular expressions use Python's notion of word characters
 (``\\w`` and ``\\b``: ``str.isalnum`` plus the underscore) and digits (``\\d``:
 Unicode category Nd), and ignore case as Python's ``re`` does. The names of
-all of Pygments' lexers tell which languages Pygments knows. Generating the
+all of Pygments' lexers tell which languages Pygments knows, and their
+file name patterns and MIME types which lexer Pygments picks for a file. Generating the
 tables from the same sources makes rubricator agree with Pygments (the
 version the project pins) and with the Python that runs this script.
 
 crates/rubricator/src/tables.rs gets the tables the library needs (word
-characters for ``\\b``, the names); crates/rubricator-gen/src/tables.rs
+characters for ``\\b``, the names, the file name patterns and the MIME
+types); crates/rubricator-gen/src/tables.rs
 those of the generator (which also reads the library's): the digits, and the
 classes of characters that Python's ``re`` matches with each other when it
 ignores case (from ``_sre.unicode_tolower`` and ``re._casefix``, as
@@ -21,6 +23,7 @@ ignores case (from ``_sre.unicode_tolower`` and ``re._casefix``, as
 """
 
 import _sre
+import importlib
 import json
 import pathlib
 import re
@@ -90,6 +93,33 @@ def main() -> None:
     body += (
         "\n/// The names of Pygments' lexers (`get_lexer_by_name`), sorted.\n"
         f"pub(crate) const PYGMENTS_NAMES: &[&str] = &[\n{rows}\n];\n"
+    )
+    # get_lexer_for_filename without code rates each match by the lexer's
+    # priority, plus a half for a pattern without "*", then by class name,
+    # and takes the best: the first match in this order.
+    patterns = []
+    for cls_name, (module, _, names, filenames, _) in LEXERS.items():
+        priority = getattr(importlib.import_module(module), cls_name).priority
+        for pattern in filenames:
+            bonus = 0.5 if "*" not in pattern else 0
+            patterns.append(((priority + bonus, cls_name), pattern, names[0] if names else ""))
+    patterns.sort(key=lambda p: p[0], reverse=True)
+    rows = "\n".join(f"    ({json.dumps(p, ensure_ascii=False)}, {json.dumps(a)})," for _, p, a in patterns)
+    body += (
+        "\n/// The file name patterns of Pygments' lexers (`fnmatch`), each with the\n"
+        "/// first alias of its lexer (empty if it has none), in the order of\n"
+        "/// preference of `get_lexer_for_filename` without code.\n"
+        f"pub(crate) const FILENAMES: &[(&str, &str)] = &[\n{rows}\n];\n"
+    )
+    mimes = {}
+    for _, _, names, _, mimetypes in LEXERS.values():
+        for mime in mimetypes:
+            mimes.setdefault(mime, names[0] if names else "")
+    rows = "\n".join(f"    ({json.dumps(m, ensure_ascii=False)}, {json.dumps(a)})," for m, a in sorted(mimes.items()))
+    body += (
+        "\n/// The MIME types of Pygments' lexers, each with the first alias of the\n"
+        "/// lexer `get_lexer_for_mimetype` gives for it, sorted.\n"
+        f"pub(crate) const MIMETYPES: &[(&str, &str)] = &[\n{rows}\n];\n"
     )
     OUT.write_text(header + body)
     rows = "\n".join("    &[" + ", ".join(f"0x{c:04x}" for c in members) + "]," for members in case_classes())

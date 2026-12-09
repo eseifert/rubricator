@@ -213,6 +213,50 @@ impl Lexer {
         generated::by_alias(&name.to_lowercase()).map(Lexer)
     }
 
+    /// The lexer Pygments picks for a file of this name
+    /// (`get_lexer_for_filename` without the code), if rubricator has it.
+    ///
+    /// Only the last component of the path counts (after the last `/` or
+    /// `\\`). Of all of Pygments' lexers whose file name patterns match it,
+    /// Pygments takes the one of the highest priority, preferring patterns
+    /// without `*`; if rubricator lacks that lexer, there is none, even if
+    /// another lexer's pattern matches too.
+    ///
+    /// ```
+    /// use rubricator::Lexer;
+    ///
+    /// assert_eq!(Lexer::for_filename("src/main.py").map(Lexer::name), Some("Python"));
+    /// assert_eq!(Lexer::for_filename("BUILD.bazel").map(Lexer::name), Some("Python"));
+    /// ```
+    pub fn for_filename(path: &str) -> Option<Lexer> {
+        let name: Vec<char> = path
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(path)
+            .chars()
+            .collect();
+        let mut pattern = Vec::new();
+        tables::FILENAMES
+            .iter()
+            .find(|(p, _)| {
+                pattern.clear();
+                pattern.extend(p.chars());
+                fnmatch(&pattern, &name)
+            })
+            .and_then(|&(_, alias)| generated::by_alias(alias))
+            .map(Lexer)
+    }
+
+    /// The lexer Pygments has for a MIME type (`get_lexer_for_mimetype`,
+    /// `text/x-python`), if rubricator has it.
+    pub fn for_mimetype(mimetype: &str) -> Option<Lexer> {
+        let i = tables::MIMETYPES
+            .binary_search_by(|&(m, _)| m.cmp(mimetype))
+            .ok()?;
+        let &(_, alias) = tables::MIMETYPES.get(i)?;
+        generated::by_alias(alias).map(Lexer)
+    }
+
     /// The lexers rubricator has (with the features it is built with).
     pub fn all() -> impl Iterator<Item = Lexer> {
         generated::LEXERS.iter().map(|info| Lexer(info))
@@ -265,6 +309,73 @@ impl Lexer {
 pub fn is_pygments_name(name: &str) -> bool {
     let name = name.to_lowercase();
     tables::PYGMENTS_NAMES.binary_search(&name.as_str()).is_ok()
+}
+
+/// Whether `name` matches the pattern as Python's `fnmatch.translate` makes
+/// it match (`*`, `?`, `[...]` with ranges and `!`, case-sensitive).
+fn fnmatch(pattern: &[char], name: &[char]) -> bool {
+    // The classic two pointers: on a mismatch, the last `*` takes one more
+    // character. The patterns are Pygments' (short, at most a few `*`).
+    let (mut p, mut n) = (0, 0);
+    let mut star: Option<(usize, usize)> = None;
+    while n < name.len() {
+        let step = match pattern.get(p) {
+            Some('*') => {
+                star = Some((p + 1, n));
+                p += 1;
+                continue;
+            }
+            Some('?') => Some(p + 1),
+            Some('[') => class(pattern, p, name, n),
+            Some(&c) => (name.get(n) == Some(&c)).then_some(p + 1),
+            None => None,
+        };
+        if let Some(next) = step {
+            p = next;
+            n += 1;
+        } else if let Some((sp, sn)) = star {
+            p = sp;
+            n = sn + 1;
+            star = Some((sp, sn + 1));
+        } else {
+            return false;
+        }
+    }
+    pattern
+        .get(p..)
+        .is_some_and(|rest| rest.iter().all(|&c| c == '*'))
+}
+
+/// Where the class `[...]` at `p` ends if it matches the character at `n` (a
+/// `[` without its `]` matches itself, as in `fnmatch`).
+fn class(pattern: &[char], p: usize, name: &[char], n: usize) -> Option<usize> {
+    let c = *name.get(n)?;
+    let mut i = p + 1;
+    let negate = pattern.get(i) == Some(&'!');
+    if negate {
+        i += 1;
+    }
+    let start = i;
+    let mut found = false;
+    loop {
+        match pattern.get(i) {
+            None => return (c == '[').then_some(p + 1),
+            Some(']') if i > start => break,
+            Some(&lo) => {
+                if pattern.get(i + 1) == Some(&'-')
+                    && let Some(&hi) = pattern.get(i + 2)
+                    && hi != ']'
+                {
+                    found |= lo <= c && c <= hi;
+                    i += 3;
+                } else {
+                    found |= lo == c;
+                    i += 1;
+                }
+            }
+        }
+    }
+    (found != negate).then_some(i + 1)
 }
 
 /// Pygments' `_preprocess_lexer_input` with its default options

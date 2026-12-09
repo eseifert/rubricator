@@ -16,3 +16,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"
 SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+# Pygments' file name patterns and MIME types, with the lexers it picks.
+[[annotations]]
+path = "tests/lookups.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2006-2025 the Pygments team"
+SPDX-License-Identifier = "BSD-2-Clause"
