@@ -57,18 +57,26 @@ fn module(name: &str) -> String {
     name.replace('-', "_")
 }
 
-/// Writes the lexer of a grammar; checks that the feature of its name
-/// enables the lexers it uses.
+/// The override file of a grammar (the default if it has none).
+fn load_override(name: &str) -> Result<grammar::Override, String> {
+    let file = format!("grammars/{name}.override.toml");
+    match std::fs::read_to_string(root().join(&file)) {
+        Ok(text) => grammar::load_override(&text).map_err(|e| format!("{file}: {e}")),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(grammar::Override::default()),
+        Err(e) => Err(format!("{file}: {e}")),
+    }
+}
+
+/// Writes the lexer of a grammar (unless a hand-written one replaces it);
+/// checks that the feature of its name enables the lexers it uses.
 fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
+    let extra = load_override(name)?;
+    if extra.lexer.is_some() {
+        return Ok(());
+    }
     let other = |other: &str| emit::reachable(&load(other)?);
-    let extra = format!("grammars/{name}.override.toml");
-    let extra = match std::fs::read_to_string(root().join(&extra)) {
-        Ok(text) => grammar::load_override(&text).map_err(|e| format!("{extra}: {e}"))?,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => grammar::Override::default(),
-        Err(e) => return Err(format!("{extra}: {e}")),
-    };
     let (code, uses) =
         emit::lexer(&grammar, &extra, &file, &other).map_err(|e| format!("{file}: {e}"))?;
     let enabled = features.get(name).and_then(toml::Value::as_array);
@@ -114,15 +122,20 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
         let module = module(name);
         let item = module.to_uppercase();
         let cfg = format!("#[cfg(feature = \"{name}\")]");
-        writeln!(
-            modules,
-            "{cfg}\n#[rustfmt::skip]\n#[allow(clippy::all, clippy::pedantic)]\nmod {module};"
-        )
-        .ok();
+        let lex = if let Some(lexer) = load_override(name)?.lexer {
+            format!("crate::custom::{lexer}")
+        } else {
+            writeln!(
+                modules,
+                "{cfg}\n#[rustfmt::skip]\n#[allow(clippy::all, clippy::pedantic)]\nmod {module};"
+            )
+            .ok();
+            format!("{module}::lex")
+        };
         let aliases: Vec<String> = grammar.aliases.iter().map(|a| format!("{a:?}")).collect();
         writeln!(
             statics,
-            "{cfg}\nstatic {item}: Info = Info {{\n    name: {:?},\n    aliases: &[{}],\n    lex: {module}::lex,\n}};\n",
+            "{cfg}\nstatic {item}: Info = Info {{\n    name: {:?},\n    aliases: &[{}],\n    lex: {lex},\n}};\n",
             grammar.name,
             aliases.join(", ")
         )

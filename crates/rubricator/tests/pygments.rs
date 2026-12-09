@@ -160,6 +160,8 @@ fn hostile_input_is_linear() {
         ("rst", ".. code:: python\n\n   x\n"),
         ("rst", "::\n\n  a\n"),
         ("markdown", "```python\nx\n"),
+        ("json", "\"a\" "),
+        ("json", "/* "),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

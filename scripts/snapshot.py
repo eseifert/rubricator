@@ -28,7 +28,9 @@ own, in Python's syntax; the lexer's flags apply to all of them. A rule is
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
 hand-written Rust function that does what the lexer's own
-``get_tokens_unprocessed`` does to the tokens of its rules, ``callbacks`` the
+``get_tokens_unprocessed`` does to the tokens of its rules, ``lexer`` a
+hand-written lexer in place of the whole of a lexer that is no RegexLexer
+(the snapshot then has no states), ``callbacks`` the
 Rust functions for its callbacks (by their qualified names), and ``words``
 lists of words its Python code uses, each the union of attributes of a lexer
 made with the default options (``_functions``) or of modules
@@ -151,7 +153,7 @@ def grammar(cls, extra):
     # that pick them by their options, as C#'s).
     lexer = cls(stripnl=False)
     states = {}
-    for name, rules in lexer._tokens.items():
+    for name, rules in (getattr(lexer, "_tokens", {}) if "lexer" not in extra else {}).items():
         out = []
         for rex, act, new in rules:
             rule = {"pattern": rex.__self__.pattern}
@@ -167,7 +169,7 @@ def grammar(cls, extra):
         "aliases": list(cls.aliases),
         "filenames": list(cls.filenames),
         "mimetypes": list(cls.mimetypes),
-        "flags": flags(cls.flags),
+        "flags": flags(getattr(cls, "flags", 0)),
         "words": word_lists(lexer, extra.get("words", {})),
         "states": states,
     }
@@ -234,10 +236,14 @@ def main() -> None:
     GRAMMARS.mkdir(exist_ok=True)
     for name in names:
         cls = find_lexer_class_by_name(name)
-        if not issubclass(cls, RegexLexer):
-            sys.exit(f"{name}: {cls.__name__} is not a RegexLexer")
         extra = override(cls.aliases[0])
-        if cls.get_tokens_unprocessed is not RegexLexer.get_tokens_unprocessed and "filter" not in extra:
+        if not issubclass(cls, RegexLexer) and "lexer" not in extra:
+            sys.exit(f"{name}: {cls.__name__} is not a RegexLexer (and no lexer replaces it)")
+        if (
+            issubclass(cls, RegexLexer)
+            and cls.get_tokens_unprocessed is not RegexLexer.get_tokens_unprocessed
+            and not {"filter", "lexer"} & extra.keys()
+        ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
         out = GRAMMARS / f"{cls.aliases[0]}.toml"
         out.write_text(toml(grammar(cls, extra)), encoding="utf-8")

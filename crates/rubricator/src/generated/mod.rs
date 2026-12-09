@@ -223,6 +223,13 @@ static JAVASCRIPT: Info = Info {
     lex: javascript::lex,
 };
 
+#[cfg(feature = "json")]
+static JSON: Info = Info {
+    name: "JSON",
+    aliases: &["json", "json-object"],
+    lex: crate::custom::json::lex,
+};
+
 #[cfg(feature = "jsx")]
 static JSX: Info = Info {
     name: "JSX",
@@ -364,6 +371,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVA,
     #[cfg(feature = "javascript")]
     &JAVASCRIPT,
+    #[cfg(feature = "json")]
+    &JSON,
     #[cfg(feature = "jsx")]
     &JSX,
     #[cfg(feature = "kotlin")]
@@ -428,6 +437,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
         "javascript" | "js" => Some(&JAVASCRIPT),
+        #[cfg(feature = "json")]
+        "json" | "json-object" => Some(&JSON),
         #[cfg(feature = "jsx")]
         "jsx" | "react" => Some(&JSX),
         #[cfg(feature = "kotlin")]

@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' JsonLexer is written in Python, not as rules.
+lexer = "json::lex"

@@ -21,6 +21,8 @@ pub(crate) struct Grammar {
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// None for a lexer written by hand (see the override).
+    #[serde(default)]
     pub(crate) states: IndexMap<String, Vec<Rule>>,
 }
 
@@ -29,6 +31,9 @@ pub(crate) struct Grammar {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Override {
+    /// The hand-written lexer (a `lex` of `crate::custom`) in place of the
+    /// whole of Pygments' lexer.
+    pub(crate) lexer: Option<String>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,

@@ -1,0 +1,14 @@
+{
+  "string": "tab\t \"quoted\" é \uZZ",
+  "number": -12.5e+3,
+  "integer": 42,
+  "constants": [true, false, null, trustful],
+  "nested": {"key" : {"deep": []}},
+  // a comment
+  /* a block
+     comment */
+  "after comment"
+  : "value",
+  "bad": 'single',
+  "slash": / x
+}

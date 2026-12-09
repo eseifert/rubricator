@@ -6,13 +6,16 @@
 //! override files (`grammars/NAME.override.toml`) name them: filters, which
 //! the generated lexers call for each token of their rules (as the lexers'
 //! own `get_tokens_unprocessed` change them) with the lists of words the
-//! snapshots hold, and callbacks, which get the groups of a rule's match.
+//! snapshots hold, callbacks, which get the groups of a rule's match, and
+//! whole lexers in place of those Pygments writes in Python.
 
 use crate::Token;
 use crate::engine::Cx;
 
 #[cfg(any(feature = "c", feature = "cpp"))]
 pub(crate) mod c_family;
+#[cfg(feature = "json")]
+pub(crate) mod json;
 #[cfg(feature = "lua")]
 pub(crate) mod lua;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
