@@ -71,9 +71,13 @@ pub(crate) fn lexer(grammar: &Grammar, file: &str) -> Result<String, String> {
          \x20   let b = t.as_bytes();\n\
          \x20   let mut stack = stack.to_vec();\n\
          \x20   let mut pos = 0;\n\
-         \x20   while pos < b.len() {{\n\
+         \x20   // Like Pygments, the rules are tried at the end of the text too,\n\
+         \x20   // where an empty match gives an empty token.\n\
+         \x20   loop {{\n\
          \x20       if cx.fuel == 0 {{\n\
-         \x20           cx.out.push(T::Text, base + pos, base + b.len());\n\
+         \x20           if pos < b.len() {{\n\
+         \x20               cx.out.push(T::Text, base + pos, base + b.len());\n\
+         \x20           }}\n\
          \x20           return;\n\
          \x20       }}\n\
          \x20       let state = stack.last().copied().unwrap_or(0);\n\
@@ -84,6 +88,9 @@ pub(crate) fn lexer(grammar: &Grammar, file: &str) -> Result<String, String> {
          \x20       match (state, rule) {{\n\
          {actions}\
          \x20           _ => {{\n\
+         \x20               if pos >= b.len() {{\n\
+         \x20                   return;\n\
+         \x20               }}\n\
          \x20               engine::no_match(b, base, &mut pos, &mut stack, cx);\n\
          \x20               continue;\n\
          \x20           }}\n\

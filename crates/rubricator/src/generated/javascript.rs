@@ -13,9 +13,13 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
     let b = t.as_bytes();
     let mut stack = stack.to_vec();
     let mut pos = 0;
-    while pos < b.len() {
+    // Like Pygments, the rules are tried at the end of the text too,
+    // where an empty match gives an empty token.
+    loop {
         if cx.fuel == 0 {
-            cx.out.push(T::Text, base + pos, base + b.len());
+            if pos < b.len() {
+                cx.out.push(T::Text, base + pos, base + b.len());
+            }
             return;
         }
         let state = stack.last().copied().unwrap_or(0);
@@ -117,6 +121,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             (4, 29) => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(2); }
             (4, 30) => { cx.out.push(T::Name, base + pos, base + end); }
             _ => {
+                if pos >= b.len() {
+                    return;
+                }
                 engine::no_match(b, base, &mut pos, &mut stack, cx);
                 continue;
             }
