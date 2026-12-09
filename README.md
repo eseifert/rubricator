@@ -37,18 +37,41 @@ rubricator = { version = "0.1", default-features = false, features = ["python"] 
 
 ## Speed
 
-Highlighting CPython 3.14's standard library (1,870 files, 35 MiB) and 394 TeX files (6.9 MiB), whole files in memory, on one core of an AMD Ryzen 7 4800H (fastest of three rounds, measured with [`bench`](bench/src/main.rs)):
+On one core of an AMD Ryzen 7 4800H (which runs at about 2.1 GHz under this load), with whole files in memory, rubricator lexes code 40 to 190 times as fast as Pygments, at 28 to 170 MiB/s (rubricator: fastest of five rounds over the whole corpus; Pygments: the first 4 MiB of it, through `pygments.lex`; measured with [`bench/by_language.sh`](bench/by_language.sh), which runs [`examples/speed.rs`](crates/rubricator/examples/speed.rs) and [`bench/pygments_speed.py`](bench/pygments_speed.py)):
+
+| Language | Corpus | rubricator | Pygments 2.21 | Ratio |
+|---|---|---:|---:|---:|
+| Python | CPython 3.14 standard library | 82.2 MiB/s | 0.43 MiB/s | 191× |
+| Go | Go 1.27 standard library | 92.8 MiB/s | 0.51 MiB/s | 182× |
+| Rust | 4,000 files of crates from crates.io | 92.1 MiB/s | 0.52 MiB/s | 177× |
+| Java | JDK 25 sources (java.base, java.sql, java.awt) | 79.4 MiB/s | 1.02 MiB/s | 78× |
+| JavaScript | Node.js 26 (lib, tests, undici) | 78.1 MiB/s | 0.68 MiB/s | 115× |
+| TypeScript | Vue 3 (core) | 74.9 MiB/s | 0.46 MiB/s | 163× |
+| C | Linux 6.19 (kernel, lib, ext4, include) | 43.9 MiB/s | 0.45 MiB/s | 98× |
+| C++ | Boost 1.91 (json, filesystem, regex, asio) | 42.7 MiB/s | 0.38 MiB/s | 112× |
+| C# | ASP.NET Core | 43.1 MiB/s | 0.68 MiB/s | 63× |
+| Kotlin | kotlinx.coroutines | 89.6 MiB/s | 0.77 MiB/s | 116× |
+| Swift | SwiftNIO | 55.0 MiB/s | 0.79 MiB/s | 70× |
+| Ruby | RuboCop | 28.0 MiB/s | 0.41 MiB/s | 68× |
+| PHP | Laravel framework | 81.3 MiB/s | 1.29 MiB/s | 63× |
+| Zig | Zig standard library | 95.1 MiB/s | 0.51 MiB/s | 186× |
+| Groovy | Spock | 54.5 MiB/s | 0.81 MiB/s | 67× |
+| Lua | Lua files of TeX Live | 81.8 MiB/s | 1.07 MiB/s | 76× |
+| TeX/LaTeX | TeX Live and docutils .tex files | 167.7 MiB/s | 1.88 MiB/s | 89× |
+| reStructuredText | CPython and docutils documentation | 54.7 MiB/s | 1.36 MiB/s | 40× |
+
+Compared with other highlighters on CPython 3.14's standard library (1,870 files, 35 MiB) and 417 TeX files of TeX Live and docutils (8.0 MiB), fastest of three rounds, measured with [`bench`](bench/src/main.rs):
 
 | | Python | TeX/LaTeX |
 |---|---:|---:|
-| rubricator (tokens) | 78 MiB/s | 148 MiB/s |
-| tree-sitter 0.25, parsing only | 4.3 MiB/s | 0.9 MiB/s |
+| rubricator (tokens) | 83 MiB/s | 168 MiB/s |
+| tree-sitter 0.25, parsing only | 4.3 MiB/s | 0.7 MiB/s |
 | tree-sitter-highlight 0.25 | 2.5 MiB/s | no query |
 | syntect 5.3 (Oniguruma), scopes only | 0.6 MiB/s | 1.8 MiB/s |
 | syntect 5.3 (Oniguruma), styles | 0.4 MiB/s | 1.1 MiB/s |
-| Pygments 2.21 (through docutils) | 0.25 MiB/s | 0.9 MiB/s |
+| Pygments 2.21 | 0.43 MiB/s | 1.9 MiB/s |
 
-rubricator is 18 to 170 times as fast as tree-sitter's parser alone and 80 to 200 times as fast as syntect; the same holds for the Python files under 64 KiB alone. tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. The LaTeX grammar of tree-sitter (`codebook-tree-sitter-latex`) comes without a highlight query, so only its parsing is measured.
+rubricator is 19 to 250 times as fast as tree-sitter's parser alone and 90 to 220 times as fast as syntect. tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. The LaTeX grammar of tree-sitter (`codebook-tree-sitter-latex`) comes without a highlight query, so only its parsing is measured.
 
 ## License
 

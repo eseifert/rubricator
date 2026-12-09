@@ -34,7 +34,7 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 | `tests/corpus` | A directory per language, named as Pygments names it: source files with Pygments' tokens for them (`NAME.tokens`) and snippets of the language's corner cases (`random.json`) |
 | `scripts` | `snapshot.py` writes the snapshots of `grammars`; `gen_tables.py` generates the character and name tables from Pygments and Python's `unicodedata`; `gen_cases.py` the expected tokens of `tests/corpus` and the lexers Pygments picks for file names and MIME types (`tests/lookups.json`) |
 | `fuzz` | cargo-fuzz targets |
-| `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace) |
+| `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace), and with Pygments' per language (`bench/by_language.sh CORPORA`; see the script); the README's figures come from them and are measured again before each release |
 | `docs/design.md` | The design |
 
 ## Snapshots, fixtures and tables
