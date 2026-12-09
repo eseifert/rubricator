@@ -8,6 +8,14 @@
 
 use crate::engine::Info;
 
+#[cfg(feature = "bash")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod bash;
+#[cfg(feature = "cmake")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod cmake;
 #[cfg(feature = "css")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -52,6 +60,10 @@ mod kotlin;
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
 mod python;
+#[cfg(feature = "rust")]
+#[rustfmt::skip]
+#[allow(clippy::all, clippy::pedantic)]
+mod rust;
 #[cfg(feature = "sql")]
 #[rustfmt::skip]
 #[allow(clippy::all, clippy::pedantic)]
@@ -82,6 +94,20 @@ static TEXT: Info = Info {
     name: "Text only",
     aliases: &["text"],
     lex: crate::engine::text,
+};
+
+#[cfg(feature = "bash")]
+static BASH: Info = Info {
+    name: "Bash",
+    aliases: &["bash", "sh", "ksh", "zsh", "shell", "openrc"],
+    lex: bash::lex,
+};
+
+#[cfg(feature = "cmake")]
+static CMAKE: Info = Info {
+    name: "CMake",
+    aliases: &["cmake"],
+    lex: cmake::lex,
 };
 
 #[cfg(feature = "css")]
@@ -161,6 +187,13 @@ static PYTHON: Info = Info {
     lex: python::lex,
 };
 
+#[cfg(feature = "rust")]
+static RUST: Info = Info {
+    name: "Rust",
+    aliases: &["rust", "rs"],
+    lex: rust::lex,
+};
+
 #[cfg(feature = "sql")]
 static SQL: Info = Info {
     name: "SQL",
@@ -206,6 +239,10 @@ static ZIG: Info = Info {
 /// The lexers, by grammar.
 pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
+    #[cfg(feature = "bash")]
+    &BASH,
+    #[cfg(feature = "cmake")]
+    &CMAKE,
     #[cfg(feature = "css")]
     &CSS,
     #[cfg(feature = "diff")]
@@ -228,6 +265,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &KOTLIN,
     #[cfg(feature = "python")]
     &PYTHON,
+    #[cfg(feature = "rust")]
+    &RUST,
     #[cfg(feature = "sql")]
     &SQL,
     #[cfg(feature = "tex")]
@@ -246,6 +285,10 @@ pub(crate) static LEXERS: &[&Info] = &[
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
         "text" => Some(&TEXT),
+        #[cfg(feature = "bash")]
+        "bash" | "sh" | "ksh" | "zsh" | "shell" | "openrc" => Some(&BASH),
+        #[cfg(feature = "cmake")]
+        "cmake" => Some(&CMAKE),
         #[cfg(feature = "css")]
         "css" => Some(&CSS),
         #[cfg(feature = "diff")]
@@ -268,6 +311,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "kotlin" => Some(&KOTLIN),
         #[cfg(feature = "python")]
         "python" | "py" | "sage" | "python3" | "py3" | "bazel" | "starlark" | "pyi" => Some(&PYTHON),
+        #[cfg(feature = "rust")]
+        "rust" | "rs" => Some(&RUST),
         #[cfg(feature = "sql")]
         "sql" => Some(&SQL),
         #[cfg(feature = "tex")]

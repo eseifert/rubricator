@@ -70,6 +70,9 @@ macro_rules! tokens {
 
             /// Pygments' short class name (`s2`), as its HTML formatter and
             /// docutils' `short` token names use it; empty for plain text.
+            /// A type that is not one of Pygments' standard types (which some
+            /// lexers make up) has the name of its nearest standard parent,
+            /// then a hyphen and each further part of its name (`s-Multiline`).
             pub fn short_name(self) -> &'static str {
                 match self {
                     $(Token::$variant => $short,)*
@@ -124,6 +127,7 @@ tokens! {
     StringDouble, "Literal.String.Double", "literal.string.double", "s2";
     StringEscape, "Literal.String.Escape", "literal.string.escape", "se";
     StringHeredoc, "Literal.String.Heredoc", "literal.string.heredoc", "sh";
+    StringMultiline, "Literal.String.Multiline", "literal.string.multiline", "s-Multiline";
     StringInterpol, "Literal.String.Interpol", "literal.string.interpol", "si";
     StringOther, "Literal.String.Other", "literal.string.other", "sx";
     StringRegex, "Literal.String.Regex", "literal.string.regex", "sr";

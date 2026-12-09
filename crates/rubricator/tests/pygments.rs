@@ -145,6 +145,11 @@ fn hostile_input_is_linear() {
         ("python", "f'{"),
         ("python", "'%(a"),
         ("latex", "\\a["),
+        ("rust", "r#\""),
+        ("rust", "br##\"x\"#"),
+        ("bash", "<<EOF\nEO"),
+        ("bash", "<<a "),
+        ("cmake", "#[==[ ]=]"),
         ("latex", "\\begin{"),
     ];
     for (language, unit) in cases {

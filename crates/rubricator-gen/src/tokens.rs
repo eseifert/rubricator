@@ -51,6 +51,7 @@ const TOKENS: &[(&str, &str)] = &[
     ("Literal.String.Double", "StringDouble"),
     ("Literal.String.Escape", "StringEscape"),
     ("Literal.String.Heredoc", "StringHeredoc"),
+    ("Literal.String.Multiline", "StringMultiline"),
     ("Literal.String.Interpol", "StringInterpol"),
     ("Literal.String.Other", "StringOther"),
     ("Literal.String.Regex", "StringRegex"),
