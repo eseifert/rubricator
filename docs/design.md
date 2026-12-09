@@ -26,11 +26,8 @@ Every lexer is checked against Pygments: tokens identical for sample files and r
 ## Decisions
 
 - Name: rubricator. Crates: `rubricator` (the library) and `rubricator-gen` (the generator, not published).
-- Lexers are generated Rust code; Pygments' grammars are their source, through committed snapshots and override files.
+- Lexers are generated Rust code; Pygments' grammars are their source, through committed snapshots and override files, both in TOML (regular expressions as literal strings).
+- Scope: the first releases provide tokens only. 1.0.0 is to be a full replacement for Pygments: formatters (HTML with Pygments' classes, terminal colours, others), a command-line tool like `pygmentize`, a C API and bindings.
+- Grammars are compiled into the library; loading grammars at run time (an interpreting engine as an optional feature) follows when a host needs it.
+- The first release covers the languages rstx needs: C, C++, C#, Go, Java, JavaScript, TypeScript, Lua, Python (with console sessions), Ruby, Rust, Zig, shell (with console sessions), reStructuredText, TeX/LaTeX, INI, TOML, YAML, JSON, XML and diff.
 - License: `MIT OR Apache-2.0`, and `BSD-2-Clause` for what is generated from Pygments. Edition 2024, MSRV 1.94, `unsafe` forbidden, as in rstx.
-
-## Open decisions
-
-- The scope of the first release: tokens only, or also formatters (HTML with Pygments' classes, terminal colours), a command-line tool, a C API and bindings.
-- Whether grammars can also be loaded at run time (an interpreting engine as an optional feature), for hosts that add languages without compiling Rust.
-- The languages of the first release, and the format of the snapshots (TOML or JSON).
