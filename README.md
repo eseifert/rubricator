@@ -2,9 +2,18 @@
 
 Fast syntax highlighting with the lexers of [Pygments](https://pygments.org), compiled to Rust.
 
-rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust tables: they take time linear in the length of the code, never backtrack, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
+rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust tables (with hand-written Rust where Pygments' lexers are Python code): they take time linear in the length of the code on any input, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
-> **Status:** early development. There are lexers for Python and TeX/LaTeX, generated from Pygments' grammars and checked against Pygments: their tokens are Pygments' for all of CPython's standard library and 394 TeX files. More of Pygments' lexers are to follow. [docs/design.md](docs/design.md) describes the design.
+> **Status:** early development. The lexers below are checked against Pygments 2.21 on sample files, snippets of corner cases and, outside CI, large corpora of real code (CPython's standard library, Go's, the JDK's sources, Linux, Boost, Node.js, crates, ...): their tokens are Pygments'. More of Pygments' lexers are to follow. [docs/design.md](docs/design.md) describes the design.
+
+## Languages
+
+C, C++, C#, CSS, Dockerfile, Go, Groovy, HTML, Java, JavaScript, JSX, JSON, Kotlin, Lua, Makefile, Markdown, PHP, Python (and Bazel's Starlark), Python console sessions and tracebacks, reStructuredText, Ruby, Rust, shell (bash) and shell sessions, SQL, Swift, TeX/LaTeX, TypeScript, XML, YAML, Zig, INI, TOML, CMake, diff, gettext catalogs, plain text, and Django/Jinja and Handlebars templates, alone and within HTML, CSS, JavaScript, XML, YAML and SQL. `Lexer::all` lists them with Pygments' names and aliases.
+
+Where rubricator differs from Pygments:
+
+- Code blocks in Markdown and reStructuredText are highlighted only in the languages rubricator has; Pygments may have a lexer where rubricator does not.
+- On input that would make Pygments' regular expressions look far ahead again and again (where Pygments slows down to quadratic time or worse), rubricator stops after a budget of steps proportional to the length of the code and gives the rest as plain text.
 
 ```rust
 use rubricator::{Lexer, Token};
