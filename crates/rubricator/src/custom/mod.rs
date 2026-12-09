@@ -84,6 +84,46 @@ fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: LexFn) -> Vec<(Token, Range<usiz
     code.splice(found)
 }
 
+/// `DelegatingLexer.get_tokens_unprocessed` on the tokens (in `t`) of the
+/// language lexer: those of type `needle` go together to `root`, the
+/// others in between, as they are.
+fn delegated(
+    cx: &mut Cx<'_>,
+    t: &str,
+    tokens: Vec<(Token, Range<usize>)>,
+    needle: Token,
+    root: LexFn,
+) -> Vec<(Token, Range<usize>)> {
+    let mut code = Spliced::default();
+    for (token, range) in tokens {
+        if token == needle {
+            code.push(t, range.start, range.end);
+        } else {
+            code.insert(token, range.start, range.end);
+        }
+    }
+    splice(cx, &code, root)
+}
+
+/// Pygments' `DelegatingLexer`: lexes `t` (at `base` in the code) with
+/// `language`, and what it makes `needle` of with `root`.
+pub(crate) fn delegate(
+    cx: &mut Cx<'_>,
+    t: &str,
+    base: usize,
+    root: LexFn,
+    language: LexFn,
+    needle: Token,
+) {
+    let Some(tokens) = cx.tokens_of(language, t) else {
+        cx.out.push(Token::Text, base, base + t.len());
+        return;
+    };
+    for (token, range) in delegated(cx, t, tokens, needle, root) {
+        cx.out.push(token, base + range.start, base + range.end);
+    }
+}
+
 /// Whether the text of `b` from `start` to `end` is one of `words` (sorted).
 fn is_word(words: &[&str], b: &[u8], start: usize, end: usize) -> bool {
     let text = b.get(start..end).unwrap_or_default();

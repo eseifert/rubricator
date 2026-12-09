@@ -63,6 +63,7 @@ const TOKENS: &[(&str, &str)] = &[
     ("Literal.String.Single", "StringSingle"),
     ("Literal.String.Symbol", "StringSymbol"),
     ("Literal.Number", "Number"),
+    ("Literal.Number.Attribute", "NumberAttribute"),
     ("Literal.Number.Bin", "NumberBin"),
     ("Literal.Number.Float", "NumberFloat"),
     ("Literal.Number.Hex", "NumberHex"),

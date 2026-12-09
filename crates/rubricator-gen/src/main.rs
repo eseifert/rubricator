@@ -54,7 +54,7 @@ fn load(name: &str) -> Result<grammar::Grammar, String> {
 
 /// The module of a grammar's lexer.
 fn module(name: &str) -> String {
-    name.replace('-', "_")
+    name.replace(['-', '+'], "_")
 }
 
 /// The override file of a grammar (the default if it has none).
@@ -88,8 +88,11 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
             )),
         }
     };
-    let (code, uses) =
-        emit::lexer(&grammar, &extra, &file, &other).map_err(|e| format!("{file}: {e}"))?;
+    let (code, uses) = match &grammar.delegate {
+        Some(delegate) => emit::delegating(&grammar, delegate, &file, &other),
+        None => emit::lexer(&grammar, &extra, &file, &other),
+    }
+    .map_err(|e| format!("{file}: {e}"))?;
     let feature = extra.feature.as_deref().unwrap_or(name);
     let enabled = features.get(feature).and_then(toml::Value::as_array);
     for used in uses {

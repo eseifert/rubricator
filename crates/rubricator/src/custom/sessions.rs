@@ -6,13 +6,8 @@
 //! sessions (`BashSessionLexer`) and Python console sessions
 //! (`PythonConsoleLexer`, a `DelegatingLexer`).
 
-#[cfg(feature = "pycon")]
-use std::ops::Range;
-
 use crate::Token;
-#[cfg(feature = "pycon")]
-use crate::engine::LexFn;
-use crate::engine::{Cx, Spliced};
+use crate::engine::Cx;
 
 /// `ShellSessionBaseLexer.get_tokens_unprocessed` of `BashSessionLexer`:
 /// per line, a prompt (after a virtual environment, if any) and a command,
@@ -22,7 +17,7 @@ use crate::engine::{Cx, Spliced};
 /// the text) is left out, as Pygments leaves it out.
 #[cfg(feature = "console")]
 pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
-    use crate::engine::span;
+    use crate::engine::{Spliced, span};
     use crate::generated::bash;
     use crate::generated::console::{PS1_SLOTS, VENV_SLOTS, ps1, venv};
 
@@ -77,27 +72,6 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     }
 }
 
-/// `DelegatingLexer.get_tokens_unprocessed`: the tokens of `needle` (in
-/// `t`) go together to `root`, the others in between, as they are.
-#[cfg(feature = "pycon")]
-fn delegate(
-    cx: &mut Cx<'_>,
-    t: &str,
-    tokens: Vec<(Token, Range<usize>)>,
-    needle: Token,
-    root: LexFn,
-) -> Vec<(Token, Range<usize>)> {
-    let mut code = Spliced::default();
-    for (token, range) in tokens {
-        if token == needle {
-            code.push(t, range.start, range.end);
-        } else {
-            code.insert(token, range.start, range.end);
-        }
-    }
-    super::splice(cx, &code, root)
-}
-
 /// `PythonConsoleLexer`: the code of the session (`Other.Code`, after
 /// `>>>` and `...`) goes to the Python lexer, the tracebacks
 /// (`Other.Traceback`) to the traceback lexer.
@@ -109,8 +83,8 @@ pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         cx.out.push(Token::Text, base, base + t.len());
         return;
     };
-    let code = delegate(cx, t, session, Token::OtherCode, python::lex);
-    for (token, range) in delegate(cx, t, code, Token::OtherTraceback, pytb::lex) {
+    let code = super::delegated(cx, t, session, Token::OtherCode, python::lex);
+    for (token, range) in super::delegated(cx, t, code, Token::OtherTraceback, pytb::lex) {
         cx.out.push(token, base + range.start, base + range.end);
     }
 }

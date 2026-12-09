@@ -22,6 +22,8 @@ pub(crate) struct Grammar {
     /// position and may change the stack themselves).
     #[serde(default)]
     pub(crate) extended: bool,
+    /// What a `DelegatingLexer` delegates to (it has no states).
+    pub(crate) delegate: Option<Delegate>,
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
@@ -69,6 +71,16 @@ pub(crate) struct Override {
     /// groups.
     #[serde(default)]
     pub(crate) callbacks: IndexMap<String, String>,
+}
+
+/// The lexers of a `DelegatingLexer`, by the names of their grammars, and
+/// the token type of what it gives the root lexer.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Delegate {
+    pub(crate) root: String,
+    pub(crate) language: String,
+    pub(crate) needle: String,
 }
 
 /// A regular expression of a lexer's Python code.

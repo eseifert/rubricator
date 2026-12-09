@@ -31,6 +31,10 @@ the values the closure has (token types by name), by name. ``extended =
 true`` marks an ExtendedRegexLexer, whose callbacks move the position and
 may change the stack themselves.
 
+A DelegatingLexer (as ``html+django``) gets ``delegate``: the first aliases
+of its root lexer and its language lexer, and the token type of what goes to
+the root lexer (``needle``); it has no states.
+
 A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
 lexer that uses it); it is snapshot by the name of its file.
@@ -60,7 +64,7 @@ import sys
 import tomllib
 
 import pygments
-from pygments.lexer import ExtendedRegexLexer, RegexLexer
+from pygments.lexer import DelegatingLexer, ExtendedRegexLexer, RegexLexer
 from pygments.lexers import find_lexer_class_by_name
 from pygments.token import _TokenType
 
@@ -192,6 +196,17 @@ def patterns(lexer, names):
     return out
 
 
+def delegate(lexer):
+    """What a DelegatingLexer delegates to, or None."""
+    if not isinstance(lexer, DelegatingLexer):
+        return None
+    return {
+        "root": type(lexer.root_lexer).aliases[0],
+        "language": type(lexer.language_lexer).aliases[0],
+        "needle": token_name(lexer.needle),
+    }
+
+
 def grammar(cls, extra):
     # Processes the token definitions into _tokens (per instance for lexers
     # that pick them by their options, as C#'s).
@@ -215,6 +230,7 @@ def grammar(cls, extra):
         "mimetypes": list(cls.mimetypes),
         "flags": flags(getattr(cls, "flags", 0)),
         "extended": issubclass(cls, ExtendedRegexLexer),
+        "delegate": delegate(lexer),
         "words": word_lists(lexer, extra.get("words", {})),
         "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,
@@ -261,6 +277,8 @@ def toml(g):
         lines.append(f"{k} = {value(g[k])}")
     if g["extended"]:
         lines.append("extended = true")
+    if g["delegate"]:
+        lines.append(f"delegate = {value(g['delegate'])}")
     if g["words"]:
         lines.append("")
         lines.append("[words]")
@@ -299,7 +317,7 @@ def main() -> None:
             cls = find_lexer_class_by_name(name)
             stem = cls.aliases[0]
             extra = override(stem)
-        if not issubclass(cls, RegexLexer) and "lexer" not in extra:
+        if not issubclass(cls, (RegexLexer, DelegatingLexer)) and "lexer" not in extra:
             sys.exit(f"{name}: {cls.__name__} is not a RegexLexer (and no lexer replaces it)")
         if (
             issubclass(cls, RegexLexer)
