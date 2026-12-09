@@ -1,0 +1,31 @@
+# A sample of Bazel's Starlark (Pygments lexes it as Python).
+load("@rules_python//python:defs.bzl", "py_binary", "py_library")
+load(":defs.bzl", my_rule = "rule")
+
+package(default_visibility = ["//visibility:public"])
+
+py_library(
+    name = "lib",
+    srcs = glob(["*.py"], exclude = ["*_test.py"]),
+    deps = [
+        "//common:util",
+        "@pypi//requests",
+    ],
+)
+
+py_binary(
+    name = "tool",
+    srcs = ["tool.py"],
+    args = ["--flag=%s" % "value"],
+    data = select({
+        "//conditions:default": [],
+        ":linux": ["linux.txt"],
+    }),
+)
+
+def _impl(ctx):
+    out = ctx.actions.declare_file(ctx.label.name + ".txt")
+    ctx.actions.write(out, "\n".join([str(x) for x in range(3) if x != 1]))
+    return [DefaultInfo(files = depset([out]))]
+
+my_rule(name = "gen", visibility = None, tags = ["manual"], testonly = True)
