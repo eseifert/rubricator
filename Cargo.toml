@@ -4,6 +4,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# The fuzz crate needs nightly and cargo-fuzz and is built separately.
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"

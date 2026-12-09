@@ -7,8 +7,9 @@ description = "Fast syntax highlighting with Pygments' lexers, compiled to Rust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-# The lexers are generated from Pygments' (see COPYRIGHT.md).
-license = "(MIT OR Apache-2.0) AND BSD-2-Clause"
+# The lexers are ported from Pygments', and character tables generated from
+# Unicode data (see COPYRIGHT.md).
+license = "(MIT OR Apache-2.0) AND BSD-2-Clause AND Unicode-3.0"
 repository.workspace = true
 readme.workspace = true
 authors.workspace = true
@@ -16,6 +17,9 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
+
+[dev-dependencies]
+serde_json = "1.0"
 
 [lints]
 workspace = true

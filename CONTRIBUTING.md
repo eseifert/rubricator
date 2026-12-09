@@ -20,7 +20,7 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 cargo test --workspace --all-features
 ```
 
-CI also runs on macOS and Windows, checks the MSRV (1.94), and runs `cargo-deny` and `reuse lint`.
+CI also runs on macOS and Windows, checks the MSRV (1.94), regenerates the tables and the expected tokens with the pinned Pygments, fuzzes briefly, and runs `cargo-deny` and `reuse lint`.
 
 User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](CHANGELOG.md).
 
@@ -30,7 +30,20 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 |---|---|
 | `crates/rubricator` | The library: token types and the generated lexers |
 | `crates/rubricator-gen` | The generator of the lexers (not published) |
+| `tests/corpus` | A directory per language, named as Pygments names it: source files with Pygments' tokens for them (`NAME.tokens`) and snippets of the language's corner cases (`random.json`) |
+| `scripts` | `gen_tables.py` generates the character and name tables from Pygments and Python's `unicodedata`; `gen_cases.py` the expected tokens of `tests/corpus` |
+| `fuzz` | cargo-fuzz targets |
 | `docs/design.md` | The design |
+
+## Fixtures and tables
+
+Never edit `tests/corpus/**/*.tokens`, `random.json` or `crates/rubricator/src/tables.rs` by hand; regenerate them with the Pygments version CI pins:
+
+```sh
+python3 -m pip install pygments==2.21.0
+python3 -I scripts/gen_tables.py
+python3 -I scripts/gen_cases.py
+```
 
 ## Rules
 

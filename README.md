@@ -4,7 +4,18 @@ Fast syntax highlighting with the lexers of [Pygments](https://pygments.org), co
 
 rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust code: they take time linear in the length of the code, never backtrack, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
-> **Status:** early development; there are no lexers yet. [docs/design.md](docs/design.md) describes the design.
+> **Status:** early development. There are lexers for Python and TeX/LaTeX, ported to Rust by hand and checked against Pygments; the generator that will compile Pygments' other lexers is being written. [docs/design.md](docs/design.md) describes the design.
+
+```rust
+use rubricator::{Lexer, Token};
+
+let lexer = Lexer::by_name("python").unwrap();
+let highlighted = lexer.highlight("print(1)");
+let mut tokens = highlighted.iter();
+assert_eq!(tokens.next(), Some((Token::NameBuiltin, "print")));
+```
+
+Every token has Pygments' type, with its short class name (`nb`, as Pygments' HTML formatter writes it) and its long one (`name builtin`, as docutils writes it).
 
 ## License
 
