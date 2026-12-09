@@ -4,7 +4,7 @@ Fast syntax highlighting with the lexers of [Pygments](https://pygments.org), co
 
 rubricator splits source code into tokens of Pygments' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments would and use its style sheets. Its lexers are generated from Pygments' grammars as Rust tables: they take time linear in the length of the code, never backtrack, need no regular expression engine at run time and contain no `unsafe` code. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
-> **Status:** early development. There are lexers for Python and TeX/LaTeX, generated from Pygments' grammars and checked against Pygments: their tokens are Pygments' for all of CPython's standard library and 394 TeX files. On one core they lex Python at about 75 MiB/s and TeX at about 140 MiB/s (Pygments, through docutils: about 0.25 MiB/s). More of Pygments' lexers are to follow. [docs/design.md](docs/design.md) describes the design.
+> **Status:** early development. There are lexers for Python and TeX/LaTeX, generated from Pygments' grammars and checked against Pygments: their tokens are Pygments' for all of CPython's standard library and 394 TeX files. More of Pygments' lexers are to follow. [docs/design.md](docs/design.md) describes the design.
 
 ```rust
 use rubricator::{Lexer, Token};
@@ -16,6 +16,21 @@ assert_eq!(tokens.next(), Some((Token::NameBuiltin, "print")));
 ```
 
 Every token has Pygments' type, with its short class name (`nb`, as Pygments' HTML formatter writes it) and its long one (`name builtin`, as docutils writes it).
+
+## Speed
+
+Highlighting CPython 3.14's standard library (1,870 files, 35 MiB) and 394 TeX files (6.9 MiB), whole files in memory, on one core of an AMD Ryzen 7 4800H (fastest of three rounds, measured with [`bench`](bench/src/main.rs)):
+
+| | Python | TeX/LaTeX |
+|---|---:|---:|
+| rubricator (tokens) | 78 MiB/s | 148 MiB/s |
+| tree-sitter 0.25, parsing only | 4.3 MiB/s | 0.9 MiB/s |
+| tree-sitter-highlight 0.25 | 2.5 MiB/s | no query |
+| syntect 5.3 (Oniguruma), scopes only | 0.6 MiB/s | 1.8 MiB/s |
+| syntect 5.3 (Oniguruma), styles | 0.4 MiB/s | 1.1 MiB/s |
+| Pygments 2.21 (through docutils) | 0.25 MiB/s | 0.9 MiB/s |
+
+rubricator is 18 to 170 times as fast as tree-sitter's parser alone and 80 to 200 times as fast as syntect; the same holds for the Python files under 64 KiB alone. tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. The LaTeX grammar of tree-sitter (`codebook-tree-sitter-latex`) comes without a highlight query, so only its parsing is measured.
 
 ## License
 

@@ -6,5 +6,6 @@
 /fuzz/corpus/
 /fuzz/artifacts/
 /fuzz/coverage/
+/bench/target/
 *.swp
 __pycache__/
