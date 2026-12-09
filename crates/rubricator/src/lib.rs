@@ -234,7 +234,9 @@ impl Lexer {
     /// Like Pygments, the lexer removes a byte order mark, turns `\r\n` and
     /// `\r` into `\n`, removes line ends at the start and the end and adds
     /// one at the end; like docutils, it joins adjacent tokens of the same
-    /// type and removes that final line end again.
+    /// type and removes that final line end again. A rule that matches
+    /// nothing gives an empty token, as in Pygments, which docutils keeps
+    /// (unless it joins the token before).
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
         let text = prepare(code);
         // About one token per four bytes of code.
@@ -243,12 +245,13 @@ impl Lexer {
         };
         (self.0.lex)(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
         let mut tokens = out.tokens;
-        // docutils removes the line end Pygments adds (`removesuffix`).
-        if let Some((_, range)) = tokens.last_mut()
-            && text.get(range.clone()).is_some_and(|t| t.ends_with('\n'))
-        {
-            range.end -= 1;
-            if range.start == range.end {
+        // docutils removes the line end Pygments adds (`removesuffix`),
+        // and the last token if that leaves it empty.
+        if let Some((_, range)) = tokens.last_mut() {
+            if text.get(range.clone()).is_some_and(|t| t.ends_with('\n')) {
+                range.end -= 1;
+            }
+            if range.is_empty() {
                 tokens.pop();
             }
         }
@@ -293,8 +296,11 @@ struct Out {
 }
 
 impl Out {
+    /// Adds a token. An empty one (Pygments yields the empty match of a
+    /// rule as a token) is kept unless it joins the token before, as
+    /// docutils keeps it: it stays between the tokens around it.
     fn push(&mut self, token: Token, start: usize, end: usize) {
-        if start >= end {
+        if start > end {
             return;
         }
         if let Some((last, range)) = self.tokens.last_mut()

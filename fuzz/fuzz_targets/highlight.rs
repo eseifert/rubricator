@@ -23,7 +23,6 @@ fuzz_target!(|data: &[u8]| {
     let highlighted = lexer.highlight(code);
     let mut joined = String::new();
     for (_, text) in highlighted.iter() {
-        assert!(!text.is_empty());
         joined.push_str(text);
     }
     let code = code.strip_prefix('\u{feff}').unwrap_or(code);
