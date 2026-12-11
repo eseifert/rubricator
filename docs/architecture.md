@@ -37,13 +37,14 @@ At each position, the lexer tries the rules of the state on top of the stack in 
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> root
-    root --> root: name, number, operator ...
-    root --> dqs: rule for a double quote, push dqs
+    state "root" as top
+    [*] --> top
+    top --> top: name, number, operator ...
+    top --> dqs: rule for a double quote, push dqs
     dqs --> dqs: escape, string text
-    dqs --> root: closing quote, pop
-    root --> fromimport: from (push)
-    fromimport --> root: import (pop)
+    dqs --> top: closing quote, pop
+    top --> fromimport: from (push)
+    fromimport --> top: import (pop)
 ```
 
 Pygments extends this model in ways that rubricator must follow as well:
