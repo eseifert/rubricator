@@ -11,7 +11,7 @@ use crate::data::{Action, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Pu
 use crate::engine::{self, Cx, NONE, span};
 
 /// The most slots of groups a rule has without allocating.
-const SLOTS: usize = 32;
+const SLOTS: usize = 16;
 
 /// Lexes `t` (at `base` in the code) with the grammar from the states of
 /// `stack` on.
