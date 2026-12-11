@@ -133,18 +133,22 @@ pub(crate) struct Words {
     pub(crate) slots: &'static [u16],
 }
 
-/// The hash of a word.
+/// The hash of a word: of its length and its first and last eight bytes.
 const fn hash(text: &[u8]) -> u64 {
-    let mut h: u64 = 0;
+    let n = text.len();
+    let k = if n < 8 { n } else { 8 };
+    let (mut head, mut tail) = (0u64, 0u64);
     let mut i = 0;
-    while i < text.len() {
+    while i < k {
         // Evaluated when compiling, or within the text's length.
         #[allow(clippy::indexing_slicing)]
-        let c = text[i] as u64;
-        h = (h.rotate_left(5) ^ c).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+        {
+            head |= (text[i] as u64) << (8 * i);
+            tail |= (text[n - k + i] as u64) << (8 * i);
+        }
         i += 1;
     }
-    h
+    (head ^ tail.rotate_left(31) ^ n as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32
 }
 
 /// The slots of `Words` for a list of fewer than `u16::MAX` words, with
