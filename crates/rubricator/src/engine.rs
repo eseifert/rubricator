@@ -189,10 +189,12 @@ pub(crate) struct Dfa {
     pub(crate) trees: Vec<(u16, u16, u16)>,
     /// Rows of next states (`DEAD`: none), one entry per atom.
     pub(crate) table: Vec<u16>,
-    /// The rows of the hot leaves (the first `hot`), `width` entries each:
-    /// their next state per atom (`DEAD`: none), without exception.
+    /// The rows of the hot leaves (the first `hot`), `1 << shift` entries
+    /// each (a power of two at least the number of atoms, so that finding a
+    /// row is a shift): their next state per atom (`DEAD`: none), without
+    /// exception.
     pub(crate) dense: Vec<u16>,
-    pub(crate) width: usize,
+    pub(crate) shift: u32,
     pub(crate) hot: usize,
     /// The first hot leaves (the first `plain`) are *plain*: no match
     /// before their last character and no character that leads back to
@@ -214,7 +216,7 @@ impl Default for Dfa {
             trees: Vec::new(),
             table: Vec::new(),
             dense: Vec::new(),
-            width: 0,
+            shift: 0,
             hot: 0,
             plain: 0,
         }
@@ -310,7 +312,7 @@ pub(crate) fn run_dfa(
                     let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
                     s = usize::from(
                         dfa.dense
-                            .get(s * dfa.width + usize::from(a))
+                            .get((s << dfa.shift) + usize::from(a))
                             .copied()
                             .unwrap_or(DEAD),
                     );
@@ -348,7 +350,7 @@ pub(crate) fn run_dfa(
             };
             let next = if s < dfa.hot {
                 dfa.dense
-                    .get(s * dfa.width + usize::from(a))
+                    .get((s << dfa.shift) + usize::from(a))
                     .copied()
                     .unwrap_or(DEAD)
             } else if u16::from(a) == except {

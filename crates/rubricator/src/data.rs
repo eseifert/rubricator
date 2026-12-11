@@ -526,9 +526,18 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     let classes = atoms
         .get(usize::from(atoms_id))
         .ok_or(Invalid("no such atoms"))?;
-    if plain > hot || hot > leaves.len() || dense.len() < hot * width {
+    if plain > hot || hot > leaves.len() || dense.len() < hot * width || width > 256 {
         return Err(Invalid("bad rows"));
     }
+    // The rows of the hot leaves a power of two apart.
+    let shift = width.next_power_of_two().trailing_zeros();
+    let mut rows = vec![u16::MAX; hot << shift];
+    for (s, row) in dense.chunks(width.max(1)).take(hot).enumerate() {
+        if let Some(to) = rows.get_mut(s << shift..(s << shift) + row.len()) {
+            to.copy_from_slice(row);
+        }
+    }
+    let dense = rows;
     let ascii_starts = if starts.len() > 1 {
         starts_by_byte(classes, &starts)
     } else {
@@ -545,7 +554,7 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
         trees,
         table,
         dense,
-        width,
+        shift,
         hot,
         plain,
     })
