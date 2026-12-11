@@ -51,7 +51,12 @@ python3 -I scripts/gen_cases.py
 
 `snapshot.py NAME` adds the snapshot of the lexer Pygments knows by `NAME` (named after its first alias); without names, it writes the existing ones again.
 
-The data of the lexers in `crates/rubricator/src/generated` is generated from the snapshots, a file per grammar (`NAME.bin`, in the format of [docs/format.md](docs/format.md)), and the list of lexers (`mod.rs`) with it; never edit them by hand either. After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
+The data of the lexers in `crates/rubricator/src/generated` is generated from the snapshots; never edit it by hand either:
+
+- a file per grammar: `NAME.bin`, in the format of [docs/format.md](docs/format.md);
+- the list of lexers: `mod.rs`.
+
+After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
 
 ```sh
 cargo run --release -p rubricator-gen
@@ -83,11 +88,30 @@ cargo run --release --example compare -- go < go.jsonl               # rubricato
 
 ## GitHub Actions
 
-The workflows are hardened as [zizmor](https://docs.zizmor.sh)'s pedantic persona asks, and CI fails on any finding (the `zizmor` job): actions pinned by commit, no credentials persisted, permissions as few as possible and each explained, no expressions of untrusted values in scripts (they go through `env:`), concurrency limited, Dependabot with a cooldown. Check a change with `zizmor --persona=pedantic .github/` before pushing it.
+The workflows are hardened as [zizmor](https://docs.zizmor.sh)'s pedantic persona asks, and CI fails on any finding (the `zizmor` job):
+
+- actions pinned by commit;
+- no credentials persisted;
+- permissions as few as possible, each explained;
+- no expressions of untrusted values in scripts (they go through `env:`);
+- concurrency limited;
+- Dependabot with a cooldown.
+
+Check a change with `zizmor --persona=pedantic .github/` before pushing it.
 
 ## Releases
 
-Releases are made from signed tags; nothing is published by hand. `.github/workflows/release.yml` checks that the tag is signed by a maintainer, is on `main` and passed CI, that the version and the changelog agree (`scripts/release_check.py`), compares the API with the previous release (`cargo-semver-checks`), packages the crate with an SBOM, attests them, publishes the crate to crates.io (trusted publishing, in the `release` environment) and makes the GitHub release with the changelog's section as its notes.
+Releases are made from signed tags; nothing is published by hand. `.github/workflows/release.yml`:
+
+```mermaid
+flowchart LR
+    T["Signed tag vX.Y.Z"] --> C["Checks: signed by a maintainer,<br/>on main, CI passed"]
+    C --> V["Version and changelog agree<br/>(scripts/release_check.py)"]
+    V --> S["API against the last release<br/>(cargo-semver-checks)"]
+    S --> P["Package, SBOM, attestations"]
+    P --> CR["crates.io<br/>(trusted publishing)"]
+    P --> GH["GitHub release<br/>(changelog section as notes)"]
+```
 
 1. Measure the speed again and update the figures in the README (`bench/by_language.sh`, and `cargo run --release` in `bench` for the comparison with other highlighters).
 2. Move the entries of "Unreleased" in `CHANGELOG.md` to a section `## [X.Y.Z] - YYYY-MM-DD`, and set the version in `Cargo.toml` (`workspace.package` and `workspace.dependencies`, if any).

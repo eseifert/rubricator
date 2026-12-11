@@ -1,10 +1,18 @@
 # Performance
 
-rubricator's lexers run as automata over tables: per state of a lexer, one pass over the characters finds the rule that Pygments' regular expressions would match, with no backtracking (but for the few rules Pygments needs it for, which a budget bounds). Time is linear in the length of the code on any input.
+- rubricator's lexers run as automata over tables: per state, one pass over the characters finds the rule that Pygments' regular expressions would match.
+- No backtracking, but for the few rules Pygments needs it for, which a budget bounds.
+- Time is linear in the length of the code on any input.
+- [architecture.md](architecture.md) explains where the time goes.
 
 ## By language, compared with Pygments
 
-On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026.
+| Setting | |
+|---|---|
+| Machine | one core of an AMD Ryzen 7 4800H (Linux; about 2.1 GHz under this load), whole files in memory |
+| rubricator | the fastest of five rounds over the whole corpus, going through all tokens |
+| Pygments 2.21 (Python 3.14) | the first 4 MiB of the corpus, once, through `pygments.lex` |
+| When | December 2026, for version 0.1 (lexers as Rust tables; the data of later versions is 0 to 30% slower for some languages) |
 
 | Language | Corpus | rubricator | Pygments 2.21 | Ratio |
 |---|---|---:|---:|---:|
@@ -27,7 +35,12 @@ On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this 
 | TeX/LaTeX | TeX Live and docutils .tex files | 167.4 MiB/s | 1.89 MiB/s | 89× |
 | reStructuredText | CPython and docutils documentation | 54.7 MiB/s | 1.40 MiB/s | 39× |
 
-The figures vary by language with how the grammar is built: lookaheads tested at many positions, rules that need the backtracking matcher (C's function definitions, Ruby's here-documents and percent strings), lexers that lex parts of the code again (Makefiles, sessions, templates in other languages) and the size of the tokens (about 5 bytes in Python, 10 in TeX).
+The figures vary by language with how the grammar is built:
+
+- lookaheads tested at many positions;
+- rules that need the backtracking matcher (C's function definitions, Ruby's here-documents and percent strings);
+- lexers that lex parts of the code again (Makefiles, sessions, templates in other languages);
+- the size of the tokens (about 5 bytes in Python, 10 in TeX).
 
 ## Compared with other highlighters
 
@@ -42,7 +55,9 @@ CPython 3.14's standard library (1,870 files, 35 MiB) and 417 TeX files of TeX L
 | syntect 5.3 (Oniguruma), styles | 0.4 MiB/s | 1.1 MiB/s |
 | Pygments 2.21 | 0.42 MiB/s | 1.9 MiB/s |
 
-rubricator is 20 to 260 times as fast as tree-sitter's parser alone and 90 to 230 times as fast as syntect. tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. The LaTeX grammar of tree-sitter (`codebook-tree-sitter-latex`) comes without a highlight query, so only its parsing is measured.
+- rubricator is 20 to 260 times as fast as tree-sitter's parser alone and 90 to 230 times as fast as syntect.
+- tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files.
+- tree-sitter's LaTeX grammar (`codebook-tree-sitter-latex`) has no highlight query, so only its parsing is measured.
 
 ## Reproducing
 
@@ -61,4 +76,8 @@ The figures in this document are measured again before each release.
 
 ## Under hostile input
 
-On input made to make regular expressions look far ahead again and again (unclosed strings, comments and here-documents, repeated thousands of times), Pygments may slow down to quadratic time; rubricator counts the steps of its automata and, past a budget of 64 steps per byte of code, gives the rest of the code as plain text. A test checks every lexer for linear time on such input.
+| | Input that makes regular expressions look far ahead again and again (unclosed strings, comments, here-documents, repeated thousands of times) |
+|---|---|
+| Pygments | may slow down to quadratic time |
+| rubricator | counts the steps of its automata; past a budget of 64 steps per byte of code, the rest of the code is plain text |
+| Checked by | a test of every lexer for linear time on such input |

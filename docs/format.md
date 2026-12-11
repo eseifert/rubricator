@@ -1,6 +1,10 @@
 # The data of a lexer
 
-`rubricator-gen` writes the lexer of each grammar as data (`crates/rubricator/src/generated/NAME.bin`), which the library embeds and decodes when the lexer is first used (`crates/rubricator/src/data.rs`). The generator's side is `crates/rubricator-gen/src/model.rs`. The format is internal: it changes with the library (the version byte says which), and data of another version is not read.
+| | |
+|---|---|
+| Written by | `rubricator-gen` (`crates/rubricator-gen/src/model.rs`), one file per grammar: `crates/rubricator/src/generated/NAME.bin` |
+| Read by | the library (`crates/rubricator/src/data.rs`), when a lexer is first used, or by `LoadedLexer::from_bytes` |
+| Stability | internal: it changes with the library; the version byte says which, and data of another version is not read |
 
 ## Encoding
 
@@ -10,7 +14,19 @@
 - *texts* are a length and UTF-8 bytes; *lists* are a length and their items.
 - Kinds of items (steps, looks, actions, ...) start with a byte that says which.
 
-After the header's first five bytes (`RBLX` and the version, 4), the rest is compressed (LZ77): its length, then pieces, each a number `t`: if `t` is even, `t / 2 + 1` bytes as they are follow; if odd, a distance follows, and the piece is the `t / 2 + 4` bytes that start that far back (which may overlap the piece). The rows of the automata repeat much of each other: the data of all lexers takes about a quarter of the space it would take otherwise, and decoding a lexer takes a few milliseconds, once.
+## Compression
+
+```mermaid
+flowchart LR
+    H["RBLX + version (4)<br/>5 bytes, as they are"] --> C["The rest: LZ77"]
+    C --> LEN["Length of what it stands for"]
+    LEN --> PC["Pieces, each a number t"]
+    PC -->|"t even"| LIT["t / 2 + 1 bytes<br/>as they are"]
+    PC -->|"t odd"| REP["A distance d:<br/>t / 2 + 4 bytes from d back<br/>(may overlap the piece)"]
+```
+
+- The rows of the automata repeat much of each other: the data of all lexers takes about a quarter of the space it would take otherwise.
+- Decoding a lexer takes a few milliseconds, once.
 
 ## Layout
 
@@ -27,8 +43,22 @@ After the header's first five bytes (`RBLX` and the version, 4), the rest is com
 | States | Per state: its name; how it finds its rule (an automaton, or one with gates the backtracking matcher checks, each with its program and the automaton of the rules after it); the rule that wins where the next character is none of a mask (Pygments' `default`); and per rule its action |
 | Patterns | Per pattern of the lexer's Python code that hand-written parts use: its name, its automaton, the program of the backtracking matcher if any, and how its groups are found |
 
-An action has its tokens (nothing, a token, another lexer with a stack of states, `bygroups`, or a callback by name, with the values its closure has), then pops and pushes; a push may depend on the next character (the pushed state's default rule would pop it at once). Groups are found by the backtracking matcher that checked the rule, from the bounds of the match (pieces of fixed width, runs of a set, the rest), or by a program.
+An action:
+
+| Part | Content |
+|---|---|
+| Tokens | nothing, a token, another lexer with a stack of states, `bygroups`, or a callback by name (with the values its closure has) |
+| Groups | found by the backtracking matcher that checked the rule, from the bounds of the match (pieces of fixed width, runs of a set, the rest), or by a program |
+| Stack | pops, then pushes; a push may depend on the next character (the pushed state's default rule would pop it at once) |
 
 ## Checks
 
-Decoding rejects data that does not follow the format (compressed data that stands for more than 256 MiB, or more than 4096 bytes per byte, included), names a token type, filter, callback, context or lexer that the library does not have, or has decision trees or lookarounds that could test themselves again (which would never end). Every access to the tables is checked besides, and the budget of steps bounds the time on any input, so that data that passes but is wrong gives wrong tokens, not a panic or a hang.
+Decoding rejects data that:
+
+- does not follow the format;
+- stands for more than 16 MiB, or more than 4096 bytes per compressed byte;
+- would make decoded tables of more than 32 MiB;
+- names a token type, filter, callback, context or lexer that the library does not have;
+- has decision trees or lookarounds that could test themselves again (which would never end).
+
+Every access to the tables is checked besides, and the budget of steps bounds the time on any input: data that passes but is wrong gives wrong tokens, never a panic or a hang.

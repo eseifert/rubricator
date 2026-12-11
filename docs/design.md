@@ -1,35 +1,119 @@
 # rubricator design
 
-This is the design in short; [architecture.md](architecture.md) explains it at length, with diagrams.
+The design in short. [architecture.md](architecture.md) explains it at length; [format.md](format.md) describes the data of a lexer.
 
 ## Goal
 
-A syntax highlighter that splits code into tokens exactly as Pygments' lexers do, at least a hundred times as fast, with time linear in the length of the code on any input, no `unsafe` code and no run-time dependencies. Tools can then highlight code as Pygments does (and as docutils and Sphinx do with it), use Pygments' style sheets, and highlight untrusted code safely. The first user is [rstx](https://github.com/eseifert/rstx), a reStructuredText toolkit, whose `code` directive and role highlight code as docutils does with Pygments.
+A syntax highlighter that splits code into tokens exactly as Pygments' lexers do:
+
+| Goal | Meaning |
+|---|---|
+| Pygments' tokens | identical, for every input |
+| Speed | at least a hundred times as fast as Pygments, on one core |
+| Safety | time linear in the length of the code on any input; no panics; no `unsafe` code |
+| No run-time dependencies | no regular expression engine, nothing to install |
+
+Tools can then highlight code as Pygments (and docutils and Sphinx with it) does, use Pygments' style sheets, and highlight untrusted code. The first user is [rstx](https://github.com/eseifert/rstx), a reStructuredText toolkit.
 
 ## Architecture
 
-Pygments' lexers are, mostly, tables of states with ordered rules: a regular expression, the token types of the match or of its groups, and changes of the state stack. rubricator compiles these tables into data that the library runs:
+Pygments' lexers are, mostly, tables of states with ordered rules: a regular expression, the token types of its match or of its groups, and changes of the stack of states. rubricator compiles these tables into data that its library runs.
 
-1. **Snapshots.** A script imports Pygments (the version the project pins) and writes each lexer's processed rules (includes expanded, `words()` turned into expressions, combined states made) into a committed grammar file (`grammars/NAME.toml`), with the patterns as Pygments has them. A Pygments update then shows up as a diff of rules.
-2. **Overrides.** A lexer whose Python code does more than its rules gets an override file next to its snapshot (`grammars/NAME.override.toml`, written by hand) that names hand-written Rust (`src/custom`) for it: a filter of the tokens (C's types, PHP's builtins), callbacks (reStructuredText's code blocks, YAML's indentation, Ruby's heredocs) with the context an `ExtendedRegexLexer` shares between them, or a whole lexer where Pygments' is Python code (JSON, Makefile, shell sessions); and asks the snapshot for the lists of words and the regular expressions that this Python code uses, which the generator compiles too. `DelegatingLexer`s (templates in HTML, Python console sessions) are spliced as Pygments' `do_insertions` does.
-3. **Generator.** `rubricator-gen` (Rust, not published) parses each pattern as Python's `re` does (its syntax, flags and character classes; ignoring case with the classes of characters `re` matches with each other), builds one automaton per state over all its rules, in which the first rule that matches wins and each rule matches what Python's backtracking matches (alternatives and repeats in the order `re` tries them), and makes it deterministic. Assertions and lookarounds, anywhere in a pattern, become tests of the text at the position, made where the automaton needs them; lookarounds longer than a character get automata of their own. Rules with backreferences (Rust's raw strings, heredocs), and the largest rules of a state whose automaton would grow too large (C's function definitions), are gates in the automaton (their start), which a backtracking matcher checks as Python's `re` would match them, within the budget of steps. Characters are grouped into classes that no pattern of the state tells apart, and equivalent states are merged. The automata are tables that a small loop in the library runs: each state has the row of a shared table plus at most one exception, which keeps keyword lists small. A lexer's automata, the actions of its rules and the patterns its hand-written parts use are its data, written in a compact binary format ([format.md](format.md)) that the library embeds. (Lexers as Rust code took minutes to compile, then 15 seconds as tables; as data, the library compiles in seconds, and a lexer's code is shared by all.) Groups (`bygroups`) are found after the automaton has found the rule and the end of its match: from the bounds of the match where the rule is a sequence of pieces of fixed width and runs of characters, else by backtracking over the rule alone that never tries a step at a position twice (for short matches), or by a Pike VM that stops as soon as the remaining groups can only end where the match ends. Neither the generator nor the library needs a regular expression crate.
-4. **Library.** The `rubricator` crate holds the token types (with Pygments' long and short class names), the data of the lexers (each behind a Cargo feature), which it decodes and checks when a lexer is first used, one interpreter of them that follows Pygments' `RegexLexer` (`src/interp.rs`), the hand-written parts the data names, lookup by Pygments' names and aliases, and the preparation of the input as Pygments does it (line ends, blank lines at the ends).
+```mermaid
+flowchart LR
+    PY["Pygments<br/>(pinned version)"] -->|"snapshot.py"| SN["Snapshots<br/>grammars/NAME.toml"]
+    OV["Overrides<br/>grammars/NAME.override.toml"] --> GEN
+    SN --> GEN["Generator<br/>rubricator-gen"]
+    GEN --> BIN["Data<br/>generated/NAME.bin"]
+    BIN --> LIB["Library<br/>rubricator"]
+    CU["Hand-written parts<br/>src/custom"] --> LIB
+    FILE["Data from a file"] -.->|"LoadedLexer::from_bytes"| LIB
+```
+
+| Part | What it does |
+|---|---|
+| **Snapshots** | a script writes each lexer's processed rules (includes expanded, `words()` as expressions, combined states made) to `grammars/NAME.toml`; a Pygments update shows as a diff of rules |
+| **Overrides** | written by hand where a lexer's Python code does more than its rules: they name Rust code (`src/custom`) for filters of tokens, callbacks with their context, or whole lexers, and ask the snapshot for the words and patterns that code uses |
+| **Generator** | parses each pattern as Python's `re` does, builds one automaton per state that finds the rule and match Python's backtracking finds, and writes each lexer as compact data |
+| **Library** | decodes a lexer's data when it is first used, runs it with one interpreter of Pygments' `RegexLexer`, joins the tokens as docutils does, and finds lexers by Pygments' names, file names and MIME types |
+
+### The generator
+
+```mermaid
+flowchart TD
+    P["Patterns of a state"] --> PA["Parse as Python's re<br/>(syntax, flags, classes, case)"]
+    PA --> NFA["Automaton with threads<br/>in the order re tries them"]
+    NFA --> DFA["Deterministic automaton<br/>(first rule that matches wins)"]
+    DFA --> MIN["Classes of characters,<br/>equivalent states merged"]
+    MIN --> TAB["Tables"]
+    DFA -.->|"rule too large or<br/>with backreferences"| GATE["Gate: a backtracking<br/>matcher checks the rule"]
+    TAB --> DATA["Data of the lexer"]
+    GATE --> DATA
+```
+
+- **Python's semantics, no backtracking.** Alternatives, repeats and rules are tried in the order `re` tries them; a match is known one character late, so the text is read once.
+- **Lookarounds** are tests made where the automaton needs them: a character before or after inside the automaton, a few short sequences directly, longer ones by automata of their own.
+- **Gates.** Rules with backreferences (Rust's raw strings, here-documents) and rules whose automaton would grow too large (C's function definitions) are checked by a backtracking matcher, within the budget of steps.
+- **Groups** (`bygroups`) are found after the match: from its bounds where the rule allows, else by backtracking over the rule alone (never a step at a position twice), or by a Pike VM for long matches.
+- **Tables:** a row per state, shared with an exception where rows differ in one character (keyword lists), dense rows for the states that run most.
+- **Rewrites** where Pygments' rules do needless work: states that `default` would leave at once are not entered; lookbehinds followed by a short pattern are tested only where it matches.
+
+### The library
+
+```mermaid
+flowchart LR
+    H["highlight(code)"] --> PR["Prepare the text<br/>as Pygments does"]
+    PR --> DEC{"Lexer decoded?"}
+    DEC -->|"no, first use"| D["Decompress, decode, check"]
+    DEC -->|"yes"| I
+    D --> I["Interpreter: per token,<br/>the state's automaton, then the rule's action"]
+    I --> J["Join adjacent tokens<br/>as docutils does"]
+```
+
+| Kind of lexer | How it runs |
+|---|---|
+| Data (most) | the interpreter over its states |
+| Hand-written (JSON, Makefile, sessions) | Rust code, with patterns from data |
+| Delegating (templates in HTML, ...) | two lexers, tokens spliced as Pygments' `do_insertions` does |
+| Text | the whole text as one token |
 
 ## Verification
 
-Every lexer is checked against Pygments: tokens identical for sample files and real source code of its language, and for snippets made of the language's corner cases. The expected tokens are generated with the pinned Pygments and committed; CI checks that regenerating them changes nothing.
+```mermaid
+flowchart LR
+    PY["Pinned Pygments"] --> FX["Fixtures: samples, real files,<br/>snippets of corner cases"]
+    PY --> CO["Corpora of real code<br/>(outside CI)"]
+    FX --> CI["CI: tokens identical"]
+    CO --> DIFF["Differential check"]
+```
+
+- Expected tokens are generated with the pinned Pygments and committed; CI checks that regenerating them changes nothing, and that rubricator's tokens are identical.
+- Large corpora of real code (CPython, Go, Linux, ...) are compared token for token before changes that could affect tokens.
+- Hostile input checks linear time for every lexer; fuzzing covers highlighting, lookups, hand-written parts and loading data.
 
 ## Performance and safety
 
-- Target: at least 75 MiB/s for mainstream languages on one core in the first release (at least 40 times as fast as Pygments), 100 to 200 MiB/s later. The lexers' tables are run by one loop (`engine::Machine::run`) that skips runs of characters that keep a state where it is (identifiers, text, comments, string contents) in a tight pass, records a match one character late instead of testing what follows, and stops on the states that lead nowhere; rules with groups mostly get them from where their match starts and ends. The generator also saves work Pygments' rules would do in vain: a state that Pygments' `default` would leave again at once is not entered where the next character cannot start another of its rules, and lookbehinds at the start of a rule followed by a short pattern are tested only where that pattern matches.
-- Linear time: the lexers count the steps of their automata; past a budget proportional to the input, the rest of the code is one plain token.
-- No allocation per token beyond the token list; no panics on any input; no recursion without a bound (nested lexing of an embedded language has a depth limit).
+| Concern | Design |
+|---|---|
+| Speed | one tight loop runs the automata: skips runs of characters that keep a state (identifiers, strings, comments), records matches one character late, stops on states that lead nowhere; a state's automaton runs again and again while the state stays |
+| Linear time | the automata and matchers count their steps; past a budget of 64 steps per byte of code, the rest of the code is one plain token |
+| No panics | every access to the tables is checked; clippy forbids indexing and `unwrap` in library code |
+| Bounded recursion | nested lexing (`using`) has a depth limit |
+| Untrusted data | decoding checks format, names and the absence of loops, and limits memory |
+| Memory | no allocation per token beyond the token list |
+
+Targets: at least 75 MiB/s for mainstream languages in the first release (at least 40 times as fast as Pygments), 100 to 200 MiB/s later ([performance.md](performance.md)).
 
 ## Decisions
 
-- Name: rubricator. Crates: `rubricator` (the library) and `rubricator-gen` (the generator, not published).
-- Lexers are generated data (first generated Rust code, then tables in Rust, for 0.1); Pygments' grammars are their source, through committed snapshots and override files, both in TOML (regular expressions as literal strings). A host can load data at run time too (`LoadedLexer::from_bytes`); decoding checks it, so that data from an untrusted source cannot make the library panic, hang or take more than some tens of MiB.
-- Scope: the first releases provide tokens only. 1.0.0 is to be a full replacement for Pygments: formatters (HTML with Pygments' classes, terminal colours, others), a command-line tool like `pygmentize`, a C API and bindings.
-- Lexers are embedded in the library (each behind its feature) and decoded when first used; a host may load others at run time from the data of the same version, which may name only hand-written parts and lexers built in.
-- The first release covers the languages rstx needs and those a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with console sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with console sessions), SQL, reStructuredText, Markdown, TeX/LaTeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, and Django/Jinja and Handlebars templates; and the lookup of a lexer by file name and MIME type.
-- License: `MIT OR Apache-2.0`, and `BSD-2-Clause` for what is generated from Pygments. Edition 2024, MSRV 1.94, `unsafe` forbidden, as in rstx.
+| Decision | Choice |
+|---|---|
+| Name | rubricator |
+| Crates | `rubricator` (the library), `rubricator-gen` (the generator, not published) |
+| Form of the lexers | generated data (0.1 had them as Rust tables, before that as Rust code); the library compiles in seconds and is a quarter of the size |
+| Source of the lexers | Pygments' grammars, through committed snapshots and override files (TOML, patterns as literal strings) |
+| Lexers in a build | embedded, each behind its Cargo feature, decoded when first used; others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |
+| Scope | tokens first; 1.0 is to replace Pygments: formatters, a `pygmentize`-like tool, a C API and bindings |
+| First languages | those rstx needs and a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with sessions), SQL, reStructuredText, Markdown, TeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, Django/Jinja and Handlebars templates |
+| License | `MIT OR Apache-2.0`; `BSD-2-Clause` for what is generated from Pygments |
+| Toolchain | edition 2024, MSRV 1.94, `unsafe` forbidden |
