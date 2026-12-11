@@ -4,6 +4,13 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Faster lexing: tighter automaton loop, start states and rule tokens from tables (Python, Go, TeX, Rust about 15 to 25% faster).
+- C, C++, Lua, PHP and Swift look up their lists of names in hash tables built when compiling (C about 20% faster).
+- Groups of short matches are found by bounded backtracking, and optional groups from the match's bounds (Markdown, C, Makefiles faster).
+- Ruby tests its lookbehinds for regular expression literals only where a `/` follows: about 3.5 times as fast.
+
 ## [0.1.0] - 2026-12-09
 
 The first release: 48 of Pygments' lexers (languages, sessions and templates), generated from Pygments 2.21's grammars, which give Pygments' tokens.
