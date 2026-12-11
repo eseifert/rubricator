@@ -441,8 +441,10 @@ pub(crate) struct Cx<'o> {
     threads: Threads,
     /// The slots of the last match of [`backtrack`].
     marks: Vec<usize>,
-    /// The stack of [`backtrack`].
+    /// The stack of [`backtrack`] and of [`bounded`].
     frames: Vec<Back>,
+    /// The steps and positions [`bounded`] has been at, a bit each.
+    visited: Vec<u64>,
 }
 
 impl<'o> Cx<'o> {
@@ -454,6 +456,7 @@ impl<'o> Cx<'o> {
             threads: Threads::default(),
             marks: Vec::new(),
             frames: Vec::new(),
+            visited: Vec::new(),
         }
     }
 
@@ -982,13 +985,116 @@ enum Frame {
     Restore(usize, usize),
 }
 
+/// The most bits [`bounded`] marks the steps and positions it has been at
+/// with (one per step of the program and position of the match).
+const BOUNDED_BITS: usize = 1 << 18;
+
 /// The positions of the groups of the match of `prog` from `start` to
 /// `end` (which the automaton of the state found) into `slots` (group i in
 /// slots 2i and 2i + 1, `usize::MAX` where a group took no part), as
-/// Python's backtracking sets them: a Pike VM that keeps the threads in
-/// the order of preference.
-#[allow(clippy::too_many_lines)]
+/// Python's backtracking sets them: by [`bounded`] for short matches, else
+/// by a Pike VM that keeps the threads in the order of preference.
 pub(crate) fn captures(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    start: usize,
+    end: usize,
+    cx: &mut Cx<'_>,
+    slots: &mut [usize],
+) -> bool {
+    if (end - start + 1).saturating_mul(prog.insts.len()) <= BOUNDED_BITS {
+        bounded(prog, look, b, start, end, cx, slots)
+    } else {
+        pike(prog, look, b, start, end, cx, slots)
+    }
+}
+
+/// [`captures`] by backtracking as Python's `re` does, but never twice from
+/// the same step at the same position: that way failed before (what follows
+/// a step depends only on the step and the position, as the programs of
+/// [`captures`] have no backreferences), which keeps the time linear in the
+/// steps times the length of the match.
+#[allow(clippy::many_single_char_names)]
+fn bounded(
+    prog: &Prog,
+    look: LookFn,
+    b: &[u8],
+    start: usize,
+    end: usize,
+    cx: &mut Cx<'_>,
+    slots: &mut [usize],
+) -> bool {
+    let Cx {
+        fuel,
+        frames,
+        visited,
+        ..
+    } = cx;
+    let len = end - start + 1;
+    visited.clear();
+    visited.resize((prog.insts.len() * len).div_ceil(64), 0);
+    frames.clear();
+    frames.push(Back::Try(prog.start, start));
+    while let Some(frame) = frames.pop() {
+        let (mut pc, mut p) = match frame {
+            Back::Restore(slot, value) => {
+                if let Some(s) = slots.get_mut(usize::from(slot)) {
+                    *s = value;
+                }
+                continue;
+            }
+            Back::Try(pc, p) => (pc, p),
+        };
+        loop {
+            let bit = usize::from(pc) * len + (p - start);
+            let Some(word) = visited.get_mut(bit / 64) else {
+                break;
+            };
+            if *word >> (bit % 64) & 1 == 1 {
+                break;
+            }
+            *word |= 1 << (bit % 64);
+            *fuel = fuel.saturating_sub(1);
+            match prog.insts.get(usize::from(pc)) {
+                Some(Inst::Set(set, next)) => match char_at(b, p) {
+                    Some(c) if p < end && set.contains(c) => {
+                        p += char_len(b, p);
+                        pc = *next;
+                    }
+                    _ => break,
+                },
+                Some(&Inst::Split(first, second)) => {
+                    frames.push(Back::Try(second, p));
+                    pc = first;
+                }
+                Some(&Inst::Save(slot, next)) => {
+                    if let Some(s) = slots.get_mut(usize::from(slot)) {
+                        frames.push(Back::Restore(slot, *s));
+                        *s = p;
+                    }
+                    pc = next;
+                }
+                Some(&Inst::Look(id, next)) => {
+                    if !look(id, b, p, fuel) {
+                        break;
+                    }
+                    pc = next;
+                }
+                Some(Inst::Match) if p == end => {
+                    frames.clear();
+                    return true;
+                }
+                _ => break,
+            }
+        }
+    }
+    false
+}
+
+/// [`captures`] by a Pike VM.
+#[allow(clippy::too_many_lines)]
+fn pike(
     prog: &Prog,
     look: LookFn,
     b: &[u8],
@@ -1201,4 +1307,93 @@ fn add(
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Cx, Inst, Prog, Set, bounded, pike};
+    use crate::Out;
+
+    const fn set(c: u8) -> Set {
+        Set {
+            ascii: 1 << c,
+            other: &[],
+        }
+    }
+    static A: Set = set(b'a');
+    static B: Set = set(b'b');
+    static C: Set = set(b'c');
+    static D: Set = set(b'd');
+
+    /// `(a|ab)(c|bcd)(d*)`, as the generator writes it.
+    static PROG: Prog = Prog {
+        start: 0,
+        slots: 8,
+        insts: &[
+            Inst::Save(2, 1),
+            Inst::Split(2, 3),
+            Inst::Set(&A, 6),
+            Inst::Set(&A, 4),
+            Inst::Set(&B, 6),
+            Inst::Fail,
+            Inst::Save(3, 7),
+            Inst::Save(4, 8),
+            Inst::Split(9, 10),
+            Inst::Set(&C, 13),
+            Inst::Set(&B, 11),
+            Inst::Set(&C, 12),
+            Inst::Set(&D, 13),
+            Inst::Save(5, 14),
+            Inst::Save(6, 15),
+            Inst::Split(16, 17),
+            Inst::Set(&D, 15),
+            Inst::Save(7, 18),
+            Inst::Match,
+        ],
+        settled: &[u64::MAX; 19],
+    };
+
+    fn no_look(_: u16, _: &[u8], _: usize, _: &mut usize) -> bool {
+        false
+    }
+
+    #[test]
+    fn both_matchers_find_the_groups_python_finds() {
+        const M: usize = usize::MAX;
+        for (text, end, expected) in [
+            ("abcd", 4, [M, M, 0, 1, 1, 4, 4, 4]),
+            ("abcdd", 5, [M, M, 0, 1, 1, 4, 4, 5]),
+            ("acdd", 4, [M, M, 0, 1, 1, 2, 2, 4]),
+            ("abbcd", 5, [M, M, 0, 2, 2, 5, 5, 5]),
+        ] {
+            for matcher in [bounded, pike] {
+                let mut out = Out::default();
+                let mut cx = Cx::new(&mut out, text.len());
+                let mut slots = [M; 8];
+                assert!(matcher(
+                    &PROG,
+                    no_look,
+                    text.as_bytes(),
+                    0,
+                    end,
+                    &mut cx,
+                    &mut slots
+                ));
+                assert_eq!(slots, expected, "{text}");
+            }
+            let mut out = Out::default();
+            let mut cx = Cx::new(&mut out, text.len());
+            let mut slots = [M; 8];
+            assert!(!bounded(
+                &PROG,
+                no_look,
+                text.as_bytes(),
+                0,
+                1,
+                &mut cx,
+                &mut slots
+            ));
+            assert_eq!(slots, [M; 8]);
+        }
+    }
 }
