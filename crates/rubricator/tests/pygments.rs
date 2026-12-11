@@ -81,7 +81,8 @@ fn tokens_match_pygments() {
 fn names() {
     assert!(Lexer::by_name("Python3").is_some());
     assert!(Lexer::by_name("LaTeX").is_some());
-    assert!(Lexer::by_name("haskell").is_none());
+    assert!(Lexer::by_name("haskell").is_some());
+    assert!(Lexer::by_name("objective-c").is_none());
     assert!(
         is_pygments_name("Haskell") && is_pygments_name("python") && !is_pygments_name("nolang")
     );

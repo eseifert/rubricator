@@ -6,6 +6,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- 200 more of Pygments' lexers (Haskell, Scala, Perl, PowerShell, assembly, SQL dialects, ...), behind a feature per module of Pygments; `all` enables every lexer.
 - `LoadedLexer::from_bytes` loads a lexer at run time from its data (`generated/NAME.bin`), checked, so that builds can leave lexers out.
 
 ### Changed
@@ -15,6 +16,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Groups of short matches are found by bounded backtracking, and optional groups from the match's bounds (Markdown, C, Makefiles faster).
 - Ruby tests its lookbehinds for regular expression literals only where a `/` follows: about 3.5 times as fast.
 - Lexers are compressed data now, decoded when first used: binaries are a quarter of the size, the library compiles in seconds; some lexers are slower for now.
+- `Token` has the token types that the new lexers make up; long class names leave out `token`, as docutils does.
 
 ## [0.1.0] - 2026-12-09
 

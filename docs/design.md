@@ -106,7 +106,7 @@ Safety comes from a few rules that hold everywhere:
 | Crates | `rubricator` (the library), `rubricator-gen` (the generator, not published) |
 | Form of the lexers | generated data (0.1 had them as Rust tables, before that as Rust code); the library compiles in seconds and is a quarter of the size |
 | Source of the lexers | Pygments' grammars, through committed snapshots and override files (TOML, patterns as literal strings) |
-| Lexers in a build | embedded, each behind its Cargo feature, decoded when first used; others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |
+| Lexers in a build | embedded, decoded when first used; mainstream languages on by default, each behind a feature of its own, the others behind a feature per module of Pygments (crates.io allows 300 features); others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |
 | Scope | tokens first; 1.0 is to replace Pygments: formatters, a `pygmentize`-like tool, a C API and bindings |
 | First languages | those rstx needs and a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with sessions), SQL, reStructuredText, Markdown, TeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, Django/Jinja and Handlebars templates |
 | License | `MIT OR Apache-2.0`; `BSD-2-Clause` for what is generated from Pygments |

@@ -7,6 +7,7 @@
 
 tokens! {
     Comment, "Comment", "comment", "c";
+    CommentDirective, "Comment.Directive", "comment.directive", "c-Directive";
     CommentHashbang, "Comment.Hashbang", "comment.hashbang", "ch";
     CommentMultiline, "Comment.Multiline", "comment.multiline", "cm";
     CommentPreproc, "Comment.Preproc", "comment.preproc", "cp";
@@ -29,17 +30,24 @@ tokens! {
     GenericSubheading, "Generic.Subheading", "generic.subheading", "gu";
     GenericTraceback, "Generic.Traceback", "generic.traceback", "gt";
     Keyword, "Keyword", "keyword", "k";
+    KeywordBuiltin, "Keyword.Builtin", "keyword.builtin", "k-Builtin";
     KeywordConstant, "Keyword.Constant", "keyword.constant", "kc";
+    KeywordConstants, "Keyword.Constants", "keyword.constants", "k-Constants";
     KeywordDeclaration, "Keyword.Declaration", "keyword.declaration", "kd";
     KeywordNamespace, "Keyword.Namespace", "keyword.namespace", "kn";
     KeywordPseudo, "Keyword.Pseudo", "keyword.pseudo", "kp";
+    KeywordRemoved, "Keyword.Removed", "keyword.removed", "k-Removed";
     KeywordReserved, "Keyword.Reserved", "keyword.reserved", "kr";
+    KeywordToken, "Keyword.Token", "keyword.token", "k-Token";
+    KeywordTokens, "Keyword.Tokens", "keyword.tokens", "k-Tokens";
     KeywordType, "Keyword.Type", "keyword.type", "kt";
     Literal, "Literal", "literal", "l";
     Date, "Literal.Date", "literal.date", "ld";
     Number, "Literal.Number", "literal.number", "m";
     NumberAttribute, "Literal.Number.Attribute", "literal.number.attribute", "m-Attribute";
     NumberBin, "Literal.Number.Bin", "literal.number.bin", "mb";
+    NumberByte, "Literal.Number.Byte", "literal.number.byte", "m-Byte";
+    NumberDecimal, "Literal.Number.Decimal", "literal.number.decimal", "m-Decimal";
     NumberFloat, "Literal.Number.Float", "literal.number.float", "mf";
     NumberHex, "Literal.Number.Hex", "literal.number.hex", "mh";
     NumberInteger, "Literal.Number.Integer", "literal.number.integer", "mi";
@@ -48,8 +56,11 @@ tokens! {
     ScalarPlain, "Literal.Scalar.Plain", "literal.scalar.plain", "l-Scalar-Plain";
     String, "Literal.String", "literal.string", "s";
     StringAffix, "Literal.String.Affix", "literal.string.affix", "sa";
+    StringAtom, "Literal.String.Atom", "literal.string.atom", "s-Atom";
     StringBacktick, "Literal.String.Backtick", "literal.string.backtick", "sb";
+    StringBoolean, "Literal.String.Boolean", "literal.string.boolean", "s-Boolean";
     StringChar, "Literal.String.Char", "literal.string.char", "sc";
+    StringCharacter, "Literal.String.Character", "literal.string.character", "s-Character";
     StringDelimiter, "Literal.String.Delimiter", "literal.string.delimiter", "dl";
     StringDoc, "Literal.String.Doc", "literal.string.doc", "sd";
     StringDouble, "Literal.String.Double", "literal.string.double", "s2";
@@ -65,6 +76,8 @@ tokens! {
     NameAttribute, "Name.Attribute", "name.attribute", "na";
     NameBuiltin, "Name.Builtin", "name.builtin", "nb";
     NameBuiltinPseudo, "Name.Builtin.Pseudo", "name.builtin.pseudo", "bp";
+    NameBuiltinType, "Name.Builtin.Type", "name.builtin.type", "nb-Type";
+    NameBuiltins, "Name.Builtins", "name.builtins", "n-Builtins";
     NameClass, "Name.Class", "name.class", "nc";
     NameConstant, "Name.Constant", "name.constant", "no";
     NameDecorator, "Name.Decorator", "name.decorator", "nd";
@@ -72,18 +85,27 @@ tokens! {
     NameException, "Name.Exception", "name.exception", "ne";
     NameFunction, "Name.Function", "name.function", "nf";
     NameFunctionMagic, "Name.Function.Magic", "name.function.magic", "fm";
+    NameKeywordTokens, "Name.Keyword.Tokens", "name.keyword.tokens", "n-Keyword-Tokens";
     NameLabel, "Name.Label", "name.label", "nl";
+    NameMagic, "Name.Magic", "name.magic", "n-Magic";
     NameNamespace, "Name.Namespace", "name.namespace", "nn";
     NameOperator, "Name.Operator", "name.operator", "n-Operator";
     NameOther, "Name.Other", "name.other", "nx";
     NameProperty, "Name.Property", "name.property", "py";
+    NamePseudo, "Name.Pseudo", "name.pseudo", "n-Pseudo";
+    NameQuoted, "Name.Quoted", "name.quoted", "n-Quoted";
+    NameQuotedEscape, "Name.Quoted.Escape", "name.quoted.escape", "n-Quoted-Escape";
+    NameStruct, "Name.Struct", "name.struct", "n-Struct";
     NameTag, "Name.Tag", "name.tag", "nt";
+    NameType, "Name.Type", "name.type", "n-Type";
     NameVariable, "Name.Variable", "name.variable", "nv";
+    NameVariableAnonymous, "Name.Variable.Anonymous", "name.variable.anonymous", "nv-Anonymous";
     NameVariableClass, "Name.Variable.Class", "name.variable.class", "vc";
     NameVariableGlobal, "Name.Variable.Global", "name.variable.global", "vg";
     NameVariableInstance, "Name.Variable.Instance", "name.variable.instance", "vi";
     NameVariableMagic, "Name.Variable.Magic", "name.variable.magic", "vm";
     Operator, "Operator", "operator", "o";
+    OperatorNamespace, "Operator.Namespace", "operator.namespace", "o-Namespace";
     OperatorWord, "Operator.Word", "operator.word", "ow";
     Other, "Other", "other", "x";
     OtherCode, "Other.Code", "other.code", "x-Code";
@@ -92,6 +114,7 @@ tokens! {
     PunctuationIndicator, "Punctuation.Indicator", "punctuation.indicator", "p-Indicator";
     PunctuationMarker, "Punctuation.Marker", "punctuation.marker", "pm";
     Text, "Text", "text", "";
+    Symbol, "Text.Symbol", "text.symbol", "-Symbol";
     Whitespace, "Text.Whitespace", "text.whitespace", "w";
     WhitespaceError, "Text.Whitespace.Error", "text.whitespace.error", "w-Error";
 }

@@ -11,7 +11,7 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 
 ## How it is checked
 
-- **Fixtures in CI**: a sample file per language and 200 snippets made of each language's corner cases, with the tokens that the pinned Pygments gives for them. CI generates them again with Pygments and fails if anything changes, and so for the snapshots of Pygments' grammars and the generated lexers.
+- **Fixtures in CI**: for the languages on by default, a sample file and 200 snippets made of each language's corner cases; for the other lexers, 40 snippets made from their grammars (strings that their patterns match, and the literal strings in them); each with the tokens that the pinned Pygments gives for them. CI generates them again with Pygments and fails if anything changes, and so for the snapshots of Pygments' grammars and the generated lexers.
 - **Corpora outside CI**: whole projects of real code, each file compared token for token with Pygments' output.
 
 | Language | Corpus | Files identical to Pygments |
@@ -54,12 +54,13 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 | reStructuredText | CPython and docutils documentation | 720 of 726 |
 | Markdown | Markdown files | 2,939 of 2,994 |
 | Shell and Python console sessions, Python tracebacks | Pygments' examples, and the sessions in CPython's and docutils' documentation | all |
+| All lexers that Pygments has example files for (169, among them 135 of those not on by default) | Pygments' own example files (`tests/examplefiles` of its source) | 292 of 292 |
 
 The reStructuredText and Markdown files that differ have code blocks in languages that rubricator has no lexer for yet (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Where rubricator differs
 
-- **Languages.** rubricator has the lexers listed in the README, not all of Pygments' (about 600). Code blocks in Markdown and reStructuredText are highlighted only in the languages rubricator has; Pygments highlights them in all of its own, so such blocks differ.
+- **Languages.** rubricator has the lexers listed in [lexers.md](lexers.md), not all of Pygments' (about 600). Code blocks in Markdown and reStructuredText are highlighted only in the languages rubricator has; Pygments highlights them in all of its own, so such blocks differ.
 - **Hostile input.** On input that would make Pygments' regular expressions look far ahead again and again (where Pygments slows down to quadratic time or worse), rubricator stops after a budget of steps proportional to the length of the code and gives the rest as plain text. Real code stays far within the budget.
 - **Options.** The lexers run with Pygments' default options (`stripnl`, `ensurenl`, no tab expansion, and the defaults of the lexers' own options, such as the builtin names of PHP and Lua).
 - **The stream.** Only the stream as docutils gives it (joined tokens, the final line end removed); Pygments' raw stream (`get_tokens`) is to follow.

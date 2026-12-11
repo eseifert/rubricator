@@ -12,7 +12,7 @@ rubricator splits source code into tokens of [Pygments](https://pygments.org)' t
 - **Pygments' tokens.** Identical to Pygments 2.21 on the fixtures in CI and on more than 84,000 files of real code: CPython, Go, the JDK, Linux, Node.js, Boost, crates and more ([Compatibility](#compatibility-with-pygments)).
 - **Fast.** 28 to 170 MiB/s on one core, about 40 to 190 times as fast as Pygments and 90 times or more as fast as syntect ([Performance](#performance)).
 - **Safe for untrusted code.** Time linear in the length of the code on any input, no panics, no `unsafe` code, fuzzed and checked with hostile input for every lexer.
-- **Small to embed.** No dependencies and no regular expression engine at run time; a Cargo feature per language, to build only those needed.
+- **Small to embed.** No dependencies and no regular expression engine at run time; Cargo features to build only the lexers needed.
 - **Pygments' names.** Lexers by Pygments' names and aliases, and by file name and MIME type as Pygments picks them.
 
 > **Status:** version 0.1, the first release. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
@@ -35,11 +35,11 @@ for (token, text) in lexer.highlight("print('Hello')").iter() {
 assert_eq!(Lexer::for_filename("src/main.rs").map(Lexer::name), Some("Rust"));
 ```
 
-Each language is behind a Cargo feature named after its grammar, all of them on by default; to build only some:
+The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. To build only some:
 
 ```toml
 [dependencies]
-rubricator = { version = "0.1", default-features = false, features = ["python", "rust"] }
+rubricator = { version = "0.1", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
 Lexers left out can also be loaded at run time from their data (the files `crates/rubricator/src/generated/NAME.bin` of the same version), which the library checks, so that it can come from anywhere:
@@ -51,7 +51,7 @@ let highlighted = lexer.highlight("print('Hello')");
 
 ### Languages
 
-C, C++, C#, CSS, Dockerfile, Go, Groovy, HTML, Java, JavaScript, JSX, JSON, Kotlin, Lua, Makefile, Markdown, PHP, Python (and Bazel's Starlark), Python console sessions and tracebacks, reStructuredText, Ruby, Rust, shell (bash) and shell sessions, SQL, Swift, TeX/LaTeX, TypeScript, XML, YAML, Zig, INI, TOML, CMake, diff, gettext catalogs, plain text, and Django/Jinja and Handlebars templates, alone and within HTML, CSS, JavaScript, XML, YAML and SQL. `Lexer::all` lists them with Pygments' names and aliases; more of Pygments' about 600 lexers are to follow.
+247 of Pygments' about 600 lexers. On by default: C, C++, C#, CSS, Dockerfile, Go, Groovy, HTML, Java, JavaScript, JSX, JSON, Kotlin, Lua, Makefile, Markdown, PHP, Python (and Bazel's Starlark), Python console sessions and tracebacks, reStructuredText, Ruby, Rust, shell (bash) and shell sessions, SQL, Swift, TeX/LaTeX, TypeScript, XML, YAML, Zig, INI, TOML, CMake, diff, gettext catalogs, plain text, and Django/Jinja and Handlebars templates, alone and within HTML, CSS, JavaScript, XML, YAML and SQL. With their features, 200 more: among them Haskell, Scala, Dart, Julia, R, Perl, PowerShell, F#, OCaml, Erlang, Clojure, Fortran, assembly languages, GLSL and WGSL, SQL dialects, GraphQL, Protocol Buffers, Nginx and systemd configuration, LESS and SCSS, Vue, and Twig, Mako and Velocity templates. [docs/lexers.md](docs/lexers.md) lists them all with their names, aliases and features; more are to follow.
 
 ## Performance
 
