@@ -1,0 +1,637 @@
+// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! A lexer as data, and its binary encoding, which the library decodes
+//! (`crates/rubricator/src/data.rs`; the format is described in
+//! `docs/format.md`).
+//!
+//! Integers are unsigned LEB128 varints; numbers of states, rules and
+//! other items that may be none (`u16::MAX`) are written plus one (none
+//! is 0), so that the many empty entries of the tables take a byte each.
+
+/// The start of every lexer's data.
+pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
+/// The version of the format.
+pub(crate) const VERSION: u8 = 1;
+
+/// A lexer: its states and what they use, by index.
+#[derive(Debug, Default)]
+pub(crate) struct Grammar {
+    /// The grammar's name (`grammars/NAME.toml`).
+    pub(crate) name: String,
+    /// Whether it is an `ExtendedRegexLexer`'s.
+    pub(crate) extended: bool,
+    /// The hand-written filter of its tokens, if any.
+    pub(crate) filter: Option<String>,
+    /// The hand-written context of its callbacks, if any.
+    pub(crate) context: Option<String>,
+    /// The token types it gives (variants of `rubricator::Token`).
+    pub(crate) tokens: Vec<String>,
+    /// The lists of words of its Python code (for the filter).
+    pub(crate) words: Vec<Vec<String>>,
+    pub(crate) sets: Vec<Set>,
+    pub(crate) atoms: Vec<Atoms>,
+    pub(crate) dfas: Vec<Dfa>,
+    pub(crate) progs: Vec<Prog>,
+    pub(crate) looks: Vec<Look>,
+    pub(crate) states: Vec<State>,
+    /// The patterns of its Python code that hand-written parts use.
+    pub(crate) patterns: Vec<Pattern>,
+}
+
+/// A set of characters: a bit per ASCII character and sorted ranges of
+/// the others.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct Set {
+    pub(crate) ascii: u128,
+    pub(crate) other: Vec<(u32, u32)>,
+}
+
+/// The classes of characters of automata: per ASCII character, and per run
+/// of the others (its first character and its class).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct Atoms {
+    pub(crate) ascii: Vec<u8>,
+    pub(crate) other: Vec<(u32, u8)>,
+}
+
+/// The tables of an automaton (see `engine::Dfa` in the library).
+#[derive(Debug, Default)]
+pub(crate) struct Dfa {
+    pub(crate) atoms: u16,
+    pub(crate) starts: Vec<u16>,
+    pub(crate) terminals: u16,
+    pub(crate) leaves: Vec<(u16, u16, u16, u16, u32, u16)>,
+    pub(crate) trees: Vec<(u16, u16, u16)>,
+    pub(crate) stays: Vec<(u128, bool)>,
+    pub(crate) table: Vec<u16>,
+    pub(crate) dense: Vec<u16>,
+    pub(crate) width: u16,
+    pub(crate) hot: u16,
+    pub(crate) plain: u16,
+}
+
+/// The automaton of a rule with groups, for the backtracking matcher and
+/// for finding groups.
+#[derive(Debug, Default)]
+pub(crate) struct Prog {
+    pub(crate) start: u16,
+    pub(crate) slots: u16,
+    pub(crate) insts: Vec<Inst>,
+    pub(crate) settled: Vec<u64>,
+}
+
+/// A step of a [`Prog`].
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Inst {
+    /// A character of the set, then the step.
+    Set(u16, u16),
+    Split(u16, u16),
+    Save(u16, u16),
+    Look(u16, u16),
+    /// The group's text (ignoring case or not).
+    Backref(u16, bool, u16),
+    /// A lookahead (negated or not) with a backreference: its first step.
+    SubLook(bool, u16, u16),
+    Match,
+    Fail,
+}
+
+/// A test of the text at a position (each negated or not).
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Look {
+    TextStart,
+    LineStart,
+    TextEnd,
+    TextEndOrFinalNewline,
+    LineEnd,
+    /// `\b` (ASCII only or not), negated or not.
+    Boundary(bool, bool),
+    /// The character after is in the set.
+    Next(u16, bool),
+    /// The character before is in the set.
+    Prev(u16, bool),
+    /// The automaton matches at the position.
+    Ahead(u16, bool),
+    /// The automaton matches that many characters before the position.
+    Behind(u32, u16, bool),
+}
+
+/// How a state finds the rule that matches.
+#[derive(Debug)]
+pub(crate) enum Find {
+    /// Its automaton.
+    Dfa(u16),
+    /// Its automaton, with gates (rules the backtracking matcher checks).
+    Gated(u16, Vec<Gate>),
+}
+
+/// A rule of a state that its automaton has as a gate: if the automaton
+/// finds it, the backtracking matcher checks it (with the program); if
+/// that fails, the automaton of the rules after it (if any) goes on.
+#[derive(Debug)]
+pub(crate) struct Gate {
+    pub(crate) rule: u16,
+    pub(crate) prog: u16,
+    pub(crate) fallback: Option<u16>,
+}
+
+/// A state: how it finds its rule, the rule that wins where the character
+/// at the position is none of the ASCII characters in the mask (Pygments'
+/// `default`), and the actions of its rules.
+#[derive(Debug)]
+pub(crate) struct State {
+    pub(crate) name: String,
+    pub(crate) find: Find,
+    pub(crate) shortcut: Option<(u16, u128)>,
+    pub(crate) rules: Vec<Action>,
+}
+
+/// What a rule does: its tokens, then pops and pushes.
+#[derive(Debug)]
+pub(crate) struct Action {
+    pub(crate) kind: Kind,
+    pub(crate) pop: Option<u32>,
+    pub(crate) push: Vec<Push>,
+}
+
+/// The tokens of a rule.
+#[derive(Debug)]
+pub(crate) enum Kind {
+    Nothing,
+    Token(u16),
+    Using(Using),
+    Groups(Groups, Vec<Group>),
+    Callback(String, Groups, Vec<Arg>),
+}
+
+/// Another lexer (`this` for the same) and its stack of states.
+#[derive(Debug, Clone)]
+pub(crate) struct Using {
+    pub(crate) lexer: String,
+    pub(crate) stack: Vec<u16>,
+}
+
+/// What `bygroups` does with a group.
+#[derive(Debug)]
+pub(crate) enum Group {
+    Skip,
+    Token(u16),
+    Using(Using),
+    Callback(String, Vec<Arg>),
+}
+
+/// How the groups of a match are found, and how many slots they take
+/// (two per group, the match included).
+#[derive(Debug)]
+pub(crate) struct Groups {
+    pub(crate) slots: u16,
+    pub(crate) find: Slots,
+}
+
+/// How the groups of a match are found.
+#[derive(Debug)]
+pub(crate) enum Slots {
+    /// The backtracking matcher found them.
+    Marks,
+    /// From the bounds of the match.
+    Layout(Vec<Piece>),
+    /// By the program.
+    Captures(u16),
+}
+
+/// A piece of a layout (see `engine::Piece` in the library).
+#[derive(Debug)]
+pub(crate) enum Piece {
+    Fixed(u16, u16),
+    Run(u16, u16, u32),
+    Rest(u16),
+    Maybe(u16),
+}
+
+/// A change of the stack.
+#[derive(Debug)]
+#[allow(clippy::enum_variant_names)]
+pub(crate) enum Push {
+    Pop,
+    PushTop,
+    State(u16),
+    /// The state, unless the next character is an ASCII character not in
+    /// the mask (where the state's default rule would pop it at once).
+    Unless(u16, u128),
+}
+
+/// A value a callback's closure has.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Arg {
+    Bool(bool),
+    Int(i64),
+    Token(u16),
+}
+
+/// A pattern of the lexer's Python code: its automaton, the program of
+/// the backtracking matcher if it checks it, and its groups.
+#[derive(Debug)]
+pub(crate) struct Pattern {
+    pub(crate) name: String,
+    pub(crate) dfa: u16,
+    pub(crate) prog: Option<u16>,
+    pub(crate) groups: Groups,
+}
+
+/// The encoder.
+struct Out(Vec<u8>);
+
+impl Out {
+    fn uint(&mut self, mut v: u64) {
+        loop {
+            let byte = (v & 0x7f) as u8;
+            v >>= 7;
+            if v == 0 {
+                self.0.push(byte);
+                return;
+            }
+            self.0.push(byte | 0x80);
+        }
+    }
+
+    fn len(&mut self, n: usize) {
+        self.uint(n as u64);
+    }
+
+    /// A number that may be none (`u16::MAX`): plus one.
+    fn id(&mut self, v: u16) {
+        self.uint(u64::from(v.wrapping_add(1)));
+    }
+
+    fn opt(&mut self, v: Option<u16>) {
+        self.id(v.unwrap_or(u16::MAX));
+    }
+
+    fn flag(&mut self, b: bool) {
+        self.0.push(u8::from(b));
+    }
+
+    fn u128(&mut self, v: u128) {
+        self.0.extend_from_slice(&v.to_le_bytes());
+    }
+
+    fn str(&mut self, s: &str) {
+        self.len(s.len());
+        self.0.extend_from_slice(s.as_bytes());
+    }
+
+    fn ids(&mut self, list: &[u16]) {
+        self.len(list.len());
+        for &v in list {
+            self.id(v);
+        }
+    }
+}
+
+impl Grammar {
+    /// The binary encoding.
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let mut o = Out(Vec::new());
+        o.0.extend_from_slice(MAGIC);
+        o.0.push(VERSION);
+        o.str(&self.name);
+        o.flag(self.extended);
+        o.str(self.filter.as_deref().unwrap_or_default());
+        o.str(self.context.as_deref().unwrap_or_default());
+        o.len(self.tokens.len());
+        for t in &self.tokens {
+            o.str(t);
+        }
+        o.len(self.words.len());
+        for list in &self.words {
+            o.len(list.len());
+            for w in list {
+                o.str(w);
+            }
+        }
+        o.len(self.sets.len());
+        for set in &self.sets {
+            o.u128(set.ascii);
+            o.len(set.other.len());
+            for &(lo, hi) in &set.other {
+                o.uint(u64::from(lo));
+                o.uint(u64::from(hi - lo));
+            }
+        }
+        o.len(self.atoms.len());
+        for atoms in &self.atoms {
+            o.0.extend_from_slice(&atoms.ascii);
+            o.len(atoms.other.len());
+            let mut last = 0;
+            for &(start, atom) in &atoms.other {
+                o.uint(u64::from(start - last));
+                o.0.push(atom);
+                last = start;
+            }
+        }
+        o.len(self.dfas.len());
+        for dfa in &self.dfas {
+            encode_dfa(&mut o, dfa);
+        }
+        o.len(self.progs.len());
+        for prog in &self.progs {
+            encode_prog(&mut o, prog);
+        }
+        o.len(self.looks.len());
+        for look in &self.looks {
+            encode_look(&mut o, *look);
+        }
+        o.len(self.states.len());
+        for state in &self.states {
+            o.str(&state.name);
+            encode_find(&mut o, &state.find);
+            match state.shortcut {
+                Some((rule, mask)) => {
+                    o.flag(true);
+                    o.id(rule);
+                    o.u128(mask);
+                }
+                None => o.flag(false),
+            }
+            o.len(state.rules.len());
+            for action in &state.rules {
+                encode_action(&mut o, action);
+            }
+        }
+        o.len(self.patterns.len());
+        for p in &self.patterns {
+            o.str(&p.name);
+            o.id(p.dfa);
+            o.opt(p.prog);
+            encode_groups(&mut o, &p.groups);
+        }
+        o.0
+    }
+}
+
+fn encode_dfa(o: &mut Out, dfa: &Dfa) {
+    o.id(dfa.atoms);
+    o.ids(&dfa.starts);
+    o.id(dfa.terminals);
+    o.len(dfa.leaves.len());
+    for &(delayed, eoi, except, to, row, stay) in &dfa.leaves {
+        o.id(delayed);
+        o.id(eoi);
+        o.id(except);
+        o.id(to);
+        o.uint(u64::from(row));
+        o.id(stay);
+    }
+    o.len(dfa.trees.len());
+    for &(look, yes, no) in &dfa.trees {
+        o.id(look);
+        o.id(yes);
+        o.id(no);
+    }
+    o.len(dfa.stays.len());
+    for &(mask, other) in &dfa.stays {
+        o.u128(mask);
+        o.flag(other);
+    }
+    o.ids(&dfa.table);
+    o.ids(&dfa.dense);
+    o.id(dfa.width);
+    o.id(dfa.hot);
+    o.id(dfa.plain);
+}
+
+fn encode_prog(o: &mut Out, prog: &Prog) {
+    o.id(prog.start);
+    o.id(prog.slots);
+    o.len(prog.insts.len());
+    for inst in &prog.insts {
+        match *inst {
+            Inst::Set(set, next) => {
+                o.0.push(0);
+                o.id(set);
+                o.id(next);
+            }
+            Inst::Split(a, b) => {
+                o.0.push(1);
+                o.id(a);
+                o.id(b);
+            }
+            Inst::Save(slot, next) => {
+                o.0.push(2);
+                o.id(slot);
+                o.id(next);
+            }
+            Inst::Look(look, next) => {
+                o.0.push(3);
+                o.id(look);
+                o.id(next);
+            }
+            Inst::Backref(group, ignore_case, next) => {
+                o.0.push(4);
+                o.id(group);
+                o.flag(ignore_case);
+                o.id(next);
+            }
+            Inst::SubLook(negate, body, next) => {
+                o.0.push(5);
+                o.flag(negate);
+                o.id(body);
+                o.id(next);
+            }
+            Inst::Match => o.0.push(6),
+            Inst::Fail => o.0.push(7),
+        }
+    }
+    o.len(prog.settled.len());
+    for &mask in &prog.settled {
+        // `u64::MAX` (nothing settled) the most common: as 0.
+        o.uint(mask.wrapping_add(1));
+    }
+}
+
+fn encode_look(o: &mut Out, look: Look) {
+    match look {
+        Look::TextStart => o.0.push(0),
+        Look::LineStart => o.0.push(1),
+        Look::TextEnd => o.0.push(2),
+        Look::TextEndOrFinalNewline => o.0.push(3),
+        Look::LineEnd => o.0.push(4),
+        Look::Boundary(ascii, negate) => {
+            o.0.push(5);
+            o.flag(ascii);
+            o.flag(negate);
+        }
+        Look::Next(set, negate) => {
+            o.0.push(6);
+            o.id(set);
+            o.flag(negate);
+        }
+        Look::Prev(set, negate) => {
+            o.0.push(7);
+            o.id(set);
+            o.flag(negate);
+        }
+        Look::Ahead(dfa, negate) => {
+            o.0.push(8);
+            o.id(dfa);
+            o.flag(negate);
+        }
+        Look::Behind(width, dfa, negate) => {
+            o.0.push(9);
+            o.uint(u64::from(width));
+            o.id(dfa);
+            o.flag(negate);
+        }
+    }
+}
+
+fn encode_find(o: &mut Out, find: &Find) {
+    match find {
+        Find::Dfa(dfa) => {
+            o.0.push(0);
+            o.id(*dfa);
+        }
+        Find::Gated(dfa, gates) => {
+            o.0.push(1);
+            o.id(*dfa);
+            o.len(gates.len());
+            for gate in gates {
+                o.id(gate.rule);
+                o.id(gate.prog);
+                o.opt(gate.fallback);
+            }
+        }
+    }
+}
+
+fn encode_using(o: &mut Out, using: &Using) {
+    o.str(&using.lexer);
+    o.ids(&using.stack);
+}
+
+fn encode_args(o: &mut Out, args: &[Arg]) {
+    o.len(args.len());
+    for arg in args {
+        match *arg {
+            Arg::Bool(b) => {
+                o.0.push(0);
+                o.flag(b);
+            }
+            Arg::Int(i) => {
+                o.0.push(1);
+                // Zigzag: the sign in the lowest bit.
+                o.uint(if i < 0 {
+                    (i.unsigned_abs() - 1) << 1 | 1
+                } else {
+                    i.unsigned_abs() << 1
+                });
+            }
+            Arg::Token(t) => {
+                o.0.push(2);
+                o.id(t);
+            }
+        }
+    }
+}
+
+fn encode_groups(o: &mut Out, groups: &Groups) {
+    o.id(groups.slots);
+    match &groups.find {
+        Slots::Marks => o.0.push(0),
+        Slots::Layout(pieces) => {
+            o.0.push(1);
+            o.len(pieces.len());
+            for piece in pieces {
+                match *piece {
+                    Piece::Fixed(group, width) => {
+                        o.0.push(0);
+                        o.id(group);
+                        o.id(width);
+                    }
+                    Piece::Run(group, set, max) => {
+                        o.0.push(1);
+                        o.id(group);
+                        o.id(set);
+                        o.uint(u64::from(max));
+                    }
+                    Piece::Rest(group) => {
+                        o.0.push(2);
+                        o.id(group);
+                    }
+                    Piece::Maybe(group) => {
+                        o.0.push(3);
+                        o.id(group);
+                    }
+                }
+            }
+        }
+        Slots::Captures(prog) => {
+            o.0.push(2);
+            o.id(*prog);
+        }
+    }
+}
+
+fn encode_action(o: &mut Out, action: &Action) {
+    match &action.kind {
+        Kind::Nothing => o.0.push(0),
+        Kind::Token(t) => {
+            o.0.push(1);
+            o.id(*t);
+        }
+        Kind::Using(using) => {
+            o.0.push(2);
+            encode_using(o, using);
+        }
+        Kind::Groups(slots, groups) => {
+            o.0.push(3);
+            encode_groups(o, slots);
+            o.len(groups.len());
+            for group in groups {
+                match group {
+                    Group::Skip => o.0.push(0),
+                    Group::Token(t) => {
+                        o.0.push(1);
+                        o.id(*t);
+                    }
+                    Group::Using(using) => {
+                        o.0.push(2);
+                        encode_using(o, using);
+                    }
+                    Group::Callback(name, args) => {
+                        o.0.push(3);
+                        o.str(name);
+                        encode_args(o, args);
+                    }
+                }
+            }
+        }
+        Kind::Callback(name, slots, args) => {
+            o.0.push(4);
+            o.str(name);
+            encode_groups(o, slots);
+            encode_args(o, args);
+        }
+    }
+    match action.pop {
+        Some(n) => o.uint(u64::from(n) + 1),
+        None => o.uint(0),
+    }
+    o.len(action.push.len());
+    for push in &action.push {
+        match *push {
+            Push::Pop => o.0.push(0),
+            Push::PushTop => o.0.push(1),
+            Push::State(id) => {
+                o.0.push(2);
+                o.id(id);
+            }
+            Push::Unless(id, mask) => {
+                o.0.push(3);
+                o.id(id);
+                o.u128(mask);
+            }
+        }
+    }
+}
