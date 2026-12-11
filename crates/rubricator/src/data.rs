@@ -15,7 +15,7 @@ use std::sync::OnceLock;
 
 use crate::Token;
 use crate::custom::{self, Callback, Context, Filter, Words};
-use crate::engine::{Atoms, Dfa, Info, Inst, Look, Piece, Prog, Set, starts_by_byte, stay};
+use crate::engine::{Atoms, Dfa, Info, Inst, Look, Piece, Prog, Set, Step, starts_by_byte, stay};
 
 /// The data of a lexer, embedded, and decoded when it is first used.
 pub(crate) struct Data {
@@ -185,7 +185,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 2;
+const VERSION: u8 = 3;
 
 /// The most bytes that compressed data may stand for.
 const MAX_DATA: usize = 1 << 28;
@@ -588,6 +588,23 @@ fn look(r: &mut In<'_>) -> Result<Look> {
         7 => Look::Prev(r.id()?, r.flag()?),
         8 => Look::Ahead(r.id()?, r.flag()?),
         9 => Look::Behind(r.u32()?, r.id()?, r.flag()?),
+        10 => {
+            let seqs = r.list(|r| {
+                r.list(|r| {
+                    Ok(match r.byte()? {
+                        0 => Step::Char(r.id()?),
+                        1 => Step::LineEnd,
+                        2 => Step::TextEnd,
+                        _ => return Err(Invalid("no such step of a sequence")),
+                    })
+                })
+            })?;
+            let behind = match r.u32()? {
+                0 => None,
+                w => Some(w - 1),
+            };
+            Look::Seqs(seqs, behind, r.flag()?)
+        }
         _ => return Err(Invalid("no such look")),
     })
 }

@@ -741,6 +741,26 @@ impl<'o> Emitter<'o> {
                         } else {
                             model::Look::Prev(set, negate)
                         }
+                    } else if let Some(seqs) = sequences(&node) {
+                        // A few short sequences: tested as they are.
+                        let behind = if ahead {
+                            None
+                        } else {
+                            Some(nfa::fixed_width(&node).ok_or("lookbehind of variable width")?)
+                        };
+                        let mut list = Vec::with_capacity(seqs.len());
+                        for seq in seqs {
+                            let mut steps = Vec::with_capacity(seq.len());
+                            for step in seq {
+                                steps.push(match step {
+                                    SeqStep::Char(set) => model::Step::Char(self.set(&set)?),
+                                    SeqStep::LineEnd => model::Step::LineEnd,
+                                    SeqStep::TextEnd => model::Step::TextEnd,
+                                });
+                            }
+                            list.push(steps);
+                        }
+                        model::Look::Seqs(list, behind, negate)
                     } else {
                         let width = if ahead {
                             0
@@ -1106,6 +1126,86 @@ fn needs(node: &Node) -> Option<CharSet> {
             (!nullable).then_some(set)
         }
     }
+}
+
+/// A step of a sequence of a lookaround (see [`sequences`]).
+#[derive(Clone)]
+enum SeqStep {
+    Char(CharSet),
+    LineEnd,
+    TextEnd,
+}
+
+/// The most sequences and steps that [`sequences`] makes of a pattern.
+const MAX_SEQS: usize = 8;
+const MAX_STEPS: usize = 8;
+
+/// The pattern as a few short sequences of characters of sets and of line
+/// or text ends, one of which it matches (if it is one).
+fn sequences(node: &Node) -> Option<Vec<Vec<SeqStep>>> {
+    let out = match node {
+        Node::Empty => vec![Vec::new()],
+        Node::Set(set) => vec![vec![SeqStep::Char(set.clone())]],
+        Node::Assert(Assert::LineEnd) => vec![vec![SeqStep::LineEnd]],
+        Node::Assert(Assert::TextEnd) => vec![vec![SeqStep::TextEnd]],
+        Node::Group(_, inner) => sequences(inner)?,
+        Node::Alt(items) => {
+            let mut out = Vec::new();
+            for item in items {
+                out.extend(sequences(item)?);
+            }
+            out
+        }
+        Node::Concat(items) => {
+            let mut out = vec![Vec::new()];
+            for item in items {
+                let next = sequences(item)?;
+                let mut product = Vec::new();
+                for a in &out {
+                    for b in &next {
+                        let mut seq: Vec<SeqStep> = a.clone();
+                        seq.extend(b.iter().cloned());
+                        product.push(seq);
+                    }
+                }
+                if product.len() > MAX_SEQS {
+                    return None;
+                }
+                out = product;
+            }
+            out
+        }
+        Node::Repeat {
+            node,
+            min,
+            max: Some(max),
+            ..
+        } if *max <= 2 => {
+            let one = sequences(node)?;
+            let mut out = Vec::new();
+            for times in *min..=*max {
+                let mut seqs = vec![Vec::new()];
+                for _ in 0..times {
+                    let mut product = Vec::new();
+                    for a in &seqs {
+                        for b in &one {
+                            let mut seq: Vec<SeqStep> = a.clone();
+                            seq.extend(b.iter().cloned());
+                            product.push(seq);
+                        }
+                    }
+                    if product.len() > MAX_SEQS {
+                        return None;
+                    }
+                    seqs = product;
+                }
+                out.extend(seqs);
+            }
+            out
+        }
+        _ => return None,
+    };
+    (out.len() <= MAX_SEQS && out.iter().all(|s| s.len() <= MAX_STEPS)).then_some(out)
 }
 
 /// The most nodes of what follows lookbehinds that [`guard`] tests first.

@@ -459,6 +459,48 @@ pub(crate) enum Look {
     Ahead(u16, bool),
     /// The automaton matches that many characters before the position.
     Behind(u32, u16, bool),
+    /// One of the sequences matches at the position (ahead), or ends there
+    /// starting that many characters before it (behind).
+    Seqs(Vec<Vec<Step>>, Option<u32>, bool),
+}
+
+/// A step of a sequence of a lookaround.
+#[derive(Clone, Copy)]
+pub(crate) enum Step {
+    /// A character of the set.
+    Char(u16),
+    /// `$` with `re.MULTILINE`.
+    LineEnd,
+    /// `\Z`.
+    TextEnd,
+}
+
+/// Whether the sequence of a lookaround matches at `p`.
+fn matches(g: &Grammar, seq: &[Step], b: &[u8], mut p: usize) -> bool {
+    for &step in seq {
+        match step {
+            Step::Char(set) => {
+                let Some(c) = char_at(b, p) else {
+                    return false;
+                };
+                if !g.sets.get(usize::from(set)).is_some_and(|s| s.contains(c)) {
+                    return false;
+                }
+                p += char_len(b, p);
+            }
+            Step::LineEnd => {
+                if !line_end(b, p) {
+                    return false;
+                }
+            }
+            Step::TextEnd => {
+                if p < b.len() {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 /// Whether look `id` of the grammar holds at `p`.
@@ -480,6 +522,13 @@ pub(crate) fn look(g: &Grammar, id: u16, b: &[u8], p: usize, fuel: &mut usize) -
                 .and_then(|w| back(b, p, w))
                 .is_some_and(|s| run(g, d, b, s, fuel).0 != NONE)
                 != negate
+        }
+        Some(Look::Seqs(seqs, behind, negate)) => {
+            let start = match behind {
+                None => Some(p),
+                Some(width) => usize::try_from(*width).ok().and_then(|w| back(b, p, w)),
+            };
+            start.is_some_and(|s| seqs.iter().any(|seq| matches(g, seq, b, s))) != *negate
         }
         None => false,
     }

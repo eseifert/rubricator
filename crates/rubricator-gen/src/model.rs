@@ -14,7 +14,7 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 2;
+pub(crate) const VERSION: u8 = 3;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -100,7 +100,7 @@ pub(crate) enum Inst {
 }
 
 /// A test of the text at a position (each negated or not).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) enum Look {
     TextStart,
     LineStart,
@@ -117,6 +117,20 @@ pub(crate) enum Look {
     Ahead(u16, bool),
     /// The automaton matches that many characters before the position.
     Behind(u32, u16, bool),
+    /// One of the sequences matches at the position (ahead), or ends there
+    /// starting that many characters before it (behind).
+    Seqs(Vec<Vec<Step>>, Option<u32>, bool),
+}
+
+/// A step of a sequence of a lookaround.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step {
+    /// A character of the set.
+    Char(u16),
+    /// `$` with `re.MULTILINE`.
+    LineEnd,
+    /// `\Z`.
+    TextEnd,
 }
 
 /// How a state finds the rule that matches.
@@ -348,7 +362,7 @@ impl Grammar {
         }
         o.len(self.looks.len());
         for look in &self.looks {
-            encode_look(&mut o, *look);
+            encode_look(&mut o, look);
         }
         o.len(self.states.len());
         for state in &self.states {
@@ -458,8 +472,8 @@ fn encode_prog(o: &mut Out, prog: &Prog) {
     }
 }
 
-fn encode_look(o: &mut Out, look: Look) {
-    match look {
+fn encode_look(o: &mut Out, look: &Look) {
+    match *look {
         Look::TextStart => o.0.push(0),
         Look::LineStart => o.0.push(1),
         Look::TextEnd => o.0.push(2),
@@ -489,6 +503,28 @@ fn encode_look(o: &mut Out, look: Look) {
             o.0.push(9);
             o.uint(u64::from(width));
             o.id(dfa);
+            o.flag(negate);
+        }
+        Look::Seqs(ref seqs, behind, negate) => {
+            o.0.push(10);
+            o.len(seqs.len());
+            for seq in seqs {
+                o.len(seq.len());
+                for step in seq {
+                    match *step {
+                        Step::Char(set) => {
+                            o.0.push(0);
+                            o.id(set);
+                        }
+                        Step::LineEnd => o.0.push(1),
+                        Step::TextEnd => o.0.push(2),
+                    }
+                }
+            }
+            match behind {
+                Some(width) => o.uint(u64::from(width) + 1),
+                None => o.uint(0),
+            }
             o.flag(negate);
         }
     }
