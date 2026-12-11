@@ -16,9 +16,9 @@ pub(crate) fn cocoa(
     token: Token,
     start: usize,
     end: usize,
-    words: &[&[&str]],
+    words: &[&super::Words],
 ) {
-    let cocoa = words.first().copied().unwrap_or_default();
+    let cocoa = words.first().copied().unwrap_or(&super::Words::NONE);
     let token = if matches!(token, Token::Name | Token::NameClass)
         && super::is_word(cocoa, b, start, end)
     {

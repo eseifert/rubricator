@@ -124,13 +124,118 @@ pub(crate) fn delegate(
     }
 }
 
-/// Whether the text of `b` from `start` to `end` is one of `words` (sorted).
-fn is_word(words: &[&str], b: &[u8], start: usize, end: usize) -> bool {
-    let text = b.get(start..end).unwrap_or_default();
-    words.binary_search_by(|w| w.as_bytes().cmp(text)).is_ok()
+/// A list of words of a lexer's Python code, with a hash table of them
+/// that is built when compiling.
+pub(crate) struct Words {
+    pub(crate) list: &'static [&'static str],
+    /// A power of two of slots, each 0 or 1 + the index of a word in `list`
+    /// (in the slot of its hash or, probing, in one of the next ones).
+    pub(crate) slots: &'static [u16],
+}
+
+/// The hash of a word.
+const fn hash(text: &[u8]) -> u64 {
+    let mut h: u64 = 0;
+    let mut i = 0;
+    while i < text.len() {
+        // Evaluated when compiling, or within the text's length.
+        #[allow(clippy::indexing_slicing)]
+        let c = text[i] as u64;
+        h = (h.rotate_left(5) ^ c).wrapping_mul(0x51_7c_c1_b7_27_22_0a_95);
+        i += 1;
+    }
+    h
+}
+
+/// The slots of `Words` for a list of fewer than `u16::MAX` words, with
+/// `N` (a power of two) more than the words.
+// Evaluated when compiling: indexing out of bounds or a list too long would
+// not build.
+#[allow(clippy::indexing_slicing, clippy::panic)]
+pub(crate) const fn word_slots<const N: usize>(list: &[&str]) -> [u16; N] {
+    assert!(N.is_power_of_two() && list.len() < N && list.len() < u16::MAX as usize);
+    let mut slots = [0; N];
+    let mut w = 0;
+    while w < list.len() {
+        let mut i = hash(list[w].as_bytes()) as usize & (N - 1);
+        while slots[i] != 0 {
+            i = (i + 1) & (N - 1);
+        }
+        slots[i] = w as u16 + 1;
+        w += 1;
+    }
+    slots
+}
+
+impl Words {
+    /// No words.
+    pub(crate) const NONE: Words = Words {
+        list: &[],
+        slots: &[0],
+    };
+
+    /// Whether the text is one of the words.
+    fn contains(&self, text: &[u8]) -> bool {
+        let mask = self.slots.len().wrapping_sub(1);
+        let mut i = hash(text) as usize & mask;
+        // At most as many probes as slots.
+        for _ in 0..self.slots.len() {
+            match self.slots.get(i) {
+                Some(&slot) if slot != 0 => {
+                    if self
+                        .list
+                        .get(usize::from(slot) - 1)
+                        .is_some_and(|w| w.as_bytes() == text)
+                    {
+                        return true;
+                    }
+                }
+                _ => return false,
+            }
+            i = (i + 1) & mask;
+        }
+        false
+    }
+}
+
+/// Whether the text of `b` from `start` to `end` is one of `words`.
+fn is_word(words: &Words, b: &[u8], start: usize, end: usize) -> bool {
+    words.contains(b.get(start..end).unwrap_or_default())
 }
 
 /// Adds the token unchanged.
 fn keep(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
     cx.out.push(token, base + start, base + end);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Words, word_slots};
+
+    const LIST: &[&str] = &["DIR", "FILE", "int8_t", "int16_t", "size_t", "u8", "u16"];
+    static WORDS: Words = Words {
+        list: LIST,
+        slots: &word_slots::<16>(LIST),
+    };
+
+    #[test]
+    fn words_are_found_and_others_not() {
+        for word in LIST {
+            assert!(WORDS.contains(word.as_bytes()), "{word}");
+        }
+        for other in ["", "D", "DIRS", "file", "int32_t", "size", "u", "u32", "ü"] {
+            assert!(!WORDS.contains(other.as_bytes()), "{other}");
+        }
+        assert!(!Words::NONE.contains(b"DIR"));
+    }
+
+    #[test]
+    fn a_full_table_ends_probing() {
+        static FULL: Words = Words {
+            list: &["a", "b", "c"],
+            slots: &word_slots::<4>(&["a", "b", "c"]),
+        };
+        assert!(FULL.contains(b"c"));
+        assert!(!FULL.contains(b"d"));
+    }
 }

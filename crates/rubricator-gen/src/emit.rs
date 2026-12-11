@@ -160,11 +160,17 @@ fn words(grammar: &Grammar, extra: &Override) -> String {
     let mut words = String::new();
     for (name, list) in &grammar.words {
         let items: Vec<String> = list.iter().map(|w| format!("{w:?}")).collect();
+        let name_upper = name.to_uppercase();
         writeln!(
             words,
-            "/// The words `{name}` of the lexer's Python code.\nstatic W_{}: &[&str] = &[{}];\n",
-            name.to_uppercase(),
-            items.join(", ")
+            "/// The words `{name}` of the lexer's Python code.\n\
+             const L_{name_upper}: &[&str] = &[{}];\n\n\
+             static W_{name_upper}: crate::custom::Words = crate::custom::Words {{\n\
+             \x20   list: L_{name_upper},\n\
+             \x20   slots: &crate::custom::word_slots::<{}>(L_{name_upper}),\n\
+             }};\n",
+            items.join(", "),
+            (2 * list.len()).next_power_of_two().max(2),
         )
         .ok();
     }
@@ -172,7 +178,7 @@ fn words(grammar: &Grammar, extra: &Override) -> String {
         let lists: Vec<String> = grammar
             .words
             .keys()
-            .map(|name| format!("W_{}", name.to_uppercase()))
+            .map(|name| format!("&W_{}", name.to_uppercase()))
             .collect();
         writeln!(
             words,

@@ -16,9 +16,9 @@ pub(crate) fn types(
     token: Token,
     start: usize,
     end: usize,
-    words: &[&[&str]],
+    words: &[&super::Words],
 ) {
-    let types = words.first().copied().unwrap_or_default();
+    let types = words.first().copied().unwrap_or(&super::Words::NONE);
     let token = if token == Token::Name && super::is_word(types, b, start, end) {
         Token::KeywordType
     } else {
