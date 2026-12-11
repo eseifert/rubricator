@@ -68,13 +68,7 @@ One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory. [docs/
 
 ## Compatibility with Pygments
 
-rubricator gives what docutils' `code_analyzer` makes of `pygments.lex`:
-
-- the input prepared as Pygments prepares it;
-- Pygments' tokens, adjacent tokens of the same type joined, the final line end removed;
-- each token with Pygments' type, its short class name and its long one.
-
-The lexers are generated from the pinned Pygments 2.21.0; CI checks that the grammars, the generated lexers and the expected tokens are up to date with it.
+rubricator gives what docutils' `code_analyzer` makes of `pygments.lex`: the input prepared as Pygments prepares it, Pygments' tokens with adjacent tokens of the same type joined, and the final line end removed. Each token has Pygments' type, its short class name and its long one. The lexers are generated from the pinned Pygments 2.21.0, and CI checks that the grammars, the generated lexers and the expected tokens are up to date with it.
 
 Where rubricator differs:
 

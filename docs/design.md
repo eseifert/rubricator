@@ -51,12 +51,9 @@ flowchart TD
     GATE --> DATA
 ```
 
-- **Python's semantics, no backtracking.** Alternatives, repeats and rules are tried in the order `re` tries them; a match is known one character late, so the text is read once.
-- **Lookarounds** are tests made where the automaton needs them: a character before or after inside the automaton, a few short sequences directly, longer ones by automata of their own.
-- **Gates.** Rules with backreferences (Rust's raw strings, here-documents) and rules whose automaton would grow too large (C's function definitions) are checked by a backtracking matcher, within the budget of steps.
-- **Groups** (`bygroups`) are found after the match: from its bounds where the rule allows, else by backtracking over the rule alone (never a step at a position twice), or by a Pike VM for long matches.
-- **Tables:** a row per state, shared with an exception where rows differ in one character (keyword lists), dense rows for the states that run most.
-- **Rewrites** where Pygments' rules do needless work: states that `default` would leave at once are not entered; lookbehinds followed by a short pattern are tested only where it matches.
+The automaton of a state tries alternatives, repeats and rules in the order Python's `re` tries them, and knows a match one character late, so that it finds Python's match while reading the text once, without backtracking. Lookarounds become tests made where the automaton needs them: a character before or after is part of the automaton, a few short sequences are tested directly, and longer lookarounds get automata of their own. Rules with backreferences (Rust's raw strings, here-documents) and rules whose automaton would grow too large (C's function definitions) are *gates*, which a backtracking matcher checks within the budget of steps.
+
+Groups (`bygroups`) are found after the match: from its bounds where the rule allows it, else by backtracking over the rule alone (never a step at a position twice), or by a Pike VM for long matches. The tables give each state a row, shared with an exception where rows differ in one character (which keeps keyword lists small), and dense rows to the states that run most. Where Pygments' rules make the automaton do needless work, the generator rewrites them without changing the result: states that `default` would leave at once are not entered, and lookbehinds followed by a short pattern are tested only where that pattern matches.
 
 ### The library
 
@@ -87,22 +84,19 @@ flowchart LR
     CO --> DIFF["Differential check"]
 ```
 
-- Expected tokens are generated with the pinned Pygments and committed; CI checks that regenerating them changes nothing, and that rubricator's tokens are identical.
-- Large corpora of real code (CPython, Go, Linux, ...) are compared token for token before changes that could affect tokens.
-- Hostile input checks linear time for every lexer; fuzzing covers highlighting, lookups, hand-written parts and loading data.
+Every lexer is checked against Pygments. The expected tokens of its fixtures (sample files, real code and snippets of its corner cases) are generated with the pinned Pygments and committed, and CI checks that regenerating them changes nothing and that rubricator's tokens are identical. Large corpora of real code (CPython, Go, Linux, ...) are compared token for token before changes that could affect the tokens. Hostile input checks linear time for every lexer, and fuzzing covers highlighting, lookups, hand-written parts and the loading of data.
 
 ## Performance and safety
 
-| Concern | Design |
-|---|---|
-| Speed | one tight loop runs the automata: skips runs of characters that keep a state (identifiers, strings, comments), records matches one character late, stops on states that lead nowhere; a state's automaton runs again and again while the state stays |
-| Linear time | the automata and matchers count their steps; past a budget of 64 steps per byte of code, the rest of the code is one plain token |
-| No panics | every access to the tables is checked; clippy forbids indexing and `unwrap` in library code |
-| Bounded recursion | nested lexing (`using`) has a depth limit |
-| Untrusted data | decoding checks format, names and the absence of loops, and limits memory |
-| Memory | no allocation per token beyond the token list |
+One tight loop runs the automata. It skips runs of characters that keep a state where it is (identifiers, strings, comments) in one pass, records matches one character late instead of testing what follows, and stops on states that lead nowhere; while a state stays, its automaton runs again and again. The targets are at least 75 MiB/s for mainstream languages in the first release (at least 40 times as fast as Pygments) and 100 to 200 MiB/s later ([performance.md](performance.md)).
 
-Targets: at least 75 MiB/s for mainstream languages in the first release (at least 40 times as fast as Pygments), 100 to 200 MiB/s later ([performance.md](performance.md)).
+Safety comes from a few rules that hold everywhere:
+
+- **Linear time:** the automata and matchers count their steps; past a budget of 64 steps per byte of code, the rest of the code is one plain token.
+- **No panics:** every access to the tables is checked, and clippy forbids indexing and `unwrap` in library code.
+- **Bounded recursion:** nested lexing (`using`) has a depth limit.
+- **Untrusted data:** decoding checks the format, the names and the absence of loops, and limits memory.
+- **Memory:** no allocation per token beyond the token list.
 
 ## Decisions
 

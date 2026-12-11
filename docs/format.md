@@ -1,10 +1,6 @@
 # The data of a lexer
 
-| | |
-|---|---|
-| Written by | `rubricator-gen` (`crates/rubricator-gen/src/model.rs`), one file per grammar: `crates/rubricator/src/generated/NAME.bin` |
-| Read by | the library (`crates/rubricator/src/data.rs`), when a lexer is first used, or by `LoadedLexer::from_bytes` |
-| Stability | internal: it changes with the library; the version byte says which, and data of another version is not read |
+`rubricator-gen` writes the lexer of each grammar as data (`crates/rubricator/src/generated/NAME.bin`, from `crates/rubricator-gen/src/model.rs`), which the library decodes when the lexer is first used, or when `LoadedLexer::from_bytes` loads it (`crates/rubricator/src/data.rs`). The format is internal: it changes with the library, the version byte says which, and data of another version is not read.
 
 ## Encoding
 
@@ -25,8 +21,7 @@ flowchart LR
     PC -->|"t odd"| REP["A distance d:<br/>t / 2 + 4 bytes from d back<br/>(may overlap the piece)"]
 ```
 
-- The rows of the automata repeat much of each other: the data of all lexers takes about a quarter of the space it would take otherwise.
-- Decoding a lexer takes a few milliseconds, once.
+The rows of the automata repeat much of each other, so the compressed data of all lexers takes about a quarter of the space it would take otherwise; decoding a lexer takes a few milliseconds, once.
 
 ## Layout
 
