@@ -57,7 +57,7 @@ fn push(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn something(
     cx: &mut Cx<'_>,
-    t: &str,
+    _t: &str,
     base: usize,
     s: &[usize],
     pos: &mut usize,
@@ -65,8 +65,8 @@ pub(crate) fn something(
     _ctx: &mut Context,
     token: Token,
 ) {
-    let (start, end, len) = matched(t, s);
-    if len == 0 {
+    let (start, end) = span(s, 0).unwrap_or((0, 0));
+    if start >= end {
         return;
     }
     push(cx, base, token, start, end);
