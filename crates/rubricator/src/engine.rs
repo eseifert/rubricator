@@ -241,23 +241,26 @@ pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usi
         // The leaves that lead to leaves.
         let next = loop {
             // Plain leaves on ASCII characters: just their rows.
-            if s < dfa.plain
-                && let Some(&c) = b.get(p)
-                && c < 0x80
-            {
-                q = p;
-                p += 1;
-                let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
-                let next = dfa
-                    .dense
-                    .get(s * dfa.width + usize::from(a))
-                    .copied()
-                    .unwrap_or(DEAD);
-                if next >= dfa.terminals {
-                    break next;
+            if s < dfa.plain {
+                while let Some(&c) = b.get(p)
+                    && c < 0x80
+                {
+                    q = p;
+                    p += 1;
+                    let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
+                    s = usize::from(
+                        dfa.dense
+                            .get(s * dfa.width + usize::from(a))
+                            .copied()
+                            .unwrap_or(DEAD),
+                    );
+                    if s >= dfa.plain {
+                        break;
+                    }
                 }
-                s = usize::from(next);
-                continue;
+                if s >= usize::from(dfa.terminals) {
+                    break s as u16;
+                }
             }
             let Some(&(delayed, eoi, except, to, row, stay)) = leaves.get(s) else {
                 break DEAD;
