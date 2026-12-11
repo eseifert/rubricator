@@ -783,6 +783,7 @@ impl<'o> Emitter<'o> {
              \x20   dense: &[{dense}],\n\
              \x20   width: {width},\n\
              \x20   hot: {hot},\n\
+             \x20   plain: {plain},\n\
              }};\n",
             starts = list(t.starts.iter().map(u16::to_string).collect()),
             terminals = t.terminals,
@@ -823,6 +824,7 @@ impl<'o> Emitter<'o> {
             dense = list(t.dense.iter().map(u16::to_string).collect()),
             width = t.width,
             hot = t.hot,
+            plain = t.plain,
         )
         .ok();
         Ok(())
@@ -1597,6 +1599,8 @@ struct Tables {
     width: usize,
     /// The number of hot leaves (they come first).
     hot: usize,
+    /// The number of plain leaves (the first of the hot ones).
+    plain: usize,
 }
 
 /// The most bytes of rows of hot leaves per automaton.
@@ -1605,7 +1609,12 @@ const DENSE_BUDGET: usize = 16 * 1024;
 impl Tables {
     #[allow(clippy::too_many_lines)]
     fn new(dfa: &Dfa) -> Result<Tables, String> {
-        let (dfa, terminals) = terminals_last(dfa);
+        let width = dfa.atoms.count;
+        // The first leaves (the hot ones) get rows of their own, as many as
+        // the budget has room for.
+        let hot = DENSE_BUDGET / (2 * width.max(1));
+        let (dfa, terminals, plain) = terminals_last(dfa, hot);
+        let hot = hot.min(terminals);
         let dfa = &dfa;
         let leaves = dfa.leaves.len();
         // States: the leaves, then the nodes of the trees.
@@ -1626,10 +1635,6 @@ impl Tables {
         if leaves + trees.len() >= usize::from(NONE) {
             return Err("automaton too large for its tables".into());
         }
-        let width = dfa.atoms.count;
-        // The first leaves (the hot ones) get rows of their own, as many as
-        // the budget has room for.
-        let hot = (DENSE_BUDGET / (2 * width.max(1))).min(terminals);
         let rows: Vec<Vec<u16>> = dfa
             .leaves
             .iter()
@@ -1724,6 +1729,7 @@ impl Tables {
             dense: rows.iter().take(hot).flatten().copied().collect(),
             width,
             hot,
+            plain,
             terminals: u16::try_from(terminals).map_err(|_| "too many leaves")?,
             stays,
             starts: {
@@ -1772,10 +1778,23 @@ fn renumber(tree: &Tree, new_index: &[usize]) -> Tree {
     }
 }
 
-/// The automaton with its terminal leaves (which lead nowhere) last, and
-/// the number of the others.
-fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
+/// The automaton with its terminal leaves (which lead nowhere) last, the
+/// number of the others, and the number of plain leaves among the first
+/// `hot` (which come first): those without a match before their last
+/// character and without characters that lead back to themselves, which
+/// `engine::run` steps through in its tightest loop.
+fn terminals_last(dfa: &Dfa, hot: usize) -> (Dfa, usize, usize) {
     let terminal = |leaf: &dfa::Leaf| leaf.next.iter().all(Option::is_none);
+    let plain = |l: usize| {
+        dfa.leaves.get(l).is_some_and(|leaf| {
+            leaf.delayed.is_none()
+                && !leaf
+                    .next
+                    .iter()
+                    .flatten()
+                    .any(|&k| matches!(dfa.kernels.get(k), Some(Tree::Leaf(to)) if *to == l))
+        })
+    };
     // The leaves in the order a search breadth first from the starts finds
     // them (the first are those near the start of a token, which run the
     // most), then those it does not find.
@@ -1826,6 +1845,15 @@ fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
         .collect();
     order.append(&mut rest);
     order.sort_by_key(|&i| dfa.leaves.get(i).is_some_and(terminal));
+    let terminals = order
+        .iter()
+        .filter(|&&i| !dfa.leaves.get(i).is_some_and(terminal))
+        .count();
+    let hot = hot.min(terminals);
+    if let Some(first) = order.get_mut(..hot) {
+        first.sort_by_key(|&i| !plain(i));
+    }
+    let plains = order.iter().take(hot).filter(|&&i| plain(i)).count();
     let mut new_index = vec![0; order.len()];
     for (new, &old) in order.iter().enumerate() {
         if let Some(slot) = new_index.get_mut(old) {
@@ -1836,7 +1864,6 @@ fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
         .iter()
         .filter_map(|&i| dfa.leaves.get(i).cloned())
         .collect();
-    let terminals = leaves.iter().filter(|leaf| !terminal(leaf)).count();
     (
         Dfa {
             atoms: dfa.atoms.clone(),
@@ -1849,6 +1876,7 @@ fn terminals_last(dfa: &Dfa) -> (Dfa, usize) {
             leaves,
         },
         terminals,
+        plains,
     )
 }
 

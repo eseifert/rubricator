@@ -158,6 +158,10 @@ pub(crate) struct Dfa {
     pub(crate) dense: &'static [u16],
     pub(crate) width: usize,
     pub(crate) hot: usize,
+    /// The first hot leaves (the first `plain`) are *plain*: no match
+    /// before their last character and no character that leads back to
+    /// them, so that `run` needs only their row to go on.
+    pub(crate) plain: usize,
 }
 
 /// The table of `Dfa::stays` of a mask of ASCII characters (bits 0 to 63
@@ -214,6 +218,25 @@ pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usi
         }
         // The leaves that lead to leaves.
         let next = loop {
+            // Plain leaves on ASCII characters: just their rows.
+            if s < dfa.plain
+                && let Some(&c) = b.get(p)
+                && c < 0x80
+            {
+                q = p;
+                p += 1;
+                let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
+                let next = dfa
+                    .dense
+                    .get(s * dfa.width + usize::from(a))
+                    .copied()
+                    .unwrap_or(DEAD);
+                if next >= dfa.terminals {
+                    break next;
+                }
+                s = usize::from(next);
+                continue;
+            }
             let Some(&(delayed, eoi, except, to, row, stay)) = leaves.get(s) else {
                 break DEAD;
             };
