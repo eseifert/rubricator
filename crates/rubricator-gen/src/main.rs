@@ -14,6 +14,7 @@
 //! (`emit`), written in a binary format (`model`) to `NAME.bin`, which the
 //! library embeds.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -40,7 +41,7 @@ fn grammars() -> Result<Vec<String>, String> {
         let path = entry.map_err(|e| e.to_string())?.path();
         if let Some(name) = path.file_name().and_then(|n| n.to_str())
             && let Some(stem) = name.strip_suffix(".toml")
-            && !stem.contains('.')
+            && !stem.ends_with(".override")
         {
             names.push(stem.to_owned());
         }
@@ -57,7 +58,7 @@ fn load(name: &str) -> Result<grammar::Grammar, String> {
 
 /// The module of a grammar's lexer.
 fn module(name: &str) -> String {
-    name.replace(['-', '+'], "_")
+    name.replace(['-', '+', '.'], "_")
 }
 
 /// The override file of a grammar (the default if it has none).
@@ -71,9 +72,8 @@ fn load_override(name: &str) -> Result<grammar::Override, String> {
 }
 
 /// Writes the data of the lexer of a grammar (unless a hand-written lexer
-/// without patterns replaces it, or it delegates to other lexers); checks
-/// that the feature of its name enables the lexers it uses.
-fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
+/// without patterns replaces it, or it delegates to other lexers).
+fn generate(name: &str) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let extra = load_override(name)?;
@@ -89,60 +89,153 @@ fn generate(name: &str, features: &toml::Table) -> Result<(), String> {
             None => emit::reachable(&load(other)?, &extra.entries),
         }
     };
-    let uses = if let Some(delegate) = &grammar.delegate {
-        vec![delegate.root.clone(), delegate.language.clone()]
-    } else {
-        let (model, uses) =
+    if grammar.delegate.is_none() {
+        let (model, _) =
             emit::lexer(&grammar, &extra, name, &other).map_err(|e| format!("{file}: {e}"))?;
         let out = root().join(format!(
             "crates/rubricator/src/generated/{}.bin",
             module(name)
         ));
         std::fs::write(&out, model.encode()).map_err(|e| format!("{}: {e}", out.display()))?;
-        uses
-    };
-    let feature = extra.feature.as_deref().unwrap_or(name);
-    let enabled = features.get(feature).and_then(toml::Value::as_array);
-    for used in uses {
-        if used != feature
-            && !enabled.is_some_and(|list| list.iter().any(|f| f.as_str() == Some(&used)))
-        {
-            return Err(format!(
-                "crates/rubricator/Cargo.toml: feature {name} must enable {used}, which it uses"
-            ));
-        }
     }
     Ok(())
 }
 
-/// The features of the library's manifest.
-fn features() -> Result<toml::Table, String> {
-    let file = root().join("crates/rubricator/Cargo.toml");
+/// The library's manifest.
+fn manifest_path() -> PathBuf {
+    root().join("crates/rubricator/Cargo.toml")
+}
+
+/// The lexers that have features of their own: those built by default (the
+/// `default` feature of the library's manifest). The others are behind the
+/// feature of their module of Pygments (`lexers-MODULE`).
+fn named_lexers() -> Result<BTreeSet<String>, String> {
+    let file = manifest_path();
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-    let mut manifest: toml::Table = toml::from_str(&text).map_err(|e| e.to_string())?;
-    Ok(match manifest.remove("features") {
-        Some(toml::Value::Table(features)) => features,
-        _ => toml::Table::new(),
-    })
+    let manifest: toml::Table = toml::from_str(&text).map_err(|e| e.to_string())?;
+    Ok(manifest
+        .get("features")
+        .and_then(|f| f.get("default"))
+        .and_then(toml::Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str().map(str::to_owned))
+        .collect())
+}
+
+/// The feature of a grammar's lexer.
+fn feature_of(
+    name: &str,
+    grammar: &grammar::Grammar,
+    extra: &grammar::Override,
+    named: &BTreeSet<String>,
+) -> String {
+    if let Some(feature) = &extra.feature {
+        return feature.clone();
+    }
+    if named.contains(name) {
+        return name.to_owned();
+    }
+    let module = grammar.class.rsplit('.').nth(1).unwrap_or("other");
+    format!("lexers-{module}")
+}
+
+/// The grammars whose lexers a grammar's lexer uses.
+fn uses_of(grammar: &grammar::Grammar, extra: &grammar::Override) -> BTreeSet<String> {
+    let mut uses: BTreeSet<String> = extra.uses.iter().cloned().collect();
+    if let Some(delegate) = &grammar.delegate {
+        uses.insert(delegate.root.clone());
+        uses.insert(delegate.language.clone());
+    }
+    for rule in grammar.states.values().flatten() {
+        if let Some(using) = &rule.using {
+            uses.insert(using.clone());
+        }
+        for group in rule.groups.iter().flatten() {
+            if let grammar::Group::Using { using, .. } = group {
+                uses.insert(using.clone());
+            }
+        }
+    }
+    uses.remove("this");
+    uses
+}
+
+/// The `[features]` of the library's manifest, written again: a feature per
+/// lexer built by default (the `default` list), a feature per module of
+/// Pygments for the others, each enabling the features of the lexers it
+/// uses, and `all`.
+fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String> {
+    let mut features: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for name in grammars {
+        let grammar = load(name)?;
+        let extra = load_override(name)?;
+        let feature = feature_of(name, &grammar, &extra, named);
+        let mut deps = BTreeSet::new();
+        for used in uses_of(&grammar, &extra) {
+            let used_feature = feature_of(&used, &load(&used)?, &load_override(&used)?, named);
+            if used_feature != feature {
+                deps.insert(used_feature);
+            }
+        }
+        features.entry(feature).or_default().extend(deps);
+    }
+    let list = |items: &mut dyn Iterator<Item = &String>| {
+        items
+            .map(|i| format!("{i:?}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let key = |k: &str| {
+        if k.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+        {
+            k.to_owned()
+        } else {
+            format!("{k:?}")
+        }
+    };
+    let mut table = String::from(
+        "[features]\n\
+         # Written by rubricator-gen (from `default` and the grammars); edit only\n\
+         # `default`. A feature per lexer built by default, named after its grammar\n\
+         # (`grammars/NAME.toml`); the other lexers by their module of Pygments.\n",
+    );
+    writeln!(table, "default = [{}]", list(&mut named.iter())).ok();
+    writeln!(table, "all = [{}]", list(&mut features.keys())).ok();
+    for (feature, deps) in &features {
+        writeln!(table, "{} = [{}]", key(feature), list(&mut deps.iter())).ok();
+    }
+    let file = manifest_path();
+    let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
+    let start = text
+        .find("[features]")
+        .ok_or("no [features] in the manifest")?;
+    let end = text
+        .get(start..)
+        .and_then(|rest| rest.find("\n[dependencies]"))
+        .map(|i| start + i + 1)
+        .ok_or("no [dependencies] after [features] in the manifest")?;
+    let mut out = String::new();
+    out.push_str(text.get(..start).unwrap_or_default());
+    out.push_str(&table);
+    out.push('\n');
+    out.push_str(text.get(end..).unwrap_or_default());
+    std::fs::write(&file, out).map_err(|e| format!("{}: {e}", file.display()))
 }
 
 /// `generated/mod.rs`: the data of the lexers and the list of them, each
 /// behind the feature of its name.
-fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
+fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String> {
     let mut statics = String::new();
     let mut list = String::new();
     let mut arms = String::new();
-    let mut grammars = String::new();
+    let mut grammar_arms = String::new();
     let mut data_list = String::new();
-    for name in names {
+    for name in grammars {
         let extra = load_override(name)?;
-        let feature = extra.feature.clone().unwrap_or_else(|| name.clone());
-        if !features.contains_key(&feature) {
-            return Err(format!(
-                "crates/rubricator/Cargo.toml: no feature {feature} (for grammars/{name}.toml)"
-            ));
-        }
         let grammar = load(name)?;
+        let feature = feature_of(name, &grammar, &extra, named);
         let module = module(name);
         let item = module.to_uppercase();
         let cfg = format!("#[cfg(feature = \"{feature}\")]");
@@ -176,7 +269,7 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
         )
         .ok();
         writeln!(
-            grammars,
+            grammar_arms,
             "        {cfg}\n        {name:?} => Some(&{item}),"
         )
         .ok();
@@ -200,6 +293,7 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
          //! `rubricator-gen` (`NAME.bin`), hand-written ones and those that\n\
          //! delegate to others, each behind the Cargo feature of its name; do\n\
          //! not edit.\n\n\
+         #![allow(clippy::too_many_lines)]\n\n\
          #[allow(unused_imports)]\n\
          use crate::data::Data;\n\
          use crate::engine::{{Info, Kind}};\n\n\
@@ -223,7 +317,7 @@ fn registry(names: &[String], features: &toml::Table) -> Result<(), String> {
          /// other lexers use only.\n\
          pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {{\n\
          \x20   match name {{\n\
-         {grammars}\
+         {grammar_arms}\
          \x20       _ => None,\n\
          \x20   }}\n\
          }}\n"
@@ -240,14 +334,17 @@ fn run(args: &[String]) -> Result<(), String> {
     } else {
         args.to_vec()
     };
-    let features = features()?;
+    let own = named_lexers()?;
     let mut errors = Vec::new();
     for name in &names {
-        if let Err(e) = generate(name, &features) {
+        if let Err(e) = generate(name) {
             errors.push(e);
         }
     }
-    if let Err(e) = registry(&all, &features) {
+    if let Err(e) = write_features(&all, &own) {
+        errors.push(e);
+    }
+    if let Err(e) = registry(&all, &own) {
         errors.push(e);
     }
     if errors.is_empty() {

@@ -59,7 +59,7 @@ cargo run --release -p rubricator-gen
 
 With `RUBRICATOR_GEN_DEBUG=1`, the generator tells how long the automaton of each state took to build.
 
-A new lexer needs its snapshot, a feature of the grammar's name in `crates/rubricator/Cargo.toml` (in `default` too; the generator refuses a grammar without one), and a directory of fixtures in `tests/corpus`.
+A new lexer needs its snapshot and a directory of fixtures in `tests/corpus`. The generator writes the features of `crates/rubricator/Cargo.toml`: a lexer named in the `default` feature gets a feature of its own, named after its grammar, and the others the feature of their module of Pygments (`lexers-jvm`); each enables the features of the lexers it uses, and `all` enables them all. A hand-written lexer names the lexers it uses in its override (`uses`).
 
 ## Comparing with Pygments on a corpus
 

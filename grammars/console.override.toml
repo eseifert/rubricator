@@ -4,6 +4,8 @@
 # Pygments' BashSessionLexer is Python code, not rules: prompts (and their
 # virtual environments) with commands for the bash lexer, and output.
 lexer = "sessions::console"
+# The lexers that the hand-written one uses.
+uses = ["bash"]
 
 [patterns]
 venv = "_venv"

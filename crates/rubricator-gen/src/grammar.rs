@@ -71,6 +71,9 @@ pub(crate) struct Override {
     /// groups.
     #[serde(default)]
     pub(crate) callbacks: IndexMap<String, String>,
+    /// The grammars whose lexers the hand-written lexer uses.
+    #[serde(default)]
+    pub(crate) uses: Vec<String>,
 }
 
 /// The lexers of a `DelegatingLexer`, by the names of their grammars, and

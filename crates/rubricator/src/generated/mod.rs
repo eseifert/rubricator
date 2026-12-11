@@ -6,6 +6,8 @@
 //! delegate to others, each behind the Cargo feature of its name; do
 //! not edit.
 
+#![allow(clippy::too_many_lines)]
+
 #[allow(unused_imports)]
 use crate::data::Data;
 use crate::engine::{Info, Kind};

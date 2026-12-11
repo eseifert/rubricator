@@ -4,6 +4,8 @@
 # Pygments' MakefileLexer is Python code, not rules: directives and
 # comments by line, the rest for its base lexer (basemake).
 lexer = "make::lex"
+# The lexers that the hand-written one uses.
+uses = ["basemake"]
 
 [patterns]
 special = "r_special"

@@ -3,3 +3,5 @@
 
 # Pygments' PythonConsoleLexer is a DelegatingLexer, not rules.
 lexer = "sessions::pycon"
+# The lexers that the hand-written one uses.
+uses = ["pycon-base", "python", "pytb"]
