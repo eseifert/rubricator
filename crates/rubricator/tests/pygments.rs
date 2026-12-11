@@ -177,6 +177,8 @@ fn hostile_input_is_linear() {
         ("ruby", "%Q("),
         ("ruby", "x = /"),
         ("latex", "\\begin{"),
+        // A lookahead tested at each character of a name scans to its end.
+        ("earl-grey", "epr"),
     ];
     for (language, unit) in cases {
         let lexer = Lexer::by_name(language).unwrap();

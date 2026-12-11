@@ -8,6 +8,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 - 223 more of Pygments' lexers (APL, J, BQN, Pony, Hare, QML, Typst, Turtle, Mason, Myghty, ...), behind their modules' features: 471 in all.
 
+### Fixed
+
+- Lookaheads tested at each character of a token no longer take quadratic time: they stop once the budget of steps is used up.
+
 ### Changed
 
 - Short code gets a larger budget of steps (16,384 plus 64 per byte), so that short snippets with slow rules give Pygments' tokens.

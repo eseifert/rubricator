@@ -257,8 +257,13 @@ fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
 
 /// The rule of automaton `d` of the grammar that matches at `p0` (the first
 /// in order, as Python's `re` tries them) and the end of its match, or
-/// `NONE`.
+/// `NONE`. Without budget left, `NONE`: a lookaround that a state's
+/// automaton tests at each character could otherwise scan to the end of
+/// the text each time, all within one token, before the budget is checked.
 pub(crate) fn run(g: &Grammar, d: u16, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usize) {
+    if *fuel == 0 {
+        return (NONE, p0);
+    }
     g.dfas
         .get(usize::from(d))
         .map_or((NONE, p0), |dfa| run_dfa(g, dfa, b, p0, fuel))
