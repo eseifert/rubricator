@@ -244,7 +244,7 @@ def string(value):
             return f"'{value}'"
         if "'''" not in value and not value.startswith("'") and not value.endswith("'"):
             return f"'''{value}'''"
-    return json.dumps(value, ensure_ascii=False).replace("\\/", "/").replace("\x7f", "\\u007f")
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def value(v):
