@@ -483,7 +483,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     23 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     31 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P4_31, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -733,7 +734,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     21 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     29 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P6_29, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -902,7 +904,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     19 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     27 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P7_27, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -1133,7 +1136,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     19 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     27 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P9_27, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -1566,7 +1570,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     10 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     18 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P14_18, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -1695,7 +1700,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     10 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(6); }
                     18 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P15_18, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -3145,25 +3151,6 @@ static P4_8: Prog = Prog {
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static P4_31: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static S42: Set = Set {
     ascii: 0x00000000000000000000008000000000,
     other: &[],
@@ -3575,25 +3562,6 @@ static P6_6: Prog = Prog {
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static P6_29: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static P6_30: Prog = Prog {
     start: 30,
     slots: 10,
@@ -3854,25 +3822,6 @@ static P7_4: Prog = Prog {
         Inst::Split(35, 45),
     ],
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
-static P7_27: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
 static P7_28: Prog = Prog {
@@ -4258,25 +4207,6 @@ static P9_4: Prog = Prog {
         Inst::Split(35, 45),
     ],
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
-static P9_27: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
 static P9_28: Prog = Prog {
@@ -5332,25 +5262,6 @@ fn s14(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
 /// The tokens of the rules of state `annotation-args` that only give one.
 static K14: [Option<T>; 31] = [None, None, None, None, None, None, Some(T::Keyword), None, None, None, None, Some(T::Keyword), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordType), Some(T::KeywordReserved), Some(T::KeywordType), None, None, Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberHex), Some(T::NumberBin), Some(T::NumberOct), Some(T::NumberInteger), Some(T::Operator), Some(T::Punctuation), Some(T::NameBuiltin), Some(T::Name)];
 
-static P14_18: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static P14_19: Prog = Prog {
     start: 30,
     slots: 10,
@@ -5509,25 +5420,6 @@ fn s15(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
 
 /// The tokens of the rules of state `attribute-args` that only give one.
 static K15: [Option<T>; 31] = [None, None, None, None, None, None, Some(T::Keyword), None, None, None, None, Some(T::Keyword), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordType), Some(T::KeywordReserved), Some(T::KeywordType), None, None, Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberHex), Some(T::NumberBin), Some(T::NumberOct), Some(T::NumberInteger), Some(T::Operator), Some(T::Punctuation), Some(T::NameBuiltin), Some(T::Name)];
-
-static P15_18: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S40, 4),
-        Inst::Set(&S41, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
 
 static P15_19: Prog = Prog {
     start: 30,

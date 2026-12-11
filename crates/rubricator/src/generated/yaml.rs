@@ -362,7 +362,8 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     0 => {
 
                 let mut s = [usize::MAX; 4];
-                if engine::captures(&P7_0, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Run(0, &S4, 1), Piece::Fixed(0, 0)], b, pos, end, &mut s);
+                {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
@@ -373,7 +374,8 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     1 => {
 
                 let mut s = [usize::MAX; 4];
-                if engine::captures(&P7_1, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Run(0, &S4, 1), Piece::Maybe(1), Piece::Fixed(0, 0)], b, pos, end, &mut s);
+                {
                     let [s0, s1, ..] = &mut s;
                     (*s0, *s1) = (pos, end);
                     let mut p = pos;
@@ -436,7 +438,7 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 6];
-                engine::layout(&[Piece::Run(1, &S6, 4294967295), Piece::Fixed(2, 1), Piece::Fixed(0, 0)], b, pos, end, &mut s);
+                engine::layout(&[Piece::Run(1, &S5, 4294967295), Piece::Fixed(2, 1), Piece::Fixed(0, 0)], b, pos, end, &mut s);
                 {
                     cx.group(T::NameTag, base, &s, 1);
                     cx.group(T::Punctuation, base, &s, 2);
@@ -630,11 +632,11 @@ fn look(id: u16, b: &[u8], p: usize, fuel: &mut usize) -> bool {
         4 => engine::run(&L4, b, p, fuel).0 != NONE,
         5 => engine::line_end(b, p),
         6 => engine::run(&L6, b, p, fuel).0 != NONE,
-        7 => engine::next_in(b, p, &S7),
+        7 => engine::next_in(b, p, &S6),
         8 => engine::run(&L8, b, p, fuel).0 != NONE,
-        9 => engine::next_in(b, p, &S8),
-        10 => !engine::next_in(b, p, &S9),
-        11 => engine::next_in(b, p, &S10),
+        9 => engine::next_in(b, p, &S7),
+        10 => !engine::next_in(b, p, &S8),
+        11 => engine::next_in(b, p, &S9),
         12 => engine::run(&L12, b, p, fuel).0 != NONE,
         _ => false,
     }
@@ -913,43 +915,6 @@ static S4: Set = Set {
     other: &[],
 };
 
-static S5: Set = Set {
-    ascii: 0x000000000000000003fe000000000000,
-    other: &[],
-};
-
-static P7_0: Prog = Prog {
-    start: 7,
-    slots: 4,
-    insts: &[
-        Inst::Match,
-        Inst::Look(1, 0),
-        Inst::Set(&S4, 1),
-        Inst::Split(2, 1),
-        Inst::Save(3, 3),
-        Inst::Set(&S5, 4),
-        Inst::Save(2, 5),
-        Inst::Split(6, 3),
-    ],
-    settled: &[0x0, 0x0, 0x0, 0x0, NO, NO, NO, NO],
-};
-
-static P7_1: Prog = Prog {
-    start: 7,
-    slots: 4,
-    insts: &[
-        Inst::Match,
-        Inst::Look(1, 0),
-        Inst::Save(3, 1),
-        Inst::Set(&S5, 2),
-        Inst::Save(2, 3),
-        Inst::Split(4, 1),
-        Inst::Set(&S4, 5),
-        Inst::Split(6, 5),
-    ],
-    settled: &[0x0, 0x0, 0x8, 0x8, NO, NO, NO, NO],
-};
-
 static A8: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 4, 5, 6, 7, 8, 9, 10, 7, 7, 11, 7, 12, 13, 7, 7, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 15, 7, 16, 7, 17, 15, 8, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 18, 0, 19, 0, 14, 1, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 20, 1, 1, 7, 0],
     starts: &R2,
@@ -1002,7 +967,7 @@ static D9: Dfa = Dfa {
 /// The tokens of the rules of state `flow-mapping` that only give one.
 static K9: [Option<T>; 15] = [None, Some(T::Whitespace), Some(T::Whitespace), Some(T::CommentSingle), Some(T::PunctuationIndicator), Some(T::KeywordType), Some(T::KeywordType), Some(T::NameLabel), Some(T::NameVariable), None, None, None, None, None, None];
 
-static S6: Set = Set {
+static S5: Set = Set {
     ascii: 0xd7ffffffd7ffffff7bffef7bfffffbff,
     other: &[(0x80, 0x10ffff)],
 };
@@ -1228,7 +1193,7 @@ static L6: Dfa = Dfa {
     plain: 3,
 };
 
-static S7: Set = Set {
+static S6: Set = Set {
     ascii: 0xc7fffffed7fffffe3bffeb100fffc1ff,
     other: &[(0x80, 0x84), (0x86, 0x9f), (0xa1, 0x167f), (0x1681, 0x1fff), (0x200b, 0x2027), (0x202a, 0x202e), (0x2030, 0x205e), (0x2060, 0x2fff), (0x3001, 0x10ffff)],
 };
@@ -1250,17 +1215,17 @@ static L8: Dfa = Dfa {
     plain: 3,
 };
 
-static S8: Set = Set {
+static S7: Set = Set {
     ascii: 0x00000000000000000000000800000000,
     other: &[],
 };
 
-static S9: Set = Set {
+static S8: Set = Set {
     ascii: 0x000000000000000000000001f0003e00,
     other: &[(0x85, 0x85), (0xa0, 0xa0), (0x1680, 0x1680), (0x2000, 0x200a), (0x2028, 0x2029), (0x202f, 0x202f), (0x205f, 0x205f), (0x3000, 0x3000)],
 };
 
-static S10: Set = Set {
+static S9: Set = Set {
     ascii: 0x28000000280000008400100000000000,
     other: &[],
 };

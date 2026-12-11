@@ -948,6 +948,7 @@ impl<'o> Emitter<'o> {
                         format!("Piece::Run({g}, &{set}, {})", max.unwrap_or(u32::MAX))
                     }
                     Piece::Rest(g) => format!("Piece::Rest({g})"),
+                    Piece::Maybe(g) => format!("Piece::Maybe({g})"),
                 });
             }
             write!(
@@ -1308,6 +1309,9 @@ enum Piece {
     Fixed(u32, u32),
     Run(u32, CharSet, Option<u32>),
     Rest(u32),
+    /// The rest, from an optional group that cannot match nothing: it took
+    /// no part in the match if the rest is empty.
+    Maybe(u32),
 }
 
 /// The pieces of a pattern that is a sequence of groups and other pieces
@@ -1323,6 +1327,23 @@ fn layout(node: &Node) -> Option<Vec<Piece>> {
     let mut pieces = Vec::with_capacity(items.len());
     let mut rest = false;
     for (i, item) in items.iter().enumerate() {
+        if let Node::Repeat {
+            node,
+            min: 0,
+            max: Some(1),
+            ..
+        } = item
+            && let Node::Group(group, inner) = &**node
+            && !has_group(inner)
+            && !first_of(inner).1
+        {
+            if rest {
+                return None;
+            }
+            rest = true;
+            pieces.push(Piece::Maybe(*group));
+            continue;
+        }
         let (group, inner) = match item {
             Node::Group(i, inner) => (*i, &**inner),
             item => (0, item),

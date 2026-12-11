@@ -537,6 +537,9 @@ pub(crate) enum Piece {
     /// What is left between the pieces before it and the fixed pieces after
     /// it.
     Rest(u16),
+    /// The rest, of an optional group that cannot match nothing: it took
+    /// no part in the match if the rest is empty.
+    Maybe(u16),
 }
 
 /// The length of the character at `p` (1 at the end).
@@ -571,12 +574,18 @@ pub(crate) fn layout(pieces: &[Piece], b: &[u8], start: usize, end: usize, slots
                 set(slots, group, from, p);
             }
             Piece::Rest(group) => {
-                rest = Some((i, group));
+                rest = Some((i, group, false));
+                break;
+            }
+            Piece::Maybe(group) => {
+                rest = Some((i, group, true));
                 break;
             }
         }
     }
-    let Some((i, group)) = rest else { return };
+    let Some((i, group, optional)) = rest else {
+        return;
+    };
     let mut e = end;
     for piece in pieces.iter().skip(i + 1).rev() {
         let to = e;
@@ -597,10 +606,12 @@ pub(crate) fn layout(pieces: &[Piece], b: &[u8], start: usize, end: usize, slots
                 }
                 set(slots, group, e, to);
             }
-            Piece::Rest(_) => {}
+            Piece::Rest(_) | Piece::Maybe(_) => {}
         }
     }
-    set(slots, group, p, e);
+    if !optional || p < e {
+        set(slots, group, p, e);
+    }
 }
 
 fn set(slots: &mut [usize], group: u16, start: usize, end: usize) {

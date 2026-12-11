@@ -375,7 +375,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     16 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     24 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P4_24, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -477,7 +478,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     14 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     22 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P5_22, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -641,7 +643,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     14 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     22 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P7_22, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -785,7 +788,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     5 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     13 => {
                 let mut s = [usize::MAX; 6];
-                if engine::captures(&P10_13, look, b, pos, end, cx, &mut s) {
+                engine::layout(&[Piece::Maybe(1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
+                {
                     if let Some((a, e)) = engine::span(&s, 1) && a < e {
                         emit(cx, b, base, T::StringAffix, a, e);
                     }
@@ -2112,52 +2116,33 @@ static P4_6: Prog = Prog {
 };
 
 static S38: Set = Set {
-    ascii: 0x00200000002010000000000000000000,
-    other: &[],
-};
-
-static S39: Set = Set {
-    ascii: 0x00000000000000000100000000000000,
-    other: &[],
-};
-
-static P4_24: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S38, 4),
-        Inst::Set(&S39, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
-static S40: Set = Set {
     ascii: 0x00000000000000000000008000000000,
     other: &[],
 };
 
-static S41: Set = Set {
+static S39: Set = Set {
     ascii: 0x000000000000000000ff000000000000,
     other: &[],
 };
 
-static S42: Set = Set {
+static S40: Set = Set {
     ascii: 0x01000000000000000000000000000000,
     other: &[],
 };
 
-static S43: Set = Set {
+static S41: Set = Set {
     ascii: 0xffffffffefffffffffffff7ffffffbff,
     other: &[(0x80, 0x10ffff)],
+};
+
+static S42: Set = Set {
+    ascii: 0x00200000002010000000000000000000,
+    other: &[],
+};
+
+static S43: Set = Set {
+    ascii: 0x00000000000000000100000000000000,
+    other: &[],
 };
 
 static P4_25: Prog = Prog {
@@ -2166,31 +2151,31 @@ static P4_25: Prog = Prog {
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
-        Inst::Set(&S40, 1),
+        Inst::Set(&S38, 1),
         Inst::Save(8, 2),
         Inst::Save(7, 3),
         Inst::Set(&S4, 4),
         Inst::Set(&S6, 5),
-        Inst::Set(&S41, 4),
+        Inst::Set(&S39, 4),
         Inst::Split(7, 4),
-        Inst::Set(&S41, 8),
+        Inst::Set(&S39, 8),
         Inst::Split(9, 4),
-        Inst::Set(&S41, 10),
+        Inst::Set(&S39, 10),
         Inst::Set(&S6, 11),
         Inst::Set(&S13, 4),
         Inst::Split(13, 4),
         Inst::Set(&S13, 14),
-        Inst::Set(&S42, 15),
+        Inst::Set(&S40, 15),
         Inst::Set(&S6, 16),
-        Inst::Set(&S43, 4),
+        Inst::Set(&S41, 4),
         Inst::Split(6, 32),
         Inst::Save(6, 19),
         Inst::Save(5, 20),
-        Inst::Set(&S40, 21),
+        Inst::Set(&S38, 21),
         Inst::Save(4, 22),
         Inst::Save(3, 23),
-        Inst::Set(&S38, 24),
-        Inst::Set(&S39, 24),
+        Inst::Set(&S42, 24),
+        Inst::Set(&S43, 24),
         Inst::Set(&S14, 26),
         Inst::Split(25, 27),
         Inst::Save(2, 28),
@@ -2324,56 +2309,37 @@ static P5_4: Prog = Prog {
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static P5_22: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S38, 4),
-        Inst::Set(&S39, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static P5_23: Prog = Prog {
     start: 30,
     slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
-        Inst::Set(&S40, 1),
+        Inst::Set(&S38, 1),
         Inst::Save(8, 2),
         Inst::Save(7, 3),
         Inst::Set(&S4, 4),
         Inst::Set(&S6, 5),
-        Inst::Set(&S41, 4),
+        Inst::Set(&S39, 4),
         Inst::Split(7, 4),
-        Inst::Set(&S41, 8),
+        Inst::Set(&S39, 8),
         Inst::Split(9, 4),
-        Inst::Set(&S41, 10),
+        Inst::Set(&S39, 10),
         Inst::Set(&S6, 11),
         Inst::Set(&S13, 4),
         Inst::Split(13, 4),
         Inst::Set(&S13, 14),
-        Inst::Set(&S42, 15),
+        Inst::Set(&S40, 15),
         Inst::Set(&S6, 16),
-        Inst::Set(&S43, 4),
+        Inst::Set(&S41, 4),
         Inst::Split(6, 32),
         Inst::Save(6, 19),
         Inst::Save(5, 20),
-        Inst::Set(&S40, 21),
+        Inst::Set(&S38, 21),
         Inst::Save(4, 22),
         Inst::Save(3, 23),
-        Inst::Set(&S38, 24),
-        Inst::Set(&S39, 24),
+        Inst::Set(&S42, 24),
+        Inst::Set(&S43, 24),
         Inst::Set(&S14, 26),
         Inst::Split(25, 27),
         Inst::Save(2, 28),
@@ -2624,56 +2590,37 @@ static P7_4: Prog = Prog {
     settled: &[0x0, 0x0, 0x200, 0x200, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO],
 };
 
-static P7_22: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S38, 4),
-        Inst::Set(&S39, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static P7_23: Prog = Prog {
     start: 30,
     slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
-        Inst::Set(&S40, 1),
+        Inst::Set(&S38, 1),
         Inst::Save(8, 2),
         Inst::Save(7, 3),
         Inst::Set(&S4, 4),
         Inst::Set(&S6, 5),
-        Inst::Set(&S41, 4),
+        Inst::Set(&S39, 4),
         Inst::Split(7, 4),
-        Inst::Set(&S41, 8),
+        Inst::Set(&S39, 8),
         Inst::Split(9, 4),
-        Inst::Set(&S41, 10),
+        Inst::Set(&S39, 10),
         Inst::Set(&S6, 11),
         Inst::Set(&S13, 4),
         Inst::Split(13, 4),
         Inst::Set(&S13, 14),
-        Inst::Set(&S42, 15),
+        Inst::Set(&S40, 15),
         Inst::Set(&S6, 16),
-        Inst::Set(&S43, 4),
+        Inst::Set(&S41, 4),
         Inst::Split(6, 32),
         Inst::Save(6, 19),
         Inst::Save(5, 20),
-        Inst::Set(&S40, 21),
+        Inst::Set(&S38, 21),
         Inst::Save(4, 22),
         Inst::Save(3, 23),
-        Inst::Set(&S38, 24),
-        Inst::Set(&S39, 24),
+        Inst::Set(&S42, 24),
+        Inst::Set(&S43, 24),
         Inst::Set(&S14, 26),
         Inst::Split(25, 27),
         Inst::Save(2, 28),
@@ -2859,56 +2806,37 @@ static D10: Dfa = Dfa {
 /// The tokens of the rules of state `attribute-args` that only give one.
 static K10: [Option<T>; 26] = [None, None, None, Some(T::Keyword), None, None, Some(T::Keyword), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordReserved), Some(T::KeywordType), Some(T::KeywordReserved), Some(T::KeywordType), None, None, Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberHex), Some(T::NumberBin), Some(T::NumberOct), Some(T::NumberInteger), Some(T::Operator), Some(T::Punctuation), Some(T::NameBuiltin), Some(T::Name)];
 
-static P10_13: Prog = Prog {
-    start: 10,
-    slots: 6,
-    insts: &[
-        Inst::Match,
-        Inst::Save(5, 0),
-        Inst::Set(&S28, 1),
-        Inst::Save(4, 2),
-        Inst::Save(3, 3),
-        Inst::Set(&S38, 4),
-        Inst::Set(&S39, 4),
-        Inst::Set(&S14, 6),
-        Inst::Split(5, 7),
-        Inst::Save(2, 8),
-        Inst::Split(9, 3),
-    ],
-    settled: &[0x0, 0x20, 0x20, NO, NO, NO, NO, NO, NO, NO, NO],
-};
-
 static P10_14: Prog = Prog {
     start: 30,
     slots: 10,
     insts: &[
         Inst::Match,
         Inst::Save(9, 0),
-        Inst::Set(&S40, 1),
+        Inst::Set(&S38, 1),
         Inst::Save(8, 2),
         Inst::Save(7, 3),
         Inst::Set(&S4, 4),
         Inst::Set(&S6, 5),
-        Inst::Set(&S41, 4),
+        Inst::Set(&S39, 4),
         Inst::Split(7, 4),
-        Inst::Set(&S41, 8),
+        Inst::Set(&S39, 8),
         Inst::Split(9, 4),
-        Inst::Set(&S41, 10),
+        Inst::Set(&S39, 10),
         Inst::Set(&S6, 11),
         Inst::Set(&S13, 4),
         Inst::Split(13, 4),
         Inst::Set(&S13, 14),
-        Inst::Set(&S42, 15),
+        Inst::Set(&S40, 15),
         Inst::Set(&S6, 16),
-        Inst::Set(&S43, 4),
+        Inst::Set(&S41, 4),
         Inst::Split(6, 32),
         Inst::Save(6, 19),
         Inst::Save(5, 20),
-        Inst::Set(&S40, 21),
+        Inst::Set(&S38, 21),
         Inst::Save(4, 22),
         Inst::Save(3, 23),
-        Inst::Set(&S38, 24),
-        Inst::Set(&S39, 24),
+        Inst::Set(&S42, 24),
+        Inst::Set(&S43, 24),
         Inst::Set(&S14, 26),
         Inst::Split(25, 27),
         Inst::Save(2, 28),
