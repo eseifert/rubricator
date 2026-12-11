@@ -616,7 +616,7 @@ impl<'o> Emitter<'o> {
                 .map(|(r, mode)| match *mode {
                     Gate::Prefix(0) => gate(&r.node),
                     Gate::Prefix(n) => prefix(&r.node, n),
-                    Gate::No => r.node.clone(),
+                    Gate::No => guard(&r.node),
                 })
                 .collect();
             let unordered: Vec<bool> = modes
@@ -1575,6 +1575,100 @@ fn gate(node: &Node) -> Node {
         Node::Group(i, inner) => Node::Group(*i, Box::new(gate(inner))),
         Node::Repeat { node, min, .. } if *min > 0 => gate(node),
         _ => Node::Empty,
+    }
+}
+
+/// The most nodes of what follows lookbehinds that [`guard`] tests first.
+const GUARD_SIZE: usize = 16;
+
+/// The pattern with a test of what follows its start first, if it starts
+/// with lookbehinds of more than a character (tested at the position by
+/// automata of their own) and what follows them is small: `L R` matches
+/// where `(?=R) L R` matches, and where `R` does not match (mostly), the
+/// lookbehinds need not be tested (Ruby's regular expression literals after
+/// some twenty words, at every token after a space).
+fn guard(node: &Node) -> Node {
+    let Node::Concat(items) = node else {
+        return node.clone();
+    };
+    let Some((first, rest)) = items.split_first() else {
+        return node.clone();
+    };
+    let rest = Node::Concat(rest.iter().map(without_groups).collect());
+    if !zero_width(first)
+        || !long_lookbehind(first)
+        || size(&rest) > GUARD_SIZE
+        || has_look(&rest)
+        || has_backref(&rest)
+    {
+        return node.clone();
+    }
+    let mut guarded = vec![Node::Look {
+        node: Box::new(rest),
+        ahead: true,
+        negate: false,
+    }];
+    guarded.extend(items.iter().cloned());
+    Node::Concat(guarded)
+}
+
+/// Whether the pattern never consumes a character (and has no groups).
+fn zero_width(node: &Node) -> bool {
+    match node {
+        Node::Empty | Node::Assert(_) | Node::Look { .. } => true,
+        Node::Concat(items) | Node::Alt(items) => items.iter().all(zero_width),
+        _ => false,
+    }
+}
+
+/// Whether the pattern has a lookbehind of more than one character.
+fn long_lookbehind(node: &Node) -> bool {
+    match node {
+        Node::Look {
+            node, ahead: false, ..
+        } => nfa::fixed_width(node) != Some(1),
+        Node::Concat(items) | Node::Alt(items) => items.iter().any(long_lookbehind),
+        _ => false,
+    }
+}
+
+/// Whether the pattern has a lookaround or an assertion.
+fn has_look(node: &Node) -> bool {
+    match node {
+        Node::Look { .. } | Node::Assert(_) => true,
+        Node::Concat(items) | Node::Alt(items) => items.iter().any(has_look),
+        Node::Repeat { node, .. } | Node::Group(_, node) => has_look(node),
+        Node::Empty | Node::Set(_) | Node::Fail | Node::Backref(..) => false,
+    }
+}
+
+/// The pattern with its groups as plain parentheses.
+fn without_groups(node: &Node) -> Node {
+    match node {
+        Node::Group(_, inner) => without_groups(inner),
+        Node::Concat(items) => Node::Concat(items.iter().map(without_groups).collect()),
+        Node::Alt(items) => Node::Alt(items.iter().map(without_groups).collect()),
+        Node::Repeat {
+            node,
+            min,
+            max,
+            greedy,
+        } => Node::Repeat {
+            node: Box::new(without_groups(node)),
+            min: *min,
+            max: *max,
+            greedy: *greedy,
+        },
+        Node::Look {
+            node,
+            ahead,
+            negate,
+        } => Node::Look {
+            node: Box::new(without_groups(node)),
+            ahead: *ahead,
+            negate: *negate,
+        },
+        node => node.clone(),
     }
 }
 
