@@ -5,12 +5,12 @@
 [![docs.rs](https://img.shields.io/docsrs/rubricator)](https://docs.rs/rubricator)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**Pygments' lexers, compiled to Rust: the same tokens, about 40 to 190 times as fast.**
+**Pygments' lexers, compiled to Rust: the same tokens, about 30 to 250 times as fast.**
 
 rubricator splits source code into tokens of [Pygments](https://pygments.org)' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments (and docutils and Sphinx with it) would and use Pygments' style sheets. Its lexers are generated from Pygments' own grammars. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
 - **Pygments' tokens.** Identical to Pygments 2.21 on the fixtures in CI and on more than 84,000 files of real code: CPython, Go, the JDK, Linux, Node.js, Boost, crates and more ([Compatibility](#compatibility-with-pygments)).
-- **Fast.** 28 to 170 MiB/s on one core, about 40 to 190 times as fast as Pygments and 90 times or more as fast as syntect ([Performance](#performance)).
+- **Fast.** 23 to 160 MiB/s on one core, about 30 to 250 times as fast as Pygments and 90 times or more as fast as syntect ([Performance](#performance)).
 - **Safe for untrusted code.** Time linear in the length of the code on any input, no panics, no `unsafe` code, fuzzed and checked with hostile input for every lexer.
 - **Small to embed.** No dependencies and no regular expression engine at run time; Cargo features to build only the lexers needed.
 - **Pygments' names.** Lexers by Pygments' names and aliases, and by file name and MIME type as Pygments picks them.
@@ -39,7 +39,7 @@ The mainstream languages are on by default, each behind a Cargo feature named af
 
 ```toml
 [dependencies]
-rubricator = { version = "0.1", default-features = false, features = ["python", "rust", "lexers-haskell"] }
+rubricator = { version = "0.2", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
 Lexers left out can also be loaded at run time from their data (the files `crates/rubricator/src/generated/NAME.bin` of the same version), which the library checks, so that it can come from anywhere:
@@ -57,14 +57,14 @@ let highlighted = lexer.highlight("print('Hello')");
 
 | Language | rubricator | Pygments 2.21 | Ratio |
 |---|---:|---:|---:|
-| Python (CPython 3.14 standard library) | 80 MiB/s | 0.42 MiB/s | 191× |
-| Go (Go 1.27 standard library) | 91 MiB/s | 0.51 MiB/s | 178× |
-| Rust (crates from crates.io) | 94 MiB/s | 0.53 MiB/s | 177× |
-| JavaScript (Node.js 26) | 79 MiB/s | 0.69 MiB/s | 114× |
-| C (Linux 6.19) | 43 MiB/s | 0.45 MiB/s | 95× |
-| TeX/LaTeX (TeX Live) | 167 MiB/s | 1.89 MiB/s | 89× |
+| Python (CPython 3.14 standard library) | 97 MiB/s | 0.39 MiB/s | 248× |
+| Go (Go 1.27 standard library) | 107 MiB/s | 0.58 MiB/s | 185× |
+| Rust (crates from crates.io) | 105 MiB/s | 0.58 MiB/s | 181× |
+| JavaScript (npm) | 71 MiB/s | 0.50 MiB/s | 142× |
+| C (Linux 7.3) | 56 MiB/s | 0.37 MiB/s | 150× |
+| TeX/LaTeX (TeX Live) | 160 MiB/s | 1.84 MiB/s | 87× |
 
-One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory. [docs/performance.md](docs/performance.md) has the figures for 18 languages, the comparison with tree-sitter and syntect, and how to measure them again.
+One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory. [docs/performance.md](docs/performance.md) has the figures for 15 languages, the comparison with tree-sitter and syntect, and how to measure them again.
 
 ## Compatibility with Pygments
 

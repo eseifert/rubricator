@@ -10,7 +10,7 @@
 # Pygments' speed per language (rubricator on all files, fastest of five
 # rounds; Pygments on the first 4 MiB of them, once).
 set -eu
-cargo build --release --quiet --example speed
+cargo build --release --quiet --all-features --example speed
 printf '| Language | Corpus | rubricator | Pygments | Ratio |\n|---|---|---:|---:|---:|\n'
 while IFS="$(printf '\t')" read -r language corpus list; do
 	ours=$(target/release/examples/speed "$language" 5 < "$list" | sed -E 's/.*, ([0-9.]+) MiB\/s.*/\1/')

@@ -4,28 +4,27 @@ rubricator's lexers run as automata over tables: per state of a lexer, one pass 
 
 ## By language, compared with Pygments
 
-On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.1, whose lexers were Rust tables; the data of later versions is up to 30% slower for some languages.
+On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.2.
 
 | Language | Corpus | rubricator | Pygments 2.21 | Ratio |
 |---|---|---:|---:|---:|
-| Python | CPython 3.14 standard library | 80.3 MiB/s | 0.42 MiB/s | 191× |
-| Go | Go 1.27 standard library | 91.0 MiB/s | 0.51 MiB/s | 178× |
-| Rust | 4,000 files of crates from crates.io | 93.6 MiB/s | 0.53 MiB/s | 177× |
-| Java | JDK 25 sources (java.base, java.sql, java.awt) | 79.4 MiB/s | 1.02 MiB/s | 78× |
-| JavaScript | Node.js 26 (lib, tests, undici) | 79.0 MiB/s | 0.69 MiB/s | 114× |
-| TypeScript | Vue 3 (core) | 74.9 MiB/s | 0.45 MiB/s | 166× |
-| C | Linux 6.19 (kernel, lib, ext4, include) | 42.7 MiB/s | 0.45 MiB/s | 95× |
-| C++ | Boost 1.91 (json, filesystem, regex, asio) | 43.0 MiB/s | 0.38 MiB/s | 113× |
-| C# | ASP.NET Core | 43.1 MiB/s | 0.68 MiB/s | 63× |
-| Kotlin | kotlinx.coroutines | 90.7 MiB/s | 0.78 MiB/s | 116× |
-| Swift | SwiftNIO | 54.8 MiB/s | 0.77 MiB/s | 71× |
-| Ruby | RuboCop | 28.1 MiB/s | 0.41 MiB/s | 69× |
-| PHP | Laravel framework | 79.5 MiB/s | 1.27 MiB/s | 63× |
-| Zig | Zig standard library | 93.3 MiB/s | 0.50 MiB/s | 187× |
-| Groovy | Spock | 54.4 MiB/s | 0.81 MiB/s | 67× |
-| Lua | Lua files of TeX Live | 90.4 MiB/s | 1.07 MiB/s | 84× |
-| TeX/LaTeX | TeX Live and docutils .tex files | 167.4 MiB/s | 1.89 MiB/s | 89× |
-| reStructuredText | CPython and docutils documentation | 54.7 MiB/s | 1.40 MiB/s | 39× |
+| Python | CPython 3.14 standard library | 96.7 MiB/s | 0.39 MiB/s | 248× |
+| Go | Go 1.27 standard library | 107.2 MiB/s | 0.58 MiB/s | 185× |
+| Rust | 4,000 files of crates from crates.io | 104.8 MiB/s | 0.58 MiB/s | 181× |
+| C | Linux 7.3 sources | 55.5 MiB/s | 0.37 MiB/s | 150× |
+| C++ | Boost 1.91 (json, filesystem, regex, asio) | 63.1 MiB/s | 0.41 MiB/s | 154× |
+| JavaScript | npm and its dependencies | 70.8 MiB/s | 0.50 MiB/s | 142× |
+| Ruby | Ruby 3.3 standard library and gems | 66.9 MiB/s | 0.31 MiB/s | 216× |
+| Lua | Lua files of nmap, WirePlumber and TeX Live | 82.9 MiB/s | 1.08 MiB/s | 77× |
+| TeX/LaTeX | TeX Live and other .tex files | 159.7 MiB/s | 1.84 MiB/s | 87× |
+| reStructuredText | CMake and Linux documentation | 67.6 MiB/s | 1.28 MiB/s | 53× |
+| YAML | YAML files of MLT and libcamera | 44.4 MiB/s | 0.81 MiB/s | 55× |
+| Makefile | Linux Makefiles | 23.5 MiB/s | 0.77 MiB/s | 31× |
+| Perl | Perl 5 modules | 108.8 MiB/s | 0.54 MiB/s | 201× |
+| Fortran | Fortran 90 files of GCC and others | 107.4 MiB/s | 0.71 MiB/s | 151× |
+| R | R files of R's own packages | 97.6 MiB/s | 0.82 MiB/s | 119× |
+
+Perl, Fortran and R are among the lexers that 0.2 added; they give Pygments' tokens on every file of their corpora. Java, TypeScript, C#, Kotlin, Swift, PHP, Zig and Groovy were measured for 0.1 on corpora that were not at hand for 0.2; the 0.1.0 version of this document has their figures (43 to 93 MiB/s then). Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
 
 The figures vary by language with how the grammar is built:
 
@@ -36,18 +35,18 @@ The figures vary by language with how the grammar is built:
 
 ## Compared with other highlighters
 
-CPython 3.14's standard library (1,870 files, 35 MiB) and 417 TeX files of TeX Live and docutils (8.0 MiB), fastest of three rounds:
+CPython 3.14's standard library (1,870 files, 35 MiB) and 394 TeX files of TeX Live and others (6.8 MiB), fastest of three rounds (Pygments: from the table above):
 
 | | Python | TeX/LaTeX |
 |---|---:|---:|
-| rubricator (tokens) | 84 MiB/s | 168 MiB/s |
+| rubricator (tokens) | 103 MiB/s | 177 MiB/s |
 | tree-sitter 0.25, parsing only | 4.2 MiB/s | 0.7 MiB/s |
 | tree-sitter-highlight 0.25 | 2.5 MiB/s | no query |
-| syntect 5.3 (Oniguruma), scopes only | 0.5 MiB/s | 1.8 MiB/s |
+| syntect 5.3 (Oniguruma), scopes only | 0.6 MiB/s | 1.9 MiB/s |
 | syntect 5.3 (Oniguruma), styles | 0.4 MiB/s | 1.1 MiB/s |
-| Pygments 2.21 | 0.42 MiB/s | 1.9 MiB/s |
+| Pygments 2.21 | 0.39 MiB/s | 1.8 MiB/s |
 
-- rubricator is 20 to 260 times as fast as tree-sitter's parser alone and 90 to 230 times as fast as syntect.
+- rubricator is 25 to 250 times as fast as tree-sitter's parser alone and 90 to 270 times as fast as syntect.
 - tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files.
 - tree-sitter's LaTeX grammar (`codebook-tree-sitter-latex`) has no highlight query, so only its parsing is measured.
 

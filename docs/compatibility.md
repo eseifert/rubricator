@@ -27,7 +27,7 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 | TypeScript | Vue 3 and other TypeScript code | 3,300 of 3,300 |
 | JSX | JSX files | 362 of 362 |
 | C | Linux 6.19 (kernel, lib, ext4, include) | 3,000 of 3,000 |
-| C++ | Boost 1.91 (json, filesystem, regex, asio) | 1,077 of 1,077 |
+| C++ | Boost 1.91 (json, filesystem, regex, asio; headers and sources) | 1,144 of 1,144 |
 | C# | ASP.NET Core | 3,000 of 3,000 |
 | Swift | SwiftNIO | 559 of 559 |
 | Ruby | RuboCop | 1,808 of 1,808 |
@@ -54,6 +54,9 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 | reStructuredText | CPython and docutils documentation | 720 of 726 |
 | Markdown | Markdown files | 2,939 of 2,994 |
 | Shell and Python console sessions, Python tracebacks | Pygments' examples, and the sessions in CPython's and docutils' documentation | all |
+| Perl | Perl 5 modules of the system | 1,249 of 1,249 |
+| Fortran | Fortran 90 files of GCC and others | 131 of 131 |
+| R | R files of R's own packages | 95 of 95 |
 | All lexers that Pygments has example files for (169, among them 135 of those not on by default) | Pygments' own example files (`tests/examplefiles` of its source) | 292 of 292 |
 
 The reStructuredText and Markdown files that differ have code blocks in languages that rubricator has no lexer for yet (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).

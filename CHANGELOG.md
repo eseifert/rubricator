@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+248 lexers: 200 more of Pygments' lexers, behind features per module of Pygments, and lexers as compact data that can also be loaded at run time.
+
 ### Added
 
 - 200 more of Pygments' lexers (Haskell, Scala, Perl, PowerShell, assembly, SQL dialects, ...), behind a feature per module of Pygments; `all` enables every lexer.
@@ -15,7 +19,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - C, C++, Lua, PHP and Swift look up their lists of names in hash tables built when compiling (C about 20% faster).
 - Groups of short matches are found by bounded backtracking, and optional groups from the match's bounds (Markdown, C, Makefiles faster).
 - Ruby tests its lookbehinds for regular expression literals only where a `/` follows: about 3.5 times as fast.
-- Lexers are compressed data now, decoded when first used: binaries are a quarter of the size, the library compiles in seconds; some lexers are slower for now.
+- Lexers are compressed data, decoded when first used: builds take 2 s instead of 16, binaries a quarter of the size; JavaScript, Lua and YAML 6 to 15% slower.
 - `Token` has the token types that the new lexers make up; long class names leave out `token`, as docutils does.
 
 ## [0.1.0] - 2026-12-09
@@ -34,5 +38,6 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/eseifert/rubricator/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eseifert/rubricator/releases/tag/v0.1.0
