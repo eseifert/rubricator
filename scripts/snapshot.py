@@ -39,6 +39,10 @@ A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
 lexer that uses it); it is snapshot by the name of its file.
 
+A lexer whose own ``get_tokens_unprocessed`` only handles an option (as
+Typst's ``start``) is in ``OPTIONS_ONLY``: with the default options, it
+lexes as its rules do.
+
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
 hand-written Rust function that does what the lexer's own
@@ -70,6 +74,13 @@ from pygments.token import _TokenType
 
 PYGMENTS_VERSION = "2.21.0"
 GRAMMARS = pathlib.Path("grammars")
+
+# Lexers whose own get_tokens_unprocessed only handles an option: with the
+# default options, they lex as their rules do.
+OPTIONS_ONLY = {
+    # Starts in "code" or "math" with the option "start"; "markup" is "root".
+    "pygments.lexers.typst.TypstLexer",
+}
 
 FLAGS = [(re.IGNORECASE, "i"), (re.MULTILINE, "m"), (re.DOTALL, "s"), (re.VERBOSE, "x"), (re.ASCII, "a")]
 
@@ -326,6 +337,7 @@ def main() -> None:
             and cls.get_tokens_unprocessed
             not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
             and not {"filter", "lexer", "context"} & extra.keys()
+            and f"{cls.__module__}.{cls.__qualname__}" not in OPTIONS_ONLY
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
         out = GRAMMARS / f"{stem}.toml"
