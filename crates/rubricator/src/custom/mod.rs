@@ -4,15 +4,18 @@
 
 //! What Pygments' lexers do in Python beyond their rules, by hand, as the
 //! override files (`grammars/NAME.override.toml`) name them: filters, which
-//! the generated lexers call for each token of their rules (as the lexers'
-//! own `get_tokens_unprocessed` change them) with the lists of words the
+//! the lexers call for each token of their rules (as the lexers' own
+//! `get_tokens_unprocessed` change them) with the lists of words the
 //! snapshots hold, callbacks, which get the groups of a rule's match, and
-//! whole lexers in place of those Pygments writes in Python.
+//! whole lexers in place of those Pygments writes in Python. The data of the
+//! lexers names filters, callbacks and contexts, which [`filter`],
+//! [`callback`] and [`context`] find.
 
 use std::ops::Range;
 
 use crate::Token;
-use crate::engine::{Cx, LexFn, Spliced};
+use crate::data::{Arg, Data, Grammar};
+use crate::engine::{Cx, Info, Spliced};
 
 #[cfg(any(feature = "c", feature = "cpp"))]
 pub(crate) mod c_family;
@@ -34,6 +37,185 @@ pub(crate) mod sessions;
 pub(crate) mod swift;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
+
+/// A filter of the tokens of a lexer's rules: the token (at `base` in the
+/// code), as the lexer's `get_tokens_unprocessed` changes it, with the
+/// lexer's lists of words.
+pub(crate) type Filter = fn(&mut Cx<'_>, &[u8], usize, Token, usize, usize, &[Words]);
+
+/// A callback of a rule (or of a group of its match).
+pub(crate) type Callback = fn(&mut Call<'_, '_>);
+
+/// What a callback gets: the match (`s[0]..s[1]`, group i in
+/// `s[2 * i]..s[2 * i + 1]`) in `t` (at `base` in the code); in an
+/// `ExtendedRegexLexer`, also the position (which it moves to where the
+/// lexer goes on), the stack of states and the context; and the values its
+/// closure has in Python.
+pub(crate) struct Call<'a, 'o> {
+    pub(crate) g: &'a Grammar,
+    pub(crate) cx: &'a mut Cx<'o>,
+    pub(crate) t: &'a str,
+    pub(crate) base: usize,
+    pub(crate) s: &'a [usize],
+    pub(crate) pos: &'a mut usize,
+    pub(crate) stack: &'a mut Vec<u16>,
+    pub(crate) ctx: &'a mut Context,
+    pub(crate) args: &'a [Arg],
+}
+
+impl Call<'_, '_> {
+    /// Argument `i`, if it is a token type (plain text if not).
+    fn token(&self, i: usize) -> Token {
+        match self.args.get(i) {
+            Some(Arg::Token(t)) => *t,
+            _ => Token::Text,
+        }
+    }
+
+    /// Argument `i`, if it is a truth value (false if not).
+    fn flag(&self, i: usize) -> bool {
+        matches!(self.args.get(i), Some(Arg::Bool(true)))
+    }
+}
+
+/// The context that the callbacks of an `ExtendedRegexLexer` share.
+pub(crate) enum Context {
+    None,
+    #[cfg(feature = "yaml")]
+    Yaml(yaml::Context),
+    #[cfg(feature = "ruby")]
+    Ruby(ruby::Context),
+}
+
+/// The filter of this name.
+pub(crate) fn filter(name: &str) -> Option<Filter> {
+    match name {
+        #[cfg(any(feature = "c", feature = "cpp"))]
+        "c_family::types" => Some(c_family::types),
+        #[cfg(feature = "lua")]
+        "lua::functions" => Some(lua::functions),
+        #[cfg(feature = "php")]
+        "php::functions" => Some(php::functions),
+        #[cfg(feature = "swift")]
+        "swift::cocoa" => Some(swift::cocoa),
+        _ => None,
+    }
+}
+
+/// A new context of this name.
+pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
+    match name {
+        #[cfg(feature = "yaml")]
+        "yaml::Context" => Some(|| Context::Yaml(yaml::Context::default())),
+        #[cfg(feature = "ruby")]
+        "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
+        _ => None,
+    }
+}
+
+/// The callback of this name.
+pub(crate) fn callback(name: &str) -> Option<Callback> {
+    // A closure or function as a callback.
+    const fn f(f: Callback) -> Callback {
+        f
+    }
+    match name {
+        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+        "markup::markdown_codeblock" => {
+            Some(f(|c| markup::markdown_codeblock(c.cx, c.t, c.base, c.s)))
+        }
+        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+        "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
+        #[cfg(feature = "ruby")]
+        "ruby::heredoc" => Some(f(ruby::heredoc)),
+        #[cfg(feature = "ruby")]
+        "ruby::interpolated_regex" => Some(f(ruby::interpolated_regex)),
+        #[cfg(feature = "ruby")]
+        "ruby::interpolated_string" => Some(f(ruby::interpolated_string)),
+        #[cfg(feature = "yaml")]
+        "yaml::something" => Some(f(|c| {
+            let token = c.token(0);
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::something(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::reset_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::reset_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::save_indent" => Some(f(|c| {
+            let (start, token) = (c.flag(0), c.token(1));
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::save_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, start, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::set_indent" => Some(f(|c| {
+            let (implicit, token) = (c.flag(0), c.token(1));
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::set_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, implicit, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::set_block_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::set_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::parse_block_scalar_empty_line" => Some(f(|c| {
+            let (content, indentation) = (c.token(0), c.token(1));
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::parse_block_scalar_empty_line(
+                    c.cx,
+                    c.t,
+                    c.base,
+                    c.s,
+                    c.pos,
+                    c.stack,
+                    ctx,
+                    content,
+                    indentation,
+                );
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::parse_block_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::parse_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        #[cfg(feature = "yaml")]
+        "yaml::parse_plain_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let Context::Yaml(ctx) = c.ctx {
+                yaml::parse_plain_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        _ => None,
+    }
+}
+
+/// Pattern `name` of a lexer's data at `pos` (as `re.match` matches it):
+/// the end of its match, its groups in `out` (group i in `out[2 * i]` and
+/// `out[2 * i + 1]`).
+fn pattern(
+    data: &Data,
+    name: &str,
+    b: &[u8],
+    pos: usize,
+    cx: &mut Cx<'_>,
+    out: &mut [usize],
+) -> Option<usize> {
+    let g = data.grammar()?;
+    crate::interp::pattern(g, g.pattern(name)?, b, pos, cx, out)
+}
 
 /// Python's `str.isspace()`.
 fn is_space(c: char) -> bool {
@@ -70,14 +252,14 @@ fn line_ends(text: &str) -> Vec<usize> {
 /// Lexes the spliced code with `lex` and adds its tokens and insertions (as
 /// `do_insertions` puts them together); if that nests too deep, the code is
 /// plain text.
-fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: LexFn) {
+fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info) {
     for (token, range) in splice(cx, code, lex) {
         cx.out.push(token, base + range.start, base + range.end);
     }
 }
 
 /// The tokens of the spliced code (by `lex`) and its insertions, in the text.
-fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: LexFn) -> Vec<(Token, Range<usize>)> {
+fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Vec<(Token, Range<usize>)> {
     let found = cx
         .tokens_of(lex, &code.code)
         .unwrap_or_else(|| vec![(Token::Text, 0..code.code.len())]);
@@ -92,7 +274,7 @@ fn delegated(
     t: &str,
     tokens: Vec<(Token, Range<usize>)>,
     needle: Token,
-    root: LexFn,
+    root: &'static Info,
 ) -> Vec<(Token, Range<usize>)> {
     let mut code = Spliced::default();
     for (token, range) in tokens {
@@ -111,8 +293,8 @@ pub(crate) fn delegate(
     cx: &mut Cx<'_>,
     t: &str,
     base: usize,
-    root: LexFn,
-    language: LexFn,
+    root: &'static Info,
+    language: &'static Info,
     needle: Token,
 ) {
     let Some(tokens) = cx.tokens_of(language, t) else {
@@ -124,59 +306,43 @@ pub(crate) fn delegate(
     }
 }
 
-/// A list of words of a lexer's Python code, with a hash table of them
-/// that is built when compiling.
+/// A list of words of a lexer's Python code, with a hash table of them.
 pub(crate) struct Words {
-    pub(crate) list: &'static [&'static str],
+    list: Vec<String>,
     /// A power of two of slots, each 0 or 1 + the index of a word in `list`
     /// (in the slot of its hash or, probing, in one of the next ones).
-    pub(crate) slots: &'static [u16],
+    slots: Vec<u16>,
 }
 
 /// The hash of a word: of its length and its first and last eight bytes.
-const fn hash(text: &[u8]) -> u64 {
+fn hash(text: &[u8]) -> u64 {
     let n = text.len();
-    let k = if n < 8 { n } else { 8 };
+    let k = n.min(8);
     let (mut head, mut tail) = (0u64, 0u64);
-    let mut i = 0;
-    while i < k {
-        // Evaluated when compiling, or within the text's length.
-        #[allow(clippy::indexing_slicing)]
-        {
-            head |= (text[i] as u64) << (8 * i);
-            tail |= (text[n - k + i] as u64) << (8 * i);
-        }
-        i += 1;
+    for i in 0..k {
+        head |= u64::from(text.get(i).copied().unwrap_or(0)) << (8 * i);
+        tail |= u64::from(text.get(n - k + i).copied().unwrap_or(0)) << (8 * i);
     }
     (head ^ tail.rotate_left(31) ^ n as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32
 }
 
-/// The slots of `Words` for a list of fewer than `u16::MAX` words, with
-/// `N` (a power of two) more than the words.
-// Evaluated when compiling: indexing out of bounds or a list too long would
-// not build.
-#[allow(clippy::indexing_slicing, clippy::panic)]
-pub(crate) const fn word_slots<const N: usize>(list: &[&str]) -> [u16; N] {
-    assert!(N.is_power_of_two() && list.len() < N && list.len() < u16::MAX as usize);
-    let mut slots = [0; N];
-    let mut w = 0;
-    while w < list.len() {
-        let mut i = hash(list[w].as_bytes()) as usize & (N - 1);
-        while slots[i] != 0 {
-            i = (i + 1) & (N - 1);
-        }
-        slots[i] = w as u16 + 1;
-        w += 1;
-    }
-    slots
-}
-
 impl Words {
-    /// No words.
-    pub(crate) const NONE: Words = Words {
-        list: &[],
-        slots: &[0],
-    };
+    /// The words (at most the first `u16::MAX - 1`) and their table.
+    pub(crate) fn new(mut list: Vec<String>) -> Words {
+        list.truncate(usize::from(u16::MAX - 1));
+        let n = (2 * list.len()).next_power_of_two().max(2);
+        let mut slots = vec![0u16; n];
+        for (w, word) in list.iter().enumerate() {
+            let mut i = hash(word.as_bytes()) as usize & (n - 1);
+            while slots.get(i).is_some_and(|&s| s != 0) {
+                i = (i + 1) & (n - 1);
+            }
+            if let Some(slot) = slots.get_mut(i) {
+                *slot = w as u16 + 1;
+            }
+        }
+        Words { list, slots }
+    }
 
     /// Whether the text is one of the words.
     fn contains(&self, text: &[u8]) -> bool {
@@ -203,8 +369,8 @@ impl Words {
 }
 
 /// Whether the text of `b` from `start` to `end` is one of `words`.
-fn is_word(words: &Words, b: &[u8], start: usize, end: usize) -> bool {
-    words.contains(b.get(start..end).unwrap_or_default())
+fn is_word(words: Option<&Words>, b: &[u8], start: usize, end: usize) -> bool {
+    words.is_some_and(|w| w.contains(b.get(start..end).unwrap_or_default()))
 }
 
 /// Adds the token unchanged.
@@ -214,32 +380,30 @@ fn keep(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Words, word_slots};
+    use super::Words;
 
     const LIST: &[&str] = &["DIR", "FILE", "int8_t", "int16_t", "size_t", "u8", "u16"];
-    static WORDS: Words = Words {
-        list: LIST,
-        slots: &word_slots::<16>(LIST),
-    };
+
+    fn words(list: &[&str]) -> Words {
+        Words::new(list.iter().map(|w| (*w).to_owned()).collect())
+    }
 
     #[test]
     fn words_are_found_and_others_not() {
+        let words = words(LIST);
         for word in LIST {
-            assert!(WORDS.contains(word.as_bytes()), "{word}");
+            assert!(words.contains(word.as_bytes()), "{word}");
         }
         for other in ["", "D", "DIRS", "file", "int32_t", "size", "u", "u32", "ü"] {
-            assert!(!WORDS.contains(other.as_bytes()), "{other}");
+            assert!(!words.contains(other.as_bytes()), "{other}");
         }
-        assert!(!Words::NONE.contains(b"DIR"));
+        assert!(!self::words(&[]).contains(b"DIR"));
     }
 
     #[test]
     fn a_full_table_ends_probing() {
-        static FULL: Words = Words {
-            list: &["a", "b", "c"],
-            slots: &word_slots::<4>(&["a", "b", "c"]),
-        };
-        assert!(FULL.contains(b"c"));
-        assert!(!FULL.contains(b"d"));
+        let full = words(&["a", "b", "c", "d", "e"]);
+        assert!(full.contains(b"c"));
+        assert!(!full.contains(b"f"));
     }
 }

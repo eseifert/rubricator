@@ -72,7 +72,7 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
         code.push(t, from + cut, to);
         from = to;
     }
-    match cx.tokens_of(lexer.lex, &code.code) {
+    match cx.tokens_of(lexer, &code.code) {
         Some(found) => {
             for (token, range) in code.splice(found) {
                 cx.out.push(token, base + range.start, base + range.end);
@@ -95,7 +95,7 @@ pub(crate) fn markdown_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usi
     group(cx, base, s, 6, Token::Whitespace);
     if let Some((start, end)) = span(s, 7) {
         match span(s, 2).and_then(|lang| lexer_of(t, lang)) {
-            Some(lexer) => cx.using(lexer.lex, t, base, start, end, &[0]),
+            Some(lexer) => cx.using(lexer, t, base, (start, end), &[0]),
             None => cx.out.push(Token::String, base + start, base + end),
         }
     }

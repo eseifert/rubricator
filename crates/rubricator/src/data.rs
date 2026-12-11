@@ -1,0 +1,730 @@
+// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! A lexer as data: its states, their automata and what their rules do,
+//! decoded from the binary format that `rubricator-gen` writes (see
+//! `docs/format.md`) when the lexer is first used.
+//!
+//! Decoding checks what the lexers rely on beyond the bounds of the tables
+//! (which every access checks anyway): that the tests of the automata's
+//! decision trees and lookarounds cannot go round in circles, and that the
+//! hand-written parts and other lexers the data names exist. Data that
+//! fails is not used (the lexer gives the text as plain text).
+
+use std::sync::OnceLock;
+
+use crate::Token;
+use crate::custom::{self, Callback, Context, Filter, Words};
+use crate::engine::{Atoms, Dfa, Info, Inst, Look, Piece, Prog, Set, starts_by_byte, stay};
+
+/// The data of a lexer, embedded, and decoded when it is first used.
+pub(crate) struct Data {
+    bytes: &'static [u8],
+    grammar: OnceLock<Option<Grammar>>,
+}
+
+impl Data {
+    pub(crate) const fn new(bytes: &'static [u8]) -> Data {
+        Data {
+            bytes,
+            grammar: OnceLock::new(),
+        }
+    }
+
+    /// The decoded lexer (None if the data is not valid).
+    pub(crate) fn grammar(&self) -> Option<&Grammar> {
+        self.grammar
+            .get_or_init(|| Grammar::decode(self.bytes).ok())
+            .as_ref()
+    }
+}
+
+/// A lexer: its states and what they use.
+#[derive(Default)]
+pub(crate) struct Grammar {
+    /// Whether it is an `ExtendedRegexLexer`'s.
+    pub(crate) extended: bool,
+    /// The hand-written filter of its tokens, if any.
+    pub(crate) filter: Option<Filter>,
+    /// The context of its callbacks.
+    pub(crate) context: Option<fn() -> Context>,
+    /// The lists of words of its Python code (for the filter).
+    pub(crate) words: Vec<Words>,
+    pub(crate) sets: Vec<Set>,
+    pub(crate) atoms: Vec<Atoms>,
+    pub(crate) dfas: Vec<Dfa>,
+    pub(crate) progs: Vec<Prog>,
+    pub(crate) looks: Vec<Look>,
+    pub(crate) states: Vec<State>,
+    /// The patterns of its Python code that hand-written parts use.
+    pub(crate) patterns: Vec<Pattern>,
+}
+
+impl Grammar {
+    /// The id of the state of this name.
+    pub(crate) fn state(&self, name: &str) -> Option<u16> {
+        let i = self.states.iter().position(|s| s.name == name)?;
+        u16::try_from(i).ok()
+    }
+
+    /// The pattern of this name.
+    pub(crate) fn pattern(&self, name: &str) -> Option<&Pattern> {
+        self.patterns.iter().find(|p| p.name == name)
+    }
+}
+
+/// A state of a lexer.
+pub(crate) struct State {
+    pub(crate) name: String,
+    pub(crate) find: Find,
+    /// The rule (Pygments' `default`) that wins where the character at the
+    /// position is none of the ASCII characters in the mask, or there is
+    /// none: no other rule can match there.
+    pub(crate) shortcut: Option<(u16, u128)>,
+    /// The token of each rule that gives one for its whole match and leaves
+    /// the stack as it is.
+    pub(crate) tokens: Vec<Option<Token>>,
+    pub(crate) rules: Vec<Action>,
+}
+
+/// How a state finds the rule that matches.
+pub(crate) enum Find {
+    /// By its automaton.
+    Dfa(u16),
+    /// By its automaton, and the backtracking matcher for its gates.
+    Gated(u16, Vec<Gate>),
+}
+
+/// A rule of a state that its automaton has as a gate: if the automaton
+/// finds it, the backtracking matcher checks it (with the program); if
+/// that fails, the automaton of the rules after it (if any) goes on.
+pub(crate) struct Gate {
+    pub(crate) rule: u16,
+    pub(crate) prog: u16,
+    pub(crate) fallback: Option<u16>,
+}
+
+/// What a rule does: its tokens, then pops and pushes.
+pub(crate) struct Action {
+    pub(crate) kind: Kind,
+    pub(crate) pop: Option<usize>,
+    pub(crate) push: Vec<Push>,
+}
+
+/// The tokens of a rule.
+pub(crate) enum Kind {
+    Nothing,
+    Token(Token),
+    Using(Using),
+    Groups(Groups, Vec<Group>),
+    Callback(Callback, Groups, Vec<Arg>),
+}
+
+/// The lexer of `using` and its stack of states.
+pub(crate) struct Using {
+    pub(crate) lexer: Lexer,
+    pub(crate) stack: Vec<u16>,
+}
+
+/// A lexer that `using` lexes with.
+pub(crate) enum Lexer {
+    This,
+    Other(&'static Info),
+}
+
+/// What `bygroups` does with a group.
+pub(crate) enum Group {
+    Skip,
+    Token(Token),
+    Using(Using),
+    Callback(Callback, Vec<Arg>),
+}
+
+/// How the groups of a match are found, and their slots (two per group,
+/// the match included).
+pub(crate) struct Groups {
+    pub(crate) slots: usize,
+    pub(crate) find: Slots,
+}
+
+/// How the groups of a match are found.
+pub(crate) enum Slots {
+    /// The backtracking matcher found them.
+    Marks,
+    /// From the bounds of the match.
+    Layout(Vec<Piece>),
+    /// By the program.
+    Captures(u16),
+}
+
+/// A change of the stack.
+#[allow(clippy::enum_variant_names)]
+pub(crate) enum Push {
+    Pop,
+    PushTop,
+    State(u16),
+    /// The state, unless the next character is an ASCII character not in
+    /// the mask (where its default rule would pop it at once).
+    Unless(u16, u128),
+}
+
+/// A value a callback's closure has.
+#[derive(Clone, Copy)]
+pub(crate) enum Arg {
+    Bool(bool),
+    // No callback takes a number yet.
+    #[allow(dead_code)]
+    Int(i64),
+    Token(Token),
+}
+
+/// A pattern of a lexer's Python code: its automaton, the program of the
+/// backtracking matcher if that checks it, and its groups.
+pub(crate) struct Pattern {
+    pub(crate) name: String,
+    pub(crate) dfa: u16,
+    pub(crate) prog: Option<u16>,
+    pub(crate) groups: Groups,
+}
+
+/// The start of every lexer's data.
+const MAGIC: &[u8; 4] = b"RBLX";
+/// The version of the format this library reads.
+const VERSION: u8 = 1;
+
+/// Why data is not valid.
+#[derive(Debug)]
+pub(crate) struct Invalid(#[allow(dead_code)] pub(crate) &'static str);
+
+type Result<T> = std::result::Result<T, Invalid>;
+
+/// A reader of the data.
+struct In<'a> {
+    bytes: &'a [u8],
+    at: usize,
+}
+
+impl In<'_> {
+    fn byte(&mut self) -> Result<u8> {
+        let b = *self.bytes.get(self.at).ok_or(Invalid("data ends early"))?;
+        self.at += 1;
+        Ok(b)
+    }
+
+    fn uint(&mut self) -> Result<u64> {
+        let mut v: u64 = 0;
+        for shift in (0..64).step_by(7) {
+            let b = self.byte()?;
+            v |= u64::from(b & 0x7f) << shift;
+            if b & 0x80 == 0 {
+                return Ok(v);
+            }
+        }
+        Err(Invalid("number too long"))
+    }
+
+    /// A count of items that each take a byte at least.
+    fn len(&mut self) -> Result<usize> {
+        let n = usize::try_from(self.uint()?).map_err(|_| Invalid("count too large"))?;
+        if n > self.bytes.len().saturating_sub(self.at) {
+            return Err(Invalid("count beyond the data"));
+        }
+        Ok(n)
+    }
+
+    /// A number that may be none (`u16::MAX`), written plus one.
+    fn id(&mut self) -> Result<u16> {
+        let v = self.uint()?;
+        let v = u16::try_from(v).map_err(|_| Invalid("number too large"))?;
+        Ok(v.wrapping_sub(1))
+    }
+
+    fn opt(&mut self) -> Result<Option<u16>> {
+        let v = self.id()?;
+        Ok((v != u16::MAX).then_some(v))
+    }
+
+    fn usize(&mut self) -> Result<usize> {
+        usize::try_from(self.uint()?).map_err(|_| Invalid("number too large"))
+    }
+
+    fn u32(&mut self) -> Result<u32> {
+        u32::try_from(self.uint()?).map_err(|_| Invalid("number too large"))
+    }
+
+    fn flag(&mut self) -> Result<bool> {
+        match self.byte()? {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err(Invalid("bad flag")),
+        }
+    }
+
+    fn u128(&mut self) -> Result<u128> {
+        let bytes = self
+            .bytes
+            .get(self.at..self.at + 16)
+            .ok_or(Invalid("data ends early"))?;
+        self.at += 16;
+        let mut v = [0; 16];
+        v.copy_from_slice(bytes);
+        Ok(u128::from_le_bytes(v))
+    }
+
+    fn str(&mut self) -> Result<String> {
+        let n = self.len()?;
+        let bytes = self
+            .bytes
+            .get(self.at..self.at + n)
+            .ok_or(Invalid("data ends early"))?;
+        self.at += n;
+        String::from_utf8(bytes.to_vec()).map_err(|_| Invalid("text not UTF-8"))
+    }
+
+    fn ids(&mut self) -> Result<Vec<u16>> {
+        let n = self.len()?;
+        (0..n).map(|_| self.id()).collect()
+    }
+
+    fn list<T>(&mut self, mut item: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
+        let n = self.len()?;
+        (0..n).map(|_| item(self)).collect()
+    }
+}
+
+impl Grammar {
+    /// Decodes and checks a lexer's data.
+    pub(crate) fn decode(bytes: &[u8]) -> Result<Grammar> {
+        let mut r = In { bytes, at: 0 };
+        if bytes.get(..4) != Some(MAGIC.as_slice()) {
+            return Err(Invalid("not a lexer's data"));
+        }
+        r.at = 4;
+        if r.byte()? != VERSION {
+            return Err(Invalid("another version of the format"));
+        }
+        let _name = r.str()?;
+        let extended = r.flag()?;
+        let filter = match r.str()?.as_str() {
+            "" => None,
+            name => Some(custom::filter(name).ok_or(Invalid("no such filter"))?),
+        };
+        let context = match r.str()?.as_str() {
+            "" => None,
+            name => Some(custom::context(name).ok_or(Invalid("no such context"))?),
+        };
+        let tokens: Vec<Token> =
+            r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
+        let words = r.list(|r| Ok(Words::new(r.list(In::str)?)))?;
+        let sets = r.list(|r| {
+            let ascii = r.u128()?;
+            let other = r.list(|r| {
+                let lo = r.u32()?;
+                let hi = lo.checked_add(r.u32()?).ok_or(Invalid("range too large"))?;
+                Ok((lo, hi))
+            })?;
+            Ok(Set { ascii, other })
+        })?;
+        let atoms = r.list(|r| {
+            let mut ascii = [0; 128];
+            for a in &mut ascii {
+                *a = r.byte()?;
+            }
+            let (mut starts, mut other) = (Vec::new(), Vec::new());
+            let mut last: u32 = 0;
+            for _ in 0..r.len()? {
+                last = last
+                    .checked_add(r.u32()?)
+                    .ok_or(Invalid("character too large"))?;
+                starts.push(last);
+                other.push(r.byte()?);
+            }
+            Ok(Atoms {
+                ascii,
+                starts,
+                other,
+            })
+        })?;
+        let mut g = Grammar {
+            extended,
+            filter,
+            context,
+            words,
+            sets,
+            atoms,
+            ..Grammar::default()
+        };
+        g.dfas = r.list(|r| dfa(r, &g.atoms))?;
+        g.progs = r.list(prog)?;
+        g.looks = r.list(look)?;
+        let token = |t: u16| {
+            tokens
+                .get(usize::from(t))
+                .copied()
+                .ok_or(Invalid("no such token"))
+        };
+        g.states = r.list(|r| state(r, &token))?;
+        g.patterns = r.list(|r| {
+            Ok(Pattern {
+                name: r.str()?,
+                dfa: r.id()?,
+                prog: r.opt()?,
+                groups: groups(r)?,
+            })
+        })?;
+        if r.at != bytes.len() {
+            return Err(Invalid("data after the end"));
+        }
+        g.check()?;
+        Ok(g)
+    }
+
+    /// Checks that the decision trees and the lookarounds cannot test
+    /// themselves again (which would never end).
+    fn check(&self) -> Result<()> {
+        let looks = self.looks.len();
+        for dfa in &self.dfas {
+            let leaves = dfa.leaves.len();
+            for (i, &(look, yes, no)) in dfa.trees.iter().enumerate() {
+                // A node goes on to leaves or to nodes before it.
+                let before = |s: u16| s == u16::MAX || usize::from(s) < leaves + i;
+                if usize::from(look & !0x8000) >= looks || !before(yes) || !before(no) {
+                    return Err(Invalid("decision tree goes round"));
+                }
+            }
+        }
+        // The automata a look runs, and the looks those test: none may lead
+        // back to itself (depth first, in three colours).
+        let dfa_of = |look: &Look| match *look {
+            Look::Ahead(d, _) | Look::Behind(_, d, _) => Some(d),
+            _ => None,
+        };
+        let mut colour = vec![0u8; looks];
+        for start in 0..looks {
+            if colour.get(start) != Some(&0) {
+                continue;
+            }
+            let mut stack = vec![(start, false)];
+            while let Some((l, done)) = stack.pop() {
+                if done {
+                    if let Some(c) = colour.get_mut(l) {
+                        *c = 2;
+                    }
+                    continue;
+                }
+                match colour.get(l) {
+                    Some(0) => {}
+                    Some(1) => return Err(Invalid("lookaround tests itself")),
+                    _ => continue,
+                }
+                if let Some(c) = colour.get_mut(l) {
+                    *c = 1;
+                }
+                stack.push((l, true));
+                let Some(d) = self.looks.get(l).and_then(dfa_of) else {
+                    continue;
+                };
+                let dfa = self
+                    .dfas
+                    .get(usize::from(d))
+                    .ok_or(Invalid("no such automaton"))?;
+                for &(look, ..) in &dfa.trees {
+                    let next = usize::from(look & !0x8000);
+                    match colour.get(next) {
+                        Some(1) => return Err(Invalid("lookaround tests itself")),
+                        Some(0) => stack.push((next, false)),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
+fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
+    let atoms_id = r.id()?;
+    let starts = r.ids()?;
+    let terminals = r.id()?;
+    let leaves = r.list(|r| Ok((r.id()?, r.id()?, r.id()?, r.id()?, r.u32()?, r.id()?)))?;
+    let trees = r.list(|r| Ok((r.id()?, r.id()?, r.id()?)))?;
+    let mut stays = vec![[false; 256]];
+    for _ in 0..r.len()? {
+        let mask = r.u128()?;
+        stays.push(stay(mask, r.flag()?));
+    }
+    let table = r.ids()?;
+    let dense = r.ids()?;
+    let width = usize::from(r.id()?);
+    let hot = usize::from(r.id()?);
+    let plain = usize::from(r.id()?);
+    let classes = atoms
+        .get(usize::from(atoms_id))
+        .ok_or(Invalid("no such atoms"))?;
+    if plain > hot || hot > leaves.len() || dense.len() < hot * width {
+        return Err(Invalid("bad rows"));
+    }
+    let ascii_starts = if starts.len() > 1 {
+        starts_by_byte(classes, &starts)
+    } else {
+        Vec::new()
+    };
+    Ok(Dfa {
+        atoms: atoms_id,
+        starts,
+        ascii_starts,
+        terminals,
+        leaves,
+        stays,
+        trees,
+        table,
+        dense,
+        width,
+        hot,
+        plain,
+    })
+}
+
+fn prog(r: &mut In<'_>) -> Result<Prog> {
+    let start = r.id()?;
+    let slots = r.id()?;
+    let insts = r.list(|r| {
+        Ok(match r.byte()? {
+            0 => Inst::Set(r.id()?, r.id()?),
+            1 => Inst::Split(r.id()?, r.id()?),
+            2 => Inst::Save(r.id()?, r.id()?),
+            3 => Inst::Look(r.id()?, r.id()?),
+            4 => Inst::Backref(r.id()?, r.flag()?, r.id()?),
+            5 => Inst::SubLook(r.flag()?, r.id()?, r.id()?),
+            6 => Inst::Match,
+            7 => Inst::Fail,
+            _ => return Err(Invalid("no such step")),
+        })
+    })?;
+    let settled = r.list(|r| Ok(r.uint()?.wrapping_sub(1)))?;
+    Ok(Prog {
+        start,
+        slots,
+        insts,
+        settled,
+    })
+}
+
+fn look(r: &mut In<'_>) -> Result<Look> {
+    Ok(match r.byte()? {
+        0 => Look::TextStart,
+        1 => Look::LineStart,
+        2 => Look::TextEnd,
+        3 => Look::TextEndOrFinalNewline,
+        4 => Look::LineEnd,
+        5 => Look::Boundary(r.flag()?, r.flag()?),
+        6 => Look::Next(r.id()?, r.flag()?),
+        7 => Look::Prev(r.id()?, r.flag()?),
+        8 => Look::Ahead(r.id()?, r.flag()?),
+        9 => Look::Behind(r.u32()?, r.id()?, r.flag()?),
+        _ => return Err(Invalid("no such look")),
+    })
+}
+
+fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<State> {
+    let name = r.str()?;
+    let find = match r.byte()? {
+        0 => Find::Dfa(r.id()?),
+        1 => {
+            let dfa = r.id()?;
+            let gates = r.list(|r| {
+                Ok(Gate {
+                    rule: r.id()?,
+                    prog: r.id()?,
+                    fallback: r.opt()?,
+                })
+            })?;
+            Find::Gated(dfa, gates)
+        }
+        _ => return Err(Invalid("no such way to find a rule")),
+    };
+    let shortcut = if r.flag()? {
+        Some((r.id()?, r.u128()?))
+    } else {
+        None
+    };
+    let rules = r.list(|r| action(r, token))?;
+    let tokens = rules
+        .iter()
+        .map(|a| match a.kind {
+            Kind::Token(t) if a.pop.is_none() && a.push.is_empty() => Some(t),
+            _ => None,
+        })
+        .collect();
+    Ok(State {
+        name,
+        find,
+        shortcut,
+        tokens,
+        rules,
+    })
+}
+
+fn using(r: &mut In<'_>) -> Result<Using> {
+    let lexer = match r.str()?.as_str() {
+        "this" => Lexer::This,
+        name => Lexer::Other(crate::generated::by_grammar(name).ok_or(Invalid("no such lexer"))?),
+    };
+    Ok(Using {
+        lexer,
+        stack: r.ids()?,
+    })
+}
+
+fn args(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<Vec<Arg>> {
+    r.list(|r| {
+        Ok(match r.byte()? {
+            0 => Arg::Bool(r.flag()?),
+            1 => {
+                let z = r.uint()?;
+                // Zigzag: the sign in the lowest bit.
+                let magnitude = i64::try_from(z >> 1).map_err(|_| Invalid("number too large"))?;
+                Arg::Int(if z & 1 == 1 {
+                    -magnitude - 1
+                } else {
+                    magnitude
+                })
+            }
+            2 => Arg::Token(token(r.id()?)?),
+            _ => return Err(Invalid("no such argument")),
+        })
+    })
+}
+
+fn groups(r: &mut In<'_>) -> Result<Groups> {
+    let slots = usize::from(r.id()?);
+    let find = match r.byte()? {
+        0 => Slots::Marks,
+        1 => Slots::Layout(r.list(|r| {
+            Ok(match r.byte()? {
+                0 => Piece::Fixed(r.id()?, r.id()?),
+                1 => Piece::Run(r.id()?, r.id()?, r.u32()?),
+                2 => Piece::Rest(r.id()?),
+                3 => Piece::Maybe(r.id()?),
+                _ => return Err(Invalid("no such piece")),
+            })
+        })?),
+        2 => Slots::Captures(r.id()?),
+        _ => return Err(Invalid("no such way to find groups")),
+    };
+    Ok(Groups { slots, find })
+}
+
+fn callback(r: &mut In<'_>) -> Result<Callback> {
+    custom::callback(&r.str()?).ok_or(Invalid("no such callback"))
+}
+
+fn action(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<Action> {
+    let kind = match r.byte()? {
+        0 => Kind::Nothing,
+        1 => Kind::Token(token(r.id()?)?),
+        2 => Kind::Using(using(r)?),
+        3 => {
+            let slots = groups(r)?;
+            let list = r.list(|r| {
+                Ok(match r.byte()? {
+                    0 => Group::Skip,
+                    1 => Group::Token(token(r.id()?)?),
+                    2 => Group::Using(using(r)?),
+                    3 => Group::Callback(callback(r)?, args(r, token)?),
+                    _ => return Err(Invalid("no such group action")),
+                })
+            })?;
+            Kind::Groups(slots, list)
+        }
+        4 => {
+            let f = callback(r)?;
+            let slots = groups(r)?;
+            Kind::Callback(f, slots, args(r, token)?)
+        }
+        _ => return Err(Invalid("no such action")),
+    };
+    let pop = match r.usize()? {
+        0 => None,
+        n => Some(n - 1),
+    };
+    let push = r.list(|r| {
+        Ok(match r.byte()? {
+            0 => Push::Pop,
+            1 => Push::PushTop,
+            2 => Push::State(r.id()?),
+            3 => Push::Unless(r.id()?, r.u128()?),
+            _ => return Err(Invalid("no such change of the stack")),
+        })
+    })?;
+    Ok(Action { kind, pop, push })
+}
+
+#[cfg(test)]
+#[allow(clippy::indexing_slicing)]
+mod tests {
+    use super::Grammar;
+    use crate::Out;
+    use crate::engine::Cx;
+    use crate::generated::DATA;
+
+    #[test]
+    fn every_lexers_data_decodes() {
+        for (name, data) in DATA {
+            if let Err(e) = Grammar::decode(data.bytes) {
+                panic!("{name}: {e:?}");
+            }
+        }
+    }
+
+    /// Lexes text with every grammar that `decode` accepts of the data.
+    fn lex_with(bytes: &[u8]) {
+        let Ok(g) = Grammar::decode(bytes) else {
+            return;
+        };
+        for text in [
+            "",
+            "x",
+            "a = \"b\" # c\n",
+            "<a href='x'>{{ y }}</a>\n\t$ z\n",
+        ] {
+            let mut out = Out::default();
+            let mut cx = Cx::new(&mut out, text.len());
+            crate::interp::lex(&g, text, 0, &[0], &mut cx);
+        }
+    }
+
+    #[test]
+    fn damaged_data_is_rejected_or_harmless() {
+        let mut seed: u64 = 0x2545_f491_4f6c_dd1d;
+        let mut random = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        // Lexers with callbacks, patterns, lookarounds and other lexers, not
+        // too large.
+        let some = ["console", "diff", "ini", "make", "python", "toml", "yaml"];
+        for (name, data) in DATA.iter().filter(|(name, _)| some.contains(name)) {
+            let bytes = data.bytes;
+            // Cut short anywhere: never valid.
+            for k in 1..32 {
+                let cut = bytes.len() * k / 32;
+                assert!(
+                    Grammar::decode(&bytes[..cut]).is_err(),
+                    "{name} cut at {cut}"
+                );
+            }
+            // Bytes changed: rejected, or a lexer that does not panic or hang.
+            for _ in 0..32 {
+                let mut changed = bytes.to_vec();
+                for _ in 0..=random() % 4 {
+                    let i = (random() % changed.len() as u64) as usize;
+                    changed[i] = random() as u8;
+                }
+                lex_with(&changed);
+            }
+        }
+    }
+}

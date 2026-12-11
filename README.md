@@ -71,8 +71,8 @@ rubricator compiles Pygments' lexers rather than porting them by hand:
 
 1. **Snapshots** (`grammars/NAME.toml`): `scripts/snapshot.py` writes each lexer's rules as Pygments processes them, so that a Pygments update shows as a diff of rules.
 2. **Overrides** (`grammars/NAME.override.toml`): where a lexer does more in Python than its rules, they name hand-written Rust for it (`crates/rubricator/src/custom`): filters of tokens, callbacks, whole lexers.
-3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes it out as tables (`crates/rubricator/src/generated`).
-4. **Library** (`crates/rubricator`): runs the tables, follows Pygments' states, and joins the tokens as docutils does.
+3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`crates/rubricator/src/generated/NAME.bin`).
+4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and joins the tokens as docutils does.
 
 [docs/design.md](docs/design.md) describes the design, [CONTRIBUTING.md](CONTRIBUTING.md) the repository and its tools.
 

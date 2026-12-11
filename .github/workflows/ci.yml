@@ -51,6 +51,7 @@ jobs:
         run: |
           cargo run --release -p rubricator-gen
           git diff --exit-code -- crates/rubricator/src/generated
+          test -z "$(git status --porcelain -- crates/rubricator/src/generated)"
 
   test:
     name: test (${{ matrix.os }})

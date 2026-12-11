@@ -18,7 +18,8 @@
 //! The lexers are generated from Pygments' grammars: per state of a
 //! grammar, a deterministic automaton finds the rule that Pygments' regular
 //! expressions would match, and the lexer follows Pygments' states and
-//! rules. They never backtrack and need no regular expression engine. Input
+//! rules. Their data is embedded in a compact form and decoded when a lexer
+//! is first used. They never backtrack and need no regular expression engine. Input
 //! that would make Pygments' regular expressions look far ahead again and
 //! again exhausts a budget of steps proportional to the length of the code,
 //! after which the rest of the code is one plain token: lexing takes time
@@ -42,10 +43,14 @@ use std::ops::Range;
 #[allow(dead_code)]
 mod custom;
 #[allow(dead_code)]
+mod data;
+#[allow(dead_code)]
 mod engine;
 // Generated (by `rubricator-gen`), and kept as it is written.
 #[rustfmt::skip]
 mod generated;
+#[allow(dead_code)]
+mod interp;
 mod tables;
 
 macro_rules! tokens {
@@ -67,6 +72,14 @@ macro_rules! tokens {
             fn long(self) -> &'static str {
                 match self {
                     $(Token::$variant => $long,)*
+                }
+            }
+
+            /// The type of this variant's name (in a lexer's data).
+            pub(crate) fn from_variant(name: &str) -> Option<Token> {
+                match name {
+                    $(stringify!($variant) => Some(Token::$variant),)*
+                    _ => None,
                 }
             }
 
@@ -302,7 +315,8 @@ impl Lexer {
             tokens: Vec::with_capacity(text.len() / 4 + 16),
             join: true,
         };
-        (self.0.lex)(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
+        self.0
+            .lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
         let mut tokens = out.tokens;
         // docutils removes the line end Pygments adds (`removesuffix`),
         // and the last token if that leaves it empty.

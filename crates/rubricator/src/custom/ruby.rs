@@ -9,9 +9,10 @@
 //! `s[2 * i]..s[2 * i + 1]`), the position, the stack of states and the
 //! context.
 
+use super::Call;
 use crate::Token;
 use crate::engine::{Cx, span};
-use crate::generated::ruby::{lex, run, states};
+use crate::interp;
 
 /// The most here-documents open at once (Pygments' limit of its recursion).
 const MAX_HEREDOCS: usize = 100;
@@ -43,16 +44,8 @@ fn strip(line: &str, both: bool) -> &str {
 /// name, quote); the rest of its line (group 5) is lexed up to the line end,
 /// and then, back on the first here-document of the line, the bodies of all
 /// of them follow, each up to a line that is its name.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn heredoc(
-    cx: &mut Cx<'_>,
-    t: &str,
-    base: usize,
-    s: &[usize],
-    pos: &mut usize,
-    stack: &mut Vec<u16>,
-    ctx: &mut Context,
-) {
+pub(crate) fn heredoc(c: &mut Call<'_, '_>) {
+    let (cx, t, base, s) = (&mut *c.cx, c.t, c.base, c.s);
     group(cx, base, s, 1, Token::Operator);
     group(cx, base, s, 2, Token::StringHeredoc);
     group(cx, base, s, 3, Token::StringDelimiter);
@@ -64,19 +57,27 @@ pub(crate) fn heredoc(
     };
     let tolerant =
         matches!(t.get(open..name_start), Some(o) if o.starts_with("<<-") || o.starts_with("<<~"));
+    let super::Context::Ruby(ctx) = &mut *c.ctx else {
+        return;
+    };
     let outermost = ctx.heredocs.is_empty();
     ctx.heredocs.push((tolerant, name_start, name_end));
-    *pos = rest;
-    if ctx.heredocs.len() < MAX_HEREDOCS {
-        run(t, base, pos, line_end, stack, ctx, cx);
+    let nested = ctx.heredocs.len();
+    *c.pos = rest;
+    if nested < MAX_HEREDOCS {
+        interp::run(c.g, t, base, c.pos, line_end, c.stack, c.ctx, c.cx);
     } else {
-        cx.out
+        c.cx.out
             .push(Token::StringHeredoc, base + rest, base + line_end);
     }
-    *pos = end;
+    *c.pos = end;
     if !outermost {
         return;
     }
+    let super::Context::Ruby(ctx) = &mut *c.ctx else {
+        return;
+    };
+    let (cx, pos) = (&mut *c.cx, &mut *c.pos);
     for (tolerant, name_start, name_end) in std::mem::take(&mut ctx.heredocs) {
         let name = t.get(name_start..name_end).unwrap_or_default();
         let first = *pos;
@@ -111,66 +112,27 @@ pub(crate) fn heredoc(
 /// The callbacks of interpolated strings and regular expressions: the
 /// start (group 1), the content (group 3) lexed on its own from `state`
 /// alone (as Pygments' new context has it), the end (group 4).
-#[allow(clippy::too_many_arguments)]
-fn interpolated(
-    cx: &mut Cx<'_>,
-    t: &str,
-    base: usize,
-    s: &[usize],
-    pos: &mut usize,
-    token: Token,
-    state: u16,
-) {
-    group(cx, base, s, 1, token);
+/// The groups of an interpolated string or regular expression: its
+/// delimiters (`token`) and what is in between, lexed from `state` on.
+fn interpolated(c: &mut Call<'_, '_>, token: Token, state: &str) {
+    let (t, base, s) = (c.t, c.base, c.s);
+    group(c.cx, base, s, 1, token);
     if let Some((start, end)) = span(s, 3) {
-        cx.using(lex, t, base, start, end, &[state]);
+        match c.g.state(state) {
+            Some(state) => c.cx.using_grammar(c.g, t, base, (start, end), &[state]),
+            None => c.cx.out.push(token, base + start, base + end),
+        }
     }
-    group(cx, base, s, 4, token);
+    group(c.cx, base, s, 4, token);
     if let Some((_, end)) = span(s, 0) {
-        *pos = end;
+        *c.pos = end;
     }
 }
 
-/// `intp_regex_callback`: a regular expression with interpolation (`%r`).
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn interpolated_regex(
-    cx: &mut Cx<'_>,
-    t: &str,
-    base: usize,
-    s: &[usize],
-    pos: &mut usize,
-    _stack: &mut Vec<u16>,
-    _ctx: &mut Context,
-) {
-    interpolated(
-        cx,
-        t,
-        base,
-        s,
-        pos,
-        Token::StringRegex,
-        states::INTERPOLATED_REGEX,
-    );
+pub(crate) fn interpolated_regex(c: &mut Call<'_, '_>) {
+    interpolated(c, Token::StringRegex, "interpolated-regex");
 }
 
-/// `intp_string_callback`: a string with interpolation (`%Q`, `%W`, ...).
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn interpolated_string(
-    cx: &mut Cx<'_>,
-    t: &str,
-    base: usize,
-    s: &[usize],
-    pos: &mut usize,
-    _stack: &mut Vec<u16>,
-    _ctx: &mut Context,
-) {
-    interpolated(
-        cx,
-        t,
-        base,
-        s,
-        pos,
-        Token::StringOther,
-        states::INTERPOLATED_STRING,
-    );
+pub(crate) fn interpolated_string(c: &mut Call<'_, '_>) {
+    interpolated(c, Token::StringOther, "interpolated-string");
 }

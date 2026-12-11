@@ -1,532 +1,510 @@
 // SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! The lexers generated from Pygments' grammars by `rubricator-gen`, one
-//! module per language, each behind the Cargo feature of its name; do
-//! not edit. Each has `lex`, which lexes a text from a stack of states
-//! (the root state is 0).
+//! The lexers: the data generated from Pygments' grammars by
+//! `rubricator-gen` (`NAME.bin`), hand-written ones and those that
+//! delegate to others, each behind the Cargo feature of its name; do
+//! not edit.
 
-use crate::engine::Info;
-
-#[cfg(feature = "basemake")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod basemake;
-#[cfg(feature = "bash")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod bash;
-#[cfg(feature = "c")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod c;
-#[cfg(feature = "cmake")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod cmake;
-#[cfg(feature = "console")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod console;
-#[cfg(feature = "cpp")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod cpp;
-#[cfg(feature = "csharp")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod csharp;
-#[cfg(feature = "css")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod css;
-#[cfg(feature = "css+django")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod css_django;
-#[cfg(feature = "diff")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod diff;
-#[cfg(feature = "django")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod django;
-#[cfg(feature = "docker")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod docker;
-#[cfg(feature = "go")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod go;
-#[cfg(feature = "groovy")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod groovy;
-#[cfg(feature = "handlebars")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod handlebars;
-#[cfg(feature = "html")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod html;
-#[cfg(feature = "html+django")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod html_django;
-#[cfg(feature = "html+handlebars")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod html_handlebars;
-#[cfg(feature = "ini")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod ini;
-#[cfg(feature = "java")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod java;
-#[cfg(feature = "javascript")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod javascript;
-#[cfg(feature = "javascript+django")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod javascript_django;
-#[cfg(feature = "jsx")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod jsx;
-#[cfg(feature = "kotlin")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod kotlin;
-#[cfg(feature = "lua")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod lua;
-#[cfg(feature = "make")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod make;
-#[cfg(feature = "markdown")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod markdown;
-#[cfg(feature = "php")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod php;
-#[cfg(feature = "pot")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod pot;
-#[cfg(feature = "pycon")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod pycon_base;
-#[cfg(feature = "pytb")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod pytb;
-#[cfg(feature = "python")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod python;
-#[cfg(feature = "restructuredtext")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod restructuredtext;
-#[cfg(feature = "ruby")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod ruby;
-#[cfg(feature = "rust")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod rust;
-#[cfg(feature = "sql")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod sql;
-#[cfg(feature = "sql+jinja")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod sql_jinja;
-#[cfg(feature = "swift")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod swift;
-#[cfg(feature = "tex")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod tex;
-#[cfg(feature = "toml")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod toml;
-#[cfg(feature = "typescript")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod typescript;
-#[cfg(feature = "xml")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod xml;
-#[cfg(feature = "xml+django")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod xml_django;
-#[cfg(feature = "yaml")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod yaml;
-#[cfg(feature = "yaml+jinja")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod yaml_jinja;
-#[cfg(feature = "zig")]
-#[rustfmt::skip]
-#[allow(clippy::all, clippy::pedantic)]
-pub(crate) mod zig;
+#[allow(unused_imports)]
+use crate::data::Data;
+use crate::engine::{Info, Kind};
 
 /// Pygments' `TextLexer`.
-static TEXT: Info = Info {
+pub(crate) static TEXT: Info = Info {
     name: "Text only",
     aliases: &["text"],
-    lex: crate::engine::text,
+    kind: Kind::Text,
 };
 
 #[cfg(feature = "basemake")]
-static BASEMAKE: Info = Info {
+pub(crate) static BASEMAKE_DATA: Data = Data::new(include_bytes!("basemake.bin"));
+/// Pygments' `BaseMakefileLexer`.
+#[cfg(feature = "basemake")]
+pub(crate) static BASEMAKE: Info = Info {
     name: "Base Makefile",
     aliases: &["basemake"],
-    lex: basemake::lex,
+    kind: Kind::Data(&BASEMAKE_DATA),
 };
 
 #[cfg(feature = "bash")]
-static BASH: Info = Info {
+pub(crate) static BASH_DATA: Data = Data::new(include_bytes!("bash.bin"));
+/// Pygments' `BashLexer`.
+#[cfg(feature = "bash")]
+pub(crate) static BASH: Info = Info {
     name: "Bash",
     aliases: &["bash", "sh", "ksh", "zsh", "shell", "openrc"],
-    lex: bash::lex,
+    kind: Kind::Data(&BASH_DATA),
 };
 
 #[cfg(feature = "c")]
-static C: Info = Info {
+pub(crate) static C_DATA: Data = Data::new(include_bytes!("c.bin"));
+/// Pygments' `CLexer`.
+#[cfg(feature = "c")]
+pub(crate) static C: Info = Info {
     name: "C",
     aliases: &["c"],
-    lex: c::lex,
+    kind: Kind::Data(&C_DATA),
 };
 
 #[cfg(feature = "cmake")]
-static CMAKE: Info = Info {
+pub(crate) static CMAKE_DATA: Data = Data::new(include_bytes!("cmake.bin"));
+/// Pygments' `CMakeLexer`.
+#[cfg(feature = "cmake")]
+pub(crate) static CMAKE: Info = Info {
     name: "CMake",
     aliases: &["cmake"],
-    lex: cmake::lex,
+    kind: Kind::Data(&CMAKE_DATA),
 };
 
 #[cfg(feature = "console")]
-static CONSOLE: Info = Info {
+pub(crate) static CONSOLE_DATA: Data = Data::new(include_bytes!("console.bin"));
+/// Pygments' `BashSessionLexer`.
+#[cfg(feature = "console")]
+pub(crate) static CONSOLE: Info = Info {
     name: "Bash Session",
     aliases: &["console", "shell-session"],
-    lex: crate::custom::sessions::console,
+    kind: Kind::Native(crate::custom::sessions::console),
 };
 
 #[cfg(feature = "cpp")]
-static CPP: Info = Info {
+pub(crate) static CPP_DATA: Data = Data::new(include_bytes!("cpp.bin"));
+/// Pygments' `CppLexer`.
+#[cfg(feature = "cpp")]
+pub(crate) static CPP: Info = Info {
     name: "C++",
     aliases: &["cpp", "c++"],
-    lex: cpp::lex,
+    kind: Kind::Data(&CPP_DATA),
 };
 
 #[cfg(feature = "csharp")]
-static CSHARP: Info = Info {
+pub(crate) static CSHARP_DATA: Data = Data::new(include_bytes!("csharp.bin"));
+/// Pygments' `CSharpLexer`.
+#[cfg(feature = "csharp")]
+pub(crate) static CSHARP: Info = Info {
     name: "C#",
     aliases: &["csharp", "c#", "cs"],
-    lex: csharp::lex,
+    kind: Kind::Data(&CSHARP_DATA),
 };
 
 #[cfg(feature = "css")]
-static CSS: Info = Info {
+pub(crate) static CSS_DATA: Data = Data::new(include_bytes!("css.bin"));
+/// Pygments' `CssLexer`.
+#[cfg(feature = "css")]
+pub(crate) static CSS: Info = Info {
     name: "CSS",
     aliases: &["css"],
-    lex: css::lex,
+    kind: Kind::Data(&CSS_DATA),
 };
 
+/// Pygments' `CssDjangoLexer`.
 #[cfg(feature = "css+django")]
-static CSS_DJANGO: Info = Info {
+pub(crate) static CSS_DJANGO: Info = Info {
     name: "CSS+Django/Jinja",
     aliases: &["css+django", "css+jinja"],
-    lex: css_django::lex,
+    kind: Kind::Delegate {
+        root: &CSS,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
 #[cfg(feature = "diff")]
-static DIFF: Info = Info {
+pub(crate) static DIFF_DATA: Data = Data::new(include_bytes!("diff.bin"));
+/// Pygments' `DiffLexer`.
+#[cfg(feature = "diff")]
+pub(crate) static DIFF: Info = Info {
     name: "Diff",
     aliases: &["diff", "udiff"],
-    lex: diff::lex,
+    kind: Kind::Data(&DIFF_DATA),
 };
 
 #[cfg(feature = "django")]
-static DJANGO: Info = Info {
+pub(crate) static DJANGO_DATA: Data = Data::new(include_bytes!("django.bin"));
+/// Pygments' `DjangoLexer`.
+#[cfg(feature = "django")]
+pub(crate) static DJANGO: Info = Info {
     name: "Django/Jinja",
     aliases: &["django", "jinja"],
-    lex: django::lex,
+    kind: Kind::Data(&DJANGO_DATA),
 };
 
 #[cfg(feature = "docker")]
-static DOCKER: Info = Info {
+pub(crate) static DOCKER_DATA: Data = Data::new(include_bytes!("docker.bin"));
+/// Pygments' `DockerLexer`.
+#[cfg(feature = "docker")]
+pub(crate) static DOCKER: Info = Info {
     name: "Docker",
     aliases: &["docker", "dockerfile"],
-    lex: docker::lex,
+    kind: Kind::Data(&DOCKER_DATA),
 };
 
 #[cfg(feature = "go")]
-static GO: Info = Info {
+pub(crate) static GO_DATA: Data = Data::new(include_bytes!("go.bin"));
+/// Pygments' `GoLexer`.
+#[cfg(feature = "go")]
+pub(crate) static GO: Info = Info {
     name: "Go",
     aliases: &["go", "golang"],
-    lex: go::lex,
+    kind: Kind::Data(&GO_DATA),
 };
 
 #[cfg(feature = "groovy")]
-static GROOVY: Info = Info {
+pub(crate) static GROOVY_DATA: Data = Data::new(include_bytes!("groovy.bin"));
+/// Pygments' `GroovyLexer`.
+#[cfg(feature = "groovy")]
+pub(crate) static GROOVY: Info = Info {
     name: "Groovy",
     aliases: &["groovy"],
-    lex: groovy::lex,
+    kind: Kind::Data(&GROOVY_DATA),
 };
 
 #[cfg(feature = "handlebars")]
-static HANDLEBARS: Info = Info {
+pub(crate) static HANDLEBARS_DATA: Data = Data::new(include_bytes!("handlebars.bin"));
+/// Pygments' `HandlebarsLexer`.
+#[cfg(feature = "handlebars")]
+pub(crate) static HANDLEBARS: Info = Info {
     name: "Handlebars",
     aliases: &["handlebars"],
-    lex: handlebars::lex,
+    kind: Kind::Data(&HANDLEBARS_DATA),
 };
 
 #[cfg(feature = "html")]
-static HTML: Info = Info {
+pub(crate) static HTML_DATA: Data = Data::new(include_bytes!("html.bin"));
+/// Pygments' `HtmlLexer`.
+#[cfg(feature = "html")]
+pub(crate) static HTML: Info = Info {
     name: "HTML",
     aliases: &["html"],
-    lex: html::lex,
+    kind: Kind::Data(&HTML_DATA),
 };
 
+/// Pygments' `HtmlDjangoLexer`.
 #[cfg(feature = "html+django")]
-static HTML_DJANGO: Info = Info {
+pub(crate) static HTML_DJANGO: Info = Info {
     name: "HTML+Django/Jinja",
     aliases: &["html+django", "html+jinja", "htmldjango"],
-    lex: html_django::lex,
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
+/// Pygments' `HandlebarsHtmlLexer`.
 #[cfg(feature = "html+handlebars")]
-static HTML_HANDLEBARS: Info = Info {
+pub(crate) static HTML_HANDLEBARS: Info = Info {
     name: "HTML+Handlebars",
     aliases: &["html+handlebars"],
-    lex: html_handlebars::lex,
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &HANDLEBARS,
+        needle: crate::Token::Other,
+    },
 };
 
 #[cfg(feature = "ini")]
-static INI: Info = Info {
+pub(crate) static INI_DATA: Data = Data::new(include_bytes!("ini.bin"));
+/// Pygments' `IniLexer`.
+#[cfg(feature = "ini")]
+pub(crate) static INI: Info = Info {
     name: "INI",
     aliases: &["ini", "cfg", "dosini"],
-    lex: ini::lex,
+    kind: Kind::Data(&INI_DATA),
 };
 
 #[cfg(feature = "java")]
-static JAVA: Info = Info {
+pub(crate) static JAVA_DATA: Data = Data::new(include_bytes!("java.bin"));
+/// Pygments' `JavaLexer`.
+#[cfg(feature = "java")]
+pub(crate) static JAVA: Info = Info {
     name: "Java",
     aliases: &["java"],
-    lex: java::lex,
+    kind: Kind::Data(&JAVA_DATA),
 };
 
 #[cfg(feature = "javascript")]
-static JAVASCRIPT: Info = Info {
+pub(crate) static JAVASCRIPT_DATA: Data = Data::new(include_bytes!("javascript.bin"));
+/// Pygments' `JavascriptLexer`.
+#[cfg(feature = "javascript")]
+pub(crate) static JAVASCRIPT: Info = Info {
     name: "JavaScript",
     aliases: &["javascript", "js"],
-    lex: javascript::lex,
+    kind: Kind::Data(&JAVASCRIPT_DATA),
 };
 
+/// Pygments' `JavascriptDjangoLexer`.
 #[cfg(feature = "javascript+django")]
-static JAVASCRIPT_DJANGO: Info = Info {
+pub(crate) static JAVASCRIPT_DJANGO: Info = Info {
     name: "JavaScript+Django/Jinja",
     aliases: &["javascript+django", "js+django", "javascript+jinja", "js+jinja"],
-    lex: javascript_django::lex,
+    kind: Kind::Delegate {
+        root: &JAVASCRIPT,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
+/// Pygments' `JsonLexer`.
 #[cfg(feature = "json")]
-static JSON: Info = Info {
+pub(crate) static JSON: Info = Info {
     name: "JSON",
     aliases: &["json", "json-object"],
-    lex: crate::custom::json::lex,
+    kind: Kind::Native(crate::custom::json::lex),
 };
 
 #[cfg(feature = "jsx")]
-static JSX: Info = Info {
+pub(crate) static JSX_DATA: Data = Data::new(include_bytes!("jsx.bin"));
+/// Pygments' `JsxLexer`.
+#[cfg(feature = "jsx")]
+pub(crate) static JSX: Info = Info {
     name: "JSX",
     aliases: &["jsx", "react"],
-    lex: jsx::lex,
+    kind: Kind::Data(&JSX_DATA),
 };
 
 #[cfg(feature = "kotlin")]
-static KOTLIN: Info = Info {
+pub(crate) static KOTLIN_DATA: Data = Data::new(include_bytes!("kotlin.bin"));
+/// Pygments' `KotlinLexer`.
+#[cfg(feature = "kotlin")]
+pub(crate) static KOTLIN: Info = Info {
     name: "Kotlin",
     aliases: &["kotlin"],
-    lex: kotlin::lex,
+    kind: Kind::Data(&KOTLIN_DATA),
 };
 
 #[cfg(feature = "lua")]
-static LUA: Info = Info {
+pub(crate) static LUA_DATA: Data = Data::new(include_bytes!("lua.bin"));
+/// Pygments' `LuaLexer`.
+#[cfg(feature = "lua")]
+pub(crate) static LUA: Info = Info {
     name: "Lua",
     aliases: &["lua"],
-    lex: lua::lex,
+    kind: Kind::Data(&LUA_DATA),
 };
 
 #[cfg(feature = "make")]
-static MAKE: Info = Info {
+pub(crate) static MAKE_DATA: Data = Data::new(include_bytes!("make.bin"));
+/// Pygments' `MakefileLexer`.
+#[cfg(feature = "make")]
+pub(crate) static MAKE: Info = Info {
     name: "Makefile",
     aliases: &["make", "makefile", "mf", "bsdmake"],
-    lex: crate::custom::make::lex,
+    kind: Kind::Native(crate::custom::make::lex),
 };
 
 #[cfg(feature = "markdown")]
-static MARKDOWN: Info = Info {
+pub(crate) static MARKDOWN_DATA: Data = Data::new(include_bytes!("markdown.bin"));
+/// Pygments' `MarkdownLexer`.
+#[cfg(feature = "markdown")]
+pub(crate) static MARKDOWN: Info = Info {
     name: "Markdown",
     aliases: &["markdown", "md"],
-    lex: markdown::lex,
+    kind: Kind::Data(&MARKDOWN_DATA),
 };
 
 #[cfg(feature = "php")]
-static PHP: Info = Info {
+pub(crate) static PHP_DATA: Data = Data::new(include_bytes!("php.bin"));
+/// Pygments' `PhpLexer`.
+#[cfg(feature = "php")]
+pub(crate) static PHP: Info = Info {
     name: "PHP",
     aliases: &["php", "php3", "php4", "php5"],
-    lex: php::lex,
+    kind: Kind::Data(&PHP_DATA),
 };
 
 #[cfg(feature = "pot")]
-static POT: Info = Info {
+pub(crate) static POT_DATA: Data = Data::new(include_bytes!("pot.bin"));
+/// Pygments' `GettextLexer`.
+#[cfg(feature = "pot")]
+pub(crate) static POT: Info = Info {
     name: "Gettext Catalog",
     aliases: &["pot", "po"],
-    lex: pot::lex,
+    kind: Kind::Data(&POT_DATA),
+};
+
+/// Pygments' `PythonConsoleLexer`.
+#[cfg(feature = "pycon")]
+pub(crate) static PYCON: Info = Info {
+    name: "Python console session",
+    aliases: &["pycon", "python-console"],
+    kind: Kind::Native(crate::custom::sessions::pycon),
 };
 
 #[cfg(feature = "pycon")]
-static PYCON: Info = Info {
+pub(crate) static PYCON_BASE_DATA: Data = Data::new(include_bytes!("pycon_base.bin"));
+/// Pygments' `_PythonConsoleLexerBase`.
+#[cfg(feature = "pycon")]
+pub(crate) static PYCON_BASE: Info = Info {
     name: "Python console session",
     aliases: &["pycon", "python-console"],
-    lex: crate::custom::sessions::pycon,
+    kind: Kind::Data(&PYCON_BASE_DATA),
 };
 
 #[cfg(feature = "pytb")]
-static PYTB: Info = Info {
+pub(crate) static PYTB_DATA: Data = Data::new(include_bytes!("pytb.bin"));
+/// Pygments' `PythonTracebackLexer`.
+#[cfg(feature = "pytb")]
+pub(crate) static PYTB: Info = Info {
     name: "Python Traceback",
     aliases: &["pytb", "py3tb"],
-    lex: pytb::lex,
+    kind: Kind::Data(&PYTB_DATA),
 };
 
 #[cfg(feature = "python")]
-static PYTHON: Info = Info {
+pub(crate) static PYTHON_DATA: Data = Data::new(include_bytes!("python.bin"));
+/// Pygments' `PythonLexer`.
+#[cfg(feature = "python")]
+pub(crate) static PYTHON: Info = Info {
     name: "Python",
     aliases: &["python", "py", "sage", "python3", "py3", "bazel", "starlark", "pyi"],
-    lex: python::lex,
+    kind: Kind::Data(&PYTHON_DATA),
 };
 
 #[cfg(feature = "restructuredtext")]
-static RESTRUCTUREDTEXT: Info = Info {
+pub(crate) static RESTRUCTUREDTEXT_DATA: Data = Data::new(include_bytes!("restructuredtext.bin"));
+/// Pygments' `RstLexer`.
+#[cfg(feature = "restructuredtext")]
+pub(crate) static RESTRUCTUREDTEXT: Info = Info {
     name: "reStructuredText",
     aliases: &["restructuredtext", "rst", "rest"],
-    lex: restructuredtext::lex,
+    kind: Kind::Data(&RESTRUCTUREDTEXT_DATA),
 };
 
 #[cfg(feature = "ruby")]
-static RUBY: Info = Info {
+pub(crate) static RUBY_DATA: Data = Data::new(include_bytes!("ruby.bin"));
+/// Pygments' `RubyLexer`.
+#[cfg(feature = "ruby")]
+pub(crate) static RUBY: Info = Info {
     name: "Ruby",
     aliases: &["ruby", "rb", "duby"],
-    lex: ruby::lex,
+    kind: Kind::Data(&RUBY_DATA),
 };
 
 #[cfg(feature = "rust")]
-static RUST: Info = Info {
+pub(crate) static RUST_DATA: Data = Data::new(include_bytes!("rust.bin"));
+/// Pygments' `RustLexer`.
+#[cfg(feature = "rust")]
+pub(crate) static RUST: Info = Info {
     name: "Rust",
     aliases: &["rust", "rs"],
-    lex: rust::lex,
+    kind: Kind::Data(&RUST_DATA),
 };
 
 #[cfg(feature = "sql")]
-static SQL: Info = Info {
+pub(crate) static SQL_DATA: Data = Data::new(include_bytes!("sql.bin"));
+/// Pygments' `SqlLexer`.
+#[cfg(feature = "sql")]
+pub(crate) static SQL: Info = Info {
     name: "SQL",
     aliases: &["sql"],
-    lex: sql::lex,
+    kind: Kind::Data(&SQL_DATA),
 };
 
+/// Pygments' `SqlJinjaLexer`.
 #[cfg(feature = "sql+jinja")]
-static SQL_JINJA: Info = Info {
+pub(crate) static SQL_JINJA: Info = Info {
     name: "SQL+Jinja",
     aliases: &["sql+jinja"],
-    lex: sql_jinja::lex,
+    kind: Kind::Delegate {
+        root: &SQL,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
 #[cfg(feature = "swift")]
-static SWIFT: Info = Info {
+pub(crate) static SWIFT_DATA: Data = Data::new(include_bytes!("swift.bin"));
+/// Pygments' `SwiftLexer`.
+#[cfg(feature = "swift")]
+pub(crate) static SWIFT: Info = Info {
     name: "Swift",
     aliases: &["swift"],
-    lex: swift::lex,
+    kind: Kind::Data(&SWIFT_DATA),
 };
 
 #[cfg(feature = "tex")]
-static TEX: Info = Info {
+pub(crate) static TEX_DATA: Data = Data::new(include_bytes!("tex.bin"));
+/// Pygments' `TexLexer`.
+#[cfg(feature = "tex")]
+pub(crate) static TEX: Info = Info {
     name: "TeX",
     aliases: &["tex", "latex"],
-    lex: tex::lex,
+    kind: Kind::Data(&TEX_DATA),
 };
 
 #[cfg(feature = "toml")]
-static TOML: Info = Info {
+pub(crate) static TOML_DATA: Data = Data::new(include_bytes!("toml.bin"));
+/// Pygments' `TOMLLexer`.
+#[cfg(feature = "toml")]
+pub(crate) static TOML: Info = Info {
     name: "TOML",
     aliases: &["toml"],
-    lex: toml::lex,
+    kind: Kind::Data(&TOML_DATA),
 };
 
 #[cfg(feature = "typescript")]
-static TYPESCRIPT: Info = Info {
+pub(crate) static TYPESCRIPT_DATA: Data = Data::new(include_bytes!("typescript.bin"));
+/// Pygments' `TypeScriptLexer`.
+#[cfg(feature = "typescript")]
+pub(crate) static TYPESCRIPT: Info = Info {
     name: "TypeScript",
     aliases: &["typescript", "ts"],
-    lex: typescript::lex,
+    kind: Kind::Data(&TYPESCRIPT_DATA),
 };
 
 #[cfg(feature = "xml")]
-static XML: Info = Info {
+pub(crate) static XML_DATA: Data = Data::new(include_bytes!("xml.bin"));
+/// Pygments' `XmlLexer`.
+#[cfg(feature = "xml")]
+pub(crate) static XML: Info = Info {
     name: "XML",
     aliases: &["xml"],
-    lex: xml::lex,
+    kind: Kind::Data(&XML_DATA),
 };
 
+/// Pygments' `XmlDjangoLexer`.
 #[cfg(feature = "xml+django")]
-static XML_DJANGO: Info = Info {
+pub(crate) static XML_DJANGO: Info = Info {
     name: "XML+Django/Jinja",
     aliases: &["xml+django", "xml+jinja"],
-    lex: xml_django::lex,
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
 #[cfg(feature = "yaml")]
-static YAML: Info = Info {
+pub(crate) static YAML_DATA: Data = Data::new(include_bytes!("yaml.bin"));
+/// Pygments' `YamlLexer`.
+#[cfg(feature = "yaml")]
+pub(crate) static YAML: Info = Info {
     name: "YAML",
     aliases: &["yaml", "yml"],
-    lex: yaml::lex,
+    kind: Kind::Data(&YAML_DATA),
 };
 
+/// Pygments' `YamlJinjaLexer`.
 #[cfg(feature = "yaml+jinja")]
-static YAML_JINJA: Info = Info {
+pub(crate) static YAML_JINJA: Info = Info {
     name: "YAML+Jinja",
     aliases: &["yaml+jinja", "salt", "sls"],
-    lex: yaml_jinja::lex,
+    kind: Kind::Delegate {
+        root: &YAML,
+        language: &DJANGO,
+        needle: crate::Token::Other,
+    },
 };
 
 #[cfg(feature = "zig")]
-static ZIG: Info = Info {
+pub(crate) static ZIG_DATA: Data = Data::new(include_bytes!("zig.bin"));
+/// Pygments' `ZigLexer`.
+#[cfg(feature = "zig")]
+pub(crate) static ZIG: Info = Info {
     name: "Zig",
     aliases: &["zig"],
-    lex: zig::lex,
+    kind: Kind::Data(&ZIG_DATA),
 };
 
 /// The lexers, by grammar.
@@ -628,6 +606,89 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ZIG,
 ];
 
+/// The data of the lexers, by grammar.
+#[allow(dead_code)]
+pub(crate) static DATA: &[(&str, &Data)] = &[
+    #[cfg(feature = "basemake")]
+    ("basemake", &BASEMAKE_DATA),
+    #[cfg(feature = "bash")]
+    ("bash", &BASH_DATA),
+    #[cfg(feature = "c")]
+    ("c", &C_DATA),
+    #[cfg(feature = "cmake")]
+    ("cmake", &CMAKE_DATA),
+    #[cfg(feature = "console")]
+    ("console", &CONSOLE_DATA),
+    #[cfg(feature = "cpp")]
+    ("cpp", &CPP_DATA),
+    #[cfg(feature = "csharp")]
+    ("csharp", &CSHARP_DATA),
+    #[cfg(feature = "css")]
+    ("css", &CSS_DATA),
+    #[cfg(feature = "diff")]
+    ("diff", &DIFF_DATA),
+    #[cfg(feature = "django")]
+    ("django", &DJANGO_DATA),
+    #[cfg(feature = "docker")]
+    ("docker", &DOCKER_DATA),
+    #[cfg(feature = "go")]
+    ("go", &GO_DATA),
+    #[cfg(feature = "groovy")]
+    ("groovy", &GROOVY_DATA),
+    #[cfg(feature = "handlebars")]
+    ("handlebars", &HANDLEBARS_DATA),
+    #[cfg(feature = "html")]
+    ("html", &HTML_DATA),
+    #[cfg(feature = "ini")]
+    ("ini", &INI_DATA),
+    #[cfg(feature = "java")]
+    ("java", &JAVA_DATA),
+    #[cfg(feature = "javascript")]
+    ("javascript", &JAVASCRIPT_DATA),
+    #[cfg(feature = "jsx")]
+    ("jsx", &JSX_DATA),
+    #[cfg(feature = "kotlin")]
+    ("kotlin", &KOTLIN_DATA),
+    #[cfg(feature = "lua")]
+    ("lua", &LUA_DATA),
+    #[cfg(feature = "make")]
+    ("make", &MAKE_DATA),
+    #[cfg(feature = "markdown")]
+    ("markdown", &MARKDOWN_DATA),
+    #[cfg(feature = "php")]
+    ("php", &PHP_DATA),
+    #[cfg(feature = "pot")]
+    ("pot", &POT_DATA),
+    #[cfg(feature = "pycon")]
+    ("pycon-base", &PYCON_BASE_DATA),
+    #[cfg(feature = "pytb")]
+    ("pytb", &PYTB_DATA),
+    #[cfg(feature = "python")]
+    ("python", &PYTHON_DATA),
+    #[cfg(feature = "restructuredtext")]
+    ("restructuredtext", &RESTRUCTUREDTEXT_DATA),
+    #[cfg(feature = "ruby")]
+    ("ruby", &RUBY_DATA),
+    #[cfg(feature = "rust")]
+    ("rust", &RUST_DATA),
+    #[cfg(feature = "sql")]
+    ("sql", &SQL_DATA),
+    #[cfg(feature = "swift")]
+    ("swift", &SWIFT_DATA),
+    #[cfg(feature = "tex")]
+    ("tex", &TEX_DATA),
+    #[cfg(feature = "toml")]
+    ("toml", &TOML_DATA),
+    #[cfg(feature = "typescript")]
+    ("typescript", &TYPESCRIPT_DATA),
+    #[cfg(feature = "xml")]
+    ("xml", &XML_DATA),
+    #[cfg(feature = "yaml")]
+    ("yaml", &YAML_DATA),
+    #[cfg(feature = "zig")]
+    ("zig", &ZIG_DATA),
+];
+
 /// The lexer of an alias (in lowercase).
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
@@ -724,6 +785,110 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "yaml" | "yml" => Some(&YAML),
         #[cfg(feature = "yaml+jinja")]
         "yaml+jinja" | "salt" | "sls" => Some(&YAML_JINJA),
+        #[cfg(feature = "zig")]
+        "zig" => Some(&ZIG),
+        _ => None,
+    }
+}
+
+/// The lexer of a grammar (`grammars/NAME.toml`), also those that
+/// other lexers use only.
+pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
+    match name {
+        #[cfg(feature = "basemake")]
+        "basemake" => Some(&BASEMAKE),
+        #[cfg(feature = "bash")]
+        "bash" => Some(&BASH),
+        #[cfg(feature = "c")]
+        "c" => Some(&C),
+        #[cfg(feature = "cmake")]
+        "cmake" => Some(&CMAKE),
+        #[cfg(feature = "console")]
+        "console" => Some(&CONSOLE),
+        #[cfg(feature = "cpp")]
+        "cpp" => Some(&CPP),
+        #[cfg(feature = "csharp")]
+        "csharp" => Some(&CSHARP),
+        #[cfg(feature = "css")]
+        "css" => Some(&CSS),
+        #[cfg(feature = "css+django")]
+        "css+django" => Some(&CSS_DJANGO),
+        #[cfg(feature = "diff")]
+        "diff" => Some(&DIFF),
+        #[cfg(feature = "django")]
+        "django" => Some(&DJANGO),
+        #[cfg(feature = "docker")]
+        "docker" => Some(&DOCKER),
+        #[cfg(feature = "go")]
+        "go" => Some(&GO),
+        #[cfg(feature = "groovy")]
+        "groovy" => Some(&GROOVY),
+        #[cfg(feature = "handlebars")]
+        "handlebars" => Some(&HANDLEBARS),
+        #[cfg(feature = "html")]
+        "html" => Some(&HTML),
+        #[cfg(feature = "html+django")]
+        "html+django" => Some(&HTML_DJANGO),
+        #[cfg(feature = "html+handlebars")]
+        "html+handlebars" => Some(&HTML_HANDLEBARS),
+        #[cfg(feature = "ini")]
+        "ini" => Some(&INI),
+        #[cfg(feature = "java")]
+        "java" => Some(&JAVA),
+        #[cfg(feature = "javascript")]
+        "javascript" => Some(&JAVASCRIPT),
+        #[cfg(feature = "javascript+django")]
+        "javascript+django" => Some(&JAVASCRIPT_DJANGO),
+        #[cfg(feature = "json")]
+        "json" => Some(&JSON),
+        #[cfg(feature = "jsx")]
+        "jsx" => Some(&JSX),
+        #[cfg(feature = "kotlin")]
+        "kotlin" => Some(&KOTLIN),
+        #[cfg(feature = "lua")]
+        "lua" => Some(&LUA),
+        #[cfg(feature = "make")]
+        "make" => Some(&MAKE),
+        #[cfg(feature = "markdown")]
+        "markdown" => Some(&MARKDOWN),
+        #[cfg(feature = "php")]
+        "php" => Some(&PHP),
+        #[cfg(feature = "pot")]
+        "pot" => Some(&POT),
+        #[cfg(feature = "pycon")]
+        "pycon" => Some(&PYCON),
+        #[cfg(feature = "pycon")]
+        "pycon-base" => Some(&PYCON_BASE),
+        #[cfg(feature = "pytb")]
+        "pytb" => Some(&PYTB),
+        #[cfg(feature = "python")]
+        "python" => Some(&PYTHON),
+        #[cfg(feature = "restructuredtext")]
+        "restructuredtext" => Some(&RESTRUCTUREDTEXT),
+        #[cfg(feature = "ruby")]
+        "ruby" => Some(&RUBY),
+        #[cfg(feature = "rust")]
+        "rust" => Some(&RUST),
+        #[cfg(feature = "sql")]
+        "sql" => Some(&SQL),
+        #[cfg(feature = "sql+jinja")]
+        "sql+jinja" => Some(&SQL_JINJA),
+        #[cfg(feature = "swift")]
+        "swift" => Some(&SWIFT),
+        #[cfg(feature = "tex")]
+        "tex" => Some(&TEX),
+        #[cfg(feature = "toml")]
+        "toml" => Some(&TOML),
+        #[cfg(feature = "typescript")]
+        "typescript" => Some(&TYPESCRIPT),
+        #[cfg(feature = "xml")]
+        "xml" => Some(&XML),
+        #[cfg(feature = "xml+django")]
+        "xml+django" => Some(&XML_DJANGO),
+        #[cfg(feature = "yaml")]
+        "yaml" => Some(&YAML),
+        #[cfg(feature = "yaml+jinja")]
+        "yaml+jinja" => Some(&YAML_JINJA),
         #[cfg(feature = "zig")]
         "zig" => Some(&ZIG),
         _ => None,

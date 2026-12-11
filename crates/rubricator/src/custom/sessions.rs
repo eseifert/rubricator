@@ -18,8 +18,7 @@ use crate::engine::Cx;
 #[cfg(feature = "console")]
 pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::engine::{Spliced, span};
-    use crate::generated::bash;
-    use crate::generated::console::{PS1_SLOTS, VENV_SLOTS, ps1, venv};
+    use crate::generated::{BASH, CONSOLE_DATA};
 
     let b = t.as_bytes();
     let mut code = Spliced::default();
@@ -28,8 +27,9 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     while let Some(i) = t.get(start..).and_then(|rest| rest.find('\n')) {
         let end = start + i + 1;
         let mut from = start;
-        let mut s = [usize::MAX; VENV_SLOTS];
-        if let Some(e) = venv(b.get(start..end).unwrap_or_default(), 0, cx, &mut s) {
+        let mut s = [usize::MAX; 8];
+        let line = b.get(start..end).unwrap_or_default();
+        if let Some(e) = super::pattern(&CONSOLE_DATA, "venv", line, 0, cx, &mut s) {
             if let Some((a, e)) = span(&s, 1) {
                 code.insert(Token::GenericPromptVirtualEnv, start + a, start + e);
             }
@@ -41,8 +41,8 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
             from = start + e;
         }
         let rest = b.get(from..end).unwrap_or_default();
-        let mut s = [usize::MAX; PS1_SLOTS];
-        if ps1(rest, 0, cx, &mut s).is_some() {
+        let mut s = [usize::MAX; 8];
+        if super::pattern(&CONSOLE_DATA, "ps1", rest, 0, cx, &mut s).is_some() {
             if let Some((a, e)) = span(&s, 1) {
                 code.insert(Token::GenericPrompt, from + a, from + e);
             }
@@ -60,7 +60,7 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
             continuation = code.code.ends_with("\\\n");
         } else {
             if code.has_insertions() {
-                super::splice_into(cx, base, &code, bash::lex);
+                super::splice_into(cx, base, &code, &BASH);
             }
             cx.out.push(Token::GenericOutput, base + from, base + end);
             code = Spliced::default();
@@ -68,7 +68,7 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         start = end;
     }
     if code.has_insertions() {
-        super::splice_into(cx, base, &code, bash::lex);
+        super::splice_into(cx, base, &code, &BASH);
     }
 }
 
@@ -77,14 +77,14 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
 /// (`Other.Traceback`) to the traceback lexer.
 #[cfg(feature = "pycon")]
 pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
-    use crate::generated::{pycon_base, pytb, python};
+    use crate::generated::{PYCON_BASE, PYTB, PYTHON};
 
-    let Some(session) = cx.tokens_of(pycon_base::lex, t) else {
+    let Some(session) = cx.tokens_of(&PYCON_BASE, t) else {
         cx.out.push(Token::Text, base, base + t.len());
         return;
     };
-    let code = super::delegated(cx, t, session, Token::OtherCode, python::lex);
-    for (token, range) in super::delegated(cx, t, code, Token::OtherTraceback, pytb::lex) {
+    let code = super::delegated(cx, t, session, Token::OtherCode, &PYTHON);
+    for (token, range) in super::delegated(cx, t, code, Token::OtherTraceback, &PYTB) {
         cx.out.push(token, base + range.start, base + range.end);
     }
 }

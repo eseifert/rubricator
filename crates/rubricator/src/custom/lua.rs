@@ -19,9 +19,9 @@ pub(crate) fn functions(
     token: Token,
     start: usize,
     end: usize,
-    words: &[&super::Words],
+    words: &[super::Words],
 ) {
-    let functions = words.first().copied().unwrap_or(&super::Words::NONE);
+    let functions = words.first();
     if token != Token::NameBuiltin || super::is_word(functions, b, start, end) {
         super::keep(cx, base, token, start, end);
         return;
