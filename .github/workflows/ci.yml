@@ -50,8 +50,8 @@ jobs:
       - name: Generated lexers are up to date
         run: |
           cargo run --release -p rubricator-gen
-          git diff --exit-code -- crates/rubricator/src/generated
-          test -z "$(git status --porcelain -- crates/rubricator/src/generated)"
+          git diff --exit-code -- crates/rubricator/src/generated crates/rubricator/Cargo.toml docs/lexers.md
+          test -z "$(git status --porcelain -- crates/rubricator/src/generated docs)"
 
   test:
     name: test (${{ matrix.os }})
@@ -120,7 +120,9 @@ jobs:
       - run: python -I scripts/gen_tables.py
       - run: python -I scripts/gen_cases.py
       - name: Generated files are up to date
-        run: git diff --exit-code -- grammars tests/corpus tests/lookups.json crates/rubricator/src/tables.rs crates/rubricator-gen/src/tables.rs
+        run: |
+          git diff --exit-code -- grammars tests/corpus tests/lookups.json crates/rubricator/src/tables.rs crates/rubricator/src/token_types.rs crates/rubricator-gen/src/tables.rs
+          test -z "$(git status --porcelain -- grammars tests/corpus)"
 
   fuzz:
     name: fuzz (short run)

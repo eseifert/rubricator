@@ -51,7 +51,7 @@ python3 -I scripts/gen_cases.py
 
 `snapshot.py NAME` adds the snapshot of the lexer Pygments knows by `NAME` (named after its first alias); without names, it writes the existing ones again. Run `gen_tables.py` after adding a snapshot: lexers may make up token types of their own.
 
-The data of the lexers in `crates/rubricator/src/generated` is generated from the snapshots, a file per grammar (`NAME.bin`, in the format of [docs/format.md](docs/format.md)), and so is the list of lexers (`mod.rs`); never edit them by hand either. After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
+The data of the lexers in `crates/rubricator/src/generated` is generated from the snapshots, a file per grammar (`NAME.bin`, in the format of [docs/format.md](docs/format.md)), and so are the list of lexers (`mod.rs`), the features of `crates/rubricator/Cargo.toml` and the table of lexers in [docs/lexers.md](docs/lexers.md); never edit them by hand either. After changing a snapshot or the generator, write them again (CI checks that this changes nothing):
 
 ```sh
 cargo run --release -p rubricator-gen

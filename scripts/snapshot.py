@@ -305,7 +305,7 @@ def toml(g):
 def main() -> None:
     if pygments.__version__ != PYGMENTS_VERSION:
         sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
-    names = sys.argv[1:] or sorted(p.stem for p in GRAMMARS.glob("*.toml") if "." not in p.stem)
+    names = sys.argv[1:] or sorted(p.stem for p in GRAMMARS.glob("*.toml") if not p.stem.endswith(".override"))
     GRAMMARS.mkdir(exist_ok=True)
     for name in names:
         extra = override(name)

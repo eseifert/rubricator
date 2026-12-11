@@ -3,8 +3,7 @@
 
 //! The lexers: the data generated from Pygments' grammars by
 //! `rubricator-gen` (`NAME.bin`), hand-written ones and those that
-//! delegate to others, each behind the Cargo feature of its name; do
-//! not edit.
+//! delegate to others, each behind its Cargo feature; do not edit.
 
 #![allow(clippy::too_many_lines)]
 

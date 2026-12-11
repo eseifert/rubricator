@@ -232,6 +232,11 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
     let mut arms = String::new();
     let mut grammar_arms = String::new();
     let mut data_list = String::new();
+    let mut rows = vec![(
+        "Text only".to_owned(),
+        "`text`".to_owned(),
+        "(always)".to_owned(),
+    )];
     for name in grammars {
         let extra = load_override(name)?;
         let grammar = load(name)?;
@@ -278,6 +283,12 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
             continue;
         }
         writeln!(list, "    {cfg}\n    &{item},").ok();
+        let quoted: Vec<String> = grammar.aliases.iter().map(|a| format!("`{a}`")).collect();
+        rows.push((
+            grammar.name.replace('|', "\\|"),
+            quoted.join(", "),
+            format!("`{feature}`"),
+        ));
         writeln!(
             arms,
             "        {cfg}\n        {} => Some(&{item}),",
@@ -291,8 +302,7 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
          // SPDX-License-Identifier: MIT OR Apache-2.0\n\n\
          //! The lexers: the data generated from Pygments' grammars by\n\
          //! `rubricator-gen` (`NAME.bin`), hand-written ones and those that\n\
-         //! delegate to others, each behind the Cargo feature of its name; do\n\
-         //! not edit.\n\n\
+         //! delegate to others, each behind its Cargo feature; do not edit.\n\n\
          #![allow(clippy::too_many_lines)]\n\n\
          #[allow(unused_imports)]\n\
          use crate::data::Data;\n\
@@ -324,7 +334,27 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
     );
     // REUSE-IgnoreEnd
     let out = root().join("crates/rubricator/src/generated/mod.rs");
-    std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))
+    std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))?;
+    lexer_table(rows)
+}
+
+/// `docs/lexers.md`: the lexers, with their aliases and features.
+fn lexer_table(mut rows: Vec<(String, String, String)>) -> Result<(), String> {
+    rows.sort_by_key(|row| row.0.to_lowercase());
+    let mut text = format!(
+        "# Lexers\n\n\
+         rubricator has {} of Pygments' lexers. Each is known by Pygments' name and \
+         aliases (`Lexer::by_name`), and is built with the Cargo feature named here; \
+         the features in `default` are on by default, and `all` enables every lexer. \
+         Written by `rubricator-gen`; do not edit.\n\n\
+         | Lexer | Aliases | Feature |\n|---|---|---|\n",
+        rows.len()
+    );
+    for (name, aliases, feature) in &rows {
+        writeln!(text, "| {name} | {aliases} | {feature} |").ok();
+    }
+    let out = root().join("docs/lexers.md");
+    std::fs::write(&out, text).map_err(|e| format!("{}: {e}", out.display()))
 }
 
 fn run(args: &[String]) -> Result<(), String> {
