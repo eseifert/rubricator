@@ -57,14 +57,14 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 | Perl | Perl 5 modules of the system | 1,249 of 1,249 |
 | Fortran | Fortran 90 files of GCC and others | 131 of 131 |
 | R | R files of R's own packages | 95 of 95 |
-| All lexers that Pygments has example files for (169, among them 135 of those not on by default) | Pygments' own example files (`tests/examplefiles` of its source) | 292 of 292 |
+| All lexers that Pygments has example files for (361, among them 321 of those not on by default) | Pygments' own example files (`tests/examplefiles` of its source) | 542 of 543 |
 
-The reStructuredText and Markdown files that differ have code blocks in languages that rubricator has no lexer for yet (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The reStructuredText and Markdown files that differ have code blocks in languages that rubricator has no lexer for yet, and the example file that differs is Myghty's, which exhausts the budget of steps (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Where rubricator differs
 
 - **Languages.** rubricator has the lexers listed in [lexers.md](lexers.md), not all of Pygments' (about 600). Code blocks in Markdown and reStructuredText are highlighted only in the languages rubricator has; Pygments highlights them in all of its own, so such blocks differ.
-- **Hostile input.** On input that would make Pygments' regular expressions look far ahead again and again (where Pygments slows down to quadratic time or worse), rubricator stops after a budget of steps proportional to the length of the code and gives the rest as plain text. Real code stays far within the budget.
+- **Hostile input.** On input that would make Pygments' regular expressions look far ahead again and again (where Pygments slows down to quadratic time or worse), rubricator stops after a budget of steps proportional to the length of the code and gives the rest as plain text. Real code stays far within the budget, except Myghty templates: a rule of Pygments' Myghty lexer takes cubic time on every `<%name>` block (its backreference refers to the wrong group, so it never matches), and a template of a few kilobytes exhausts the budget.
 - **Options.** The lexers run with Pygments' default options (`stripnl`, `ensurenl`, no tab expansion, and the defaults of the lexers' own options, such as the builtin names of PHP and Lua).
 - **The stream.** Only the stream as docutils gives it (joined tokens, the final line end removed); Pygments' raw stream (`get_tokens`) is to follow.
 - **Guessing.** No guessing of the language from the code (`guess_lexer`, `analyse_text`) yet.

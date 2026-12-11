@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here; the features in `default` are on by default, and `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here; the features in `default` are on by default, and `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 | Lexer | Aliases | Feature |
 |---|---|---|
@@ -9,35 +9,78 @@ rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and alia
 | ActionScript | `actionscript`, `as` | `lexers-actionscript` |
 | ActionScript 3 | `actionscript3`, `as3` | `lexers-actionscript` |
 | Ada | `ada`, `ada95`, `ada2005` | `lexers-ada` |
+| ADL | `adl` | `lexers-archetype` |
 | Agda | `agda` | `lexers-haskell` |
+| Aheui | `aheui` | `lexers-esoteric` |
+| Alloy | `alloy` | `lexers-dsls` |
+| AmbientTalk | `ambienttalk`, `ambienttalk/2`, `at` | `lexers-ambient` |
+| AMDGPU | `amdgpu` | `lexers-amdgpu` |
+| Ampl | `ampl` | `lexers-ampl` |
 | Angular2 | `ng2` | `lexers-templates` |
+| ANSYS parametric design language | `ansys`, `apdl` | `lexers-apdlexer` |
 | ANTLR | `antlr` | `lexers-parsers` |
+| ANTLR With ActionScript Target | `antlr-actionscript`, `antlr-as` | `lexers-parsers` |
 | ANTLR With C# Target | `antlr-csharp`, `antlr-c#` | `lexers-parsers` |
 | ANTLR With CPP Target | `antlr-cpp` | `lexers-parsers` |
 | ANTLR With Java Target | `antlr-java` | `lexers-parsers` |
+| ANTLR With Perl Target | `antlr-perl` | `lexers-parsers` |
 | ANTLR With Python Target | `antlr-python` | `lexers-parsers` |
+| ANTLR With Ruby Target | `antlr-ruby`, `antlr-rb` | `lexers-parsers` |
 | ApacheConf | `apacheconf`, `aconf`, `apache` | `lexers-configs` |
+| APL | `apl` | `lexers-apl` |
 | AppleScript | `applescript` | `lexers-scripting` |
+| Arrow | `arrow` | `lexers-arrow` |
 | ASCII armored | `asc`, `pem` | `lexers-asc` |
 | ASN.1 | `asn1` | `lexers-asn1` |
+| Augeas | `augeas` | `lexers-configs` |
 | autohotkey | `autohotkey`, `ahk` | `lexers-automation` |
 | AutoIt | `autoit` | `lexers-automation` |
 | Awk | `awk`, `gawk`, `mawk`, `nawk` | `lexers-textedit` |
+| BARE | `bare` | `lexers-bare` |
 | Base Makefile | `basemake` | `basemake` |
 | Bash | `bash`, `sh`, `ksh`, `zsh`, `shell`, `openrc` | `bash` |
 | Bash Session | `console`, `shell-session` | `console` |
 | Batchfile | `batch`, `bat`, `dosbatch`, `winbatch` | `lexers-shell` |
+| BBC Basic | `bbcbasic` | `lexers-basic` |
 | BBCode | `bbcode` | `lexers-markup` |
+| BC | `bc` | `lexers-algebra` |
+| Bdd | `bdd` | `lexers-bdd` |
+| Befunge | `befunge` | `lexers-esoteric` |
+| Berry | `berry`, `be` | `lexers-berry` |
 | BitBake | `bitbake` | `lexers-bitbake` |
+| BlitzBasic | `blitzbasic`, `b3d`, `bplus` | `lexers-basic` |
+| BlitzMax | `blitzmax`, `bmax` | `lexers-basic` |
+| Blueprint | `blueprint` | `lexers-blueprint` |
 | BNF | `bnf` | `lexers-grammar_notation` |
+| Boa | `boa` | `lexers-boa` |
+| Boo | `boo` | `lexers-dotnet` |
+| Boogie | `boogie` | `lexers-verification` |
+| BQN | `bqn` | `lexers-bqn` |
+| Brainfuck | `brainfuck`, `bf` | `lexers-esoteric` |
+| BST | `bst`, `bst-pybtex` | `lexers-bibtex` |
+| BUGS | `bugs`, `winbugs`, `openbugs` | `lexers-modeling` |
 | C | `c` | `c` |
 | C# | `csharp`, `c#`, `cs` | `csharp` |
 | C++ | `cpp`, `c++` | `cpp` |
 | c-objdump | `c-objdump` | `lexers-asm` |
+| ca65 assembler | `ca65` | `lexers-asm` |
 | Caddyfile | `caddyfile`, `caddy` | `lexers-configs` |
+| cADL | `cadl` | `lexers-archetype` |
+| CAmkES | `camkes`, `idl4` | `lexers-esoteric` |
 | Cap'n Proto | `capnp` | `lexers-capnproto` |
+| CapDL | `capdl` | `lexers-esoteric` |
+| Carbon | `carbon` | `lexers-carbon` |
+| CBM BASIC V2 | `cbmbas` | `lexers-basic` |
+| CDDL | `cddl` | `lexers-cddl` |
+| CEL | `cel` | `lexers-cel` |
+| Ceylon | `ceylon` | `lexers-jvm` |
 | CFEngine3 | `cfengine3`, `cf3` | `lexers-configs` |
+| cfstatement | `cfs` | `lexers-templates` |
+| ChaiScript | `chaiscript`, `chai` | `lexers-scripting` |
 | Chapel | `chapel`, `chpl` | `lexers-chapel` |
+| Cirru | `cirru` | `lexers-webmisc` |
+| Clay | `clay` | `lexers-c_like` |
+| Clean | `clean` | `lexers-clean` |
 | Clojure | `clojure`, `clj` | `lexers-jvm` |
 | ClojureScript | `clojurescript`, `cljs` | `lexers-jvm` |
 | CMake | `cmake` | `cmake` |
@@ -45,14 +88,27 @@ rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and alia
 | COBOLFree | `cobolfree` | `lexers-business` |
 | CodeQL | `codeql`, `ql` | `lexers-codeql` |
 | CoffeeScript | `coffeescript`, `coffee-script`, `coffee` | `lexers-javascript` |
+| COMAL-80 | `comal`, `comal80` | `lexers-comal` |
+| Component Pascal | `componentpascal`, `cp` | `lexers-oberon` |
+| cplint | `cplint` | `lexers-cplint` |
 | cpp-objdump | `cpp-objdump`, `c++-objdumb`, `cxx-objdump` | `lexers-asm` |
+| CPSA | `cpsa` | `lexers-lisp` |
+| Crmsh | `crmsh`, `pcmk` | `lexers-dsls` |
+| Croc | `croc` | `lexers-d` |
+| Csound Score | `csound-score`, `csound-sco` | `lexers-csound` |
 | CSS | `css` | `css` |
 | CSS+Django/Jinja | `css+django`, `css+jinja` | `css+django` |
+| CSS+Genshi Text | `css+genshitext`, `css+genshi` | `lexers-templates` |
 | CSS+Mako | `css+mako` | `lexers-templates` |
+| CSS+mozpreproc | `css+mozpreproc` | `lexers-markup` |
+| CSS+Myghty | `css+myghty` | `lexers-templates` |
 | CSS+PHP | `css+php` | `lexers-templates` |
+| CSS+UL4 | `css+ul4` | `lexers-ul4` |
 | Cypher | `cypher` | `lexers-graph` |
 | Cython | `cython`, `pyx`, `pyrex` | `lexers-python` |
 | D | `d` | `lexers-d` |
+| d-objdump | `d-objdump` | `lexers-asm` |
+| Darcs Patch | `dpatch` | `lexers-diff` |
 | Dart | `dart` | `lexers-javascript` |
 | Dax | `dax` | `lexers-dax` |
 | Debian Control file | `debcontrol`, `control` | `lexers-installers` |
@@ -60,110 +116,206 @@ rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and alia
 | Debian Sources file | `debian.sources` | `lexers-installers` |
 | Desktop file | `desktop` | `lexers-configs` |
 | Devicetree | `devicetree`, `dts` | `lexers-devicetree` |
+| dg | `dg` | `lexers-python` |
 | Diff | `diff`, `udiff` | `diff` |
 | Django/Jinja | `django`, `jinja` | `django` |
 | Docker | `docker`, `dockerfile` | `docker` |
 | DTD | `dtd` | `lexers-html` |
+| Duel | `duel`, `jbst`, `jsonml+bst` | `lexers-webmisc` |
+| DylanLID | `dylan-lid`, `lid` | `lexers-dylan` |
+| Earl Grey | `earl-grey`, `earlgrey`, `eg` | `lexers-javascript` |
+| Easytrieve | `easytrieve` | `lexers-scripting` |
 | EBNF | `ebnf` | `lexers-parsers` |
+| ECL | `ecl` | `lexers-ecl` |
 | Eiffel | `eiffel` | `lexers-eiffel` |
 | Elm | `elm` | `lexers-elm` |
+| Elpi | `elpi` | `lexers-elpi` |
+| Embedded Ragel | `ragel-em` | `lexers-parsers` |
 | Erlang | `erlang` | `lexers-erlang` |
+| execline | `execline` | `lexers-shell` |
+| Ezhil | `ezhil` | `lexers-ezhil` |
 | F# | `fsharp`, `f#` | `lexers-dotnet` |
 | Factor | `factor` | `lexers-factor` |
+| Fancy | `fancy`, `fy` | `lexers-ruby` |
+| Fantom | `fan` | `lexers-fantom` |
+| Felix | `felix`, `flx` | `lexers-felix` |
 | Fennel | `fennel`, `fnl` | `lexers-lisp` |
+| Fift | `fift`, `fif` | `lexers-fift` |
 | Fish | `fish`, `fishshell` | `lexers-shell` |
+| Flatline | `flatline` | `lexers-dsls` |
+| FloScript | `floscript`, `flo` | `lexers-floscript` |
 | Forth | `forth` | `lexers-forth` |
 | Fortran | `fortran`, `f90` | `lexers-fortran` |
 | FoxPro | `foxpro`, `vfp`, `clipper`, `xbase` | `lexers-foxpro` |
+| FStar | `fstar` | `lexers-ml` |
+| FunC | `func`, `fc` | `lexers-func` |
+| Futhark | `futhark` | `lexers-futhark` |
 | g-code | `gcode` | `lexers-gcodelexer` |
+| GAP | `gap` | `lexers-algebra` |
 | GAS | `gas`, `asm` | `lexers-asm` |
 | GDScript | `gdscript`, `gd` | `lexers-gdscript` |
+| Genshi Text | `genshitext` | `lexers-templates` |
 | Gettext Catalog | `pot`, `po` | `pot` |
 | Gherkin | `gherkin`, `cucumber` | `lexers-testing` |
 | Gleam | `gleam` | `lexers-gleam` |
 | GLSL | `glsl` | `lexers-graphics` |
 | Gnuplot | `gnuplot` | `lexers-graphics` |
 | Go | `go`, `golang` | `go` |
+| Golo | `golo` | `lexers-jvm` |
+| GoodData-CL | `gooddata-cl` | `lexers-business` |
 | GoogleSQL | `googlesql`, `zetasql` | `lexers-sql` |
+| Gosu | `gosu` | `lexers-jvm` |
 | GraphQL | `graphql` | `lexers-graphql` |
 | Graphviz | `graphviz`, `dot` | `lexers-graphviz` |
 | Groff | `groff`, `nroff`, `man` | `lexers-markup` |
 | Groovy | `groovy` | `groovy` |
+| GSQL | `gsql` | `lexers-gsql` |
 | Handlebars | `handlebars` | `handlebars` |
+| Hare | `hare` | `lexers-hare` |
 | Haskell | `haskell`, `hs` | `lexers-haskell` |
 | Hexdump | `hexdump` | `lexers-hexdump` |
 | HLSL | `hlsl` | `lexers-graphics` |
+| HSAIL | `hsail`, `hsa` | `lexers-asm` |
+| Hspec | `hspec` | `lexers-haskell` |
 | HTML | `html` | `html` |
 | HTML + Angular2 | `html+ng2` | `lexers-templates` |
 | HTML+Django/Jinja | `html+django`, `html+jinja`, `htmldjango` | `html+django` |
 | HTML+Handlebars | `html+handlebars` | `html+handlebars` |
 | HTML+Mako | `html+mako` | `lexers-templates` |
+| HTML+Myghty | `html+myghty` | `lexers-templates` |
 | HTML+PHP | `html+php` | `lexers-templates` |
 | HTML+Twig | `html+twig` | `lexers-templates` |
+| HTML+UL4 | `html+ul4` | `lexers-ul4` |
 | HTML+Velocity | `html+velocity` | `lexers-templates` |
+| Hxml | `haxeml`, `hxml` | `lexers-haxe` |
 | Hy | `hylang`, `hy` | `lexers-lisp` |
+| Hybris | `hybris` | `lexers-scripting` |
+| Icon | `icon` | `lexers-unicon` |
+| IDL | `idl` | `lexers-idl` |
 | Idris | `idris`, `idr` | `lexers-haskell` |
+| Igor | `igor`, `igorpro` | `lexers-igor` |
 | INI | `ini`, `cfg`, `dosini` | `ini` |
+| Io | `io` | `lexers-iolang` |
+| Ioke | `ioke`, `ik` | `lexers-jvm` |
 | IRC logs | `irc` | `lexers-textfmts` |
 | Isabelle | `isabelle` | `lexers-theorem` |
+| J | `j` | `lexers-j` |
+| JAGS | `jags` | `lexers-modeling` |
 | Janet | `janet` | `lexers-lisp` |
+| Jasmin | `jasmin`, `jasminxt` | `lexers-jvm` |
 | Java | `java` | `java` |
 | JavaScript | `javascript`, `js` | `javascript` |
 | JavaScript+Django/Jinja | `javascript+django`, `js+django`, `javascript+jinja`, `js+jinja` | `javascript+django` |
+| JavaScript+Genshi Text | `js+genshitext`, `js+genshi`, `javascript+genshitext`, `javascript+genshi` | `lexers-templates` |
 | JavaScript+Mako | `javascript+mako`, `js+mako` | `lexers-templates` |
+| Javascript+mozpreproc | `javascript+mozpreproc` | `lexers-markup` |
+| JavaScript+Myghty | `javascript+myghty`, `js+myghty` | `lexers-templates` |
 | JavaScript+PHP | `javascript+php`, `js+php` | `lexers-templates` |
+| Javascript+UL4 | `js+ul4` | `lexers-ul4` |
+| JCL | `jcl` | `lexers-scripting` |
 | JMESPath | `jmespath`, `jp` | `lexers-jmespath` |
+| JSGF | `jsgf` | `lexers-grammar_notation` |
+| JSLT | `jslt` | `lexers-jslt` |
 | JSON | `json`, `json-object` | `json` |
 | JSON5 | `json5` | `lexers-json5` |
 | Jsonnet | `jsonnet` | `lexers-jsonnet` |
 | JSX | `jsx`, `react` | `jsx` |
 | Julia | `julia`, `jl` | `lexers-julia` |
+| Juttle | `juttle` | `lexers-javascript` |
 | K | `k` | `lexers-q` |
+| Kal | `kal` | `lexers-javascript` |
 | Kconfig | `kconfig`, `menuconfig`, `linux-config`, `kernel-config` | `lexers-configs` |
 | Kernel log | `kmsg`, `dmesg` | `lexers-textfmts` |
+| Koka | `koka` | `lexers-haskell` |
 | Kotlin | `kotlin` | `kotlin` |
+| Kuin | `kuin` | `lexers-kuin` |
 | Kusto | `kql`, `kusto` | `lexers-kusto` |
+| LDAP configuration file | `ldapconf`, `ldaprc` | `lexers-ldap` |
 | LDIF | `ldif` | `lexers-ldap` |
 | Lean | `lean`, `lean3` | `lexers-lean` |
 | Lean4 | `lean4` | `lexers-lean` |
 | LessCss | `less` | `lexers-css` |
 | Lighttpd configuration file | `lighttpd`, `lighty` | `lexers-configs` |
+| Limbo | `limbo` | `lexers-inferno` |
 | liquid | `liquid` | `lexers-templates` |
 | LiveScript | `livescript`, `live-script` | `lexers-javascript` |
 | LLVM | `llvm` | `lexers-asm` |
+| LLVM-MIR | `llvm-mir` | `lexers-asm` |
+| LLVM-MIR Body | `llvm-mir-body` | `lexers-asm` |
+| Logtalk | `logtalk` | `lexers-prolog` |
+| LSL | `lsl` | `lexers-scripting` |
 | Lua | `lua` | `lua` |
+| Macaulay2 | `macaulay2` | `lexers-macaulay2` |
 | Makefile | `make`, `makefile`, `mf`, `bsdmake` | `make` |
 | Mako | `mako` | `lexers-templates` |
+| MAQL | `maql` | `lexers-business` |
 | Markdown | `markdown`, `md` | `markdown` |
+| Mask | `mask` | `lexers-javascript` |
+| Mason | `mason` | `lexers-templates` |
 | Mathematica | `mathematica`, `mma`, `nb`, `wl`, `wolfram` | `lexers-algebra` |
 | Maxima | `maxima`, `macsyma` | `lexers-maxima` |
 | MCFunction | `mcfunction`, `mcf` | `lexers-minecraft` |
+| MCSchema | `mcschema` | `lexers-minecraft` |
 | Meson | `meson`, `meson.build` | `lexers-meson` |
+| MiniD | `minid` | `lexers-d` |
+| MiniScript | `miniscript`, `ms` | `lexers-scripting` |
 | MIPS | `mips` | `lexers-mips` |
 | Modelica | `modelica` | `lexers-modeling` |
 | MoinMoin/Trac Wiki markup | `trac-wiki`, `moin` | `lexers-markup` |
 | Mojo | `mojo`, `🔥` | `lexers-mojo` |
+| Monkey | `monkey` | `lexers-basic` |
+| Monte | `monte` | `lexers-monte` |
+| MOOCode | `moocode`, `moo` | `lexers-scripting` |
+| Mosel | `mosel` | `lexers-mosel` |
+| mozhashpreproc | `mozhashpreproc` | `lexers-markup` |
+| mozpercentpreproc | `mozpercentpreproc` | `lexers-markup` |
+| Mscgen | `mscgen`, `msc` | `lexers-dsls` |
+| MuPAD | `mupad` | `lexers-algebra` |
 | MXML | `mxml` | `lexers-actionscript` |
+| Myghty | `myghty` | `lexers-templates` |
 | MySQL | `mysql` | `lexers-sql` |
 | NASM | `nasm` | `lexers-asm` |
+| NCL | `ncl` | `lexers-ncl` |
+| Nemerle | `nemerle` | `lexers-dotnet` |
+| NestedText | `nestedtext`, `nt` | `lexers-configs` |
+| NewLisp | `newlisp` | `lexers-lisp` |
+| Newspeak | `newspeak` | `lexers-smalltalk` |
 | Nginx configuration file | `nginx` | `lexers-configs` |
 | Nimrod | `nimrod`, `nim` | `lexers-nimrod` |
+| Nit | `nit` | `lexers-nit` |
 | Nix | `nixos`, `nix` | `lexers-nix` |
 | NSIS | `nsis`, `nsi`, `nsh` | `lexers-installers` |
+| Numba_IR | `numba_ir`, `numbair` | `lexers-numbair` |
+| NuSMV | `nusmv` | `lexers-smv` |
 | objdump | `objdump` | `lexers-asm` |
 | objdump-nasm | `objdump-nasm` | `lexers-asm` |
+| Objective-J | `objective-j`, `objectivej`, `obj-j`, `objj` | `lexers-javascript` |
 | OCaml | `ocaml` | `lexers-ml` |
 | Octave | `octave` | `lexers-matlab` |
+| ODIN | `odin` | `lexers-archetype` |
+| Ooc | `ooc` | `lexers-ooc` |
+| Opa | `opa` | `lexers-ml` |
 | OpenEdge ABL | `openedge`, `abl`, `progress` | `lexers-business` |
 | OpenSCAD | `openscad` | `lexers-openscad` |
 | Org Mode | `org`, `orgmode`, `org-mode` | `lexers-markup` |
 | PacmanConf | `pacmanconf` | `lexers-configs` |
+| Pan | `pan` | `lexers-dsls` |
+| ParaSail | `parasail` | `lexers-parasail` |
+| Pawn | `pawn` | `lexers-pawn` |
+| PDDL | `pddl` | `lexers-pddl` |
 | PEG | `peg` | `lexers-grammar_notation` |
 | Perl | `perl`, `pl` | `lexers-perl` |
+| Phix | `phix` | `lexers-phix` |
 | PHP | `php`, `php3`, `php4`, `php5` | `php` |
+| Pig | `pig` | `lexers-jvm` |
 | PkgConfig | `pkgconfig` | `lexers-configs` |
+| Pointless | `pointless` | `lexers-pointless` |
+| Pony | `pony` | `lexers-pony` |
+| PostgreSQL EXPLAIN dialect | `postgres-explain` | `lexers-sql` |
 | PostScript | `postscript`, `postscr` | `lexers-graphics` |
+| POVRay | `pov` | `lexers-graphics` |
 | PowerShell | `powershell`, `pwsh`, `posh`, `ps1`, `psm1` | `lexers-shell` |
+| Praat | `praat` | `lexers-praat` |
 | Procfile | `procfile` | `lexers-procfile` |
 | Prolog | `prolog` | `lexers-prolog` |
 | PromQL | `promql` | `lexers-promql` |
@@ -173,35 +325,69 @@ rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and alia
 | PTX | `ptx` | `lexers-ptx` |
 | Puppet | `puppet` | `lexers-dsls` |
 | PureScript | `purescript`, `purs` | `lexers-purescript` |
+| PyPy Log | `pypylog`, `pypy` | `lexers-console` |
 | Python | `python`, `py`, `sage`, `python3`, `py3`, `bazel`, `starlark`, `pyi` | `python` |
 | Python 2.x | `python2`, `py2` | `lexers-python` |
 | Python 2.x Traceback | `py2tb` | `lexers-python` |
 | Python console session | `pycon`, `python-console` | `pycon` |
 | Python Traceback | `pytb`, `py3tb` | `pytb` |
+| Python+UL4 | `py+ul4` | `lexers-ul4` |
 | Q | `q` | `lexers-q` |
 | QBasic | `qbasic`, `basic` | `lexers-basic` |
+| Qlik | `qlik`, `qlikview`, `qliksense`, `qlikscript` | `lexers-qlik` |
+| QML | `qml`, `qbs` | `lexers-webmisc` |
+| QVTO | `qvto`, `qvt` | `lexers-qvt` |
 | Racket | `racket`, `rkt` | `lexers-lisp` |
+| Ragel | `ragel` | `lexers-parsers` |
+| Ragel in C Host | `ragel-c` | `lexers-parsers` |
+| Ragel in CPP Host | `ragel-cpp` | `lexers-parsers` |
+| Ragel in D Host | `ragel-d` | `lexers-parsers` |
+| Ragel in Java Host | `ragel-java` | `lexers-parsers` |
+| Ragel in Ruby Host | `ragel-ruby`, `ragel-rb` | `lexers-parsers` |
 | Rd | `rd` | `lexers-r` |
 | ReasonML | `reasonml`, `reason` | `lexers-ml` |
+| Redcode | `redcode` | `lexers-esoteric` |
 | reg | `registry` | `lexers-configs` |
 | Rego | `rego` | `lexers-rego` |
+| Relax-NG Compact | `rng-compact`, `rnc` | `lexers-rnc` |
+| Rell | `rell` | `lexers-rell` |
+| ResourceBundle | `resourcebundle`, `resource` | `lexers-resource` |
 | reStructuredText | `restructuredtext`, `rst`, `rest` | `restructuredtext` |
+| Rexx | `rexx`, `arexx` | `lexers-scripting` |
+| Ride | `ride` | `lexers-ride` |
+| Rita | `rita` | `lexers-rita` |
+| Roboconf Graph | `roboconf-graph` | `lexers-roboconf` |
+| Roboconf Instances | `roboconf-instances` | `lexers-roboconf` |
 | Rocq Prover | `coq`, `rocq`, `rocq-prover` | `lexers-theorem` |
 | RPMSpec | `spec` | `lexers-installers` |
+| RQL | `rql` | `lexers-sql` |
+| RSL | `rsl` | `lexers-dsls` |
 | Ruby | `ruby`, `rb`, `duby` | `ruby` |
 | Rust | `rust`, `rs` | `rust` |
 | S | `splus`, `s`, `r` | `lexers-r` |
+| SARL | `sarl` | `lexers-jvm` |
 | SAS | `sas` | `lexers-sas` |
+| Savi | `savi` | `lexers-savi` |
 | Scala | `scala` | `lexers-jvm` |
+| scdoc | `scdoc`, `scd` | `lexers-scdoc` |
 | Scilab | `scilab` | `lexers-matlab` |
 | SCSS | `scss` | `lexers-css` |
 | Sed | `sed`, `gsed`, `ssed` | `lexers-textedit` |
+| ShExC | `shexc`, `shex` | `lexers-rdf` |
 | Sieve | `sieve` | `lexers-sieve` |
+| Silver | `silver` | `lexers-verification` |
+| Singularity | `singularity` | `lexers-configs` |
 | Smali | `smali` | `lexers-dalvik` |
 | Smalltalk | `smalltalk`, `squeak`, `st` | `lexers-smalltalk` |
+| SmartGameFormat | `sgf` | `lexers-sgf` |
 | Smithy | `smithy` | `lexers-smithy` |
+| SNBT | `snbt` | `lexers-minecraft` |
+| Snobol | `snobol` | `lexers-snobol` |
 | Solidity | `solidity` | `lexers-solidity` |
+| Soong | `androidbp`, `bp`, `soong` | `lexers-soong` |
+| Sophia | `sophia` | `lexers-sophia` |
 | SPARQL | `sparql` | `lexers-rdf` |
+| Spice | `spice`, `spicelang` | `lexers-spice` |
 | SQL | `sql` | `sql` |
 | SQL+Jinja | `sql+jinja` | `sql+jinja` |
 | SquidConf | `squidconf`, `squid.conf`, `squid` | `lexers-configs` |
@@ -213,42 +399,79 @@ rubricator has 248 of Pygments' lexers. Each is known by Pygments' name and alia
 | Systemd | `systemd` | `lexers-configs` |
 | systemverilog | `systemverilog`, `sv` | `lexers-hdl` |
 | TableGen | `tablegen`, `td` | `lexers-tablegen` |
+| Tact | `tact` | `lexers-tact` |
+| Tal | `tal`, `uxntal` | `lexers-tal` |
 | TAP | `tap` | `lexers-testing` |
 | TASM | `tasm` | `lexers-asm` |
 | Tcl | `tcl` | `lexers-tcl` |
 | Tcsh | `tcsh`, `csh` | `lexers-shell` |
+| teal | `teal` | `lexers-teal` |
+| Tera Term macro | `teratermmacro`, `teraterm`, `ttl` | `lexers-teraterm` |
+| Termcap | `termcap` | `lexers-configs` |
+| Terminfo | `terminfo` | `lexers-configs` |
 | TeX | `tex`, `latex` | `tex` |
 | Text only | `text` | (always) |
+| ThingsDB | `ti`, `thingsdb` | `lexers-thingsdb` |
 | Thrift | `thrift` | `lexers-dsls` |
+| Tl-b | `tlb` | `lexers-tlb` |
+| TLS Presentation Language | `tls` | `lexers-tls` |
 | Todotxt | `todotxt` | `lexers-textfmts` |
 | TOML | `toml` | `toml` |
+| TrafficScript | `trafficscript`, `rts` | `lexers-trafficscript` |
 | Transact-SQL | `tsql`, `t-sql` | `lexers-sql` |
 | TSX | `tsx` | `lexers-jsx` |
+| Turtle | `turtle` | `lexers-rdf` |
 | Twig | `twig` | `lexers-templates` |
 | TypeScript | `typescript`, `ts` | `typescript` |
+| TypoScript | `typoscript` | `lexers-typoscript` |
+| TypoScriptCssData | `typoscriptcssdata` | `lexers-typoscript` |
+| TypoScriptHtmlData | `typoscripthtmldata` | `lexers-typoscript` |
+| Typst | `typst` | `lexers-typst` |
+| ucode | `ucode` | `lexers-unicon` |
+| UL4 | `ul4` | `lexers-ul4` |
+| Unicon | `unicon` | `lexers-unicon` |
 | Unix/Linux config files | `unixconfig`, `linuxconfig` | `lexers-configs` |
 | urlencoded | `urlencoded` | `lexers-html` |
 | USD | `usd`, `usda` | `lexers-usd` |
 | Vala | `vala`, `vapi` | `lexers-c_like` |
 | VB.net | `vb.net`, `vbnet`, `lobas`, `oobas`, `sobas`, `visual-basic`, `visualbasic` | `lexers-dotnet` |
 | VBScript | `vbscript` | `lexers-basic` |
+| VCL | `vcl` | `lexers-varnish` |
+| VCLSnippets | `vclsnippets`, `vclsnippet` | `lexers-varnish` |
+| VCTreeStatus | `vctreestatus` | `lexers-console` |
 | Velocity | `velocity` | `lexers-templates` |
+| Verifpal | `verifpal` | `lexers-verifpal` |
 | verilog | `verilog`, `v` | `lexers-hdl` |
+| VGL | `vgl` | `lexers-dsls` |
 | vhdl | `vhdl` | `lexers-hdl` |
+| Visual Prolog | `visualprolog` | `lexers-vip` |
+| Visual Prolog Grammar | `visualprologgrammar` | `lexers-vip` |
 | Vue | `vue` | `lexers-html` |
 | Vyper | `vyper` | `lexers-vyper` |
 | WDiff | `wdiff` | `lexers-diff` |
 | Web IDL | `webidl` | `lexers-webidl` |
 | WebAssembly | `wast`, `wat` | `lexers-webassembly` |
 | WebGPU Shading Language | `wgsl` | `lexers-wgsl` |
+| Whiley | `whiley` | `lexers-whiley` |
+| World of Warcraft TOC | `wowtoc` | `lexers-wowtoc` |
+| Wren | `wren` | `lexers-wren` |
+| X10 | `x10`, `xten` | `lexers-x10` |
 | XML | `xml` | `xml` |
 | XML+Django/Jinja | `xml+django`, `xml+jinja` | `xml+django` |
+| XML+Mako | `xml+mako` | `lexers-templates` |
+| XML+Myghty | `xml+myghty` | `lexers-templates` |
 | XML+PHP | `xml+php` | `lexers-templates` |
+| XML+UL4 | `xml+ul4` | `lexers-ul4` |
+| XML+Velocity | `xml+velocity` | `lexers-templates` |
 | Xorg | `xorg.conf` | `lexers-xorg` |
+| Xtend | `xtend` | `lexers-jvm` |
+| xtlang | `extempore` | `lexers-lisp` |
+| XUL+mozpreproc | `xul+mozpreproc` | `lexers-markup` |
 | YAML | `yaml`, `yml` | `yaml` |
 | YAML+Jinja | `yaml+jinja`, `salt`, `sls` | `yaml+jinja` |
 | YANG | `yang` | `lexers-yang` |
 | YARA | `yara`, `yar` | `lexers-yara` |
 | Zeek | `zeek`, `bro` | `lexers-dsls` |
+| Zephir | `zephir` | `lexers-php` |
 | Zig | `zig` | `zig` |
 | Zone | `zone` | `lexers-dns` |
