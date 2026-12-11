@@ -76,7 +76,10 @@ impl Grammar {
 /// A state of a lexer.
 pub(crate) struct State {
     pub(crate) name: String,
-    pub(crate) find: Find,
+    /// Its automaton (taken out of the grammar's).
+    pub(crate) dfa: Dfa,
+    /// Its rules that the automaton has as gates, in order (see [`Gate`]).
+    pub(crate) gates: Vec<Gate>,
     /// The rule (Pygments' `default`) that wins where the character at the
     /// position is none of the ASCII characters in the mask, or there is
     /// none: no other rule can match there.
@@ -85,14 +88,6 @@ pub(crate) struct State {
     /// the stack as it is.
     pub(crate) tokens: Vec<Option<Token>>,
     pub(crate) rules: Vec<Action>,
-}
-
-/// How a state finds the rule that matches.
-pub(crate) enum Find {
-    /// By its automaton.
-    Dfa(u16),
-    /// By its automaton, and the backtracking matcher for its gates.
-    Gated(u16, Vec<Gate>),
 }
 
 /// A rule of a state that its automaton has as a gate: if the automaton
@@ -367,7 +362,7 @@ impl Grammar {
                 .copied()
                 .ok_or(Invalid("no such token"))
         };
-        g.states = r.list(|r| state(r, &token))?;
+        let states = r.list(|r| state(r, &token))?;
         g.patterns = r.list(|r| {
             Ok(Pattern {
                 name: r.str()?,
@@ -380,6 +375,18 @@ impl Grammar {
             return Err(Invalid("data after the end"));
         }
         g.check()?;
+        // Each state takes its automaton (which nothing else uses).
+        g.states = states
+            .into_iter()
+            .map(|(state, d)| State {
+                dfa: g
+                    .dfas
+                    .get_mut(usize::from(d))
+                    .map(std::mem::take)
+                    .unwrap_or_default(),
+                ..state
+            })
+            .collect();
         Ok(g)
     }
 
@@ -529,6 +536,7 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     };
     Ok(Dfa {
         atoms: atoms_id,
+        ascii: classes.ascii,
         starts,
         ascii_starts,
         terminals,
@@ -584,10 +592,11 @@ fn look(r: &mut In<'_>) -> Result<Look> {
     })
 }
 
-fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<State> {
+/// A state, and the number of its automaton.
+fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<(State, u16)> {
     let name = r.str()?;
-    let find = match r.byte()? {
-        0 => Find::Dfa(r.id()?),
+    let (dfa, gates) = match r.byte()? {
+        0 => (r.id()?, Vec::new()),
         1 => {
             let dfa = r.id()?;
             let gates = r.list(|r| {
@@ -597,7 +606,7 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<State>
                     fallback: r.opt()?,
                 })
             })?;
-            Find::Gated(dfa, gates)
+            (dfa, gates)
         }
         _ => return Err(Invalid("no such way to find a rule")),
     };
@@ -614,13 +623,17 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<State>
             _ => None,
         })
         .collect();
-    Ok(State {
-        name,
-        find,
-        shortcut,
-        tokens,
-        rules,
-    })
+    Ok((
+        State {
+            name,
+            dfa: Dfa::default(),
+            gates,
+            shortcut,
+            tokens,
+            rules,
+        },
+        dfa,
+    ))
 }
 
 fn using(r: &mut In<'_>) -> Result<Using> {

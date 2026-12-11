@@ -166,6 +166,8 @@ const DEAD: u16 = u16::MAX;
 pub(crate) struct Dfa {
     /// Its classes of characters (in `Grammar::atoms`).
     pub(crate) atoms: u16,
+    /// The class of each ASCII character (a copy of its classes').
+    pub(crate) ascii: [u8; 128],
     /// The state to start in at the start of the text (0) or after a
     /// character of atom `a` (`a + 1`); just one if it is the same.
     pub(crate) starts: Vec<u16>,
@@ -196,6 +198,27 @@ pub(crate) struct Dfa {
     /// before their last character and no character that leads back to
     /// them, so that `run` needs only their row to go on.
     pub(crate) plain: usize,
+}
+
+impl Default for Dfa {
+    /// An automaton that matches nothing.
+    fn default() -> Dfa {
+        Dfa {
+            atoms: 0,
+            ascii: [0; 128],
+            starts: Vec::new(),
+            ascii_starts: Vec::new(),
+            terminals: 0,
+            leaves: Vec::new(),
+            stays: Vec::new(),
+            trees: Vec::new(),
+            table: Vec::new(),
+            dense: Vec::new(),
+            width: 0,
+            hot: 0,
+            plain: 0,
+        }
+    }
 }
 
 /// The table of `Dfa::stays` of a mask of ASCII characters, and of the
@@ -234,137 +257,129 @@ fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
 /// in order, as Python's `re` tries them) and the end of its match, or
 /// `NONE`.
 pub(crate) fn run(g: &Grammar, d: u16, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usize) {
-    Machine::new(g, d).map_or((NONE, p0), |m| m.run(b, p0, fuel))
+    g.dfas
+        .get(usize::from(d))
+        .map_or((NONE, p0), |dfa| run_dfa(g, dfa, b, p0, fuel))
 }
 
-/// An automaton of a grammar ready to run: its tables, found once for
-/// many runs (a lexer that stays in a state runs its automaton again and
-/// again).
-pub(crate) struct Machine<'g> {
-    g: &'g Grammar,
-    dfa: &'g Dfa,
-    atoms: &'g Atoms,
-}
-
-impl<'g> Machine<'g> {
-    pub(crate) fn new(g: &'g Grammar, d: u16) -> Option<Machine<'g>> {
-        let dfa = g.dfas.get(usize::from(d))?;
-        let atoms = g.atoms.get(usize::from(dfa.atoms))?;
-        Some(Machine { g, dfa, atoms })
-    }
-
-    /// The rule that matches at `p0` (the first in order, as Python's `re`
-    /// tries them) and the end of its match, or `NONE`.
-    // Inlined where a lexer runs its states' automata.
-    #[inline(always)]
-    #[allow(
-        clippy::many_single_char_names,
-        clippy::too_many_lines,
-        clippy::inline_always
-    )]
-    pub(crate) fn run(&self, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usize) {
-        let (g, dfa, atoms) = (self.g, self.dfa, self.atoms);
-        let ascii = &atoms.ascii;
-        let mut p = p0;
-        // Where the last character started.
-        let mut q = p0;
-        let (mut rule, mut end) = (NONE, p0);
-        let start = if dfa.starts.len() == 1 {
-            dfa.starts.first().copied()
-        } else {
-            match p0.checked_sub(1).and_then(|i| b.get(i)) {
-                Some(&c) if c < 0x80 => dfa.ascii_starts.get(usize::from(c)).copied(),
-                _ => dfa.starts.get(atom_before(b, p0, atoms)).copied(),
-            }
-        };
-        let mut s = usize::from(start.unwrap_or(DEAD));
-        loop {
-            if s >= dfa.leaves.len() {
-                s = resolve(g, dfa, s, b, p, q, fuel);
-            }
-            // The leaves that lead to leaves.
-            let next = loop {
-                // Plain leaves on ASCII characters: just their rows.
-                if s < dfa.plain {
-                    while let Some(&c) = b.get(p)
-                        && c < 0x80
-                    {
-                        q = p;
-                        p += 1;
-                        let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
-                        s = usize::from(
-                            dfa.dense
-                                .get(s * dfa.width + usize::from(a))
-                                .copied()
-                                .unwrap_or(DEAD),
-                        );
-                        if s >= dfa.plain {
-                            break;
-                        }
-                    }
-                    if s >= usize::from(dfa.terminals) {
-                        break s as u16;
-                    }
-                }
-                let Some(&(delayed, eoi, except, to, row, stay)) = dfa.leaves.get(s) else {
-                    break DEAD;
-                };
-                if stay != 0 {
-                    p = skip(dfa, stay, b, p, &mut q);
-                }
-                if delayed != NONE {
-                    (rule, end) = (delayed, q);
-                }
-                q = p;
-                let Some(&c) = b.get(p) else {
-                    if eoi != NONE {
-                        (rule, end) = (eoi, p);
-                    }
-                    break DEAD;
-                };
-                let a = if c < 0x80 {
+/// The rule of the automaton (of the grammar) that matches at `p0` (the
+/// first in order, as Python's `re` tries them) and the end of its match,
+/// or `NONE`.
+// Inlined where a lexer runs its states' automata.
+#[inline(always)]
+#[allow(
+    clippy::many_single_char_names,
+    clippy::too_many_lines,
+    clippy::inline_always
+)]
+pub(crate) fn run_dfa(
+    g: &Grammar,
+    dfa: &Dfa,
+    b: &[u8],
+    p0: usize,
+    fuel: &mut usize,
+) -> (u16, usize) {
+    let ascii = &dfa.ascii;
+    let atoms = || g.atoms.get(usize::from(dfa.atoms));
+    let mut p = p0;
+    // Where the last character started.
+    let mut q = p0;
+    let (mut rule, mut end) = (NONE, p0);
+    let start = if dfa.starts.len() == 1 {
+        dfa.starts.first().copied()
+    } else {
+        match p0.checked_sub(1).and_then(|i| b.get(i)) {
+            Some(&c) if c < 0x80 => dfa.ascii_starts.get(usize::from(c)).copied(),
+            _ => atoms().and_then(|atoms| dfa.starts.get(atom_before(b, p0, atoms)).copied()),
+        }
+    };
+    let mut s = usize::from(start.unwrap_or(DEAD));
+    loop {
+        if s >= dfa.leaves.len() {
+            s = resolve(g, dfa, s, b, p, q, fuel);
+        }
+        // The leaves that lead to leaves.
+        let next = loop {
+            // Plain leaves on ASCII characters: just their rows.
+            if s < dfa.plain {
+                while let Some(&c) = b.get(p)
+                    && c < 0x80
+                {
+                    q = p;
                     p += 1;
-                    ascii.get(usize::from(c)).copied().unwrap_or(0)
-                } else {
-                    let (a, next) = atom_other(b, p, atoms);
-                    p = next;
-                    a
-                };
-                let next = if s < dfa.hot {
-                    dfa.dense
-                        .get(s * dfa.width + usize::from(a))
-                        .copied()
-                        .unwrap_or(DEAD)
-                } else if u16::from(a) == except {
-                    to
-                } else {
-                    dfa.table
-                        .get(row as usize + usize::from(a))
-                        .copied()
-                        .unwrap_or(DEAD)
-                };
-                if next >= dfa.terminals {
-                    break next;
+                    let a = ascii.get(usize::from(c)).copied().unwrap_or(0);
+                    s = usize::from(
+                        dfa.dense
+                            .get(s * dfa.width + usize::from(a))
+                            .copied()
+                            .unwrap_or(DEAD),
+                    );
+                    if s >= dfa.plain {
+                        break;
+                    }
                 }
-                s = usize::from(next);
+                if s >= usize::from(dfa.terminals) {
+                    break s as u16;
+                }
+            }
+            let Some(&(delayed, eoi, except, to, row, stay)) = dfa.leaves.get(s) else {
+                break DEAD;
             };
-            if next == DEAD {
-                break;
+            if stay != 0 {
+                p = skip(dfa, stay, b, p, &mut q);
+            }
+            if delayed != NONE {
+                (rule, end) = (delayed, q);
+            }
+            q = p;
+            let Some(&c) = b.get(p) else {
+                if eoi != NONE {
+                    (rule, end) = (eoi, p);
+                }
+                break DEAD;
+            };
+            let a = if c < 0x80 {
+                p += 1;
+                ascii.get(usize::from(c)).copied().unwrap_or(0)
+            } else {
+                let (a, next) = atoms().map_or((0, p + 1), |atoms| atom_other(b, p, atoms));
+                p = next;
+                a
+            };
+            let next = if s < dfa.hot {
+                dfa.dense
+                    .get(s * dfa.width + usize::from(a))
+                    .copied()
+                    .unwrap_or(DEAD)
+            } else if u16::from(a) == except {
+                to
+            } else {
+                dfa.table
+                    .get(row as usize + usize::from(a))
+                    .copied()
+                    .unwrap_or(DEAD)
+            };
+            if next >= dfa.terminals {
+                break next;
             }
             s = usize::from(next);
-            if s < dfa.leaves.len() {
-                // A terminal leaf: its match, and no further.
-                if let Some(&(delayed, ..)) = dfa.leaves.get(s)
-                    && delayed != NONE
-                {
-                    (rule, end) = (delayed, q);
-                }
-                break;
-            }
+        };
+        if next == DEAD {
+            break;
         }
-        *fuel = fuel.saturating_sub(p - p0 + 1);
-        (rule, end)
+        s = usize::from(next);
+        if s < dfa.leaves.len() {
+            // A terminal leaf: its match, and no further.
+            if let Some(&(delayed, ..)) = dfa.leaves.get(s)
+                && delayed != NONE
+            {
+                (rule, end) = (delayed, q);
+            }
+            break;
+        }
     }
+    *fuel = fuel.saturating_sub(p - p0 + 1);
+    (rule, end)
 }
 
 /// Past the characters from `p` on that lead the leaf back to itself (its

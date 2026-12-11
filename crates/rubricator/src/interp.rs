@@ -7,16 +7,11 @@
 
 use crate::Token;
 use crate::custom::{Call, Context};
-use crate::data::{
-    Action, Find, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using,
-};
-use crate::engine::{self, Cx, Machine, NONE, span};
+use crate::data::{Action, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using};
+use crate::engine::{self, Cx, NONE, span};
 
 /// The most slots of groups a rule has without allocating.
 const SLOTS: usize = 32;
-
-/// The automata of states that `run` keeps found.
-const MACHINES: usize = 8;
 
 /// Lexes `t` (at `base` in the code) with the grammar from the states of
 /// `stack` on.
@@ -52,23 +47,7 @@ pub(crate) fn run(
     let mut pos = *at;
     // Like Pygments, the rules are tried at the end of the text too, where
     // an empty match gives an empty token.
-    // The automata of the states, found once, for the tokens while a state
-    // stays and when it comes back (by the state, in a slot of a few).
-    let mut machines: [Option<(u16, Machine<'_>)>; MACHINES] = [const { None }; MACHINES];
-    'states: loop {
-        let top = engine::top(stack);
-        let Some(state) = g.states.get(usize::from(top)) else {
-            break;
-        };
-        let (Find::Dfa(d) | Find::Gated(d, _)) = state.find;
-        let machine = machines
-            .get_mut(usize::from(top) % MACHINES)
-            .and_then(|slot| {
-                if !matches!(slot, Some((s, _)) if *s == top) {
-                    *slot = Machine::new(g, d).map(|m| (top, m));
-                }
-                slot.as_ref().map(|(_, m)| m)
-            });
+    'states: while let Some(state) = g.states.get(usize::from(engine::top(stack))) {
         loop {
             if cx.fuel == 0 {
                 if pos < b.len() {
@@ -86,14 +65,11 @@ pub(crate) fn run(
                 change_stack(action, b, pos, stack, cx);
                 continue 'states;
             }
-            let found = match machine {
-                Some(m) => m.run(b, pos, &mut cx.fuel),
-                None => (NONE, pos),
-            };
-            let (rule, end) = match &state.find {
-                Find::Dfa(_) => found,
-                Find::Gated(_, gates) => gate(g, gates, found, b, pos, cx),
-            };
+            let mut found = engine::run_dfa(g, &state.dfa, b, pos, &mut cx.fuel);
+            if !state.gates.is_empty() {
+                found = gate(g, &state.gates, found, b, pos, cx);
+            }
+            let (rule, end) = found;
             if let Some(&Some(token)) = state.tokens.get(usize::from(rule)) {
                 emit(g, cx, b, base, token, pos, end);
                 pos = end;
