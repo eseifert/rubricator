@@ -45,7 +45,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     2 => { cx.out.push(T::String, base + pos, base + end); stack.push(3); }
                     3 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(2); }
                     4 => { cx.out.push(T::String, base + pos, base + end); stack.push(3); }
-                    5 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
+                    5 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x80000000000040000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     _ => {
                         if pos >= b.len() {
                     break;

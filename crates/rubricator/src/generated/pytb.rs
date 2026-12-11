@@ -31,8 +31,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     continue;
                 }
                 match rule {
-                    1 => { cx.out.push(T::GenericTraceback, base + pos, base + end); stack.push(1); }
-                    4 => { cx.out.push(T::GenericTraceback, base + pos, base + end); stack.push(1); }
+                    1 => { cx.out.push(T::GenericTraceback, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0xfffffffffffffffffbffffffffffffffu128 >> c & 1 == 1) { stack.push(1); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    4 => { cx.out.push(T::GenericTraceback, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0xfffffffffffffffffbffffffffffffffu128 >> c & 1 == 1) { stack.push(1); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     _ => {
                         if pos >= b.len() {
                     break;
@@ -79,7 +79,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     }
                     cx.group(T::Whitespace, base, &s, 3);
                 }
-            stack.push(2); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x100000000u128 >> c & 1 == 1) { stack.push(2); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     3 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(0, 0), Piece::Run(1, &S12, 4294967295), Piece::Fixed(2, 3), Piece::Fixed(3, 1)], b, pos, end, &mut s);

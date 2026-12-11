@@ -24,6 +24,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         }
         match stack.last().copied().unwrap_or(0) {
             0 => {
+                if b.get(pos).is_none_or(|&c| c < 0x80 && 0x800000000u128 >> c & 1 == 0) {
+                    cx.fuel = cx.fuel.saturating_sub(1);
+                     stack.push(1); 
+                    continue;
+                }
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
                 if let Some(&Some(token)) = K0.get(usize::from(rule)) {
                     emit(cx, b, base, token, pos, end);

@@ -38,7 +38,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::GenericPrompt, base, &s, 1);
                     cx.group(T::OtherCode, base, &s, 2);
                 }
-            stack.push(1); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x400000000000u128 >> c & 1 == 1) { stack.push(1); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     1 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 3), Piece::Fixed(2, 1)], b, pos, end, &mut s);

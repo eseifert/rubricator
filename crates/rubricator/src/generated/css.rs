@@ -227,8 +227,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Punctuation, base, &s, 2);
                 }
             stack.push(5); }
-                    14 => { cx.out.push(T::NumberFloat, base + pos, base + end); stack.push(6); }
-                    15 => { cx.out.push(T::NumberInteger, base + pos, base + end); stack.push(6); }
+                    14 => { cx.out.push(T::NumberFloat, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x5f2ab8000001000000002000000000u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    15 => { cx.out.push(T::NumberInteger, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x5f2ab8000001000000002000000000u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     21 => { cx.out.push(T::Punctuation, base + pos, base + end); engine::pop(&mut stack, 1); }
                     22 => { cx.out.push(T::Punctuation, base + pos, base + end); engine::pop(&mut stack, 2); }
                     _ => {
@@ -347,8 +347,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Punctuation, base, &s, 2);
                 }
             stack.push(5); }
-                    13 => { cx.out.push(T::NumberFloat, base + pos, base + end); stack.push(6); }
-                    14 => { cx.out.push(T::NumberInteger, base + pos, base + end); stack.push(6); }
+                    13 => { cx.out.push(T::NumberFloat, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x5f2ab8000001000000002000000000u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    14 => { cx.out.push(T::NumberInteger, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x5f2ab8000001000000002000000000u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     20 => { cx.out.push(T::Punctuation, base + pos, base + end); engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {

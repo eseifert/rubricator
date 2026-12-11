@@ -89,8 +89,8 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    6 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    6 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     7 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S17, 4294967295)], b, pos, end, &mut s);
@@ -98,7 +98,7 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x87fffffe1000010000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     14 => {
 
                 let mut s = [usize::MAX; 12];
@@ -739,8 +739,8 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    8 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    8 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     9 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S17, 4294967295)], b, pos, end, &mut s);
@@ -748,7 +748,7 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x87fffffe1000010000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     16 => {
 
                 let mut s = [usize::MAX; 12];
@@ -956,8 +956,8 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    8 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    8 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x57ffffffcffffffe7000ad6200000000u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     9 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S17, 4294967295)], b, pos, end, &mut s);
@@ -965,7 +965,7 @@ pub(crate) fn run(t: &str, base: usize, at: &mut usize, end: usize, outer: &mut 
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x87fffffe1000010000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     16 => {
 
                 let mut s = [usize::MAX; 12];

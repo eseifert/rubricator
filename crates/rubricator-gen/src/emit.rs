@@ -71,7 +71,8 @@ pub(crate) fn lexer(
     let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut lex = String::new();
     let mut dispatch = String::new();
-    for (id, name) in states.iter().enumerate() {
+    let mut parsed = Vec::with_capacity(states.len());
+    for name in &states {
         let rules = grammar.states.get(name).ok_or(format!("no state {name}"))?;
         let mut regexes = Vec::with_capacity(rules.len());
         for rule in rules {
@@ -79,6 +80,16 @@ pub(crate) fn lexer(
                 .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
             regexes.push(regex);
         }
+        if let Some((d, ascii)) = default_shortcut(rules, &regexes)
+            && let Some(rule) = rules.get(d)
+            && rule.pop == Some(1)
+            && rule.push.as_ref().is_none_or(Vec::is_empty)
+        {
+            emitter.popped.insert(name.clone(), ascii);
+        }
+        parsed.push((name, rules, regexes));
+    }
+    for (id, (name, rules, regexes)) in parsed.into_iter().enumerate() {
         let mut find = String::new();
         emitter
             .state(id, name, &regexes, &mut find)
@@ -343,6 +354,9 @@ struct Emitter<'o> {
     sets: HashMap<CharSet, String>,
     /// The code of each look.
     look_code: Vec<String>,
+    /// The states whose default rule only pops them, with the ASCII
+    /// characters that their other rules need (see [`default_shortcut`]).
+    popped: HashMap<String, u128>,
 }
 
 impl<'o> Emitter<'o> {
@@ -360,6 +374,7 @@ impl<'o> Emitter<'o> {
             runs: HashMap::new(),
             sets: HashMap::new(),
             look_code: Vec::new(),
+            popped: HashMap::new(),
         }
     }
 
@@ -707,6 +722,39 @@ impl<'o> Emitter<'o> {
         }
     }
 
+    /// The start of the arm of state `id` (`name`) where its default rule
+    /// wins without the automaton (see [`default_shortcut`]), unless the
+    /// state is only pushed where that is known.
+    fn default_arm(
+        &mut self,
+        dispatch: &mut String,
+        rules: &[Rule],
+        regexes: &[parse::Regex],
+        states: &[String],
+        (id, name): (usize, &str),
+    ) -> Result<(), String> {
+        if let Some((d, ascii)) = default_shortcut(rules, regexes)
+            && !self.popped.contains_key(name)
+        {
+            // Where no other rule can match (by the character at the
+            // position), the default one (Pygments' `default`) does,
+            // without running the automaton.
+            let rule = rules.get(d).ok_or("no rule")?;
+            let regex = regexes.get(d).ok_or("no rule")?;
+            let code = self.action(rule, regex, states, id, d)?;
+            write!(
+                dispatch,
+                "                if b.get(pos).is_none_or(|&c| c < 0x80 && 0x{ascii:x}u128 >> c & 1 == 0) {{\n\
+                 \x20                   cx.fuel = cx.fuel.saturating_sub(1);\n\
+                 \x20                   {code}\n\
+                 \x20                   continue;\n\
+                 \x20               }}\n"
+            )
+            .ok();
+        }
+        Ok(())
+    }
+
     /// The arm of state `id` (`name`) in `lex`'s dispatch, given the code
     /// that finds its rule, `find`.
     fn dispatch(
@@ -738,12 +786,9 @@ impl<'o> Emitter<'o> {
                 _ => Ok(None),
             })
             .collect::<Result<_, _>>()?;
-        write!(
-            dispatch,
-            "            {id} => {{\n\
-             \x20               let (rule, {end}) = {find};\n"
-        )
-        .ok();
+        writeln!(dispatch, "            {id} => {{").ok();
+        self.default_arm(dispatch, rules, regexes, states, (id, name))?;
+        writeln!(dispatch, "                let (rule, {end}) = {find};").ok();
         let table = simple.iter().any(Option::is_some);
         if table {
             let list: Vec<String> = simple
@@ -1122,12 +1167,28 @@ impl<'o> Emitter<'o> {
         if let Some(n) = rule.pop {
             write!(code, " engine::pop(&mut stack, {n});").ok();
         }
-        for name in rule.push.iter().flatten() {
+        let pushes = rule.push.as_deref().unwrap_or_default();
+        for (i, name) in pushes.iter().enumerate() {
             match name.as_str() {
                 "#pop" => code.push_str(" engine::pop_one(&mut stack);"),
                 "#push" => code.push_str(" engine::push_top(&mut stack);"),
                 name => {
-                    write!(code, " stack.push({});", state_id(&name.to_owned())?).ok();
+                    let id = state_id(&name.to_owned())?;
+                    match self.popped.get(name) {
+                        // The last state pushed, which would pop itself right
+                        // away (its default rule) unless the next character
+                        // is one its other rules need, is pushed only then.
+                        Some(ascii) if i + 1 == pushes.len() => {
+                            write!(
+                                code,
+                                " if b.get(end).is_some_and(|&c| c >= 0x80 || 0x{ascii:x}u128 >> c & 1 == 1) {{ stack.push({id}); }} else {{ cx.fuel = cx.fuel.saturating_sub(1); }}"
+                            )
+                            .ok();
+                        }
+                        _ => {
+                            write!(code, " stack.push({id});").ok();
+                        }
+                    }
                 }
             }
         }
@@ -1575,6 +1636,75 @@ fn gate(node: &Node) -> Node {
         Node::Group(i, inner) => Node::Group(*i, Box::new(gate(inner))),
         Node::Repeat { node, min, .. } if *min > 0 => gate(node),
         _ => Node::Empty,
+    }
+}
+
+/// The rule that matches nothing and gives nothing (Pygments' `default`),
+/// if a state has one, and the ASCII characters (a bit each) that one of
+/// the rules before it needs at the position to match, if they all need
+/// one: where there is another character, or none, the default rule wins.
+fn default_shortcut(rules: &[Rule], regexes: &[parse::Regex]) -> Option<(usize, u128)> {
+    let d = regexes.iter().position(|r| {
+        matches!(&r.node, Node::Empty) || matches!(&r.node, Node::Concat(v) if v.is_empty())
+    })?;
+    let rule = rules.get(d)?;
+    if rule.token.is_some()
+        || rule.callback.is_some()
+        || rule.groups.is_some()
+        || rule.using.is_some()
+    {
+        return None;
+    }
+    let mut needed = CharSet::empty();
+    for regex in regexes.get(..d)? {
+        needed = needed.union(&needs(&regex.node)?);
+    }
+    let mut ascii = 0u128;
+    for c in 0..128u32 {
+        if needed.contains(c) {
+            ascii |= 1 << c;
+        }
+    }
+    Some((d, ascii))
+}
+
+/// The characters that must be at the position for `node` to match there,
+/// if it cannot match without one (a superset).
+fn needs(node: &Node) -> Option<CharSet> {
+    match node {
+        Node::Concat(items) => {
+            let mut out = CharSet::empty();
+            for item in items {
+                if zero_width(item) {
+                    // A lookahead that needs a character needs it here; other
+                    // assertions need nothing of it.
+                    if let Some(set) = needs(item) {
+                        return Some(out.union(&set));
+                    }
+                    continue;
+                }
+                let (set, nullable) = first_of(item);
+                out = out.union(&set);
+                if !nullable {
+                    return Some(out);
+                }
+            }
+            None
+        }
+        Node::Alt(items) => items
+            .iter()
+            .try_fold(CharSet::empty(), |out, item| Some(out.union(&needs(item)?))),
+        Node::Look {
+            node,
+            ahead: true,
+            negate: false,
+        } => needs(node),
+        Node::Fail => Some(CharSet::empty()),
+        Node::Empty | Node::Assert(_) | Node::Look { .. } | Node::Backref(..) => None,
+        node => {
+            let (set, nullable) = first_of(node);
+            (!nullable).then_some(set)
+        }
     }
 }
 

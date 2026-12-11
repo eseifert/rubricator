@@ -24,6 +24,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         }
         match stack.last().copied().unwrap_or(0) {
             0 => {
+                if b.get(pos).is_none_or(|&c| c < 0x80 && 0x800000000u128 >> c & 1 == 0) {
+                    cx.fuel = cx.fuel.saturating_sub(1);
+                     stack.push(1); 
+                    continue;
+                }
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
                 if let Some(&Some(token)) = K0.get(usize::from(rule)) {
                     cx.out.push(token, base + pos, base + end);
@@ -53,9 +58,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     5 => { cx.out.push(T::StringDoc, base + pos, base + end); stack.push(2); }
                     6 => { cx.out.push(T::StringDoc, base + pos, base + end); stack.push(2); }
                     7 => { cx.out.push(T::CommentMultiline, base + pos, base + end); stack.push(3); }
-                    13 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
-                    15 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(5); }
-                    16 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(6); }
+                    13 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe00000001f0003e00u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    15 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe00000001f0003e00u128 >> c & 1 == 1) { stack.push(5); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    16 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe000000c1f0003e00u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     17 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(1, 7), Piece::Run(2, &S5, 4294967295), Piece::Rest(3), Piece::Fixed(0, 0)], b, pos, end, &mut s);
@@ -65,7 +70,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 3);
                 }
             }
-                    23 => { cx.out.push(T::Punctuation, base + pos, base + end); stack.push(6); }
+                    23 => { cx.out.push(T::Punctuation, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe000000c1f0003e00u128 >> c & 1 == 1) { stack.push(6); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     24 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P1_24, look, b, pos, end, cx, &mut s) {
@@ -74,14 +79,14 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameLabel, base, &s, 3);
                 }
             }
-                    27 => { cx.out.push(T::NumberBin, base + pos, base + end); stack.push(7); }
-                    28 => { cx.out.push(T::NumberOct, base + pos, base + end); stack.push(7); }
-                    29 => { cx.out.push(T::NumberHex, base + pos, base + end); stack.push(7); }
-                    30 => { cx.out.push(T::NumberFloat, base + pos, base + end); stack.push(7); }
-                    31 => { cx.out.push(T::NumberInteger, base + pos, base + end); stack.push(7); }
+                    27 => { cx.out.push(T::NumberBin, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x200240000000000000000000000000u128 >> c & 1 == 1) { stack.push(7); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    28 => { cx.out.push(T::NumberOct, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x200240000000000000000000000000u128 >> c & 1 == 1) { stack.push(7); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    29 => { cx.out.push(T::NumberHex, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x200240000000000000000000000000u128 >> c & 1 == 1) { stack.push(7); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    30 => { cx.out.push(T::NumberFloat, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x200240000000000000000000000000u128 >> c & 1 == 1) { stack.push(7); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    31 => { cx.out.push(T::NumberInteger, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x200240000000000000000000000000u128 >> c & 1 == 1) { stack.push(7); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     32 => { cx.out.push(T::String, base + pos, base + end); stack.push(8); }
                     33 => { cx.out.push(T::String, base + pos, base + end); stack.push(9); }
-                    35 => { cx.out.push(T::Operator, base + pos, base + end); stack.push(10); }
+                    35 => { cx.out.push(T::Operator, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(10); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     41 => { cx.out.push(T::CommentPreproc, base + pos, base + end); stack.push(11); }
                     _ => {
                         if pos >= b.len() {
@@ -181,7 +186,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     continue;
                 }
                 match rule {
-                    2 => { cx.out.push(T::Operator, base + pos, base + end); stack.push(10); }
+                    2 => { cx.out.push(T::Operator, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(10); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     5 => { cx.out.push(T::NameClass, base + pos, base + end); engine::pop(&mut stack, 1); }
                     6 => { engine::pop(&mut stack, 1); }
                     _ => {

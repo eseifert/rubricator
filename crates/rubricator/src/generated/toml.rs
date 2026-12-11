@@ -182,6 +182,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                 pos = end;
             }
             7 => {
+                if b.get(pos).is_none_or(|&c| c < 0x80 && 0x2000000000001009f0003e00u128 >> c & 1 == 0) {
+                    cx.fuel = cx.fuel.saturating_sub(1);
+                     stack.push(3); 
+                    continue;
+                }
                 let (rule, end) = engine::run(&D7, b, pos, &mut cx.fuel);
                 if let Some(&Some(token)) = K7.get(usize::from(rule)) {
                     cx.out.push(token, base + pos, base + end);

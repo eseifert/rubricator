@@ -24,6 +24,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         }
         match stack.last().copied().unwrap_or(0) {
             0 => {
+                if b.get(pos).is_none_or(|&c| c < 0x80 && 0x7fffffe97fffffe07ff8019f0003e00u128 >> c & 1 == 0) {
+                    cx.fuel = cx.fuel.saturating_sub(1);
+                     stack.push(7); 
+                    continue;
+                }
                 let (rule, end) = s0(b, pos, cx);
                 if let Some(&Some(token)) = K0.get(usize::from(rule)) {
                     emit(cx, b, base, token, pos, end);
@@ -84,7 +89,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Whitespace, a, e);
                     }
                 }
-            stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe9ffffffe43ff8019f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     13 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     18 => {
                 let mut s = [usize::MAX; 18];
@@ -371,7 +376,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Whitespace, a, e);
                     }
                 }
-            stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe9ffffffe43ff8019f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     16 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     24 => {
                 let mut s = [usize::MAX; 6];
@@ -474,7 +479,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Whitespace, a, e);
                     }
                 }
-            stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe9ffffffe43ff8019f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     14 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     22 => {
                 let mut s = [usize::MAX; 6];
@@ -639,7 +644,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Whitespace, a, e);
                     }
                 }
-            stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe9ffffffe43ff8019f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     14 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     22 => {
                 let mut s = [usize::MAX; 6];
@@ -784,7 +789,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Whitespace, a, e);
                     }
                 }
-            stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe9ffffffe43ff8019f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     5 => { emit(cx, b, base, T::Keyword, pos, end); stack.push(4); }
                     13 => {
                 let mut s = [usize::MAX; 6];

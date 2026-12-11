@@ -102,7 +102,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(1); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe87ffffff0000000000000000u128 >> c & 1 == 1) { stack.push(1); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     28 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Rest(1), Piece::Run(2, &S1, 4294967295)], b, pos, end, &mut s);

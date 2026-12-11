@@ -148,7 +148,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Text, a, e);
                     }
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe97fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     17 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P1_17, look, b, pos, end, cx, &mut s) {
@@ -283,7 +283,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Text, a, e);
                     }
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe97fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     20 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P2_20, look, b, pos, end, cx, &mut s) {
@@ -451,7 +451,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Text, a, e);
                     }
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe97fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     18 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P5_18, look, b, pos, end, cx, &mut s) {
@@ -649,7 +649,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                         emit(cx, b, base, T::Text, a, e);
                     }
                 }
-            stack.push(4); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x7fffffe97fffffe0000000000000000u128 >> c & 1 == 1) { stack.push(4); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     18 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P7_18, look, b, pos, end, cx, &mut s) {

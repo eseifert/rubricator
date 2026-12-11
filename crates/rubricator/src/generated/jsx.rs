@@ -57,12 +57,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameTag, base, &s, 2);
                 }
             stack.push(2); }
-                    5 => { cx.out.push(T::Text, base + pos, base + end); stack.push(3); }
-                    16 => { cx.out.push(T::Operator, base + pos, base + end); stack.push(3); }
-                    17 => { cx.out.push(T::Punctuation, base + pos, base + end); stack.push(3); }
-                    19 => { cx.out.push(T::OperatorWord, base + pos, base + end); stack.push(3); }
-                    21 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
-                    22 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); stack.push(3); }
+                    5 => { cx.out.push(T::Text, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    16 => { cx.out.push(T::Operator, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    17 => { cx.out.push(T::Punctuation, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    19 => { cx.out.push(T::OperatorWord, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    21 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    22 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     27 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S2, 4294967295), Piece::Rest(3)], b, pos, end, &mut s);
@@ -70,8 +70,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    28 => { cx.out.push(T::NameOther, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    28 => { cx.out.push(T::NameOther, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     32 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(4); }
                     _ => {
                         if pos >= b.len() {
@@ -100,7 +100,7 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                     cx.group(T::Whitespace, base, &s, 4);
                 }
-            stack.push(5); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x8000000000000000000008400000000u128 >> c & 1 == 1) { stack.push(5); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     4 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Run(1, &S4, 1), Piece::Run(2, &S2, 4294967295), Piece::Fixed(3, 1)], b, pos, end, &mut s);
@@ -255,12 +255,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameTag, base, &s, 2);
                 }
             stack.push(2); }
-                    6 => { cx.out.push(T::Text, base + pos, base + end); stack.push(3); }
-                    17 => { cx.out.push(T::Operator, base + pos, base + end); stack.push(3); }
-                    18 => { cx.out.push(T::Punctuation, base + pos, base + end); stack.push(3); }
-                    20 => { cx.out.push(T::OperatorWord, base + pos, base + end); stack.push(3); }
-                    22 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
-                    23 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); stack.push(3); }
+                    6 => { cx.out.push(T::Text, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    17 => { cx.out.push(T::Operator, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    18 => { cx.out.push(T::Punctuation, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    20 => { cx.out.push(T::OperatorWord, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    22 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    23 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     28 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S2, 4294967295), Piece::Rest(3)], b, pos, end, &mut s);
@@ -268,8 +268,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    29 => { cx.out.push(T::NameOther, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    29 => { cx.out.push(T::NameOther, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     33 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(4); }
                     _ => {
                         if pos >= b.len() {
@@ -317,12 +317,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameTag, base, &s, 2);
                 }
             stack.push(2); }
-                    7 => { cx.out.push(T::Text, base + pos, base + end); stack.push(3); }
-                    18 => { cx.out.push(T::Operator, base + pos, base + end); stack.push(3); }
-                    19 => { cx.out.push(T::Punctuation, base + pos, base + end); stack.push(3); }
-                    21 => { cx.out.push(T::OperatorWord, base + pos, base + end); stack.push(3); }
-                    23 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
-                    24 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); stack.push(3); }
+                    7 => { cx.out.push(T::Text, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    18 => { cx.out.push(T::Operator, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    19 => { cx.out.push(T::Punctuation, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    21 => { cx.out.push(T::OperatorWord, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    23 => { cx.out.push(T::Keyword, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    24 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     29 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(1, 5), Piece::Run(2, &S2, 4294967295), Piece::Rest(3)], b, pos, end, &mut s);
@@ -330,8 +330,8 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 1);
                     cx.group(T::Whitespace, base, &s, 2);
                 }
-            stack.push(3); }
-                    30 => { cx.out.push(T::NameOther, base + pos, base + end); stack.push(3); }
+            if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
+                    30 => { cx.out.push(T::NameOther, base + pos, base + end); if b.get(end).is_some_and(|&c| c >= 0x80 || 0x10008001f0003e00u128 >> c & 1 == 1) { stack.push(3); } else { cx.fuel = cx.fuel.saturating_sub(1); } }
                     34 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(4); }
                     _ => {
                         if pos >= b.len() {
