@@ -42,6 +42,13 @@ Each language is behind a Cargo feature named after its grammar, all of them on 
 rubricator = { version = "0.1", default-features = false, features = ["python", "rust"] }
 ```
 
+Lexers left out can also be loaded at run time from their data (the files `crates/rubricator/src/generated/NAME.bin` of the same version), which the library checks, so that it can come from anywhere:
+
+```rust,ignore
+let lexer = rubricator::LoadedLexer::from_bytes(&std::fs::read("python.bin")?)?;
+let highlighted = lexer.highlight("print('Hello')");
+```
+
 ### Languages
 
 C, C++, C#, CSS, Dockerfile, Go, Groovy, HTML, Java, JavaScript, JSX, JSON, Kotlin, Lua, Makefile, Markdown, PHP, Python (and Bazel's Starlark), Python console sessions and tracebacks, reStructuredText, Ruby, Rust, shell (bash) and shell sessions, SQL, Swift, TeX/LaTeX, TypeScript, XML, YAML, Zig, INI, TOML, CMake, diff, gettext catalogs, plain text, and Django/Jinja and Handlebars templates, alone and within HTML, CSS, JavaScript, XML, YAML and SQL. `Lexer::all` lists them with Pygments' names and aliases; more of Pygments' about 600 lexers are to follow.

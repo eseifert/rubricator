@@ -19,7 +19,8 @@
 //! grammar, a deterministic automaton finds the rule that Pygments' regular
 //! expressions would match, and the lexer follows Pygments' states and
 //! rules. Their data is embedded in a compact form and decoded when a lexer
-//! is first used. They never backtrack and need no regular expression engine. Input
+//! is first used; [`LoadedLexer`] loads the data of lexers left out of the
+//! build at run time. They never backtrack and need no regular expression engine. Input
 //! that would make Pygments' regular expressions look far ahead again and
 //! again exhausts a budget of steps proportional to the length of the code,
 //! after which the rest of the code is one plain token: lexing takes time
@@ -309,26 +310,105 @@ impl Lexer {
     /// nothing gives an empty token, as in Pygments, which docutils keeps
     /// (unless it joins the token before).
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
-        let text = prepare(code);
-        // About one token per four bytes of code.
-        let mut out = Out {
-            tokens: Vec::with_capacity(text.len() / 4 + 16),
-            join: true,
-        };
-        self.0
-            .lex(&text, 0, &[0], &mut engine::Cx::new(&mut out, text.len()));
-        let mut tokens = out.tokens;
-        // docutils removes the line end Pygments adds (`removesuffix`),
-        // and the last token if that leaves it empty.
-        if let Some((_, range)) = tokens.last_mut() {
-            if text.get(range.clone()).is_some_and(|t| t.ends_with('\n')) {
-                range.end -= 1;
-            }
-            if range.start == range.end {
-                tokens.pop();
-            }
+        highlight(code, |text, cx| self.0.lex(text, 0, &[0], cx))
+    }
+}
+
+/// The tokens `lex` makes of `code`, prepared and joined as
+/// [`Lexer::highlight`] says.
+fn highlight(code: &str, lex: impl FnOnce(&str, &mut engine::Cx<'_>)) -> Highlighted<'_> {
+    let text = prepare(code);
+    // About one token per four bytes of code.
+    let mut out = Out {
+        tokens: Vec::with_capacity(text.len() / 4 + 16),
+        join: true,
+    };
+    lex(&text, &mut engine::Cx::new(&mut out, text.len()));
+    let mut tokens = out.tokens;
+    // docutils removes the line end Pygments adds (`removesuffix`), and the
+    // last token if that leaves it empty.
+    if let Some((_, range)) = tokens.last_mut() {
+        if text.get(range.clone()).is_some_and(|t| t.ends_with('\n')) {
+            range.end -= 1;
         }
-        Highlighted { text, tokens }
+        if range.start == range.end {
+            tokens.pop();
+        }
+    }
+    Highlighted { text, tokens }
+}
+
+/// A lexer loaded at run time from data in rubricator's format, such as the
+/// files of the lexers in the repository (`crates/rubricator/src/generated`,
+/// `NAME.bin`), for lexers left out of the build to keep it small.
+///
+/// The data must be of this version of rubricator (the format changes with
+/// it), and the hand-written parts and other lexers it names must be built
+/// in (by their Cargo features). Loading checks the data: data that loads
+/// gives tokens in time linear in the length of the code, like the lexers
+/// built in, and data from an untrusted source cannot make the library
+/// panic, hang or take more than some tens of MiB.
+///
+/// ```
+/// use rubricator::LoadedLexer;
+///
+/// assert!(LoadedLexer::from_bytes(b"not a lexer").is_err());
+/// ```
+pub struct LoadedLexer {
+    grammar: data::Grammar,
+}
+
+impl std::fmt::Debug for LoadedLexer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_tuple("LoadedLexer")
+            .field(&self.grammar.name)
+            .finish()
+    }
+}
+
+/// Why [`LoadedLexer::from_bytes`] did not load data.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoadError(&'static str);
+
+impl std::fmt::Display for LoadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "not a lexer's data: {}", self.0)
+    }
+}
+
+impl std::error::Error for LoadError {}
+
+impl LoadedLexer {
+    /// The lexer of the data.
+    ///
+    /// # Errors
+    ///
+    /// If the data is not a lexer's of this version of rubricator, names a
+    /// hand-written part or another lexer that is not built in, or is a
+    /// hand-written lexer's (which has no states, only patterns).
+    pub fn from_bytes(bytes: &[u8]) -> Result<LoadedLexer, LoadError> {
+        let grammar = data::Grammar::decode(bytes).map_err(|e| LoadError(e.0))?;
+        if grammar.states.is_empty() {
+            return Err(LoadError("a hand-written lexer's"));
+        }
+        Ok(LoadedLexer { grammar })
+    }
+
+    /// Pygments' name of the lexer (`Python`).
+    pub fn name(&self) -> &str {
+        &self.grammar.name
+    }
+
+    /// Pygments' aliases of the lexer (`python`, `py`, ...).
+    pub fn aliases(&self) -> impl Iterator<Item = &str> {
+        self.grammar.aliases.iter().map(String::as_str)
+    }
+
+    /// Splits `code` into tokens, as [`Lexer::highlight`] does.
+    pub fn highlight<'a>(&self, code: &'a str) -> Highlighted<'a> {
+        highlight(code, |text, cx| {
+            interp::lex(&self.grammar, text, 0, &[0], cx);
+        })
     }
 }
 

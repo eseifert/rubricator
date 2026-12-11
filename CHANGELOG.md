@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- `LoadedLexer::from_bytes` loads a lexer at run time from its data (`generated/NAME.bin`), checked, so that builds can leave lexers out.
+
 ### Changed
 
 - Faster lexing: tighter automaton loop, start states and rule tokens from tables (Python, Go, TeX, Rust about 15 to 25% faster).

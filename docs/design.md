@@ -26,8 +26,8 @@ Every lexer is checked against Pygments: tokens identical for sample files and r
 ## Decisions
 
 - Name: rubricator. Crates: `rubricator` (the library) and `rubricator-gen` (the generator, not published).
-- Lexers are generated data (first generated Rust code, then tables in Rust, for 0.1); Pygments' grammars are their source, through committed snapshots and override files, both in TOML (regular expressions as literal strings). Data that a host loads at run time can use the same format later.
+- Lexers are generated data (first generated Rust code, then tables in Rust, for 0.1); Pygments' grammars are their source, through committed snapshots and override files, both in TOML (regular expressions as literal strings). A host can load data at run time too (`LoadedLexer::from_bytes`); decoding checks it, so that data from an untrusted source cannot make the library panic, hang or take more than some tens of MiB.
 - Scope: the first releases provide tokens only. 1.0.0 is to be a full replacement for Pygments: formatters (HTML with Pygments' classes, terminal colours, others), a command-line tool like `pygmentize`, a C API and bindings.
-- Grammars are compiled into the library; loading grammars at run time (an interpreting engine as an optional feature) follows when a host needs it.
+- Lexers are embedded in the library (each behind its feature) and decoded when first used; a host may load others at run time from the data of the same version, which may name only hand-written parts and lexers built in.
 - The first release covers the languages rstx needs and those a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with console sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with console sessions), SQL, reStructuredText, Markdown, TeX/LaTeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, and Django/Jinja and Handlebars templates; and the lookup of a lexer by file name and MIME type.
 - License: `MIT OR Apache-2.0`, and `BSD-2-Clause` for what is generated from Pygments. Edition 2024, MSRV 1.94, `unsafe` forbidden, as in rstx.

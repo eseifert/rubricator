@@ -35,3 +35,10 @@ path = "fuzz_targets/lookup.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "data"
+path = "fuzz_targets/data.rs"
+test = false
+doc = false
+bench = false
