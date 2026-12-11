@@ -232,17 +232,59 @@ flowchart TD
     end
 ```
 
-This was not the first design, and the history explains the trade-off:
+### From compiled tables to data
 
-| | Lexers as Rust code | Tables as Rust statics | Data (now) |
-|---|---|---|---|
-| How | a `match` arm per state of each automaton | `static` tables, one loop runs them | a binary format, decoded when first used |
-| Build of the library | minutes | 15 seconds | 2 seconds |
-| Binary (all lexers) | large | 8.2 MB | 2.0 MB |
-| Speed | fast | fastest: tables are constants in each state's loop | 0 to 30% slower than tables, by language |
-| Loading at run time | no | no | yes |
+Data was not the first design. The first prototypes generated each lexer as Rust code, a `match` arm per state of each automaton, which took minutes to compile. Version 0.1.0 generated Rust `static` tables instead, which one loop ran: the compiler saw every table as a constant and specialized the loop for it. It was fast, but each lexer was Rust source the compiler had to build, and the source of 48 lexers already filled 14 MB. Hundreds of lexers would not fit that design, so 0.2.0 turned every lexer into data that the library decodes when the lexer is first used.
 
-Tables as statics let the compiler specialize the loop for each state, with every address and size a constant, and that is what the data version gives up. In return, the library is a quarter of the size, builds in seconds, and a lexer can come from a file. With hundreds of lexers to come, size and build time won.
+```mermaid
+flowchart LR
+    subgraph v1["0.1.0: compiled tables"]
+        direction TB
+        G1["grammars"] --> R1["Rust statics<br/>(14 MB of source)"]
+        R1 --> C1["rustc"]
+        C1 --> B1["binary: every lexer's<br/>tables as constants"]
+    end
+    subgraph v2["0.2.0: data"]
+        direction TB
+        G2["grammars"] --> D2["NAME.bin, compressed<br/>(5 MB for 248 lexers)"]
+        D2 --> B2["binary: bytes, decoded<br/>on first use"]
+        F2["a file at run time"] --> L2["LoadedLexer::from_bytes"]
+    end
+```
+
+Measured on the same machine, with 0.1.0's 48 lexers against the same lexers in 0.2.0 (its default features) and against all of 0.2.0's 248:
+
+| | 0.1.0 (48 lexers) | 0.2.0, default (the same 48) | 0.2.0, all 248 |
+|---|---:|---:|---:|
+| Generated source | 14.4 MB | | 5.2 MB |
+| Release build of the library | 15.6 s | 2.0 s | 2.3 s |
+| Debug build of the library | 14.6 s | | 2.0 s |
+| Binary (a small program, stripped) | 7.7 MB | 1.9 MB | 5.8 MB |
+| Cost of a lexer at start | none | its first use: 0.3 ms typically, 2 ms for Python, 8 ms for C++, at most 12 ms | |
+| Lexers loaded at run time | no | yes | yes |
+
+Most of the gain comes from three things. The compiler no longer builds megabytes of tables: including bytes costs it almost nothing, so the build barely grows with the number of lexers. The data is compressed, and since the rows of automata repeat much of each other, it takes about a quarter of the space; each of the 200 lexers beyond the default adds about 20 KB to a binary, where a lexer of 0.1.0 took about 150 KB. And a lexer that is not used costs only those bytes, because it is decoded only when it is first used. At 0.1.0's costs, 248 lexers would have made a binary of about 40 MB from about 75 MB of generated source.
+
+Data also made new things possible. A lexer can come from a file at run time (`LoadedLexer::from_bytes`), checked as untrusted input, so that a program can leave lexers out of its build and load them when it needs them. With 0.1.0, each lexer had to be compiled in.
+
+The cost is speed. The specialized loops of 0.1.0 had every address and size of a state's tables as constants, which the interpreter of data cannot have: against compiled tables with the same improvements, data takes 1 to 29% more cycles per byte, depending on the language. 0.2.0 made up most of that with other work on speed, so against 0.1.0 as released, most languages are faster (fastest of five rounds, same corpora; [performance.md](performance.md) describes them):
+
+| Language | 0.1.0 | 0.2.0 | Change |
+|---|---:|---:|---:|
+| Python | 81 MiB/s | 97 MiB/s | +20% |
+| Go | 92 MiB/s | 107 MiB/s | +16% |
+| Rust | 95 MiB/s | 106 MiB/s | +12% |
+| C | 40 MiB/s | 55 MiB/s | +39% |
+| C++ | 43 MiB/s | 64 MiB/s | +48% |
+| JavaScript | 74 MiB/s | 70 MiB/s | −6% |
+| Ruby | 19 MiB/s | 67 MiB/s | ×3.6 |
+| Lua | 92 MiB/s | 82 MiB/s | −11% |
+| TeX/LaTeX | 164 MiB/s | 165 MiB/s | +1% |
+| reStructuredText | 55 MiB/s | 67 MiB/s | +22% |
+| YAML | 53 MiB/s | 44 MiB/s | −15% |
+| Makefile | 13 MiB/s | 23 MiB/s | +77% |
+
+Decoded data also lives on each process' heap, where 0.1.0's constant tables were read-only pages that the system loaded on demand and shared between processes. With size, build time and loading at run time on one side and a few percent of speed on the other, data won.
 
 ## The library at run time
 
@@ -385,7 +427,7 @@ The cost is per token, not per character. Characters are cheap: a tight loop wit
 
 Grammar shapes matter more than engine tweaks. The largest gains came from finding where Pygments' rules make the automaton do needless work: lookahead tests at every position, lookbehinds tested before what follows them, states entered only to be left again, and rules that send common code through the backtracking matcher.
 
-Specialized code is faster than data, but not by much. Tables as constants in a loop per state were up to 30% faster than the interpreter for some languages and about as fast for others, and data won on size, build time and flexibility.
+Specialized code is faster than data, but not by much. Tables as constants in a loop per state were up to 29% faster than the interpreter for some languages and about as fast for others, and data won on size, build time and flexibility ([From compiled tables to data](#from-compiled-tables-to-data)).
 
 [performance.md](performance.md) has the figures by language, and against Pygments, tree-sitter and syntect.
 
@@ -398,5 +440,5 @@ Specialized code is faster than data, but not by much. Tables as constants in a 
 | Automata with ordered threads | linear time, no backtracking | a complex construction; some rules need gates |
 | Gates with a budgeted backtracking matcher | rules with backreferences and huge rules work | those rules cost more |
 | A budget of steps | linear time on any input | on hostile input, the tail is plain text |
-| Lexers as compressed data | a quarter of the size, builds in seconds, loading at run time | 0 to 30% speed against specialized code |
+| Lexers as compressed data | a quarter of the size, builds in seconds, loading at run time | 1 to 29% speed against specialized code; decoding on first use |
 | Hand-written parts in Rust | callbacks, filters and whole lexers Pygments writes in Python | kept in step with Pygments by hand |

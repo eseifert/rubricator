@@ -104,7 +104,7 @@ Safety comes from a few rules that hold everywhere:
 |---|---|
 | Name | rubricator |
 | Crates | `rubricator` (the library), `rubricator-gen` (the generator, not published) |
-| Form of the lexers | generated data (0.1 had them as Rust tables, before that as Rust code); the library compiles in seconds and is a quarter of the size |
+| Form of the lexers | generated data (0.1 had them as Rust tables, before that as Rust code); the library compiles in seconds and is a quarter of the size ([why](architecture.md#from-compiled-tables-to-data)) |
 | Source of the lexers | Pygments' grammars, through committed snapshots and override files (TOML, patterns as literal strings) |
 | Lexers in a build | embedded, decoded when first used; mainstream languages on by default, each behind a feature of its own, the others behind a feature per module of Pygments (crates.io allows 300 features); others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |
 | Scope | tokens first; 1.0 is to replace Pygments: formatters, a `pygmentize`-like tool, a C API and bindings |

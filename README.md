@@ -89,6 +89,8 @@ rubricator compiles Pygments' lexers rather than porting them by hand:
 3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`crates/rubricator/src/generated/NAME.bin`).
 4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and joins the tokens as docutils does.
 
+Since 0.2, lexers are data rather than compiled Rust tables: against 0.1, the library builds in 2 seconds instead of 16, a binary with the same lexers is a quarter of the size, lexers can be loaded at run time, and most languages lex faster ([why](docs/architecture.md#from-compiled-tables-to-data)).
+
 [docs/architecture.md](docs/architecture.md) explains the architecture, its concepts and trade-offs, [docs/design.md](docs/design.md) sums up the design, [CONTRIBUTING.md](CONTRIBUTING.md) describes the repository and its tools.
 
 ## Credibility
