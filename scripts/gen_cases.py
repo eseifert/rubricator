@@ -13,14 +13,21 @@ end Pygments adds at the end (as rubricator gives them, and as docutils'
 classes are the parts of the token type's name in lowercase, without
 ``token`` and ``text``, joined by spaces. ``random.json`` gets snippets made of
 each language's FRAGMENTS (with a fixed seed), with their tokens, which try
-the lexers' corner cases. rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
+the lexers' corner cases. A lexer without FRAGMENTS gets fragments made from
+its grammar (grammars/NAME.toml): strings that its patterns match (made by
+walking Python's own parse of each pattern), the literal strings in them, and
+common punctuation and space; and a directory of its own for them. rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
 lexers Pygments picks for file names and MIME types.
 """
 
 import json
 import pathlib
 import random
+import re
 import sys
+import tomllib
+from re import _constants as sre
+from re import _parser
 
 import pygments
 from pygments.lexers import LEXERS, find_lexer_class_for_filename, get_lexer_by_name, get_lexer_for_mimetype
@@ -29,6 +36,15 @@ PYGMENTS_VERSION = "2.21.0"
 CORPUS = pathlib.Path("tests/corpus")
 LOOKUPS = pathlib.Path("tests/lookups.json")
 SNIPPETS = 200
+# Snippets per lexer whose fragments are made from its grammar.
+GRAMMAR_SNIPPETS = 40
+GRAMMARS = pathlib.Path("grammars")
+# Fragments that every lexer gets with those of its grammar.
+COMMON = [
+    " ", "  ", "\t", "\n", "\n  ", "(", ")", "{", "}", "[", "]", "<", ">", ",", ";", ":", ".", "=",
+    "+", "-", "*", "/", "%", "!", "?", "&", "|", "^", "~", "@", "$", "#", "\\", '"', "'", "`", "//",
+    "/*", "*/", "--", "x", "abc", "_a1", "1", "42", "3.14", "0x1F", "é",
+]
 
 FRAGMENTS = {
     "python": [
@@ -280,6 +296,137 @@ FRAGMENTS = {
 }
 
 
+def sample(pattern, flags, rng):
+    """A string that the pattern matches, more or less: a walk of Python's
+    parse of it, with random choices (lookarounds and backreferences are
+    approximated)."""
+    try:
+        tree = _parser.parse(pattern, flags)
+    except re.error:
+        return ""
+    groups = {}
+
+    def member(c, items):
+        negate, hit = False, False
+        for op, av in items:
+            if op is sre.NEGATE:
+                negate = True
+            elif op is sre.LITERAL:
+                hit |= ord(c) == av
+            elif op is sre.RANGE:
+                hit |= av[0] <= ord(c) <= av[1]
+            elif op is sre.CATEGORY:
+                name = str(av)
+                if "DIGIT" in name:
+                    ok = c.isdecimal()
+                elif "WORD" in name:
+                    ok = c.isalnum() or c == "_"
+                elif "SPACE" in name:
+                    ok = c.isspace()
+                else:
+                    ok = False
+                hit |= ok != ("NOT" in name)
+        return hit != negate
+
+    pool = [chr(c) for c in range(32, 127)] + ["\n", "\t", "é", "ß", "€", "λ"]
+
+    def walk(items, depth):
+        out = []
+        for op, av in items:
+            if depth > 8:
+                break
+            if op is sre.LITERAL:
+                out.append(chr(av))
+            elif op is sre.NOT_LITERAL:
+                out.append(rng.choice([c for c in pool if ord(c) != av]))
+            elif op is sre.ANY:
+                out.append(rng.choice(pool[:-6]))
+            elif op is sre.IN:
+                choices = [c for c in pool if member(c, av)]
+                if choices:
+                    out.append(rng.choice(choices))
+            elif op is sre.BRANCH:
+                out.append(walk(rng.choice(av[1]), depth + 1))
+            elif op is sre.SUBPATTERN:
+                text = walk(av[3], depth + 1)
+                if av[0]:
+                    groups[av[0]] = text
+                out.append(text)
+            elif op in (sre.MAX_REPEAT, sre.MIN_REPEAT, sre.POSSESSIVE_REPEAT):
+                low, high, inner = av
+                high = min(high, low + 3)
+                for _ in range(rng.randint(low, max(low, high))):
+                    out.append(walk(inner, depth + 1))
+            elif op is sre.ATOMIC_GROUP:
+                out.append(walk(av, depth + 1))
+            elif op is sre.GROUPREF:
+                out.append(groups.get(av, ""))
+            elif op is sre.GROUPREF_EXISTS:
+                out.append(walk(av[1] if av[0] in groups else (av[2] or []), depth + 1))
+        return "".join(out)
+
+    return walk(tree, 0)
+
+
+def literals(pattern, flags):
+    """The runs of literal characters in a pattern."""
+    try:
+        tree = _parser.parse(pattern, flags)
+    except re.error:
+        return []
+    found = []
+
+    def walk(items):
+        run = []
+        for op, av in items:
+            if op is sre.LITERAL:
+                run.append(chr(av))
+                continue
+            if run:
+                found.append("".join(run))
+                run = []
+            if op is sre.BRANCH:
+                for alt in av[1]:
+                    walk(alt)
+            elif op is sre.SUBPATTERN:
+                walk(av[3])
+            elif op in (sre.MAX_REPEAT, sre.MIN_REPEAT, sre.POSSESSIVE_REPEAT):
+                walk(av[2])
+            elif op is sre.ATOMIC_GROUP:
+                walk(av)
+        if run:
+            found.append("".join(run))
+
+    walk(tree)
+    return found
+
+
+def grammar_fragments(name):
+    """Fragments for a lexer's snippets, made from its grammar."""
+    path = GRAMMARS / f"{name}.toml"
+    if not path.exists():
+        return None
+    grammar = tomllib.loads(path.read_text(encoding="utf-8"))
+    if "delegate" in grammar:
+        # Those of both lexers it delegates to.
+        parts = [grammar_fragments(grammar["delegate"][k]) for k in ("root", "language")]
+        return sorted(set().union(*(set(p) for p in parts if p))) or None
+    flags = 0
+    for flag in grammar.get("flags", []):
+        flags |= {"i": re.I, "m": re.M, "s": re.S, "x": re.X, "a": re.A, "u": re.U}.get(flag, 0)
+    rng = random.Random(name)
+    out = set(COMMON)
+    for rules in grammar.get("states", {}).values():
+        for rule in rules:
+            pattern = rule["pattern"]
+            out.update(lit for lit in literals(pattern, flags) if len(lit) <= 20)
+            for _ in range(2):
+                text = sample(pattern, flags, rng)
+                if 0 < len(text) <= 40:
+                    out.add(text)
+    return sorted(out)
+
+
 def lines(items):
     """A JSON list with one item per line."""
     return "[\n" + ",\n".join(json.dumps(item, ensure_ascii=False) for item in items) + "\n]\n"
@@ -350,6 +497,15 @@ def main() -> None:
         '{\n"filenames": ' + lines(found["filenames"]) + ',\n"mimetypes": ' + lines(found["mimetypes"]) + "}\n",
         encoding="utf-8",
     )
+    # A directory for each lexer with a grammar and none yet.
+    covered = {type(get_lexer_by_name(d.name)) for d in CORPUS.iterdir() if d.is_dir()}
+    for path in sorted(GRAMMARS.glob("*.toml")):
+        name = path.stem
+        helper = (GRAMMARS / f"{name}.override.toml").exists() and "feature" in tomllib.loads(
+            (GRAMMARS / f"{name}.override.toml").read_text(encoding="utf-8")
+        )
+        if not name.endswith(".override") and not helper and type(get_lexer_by_name(name)) not in covered:
+            (CORPUS / name).mkdir()
     for directory in sorted(p for p in CORPUS.iterdir() if p.is_dir()):
         language = directory.name
         for source in sorted(directory.iterdir()):
@@ -358,12 +514,14 @@ def main() -> None:
             code = source.read_text(encoding="utf-8")
             out = source.with_name(source.name + ".tokens")
             out.write_text(lines(tokens(code, language)), encoding="utf-8")
-        fragments = FRAGMENTS.get(language)
+        fragments, snippets, longest = FRAGMENTS.get(language), SNIPPETS, 30
+        if not fragments:
+            fragments, snippets, longest = grammar_fragments(language), GRAMMAR_SNIPPETS, 20
         if fragments:
             rng = random.Random(language)
             cases = []
-            for _ in range(SNIPPETS):
-                code = "".join(rng.choice(fragments) for _ in range(rng.randint(1, 30)))
+            for _ in range(snippets):
+                code = "".join(rng.choice(fragments) for _ in range(rng.randint(1, longest)))
                 cases.append({"code": code, "tokens": tokens(code, language)})
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")
 
