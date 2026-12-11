@@ -98,96 +98,9 @@ macro_rules! tokens {
     };
 }
 
-tokens! {
-    Text, "Text", "text", "";
-    Whitespace, "Text.Whitespace", "text.whitespace", "w";
-    WhitespaceError, "Text.Whitespace.Error", "text.whitespace.error", "w-Error";
-    Escape, "Escape", "escape", "esc";
-    Error, "Error", "error", "err";
-    Other, "Other", "other", "x";
-    OtherCode, "Other.Code", "other.code", "x-Code";
-    OtherTraceback, "Other.Traceback", "other.traceback", "x-Traceback";
-    Keyword, "Keyword", "keyword", "k";
-    KeywordConstant, "Keyword.Constant", "keyword.constant", "kc";
-    KeywordDeclaration, "Keyword.Declaration", "keyword.declaration", "kd";
-    KeywordNamespace, "Keyword.Namespace", "keyword.namespace", "kn";
-    KeywordPseudo, "Keyword.Pseudo", "keyword.pseudo", "kp";
-    KeywordReserved, "Keyword.Reserved", "keyword.reserved", "kr";
-    KeywordType, "Keyword.Type", "keyword.type", "kt";
-    Name, "Name", "name", "n";
-    NameAttribute, "Name.Attribute", "name.attribute", "na";
-    NameBuiltin, "Name.Builtin", "name.builtin", "nb";
-    NameBuiltinPseudo, "Name.Builtin.Pseudo", "name.builtin.pseudo", "bp";
-    NameClass, "Name.Class", "name.class", "nc";
-    NameConstant, "Name.Constant", "name.constant", "no";
-    NameDecorator, "Name.Decorator", "name.decorator", "nd";
-    NameEntity, "Name.Entity", "name.entity", "ni";
-    NameException, "Name.Exception", "name.exception", "ne";
-    NameFunction, "Name.Function", "name.function", "nf";
-    NameFunctionMagic, "Name.Function.Magic", "name.function.magic", "fm";
-    NameProperty, "Name.Property", "name.property", "py";
-    NameLabel, "Name.Label", "name.label", "nl";
-    NameNamespace, "Name.Namespace", "name.namespace", "nn";
-    NameOther, "Name.Other", "name.other", "nx";
-    NameOperator, "Name.Operator", "name.operator", "n-Operator";
-    NameTag, "Name.Tag", "name.tag", "nt";
-    NameVariable, "Name.Variable", "name.variable", "nv";
-    NameVariableClass, "Name.Variable.Class", "name.variable.class", "vc";
-    NameVariableGlobal, "Name.Variable.Global", "name.variable.global", "vg";
-    NameVariableInstance, "Name.Variable.Instance", "name.variable.instance", "vi";
-    NameVariableMagic, "Name.Variable.Magic", "name.variable.magic", "vm";
-    Literal, "Literal", "literal", "l";
-    Date, "Literal.Date", "literal.date", "ld";
-    ScalarPlain, "Literal.Scalar.Plain", "literal.scalar.plain", "l-Scalar-Plain";
-    String, "Literal.String", "literal.string", "s";
-    StringAffix, "Literal.String.Affix", "literal.string.affix", "sa";
-    StringBacktick, "Literal.String.Backtick", "literal.string.backtick", "sb";
-    StringChar, "Literal.String.Char", "literal.string.char", "sc";
-    StringDelimiter, "Literal.String.Delimiter", "literal.string.delimiter", "dl";
-    StringDoc, "Literal.String.Doc", "literal.string.doc", "sd";
-    StringDouble, "Literal.String.Double", "literal.string.double", "s2";
-    StringEscape, "Literal.String.Escape", "literal.string.escape", "se";
-    StringHeredoc, "Literal.String.Heredoc", "literal.string.heredoc", "sh";
-    StringMultiline, "Literal.String.Multiline", "literal.string.multiline", "s-Multiline";
-    StringInterpol, "Literal.String.Interpol", "literal.string.interpol", "si";
-    StringOther, "Literal.String.Other", "literal.string.other", "sx";
-    StringRegex, "Literal.String.Regex", "literal.string.regex", "sr";
-    StringSingle, "Literal.String.Single", "literal.string.single", "s1";
-    StringSymbol, "Literal.String.Symbol", "literal.string.symbol", "ss";
-    Number, "Literal.Number", "literal.number", "m";
-    NumberAttribute, "Literal.Number.Attribute", "literal.number.attribute", "m-Attribute";
-    NumberBin, "Literal.Number.Bin", "literal.number.bin", "mb";
-    NumberFloat, "Literal.Number.Float", "literal.number.float", "mf";
-    NumberHex, "Literal.Number.Hex", "literal.number.hex", "mh";
-    NumberInteger, "Literal.Number.Integer", "literal.number.integer", "mi";
-    NumberIntegerLong, "Literal.Number.Integer.Long", "literal.number.integer.long", "il";
-    NumberOct, "Literal.Number.Oct", "literal.number.oct", "mo";
-    Operator, "Operator", "operator", "o";
-    OperatorWord, "Operator.Word", "operator.word", "ow";
-    Punctuation, "Punctuation", "punctuation", "p";
-    PunctuationMarker, "Punctuation.Marker", "punctuation.marker", "pm";
-    PunctuationIndicator, "Punctuation.Indicator", "punctuation.indicator", "p-Indicator";
-    Comment, "Comment", "comment", "c";
-    CommentHashbang, "Comment.Hashbang", "comment.hashbang", "ch";
-    CommentMultiline, "Comment.Multiline", "comment.multiline", "cm";
-    CommentPreproc, "Comment.Preproc", "comment.preproc", "cp";
-    CommentPreprocFile, "Comment.PreprocFile", "comment.preprocfile", "cpf";
-    CommentSingle, "Comment.Single", "comment.single", "c1";
-    CommentSpecial, "Comment.Special", "comment.special", "cs";
-    Generic, "Generic", "generic", "g";
-    GenericDeleted, "Generic.Deleted", "generic.deleted", "gd";
-    GenericEmph, "Generic.Emph", "generic.emph", "ge";
-    GenericError, "Generic.Error", "generic.error", "gr";
-    GenericHeading, "Generic.Heading", "generic.heading", "gh";
-    GenericInserted, "Generic.Inserted", "generic.inserted", "gi";
-    GenericOutput, "Generic.Output", "generic.output", "go";
-    GenericPrompt, "Generic.Prompt", "generic.prompt", "gp";
-    GenericPromptVirtualEnv, "Generic.Prompt.VirtualEnv", "generic.prompt.virtualenv", "gp-VirtualEnv";
-    GenericStrong, "Generic.Strong", "generic.strong", "gs";
-    GenericSubheading, "Generic.Subheading", "generic.subheading", "gu";
-    GenericEmphStrong, "Generic.EmphStrong", "generic.emphstrong", "ges";
-    GenericTraceback, "Generic.Traceback", "generic.traceback", "gt";
-}
+// The token types: Pygments' and those its lexers make up (generated by
+// `scripts/gen_tables.py`).
+include!("token_types.rs");
 
 impl Token {
     /// The classes of docutils' `long` token names: the parts of the type's
