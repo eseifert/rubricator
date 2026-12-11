@@ -775,6 +775,7 @@ impl<'o> Emitter<'o> {
              \x20   atoms: &{atoms},\n\
              \x20   look,\n\
              \x20   starts: &[{starts}],\n\
+             \x20   ascii_starts: {ascii_starts},\n\
              \x20   terminals: {terminals},\n\
              \x20   leaves: &[{leaves}],\n\
              \x20   trees: &[{trees}],\n\
@@ -786,6 +787,14 @@ impl<'o> Emitter<'o> {
              \x20   plain: {plain},\n\
              }};\n",
             starts = list(t.starts.iter().map(u16::to_string).collect()),
+            ascii_starts = if t.starts.len() > 1 {
+                format!(
+                    "&engine::starts_by_byte(&{atoms}, &[{}])",
+                    list(t.starts.iter().map(u16::to_string).collect())
+                )
+            } else {
+                "&[]".to_owned()
+            },
             terminals = t.terminals,
             leaves = list(
                 t.leaves

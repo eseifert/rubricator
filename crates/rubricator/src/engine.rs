@@ -138,6 +138,9 @@ pub(crate) struct Dfa {
     /// The state to start in at the start of the text (0) or after a
     /// character of atom `a` (`a + 1`); just one if it is the same.
     pub(crate) starts: &'static [u16],
+    /// The state to start in after each ASCII character, if there is more
+    /// than one start (see [`starts_by_byte`]; empty if not).
+    pub(crate) ascii_starts: &'static [u16],
     /// The first terminal leaf: they lead nowhere and come last.
     pub(crate) terminals: u16,
     /// Per leaf: the rule that matched before the last character and the
@@ -181,6 +184,22 @@ pub(crate) const fn stay(low: u64, high: u64, other: bool) -> [bool; 256] {
     table
 }
 
+/// `Dfa::ascii_starts` of the atoms and starts of an automaton.
+// Evaluated when compiling: indexing out of bounds would not build.
+#[allow(clippy::indexing_slicing)]
+pub(crate) const fn starts_by_byte(atoms: &Atoms, starts: &[u16]) -> [u16; 128] {
+    let mut table = [DEAD; 128];
+    let mut c = 0;
+    while c < 128 {
+        let a = atoms.ascii[c] as usize + 1;
+        if a < starts.len() {
+            table[c] = starts[a];
+        }
+        c += 1;
+    }
+    table
+}
+
 /// The atom of the character before `p` (+ 1), 0 at the start.
 fn atom_before(b: &[u8], p: usize, atoms: &Atoms) -> usize {
     match p.checked_sub(1).and_then(|i| b.get(i)) {
@@ -209,7 +228,10 @@ pub(crate) fn run(dfa: &Dfa, b: &[u8], p0: usize, fuel: &mut usize) -> (u16, usi
     let start = if dfa.starts.len() == 1 {
         dfa.starts.first().copied()
     } else {
-        dfa.starts.get(atom_before(b, p0, dfa.atoms)).copied()
+        match p0.checked_sub(1).and_then(|i| b.get(i)) {
+            Some(&c) if c < 0x80 => dfa.ascii_starts.get(usize::from(c)).copied(),
+            _ => dfa.starts.get(atom_before(b, p0, dfa.atoms)).copied(),
+        }
     };
     let mut s = usize::from(start.unwrap_or(DEAD));
     loop {

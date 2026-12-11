@@ -135,6 +135,7 @@ static D0: Dfa = Dfa {
     atoms: &A0,
     look,
     starts: &[0],
+    ascii_starts: &[],
     terminals: 36,
     leaves: &[(N, N, N, N, 0, 0), (N, 7, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, 0, N, N, 0, 0), (N, 1, N, N, 0, 0), (N, 3, N, N, 0, 0), (N, 2, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, 6, N, N, 0, 0), (N, 4, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, N, N, N, 0, 0), (N, 5, N, N, 0, 0), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 1), (N, N, N, N, 0, 2), (N, N, N, N, 0, 2), (N, N, N, N, 0, 1), (N, N, N, N, 0, 2), (7, N, N, N, 0, 0), (0, N, N, N, 0, 0), (1, N, N, N, 0, 0), (3, N, N, N, 0, 0), (2, N, N, N, 0, 0), (6, N, N, N, 0, 0), (4, N, N, N, 0, 0), (5, N, N, N, 0, 0)],
     trees: &[],
