@@ -614,7 +614,7 @@ impl<'o> Cx<'o> {
     pub(crate) fn new(out: &'o mut Out, len: usize) -> Cx<'o> {
         Cx {
             out,
-            fuel: len.saturating_mul(64).saturating_add(4096),
+            fuel: len.saturating_mul(64).saturating_add(16384),
             depth: 0,
             threads: Threads::default(),
             marks: Vec::new(),

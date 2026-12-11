@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Short code gets a larger budget of steps (16,384 plus 64 per byte), so that short snippets with slow rules give Pygments' tokens.
+
 ## [0.2.0] - 2026-12-11
 
 248 lexers: 200 more of Pygments' lexers, behind features per module of Pygments, and lexers as compact data that can also be loaded at run time.
