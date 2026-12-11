@@ -19,7 +19,7 @@ Every lexer is checked against Pygments: tokens identical for sample files and r
 
 ## Performance and safety
 
-- Target: at least 75 MiB/s for mainstream languages on one core in the first release (at least 40 times as fast as Pygments), 100 to 200 MiB/s later. The lexers' tables are run by one loop (`engine::run`) that skips runs of characters that keep a state where it is (identifiers, text, comments, string contents) in a tight pass, records a match one character late instead of testing what follows, and stops on the states that lead nowhere; rules with groups mostly get them from where their match starts and ends.
+- Target: at least 75 MiB/s for mainstream languages on one core in the first release (at least 40 times as fast as Pygments), 100 to 200 MiB/s later. The lexers' tables are run by one loop (`engine::run`) that skips runs of characters that keep a state where it is (identifiers, text, comments, string contents) in a tight pass, records a match one character late instead of testing what follows, and stops on the states that lead nowhere; rules with groups mostly get them from where their match starts and ends. The generator also saves work Pygments' rules would do in vain: a state that Pygments' `default` would leave again at once is not entered where the next character cannot start another of its rules, and lookbehinds at the start of a rule followed by a short pattern are tested only where that pattern matches.
 - Linear time: the generated code counts the steps of its automata; past a budget proportional to the input, the rest of the code is one plain token.
 - No allocation per token beyond the token list; no panics on any input; no recursion without a bound (nested lexing of an embedded language has a depth limit).
 
