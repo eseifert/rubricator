@@ -104,9 +104,13 @@ include!("token_types.rs");
 
 impl Token {
     /// The classes of docutils' `long` token names: the parts of the type's
-    /// name in lowercase (`literal`, `string`, `double`), without `text`.
+    /// name in lowercase (`literal`, `string`, `double`), without `text` and
+    /// `token` (which types that lexers make up may have: USD's
+    /// `Keyword.Token` is `keyword`).
     pub fn long_classes(self) -> impl Iterator<Item = &'static str> {
-        self.long().split('.').filter(|part| *part != "text")
+        self.long()
+            .split('.')
+            .filter(|part| *part != "text" && *part != "token")
     }
 }
 
