@@ -92,11 +92,11 @@ One tight loop runs the automata. It skips runs of characters that keep a state 
 
 Safety comes from a few rules that hold everywhere:
 
-- **Linear time:** the automata and matchers count their steps; past a budget of 64 steps per byte of code, the rest of the code is one plain token.
+- **Linear time:** the automata and matchers count their steps; past a budget of 64 steps per byte of code plus 16,384, the rest of the code is one plain token; lookarounds stop too once it is used up.
 - **No panics:** every access to the tables is checked, and clippy forbids indexing and `unwrap` in library code.
 - **Bounded recursion:** nested lexing (`using`) has a depth limit.
 - **Untrusted data:** decoding checks the format, the names and the absence of loops, and limits memory.
-- **Memory:** no allocation per token beyond the token list.
+- **Memory:** no allocation per token beyond the token list (and the token lists of lexers that delegate): linear in the length of the code ([performance.md](performance.md#under-hostile-input) has the bounds).
 
 ## Decisions
 

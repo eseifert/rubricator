@@ -67,4 +67,15 @@ The figures in this document are measured again before each release.
 
 ## Under hostile input
 
-On input made to make regular expressions look far ahead again and again (unclosed strings, comments and here-documents, repeated thousands of times), Pygments may slow down to quadratic time. rubricator counts the steps of its automata and, past a budget of 64 steps per byte of code, gives the rest of the code as plain text; a test checks every lexer for linear time on such input.
+On input made to make regular expressions look far ahead again and again (unclosed strings, comments and here-documents, repeated thousands of times), Pygments may slow down to quadratic time. rubricator counts the steps of its automata and, past a budget of 64 steps per byte of code plus 16,384, gives the rest of the code as plain text; a test checks every lexer for linear time on such input.
+
+The bounds below were measured for 0.3 over all 471 lexers: each lexer on 39 units of hostile input (openers that are never closed, lone backslashes, non-ASCII letters and the like), each repeated to 64 KiB, and on Pygments' example files and its fixtures, repeated to 1 MiB.
+
+| Resource | Bound | Where it is reached |
+|---|---|---|
+| Time | about 1.5 µs per byte of code (0.7 MiB/s), once the budget is used up | rules that scan ahead and fail at every position, on non-ASCII letters (Makefiles, Nix) or unclosed comments |
+| Tokens | at most one per byte, two with empty tokens (Racket) | |
+| Memory while lexing | at most 25 bytes per byte of code, 120 for lexers that delegate (templates within other languages, ANTLR, Ragel), which keep the language lexer's tokens and a copy of the code for the other | `css+django`, `antlr-cpp` on unclosed openers |
+| Decoded data | 64 KiB per lexer in the median, at most 3.2 MiB (Batch); 64 MiB with all 471 decoded; decoding takes at most 13 ms, once | |
+
+Most lexers lex real code at 40 to 200 MiB/s (median 114 MiB/s). Mason and Myghty templates run at about 1.5 MiB/s: rules of Pygments' Mason and Myghty lexers take cubic time on `<%name>` blocks, and rubricator spends its whole budget on them.
