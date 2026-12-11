@@ -190,7 +190,10 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
+
+/// The most bytes that compressed data may stand for.
+const MAX_DATA: usize = 1 << 28;
 
 /// Why data is not valid.
 #[derive(Debug)]
@@ -295,14 +298,15 @@ impl In<'_> {
 impl Grammar {
     /// Decodes and checks a lexer's data.
     pub(crate) fn decode(bytes: &[u8]) -> Result<Grammar> {
-        let mut r = In { bytes, at: 0 };
         if bytes.get(..4) != Some(MAGIC.as_slice()) {
             return Err(Invalid("not a lexer's data"));
         }
-        r.at = 4;
-        if r.byte()? != VERSION {
+        if bytes.get(4) != Some(&VERSION) {
             return Err(Invalid("another version of the format"));
         }
+        let body = decompress(bytes.get(5..).unwrap_or_default())?;
+        let bytes = body.as_slice();
+        let mut r = In { bytes, at: 0 };
         let _name = r.str()?;
         let extended = r.flag()?;
         let filter = match r.str()?.as_str() {
@@ -440,6 +444,60 @@ impl Grammar {
         }
         Ok(())
     }
+}
+
+/// The shortest repeat that compressed data refers back to.
+const MIN_MATCH: usize = 4;
+
+/// The data that `compressed` stands for (LZ77; see `compress` of the
+/// generator's `model.rs`): its length, then pieces of bytes as they are
+/// and of repeats of bytes before.
+fn decompress(compressed: &[u8]) -> Result<Vec<u8>> {
+    let mut r = In {
+        bytes: compressed,
+        at: 0,
+    };
+    let n = r.usize()?;
+    // Repeats make at most a few thousand bytes of one.
+    if n > MAX_DATA || n > compressed.len().saturating_mul(4096) {
+        return Err(Invalid("data too large"));
+    }
+    let mut out = Vec::with_capacity(n);
+    while out.len() < n {
+        let t = r.usize()?;
+        let len = (t >> 1)
+            .checked_add(if t & 1 == 0 { 1 } else { MIN_MATCH })
+            .ok_or(Invalid("piece too long"))?;
+        if len > n - out.len() {
+            return Err(Invalid("piece beyond the data"));
+        }
+        if t & 1 == 0 {
+            let bytes = compressed
+                .get(r.at..r.at + len)
+                .ok_or(Invalid("data ends early"))?;
+            out.extend_from_slice(bytes);
+            r.at += len;
+        } else {
+            let distance = r.usize()?;
+            let from = out
+                .len()
+                .checked_sub(distance)
+                .filter(|_| distance > 0)
+                .ok_or(Invalid("repeat before the start"))?;
+            // Byte by byte: a repeat may overlap what it makes.
+            for k in from..from + len {
+                let byte = out
+                    .get(k)
+                    .copied()
+                    .ok_or(Invalid("repeat beyond the data"))?;
+                out.push(byte);
+            }
+        }
+    }
+    if r.at != compressed.len() {
+        return Err(Invalid("data after the end"));
+    }
+    Ok(out)
 }
 
 fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {

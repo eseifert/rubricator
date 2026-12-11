@@ -8,11 +8,13 @@
 //! Integers are unsigned LEB128 varints; numbers of states, rules and
 //! other items that may be none (`u16::MAX`) are written plus one (none
 //! is 0), so that the many empty entries of the tables take a byte each.
+//! After the header, the data is compressed ([`compress`]): rows of the
+//! automata repeat much of each other.
 
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 1;
+pub(crate) const VERSION: u8 = 2;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -292,9 +294,15 @@ impl Out {
 impl Grammar {
     /// The binary encoding.
     pub(crate) fn encode(&self) -> Vec<u8> {
+        let mut out = MAGIC.to_vec();
+        out.push(VERSION);
+        out.extend(compress(&self.body()));
+        out
+    }
+
+    /// The data after the header, not compressed.
+    fn body(&self) -> Vec<u8> {
         let mut o = Out(Vec::new());
-        o.0.extend_from_slice(MAGIC);
-        o.0.push(VERSION);
         o.str(&self.name);
         o.flag(self.extended);
         o.str(self.filter.as_deref().unwrap_or_default());
@@ -634,4 +642,77 @@ fn encode_action(o: &mut Out, action: &Action) {
             }
         }
     }
+}
+
+/// The shortest repeat that [`compress`] refers back to.
+const MIN_MATCH: usize = 4;
+
+/// Compressed data (LZ77): its length, then pieces, each a varint `t`: if
+/// `t` is even, `t / 2 + 1` bytes as they are follow; if odd, the
+/// `t / 2 + MIN_MATCH` bytes that start a varint distance back (at least 1,
+/// and they may overlap what they make).
+pub(crate) fn compress(data: &[u8]) -> Vec<u8> {
+    const BITS: u32 = 16;
+    const CHAIN: usize = 128;
+    let mut o = Out(Vec::new());
+    o.len(data.len());
+    let hash = |i: usize| {
+        data.get(i..i + MIN_MATCH).map_or(0, |b| {
+            let word = b.iter().fold(0u32, |w, &c| w << 8 | u32::from(c));
+            (word.wrapping_mul(0x9e37_79b1) >> (32 - BITS)) as usize
+        })
+    };
+    // The last position of each hash, and per position the one before.
+    let mut head = vec![usize::MAX; 1 << BITS];
+    let mut prev = vec![usize::MAX; data.len()];
+    let insert = |i: usize, head: &mut [usize], prev: &mut [usize]| {
+        if i + MIN_MATCH <= data.len()
+            && let (Some(h), Some(p)) = (head.get_mut(hash(i)), prev.get_mut(i))
+        {
+            *p = *h;
+            *h = i;
+        }
+    };
+    let common = |a: usize, b: usize| {
+        let (Some(x), Some(y)) = (data.get(a..), data.get(b..)) else {
+            return 0;
+        };
+        x.iter().zip(y).take_while(|(p, q)| p == q).count()
+    };
+    let flush = |o: &mut Out, from: usize, to: usize| {
+        if to > from {
+            o.uint(((to - from - 1) as u64) << 1);
+            o.0.extend_from_slice(data.get(from..to).unwrap_or_default());
+        }
+    };
+    let (mut literal, mut i) = (0, 0);
+    while i < data.len() {
+        let mut best = (0, 0);
+        let mut j = head.get(hash(i)).copied().unwrap_or(usize::MAX);
+        for _ in 0..CHAIN {
+            if j == usize::MAX || i + MIN_MATCH > data.len() {
+                break;
+            }
+            let len = common(j, i);
+            if len > best.0 {
+                best = (len, i - j);
+            }
+            j = prev.get(j).copied().unwrap_or(usize::MAX);
+        }
+        if best.0 >= MIN_MATCH {
+            flush(&mut o, literal, i);
+            o.uint((((best.0 - MIN_MATCH) as u64) << 1) | 1);
+            o.len(best.1);
+            for k in i..i + best.0 {
+                insert(k, &mut head, &mut prev);
+            }
+            i += best.0;
+            literal = i;
+        } else {
+            insert(i, &mut head, &mut prev);
+            i += 1;
+        }
+    }
+    flush(&mut o, literal, data.len());
+    o.0
 }

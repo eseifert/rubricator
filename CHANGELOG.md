@@ -10,7 +10,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - C, C++, Lua, PHP and Swift look up their lists of names in hash tables built when compiling (C about 20% faster).
 - Groups of short matches are found by bounded backtracking, and optional groups from the match's bounds (Markdown, C, Makefiles faster).
 - Ruby tests its lookbehinds for regular expression literals only where a `/` follows: about 3.5 times as fast.
-- Lexers are data now, decoded when first used: the library is a third smaller and compiles in seconds; some lexers are slower for now.
+- Lexers are compressed data now, decoded when first used: binaries are a quarter of the size, the library compiles in seconds; some lexers are slower for now.
 
 ## [0.1.0] - 2026-12-09
 
