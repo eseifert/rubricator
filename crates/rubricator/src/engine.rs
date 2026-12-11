@@ -867,8 +867,17 @@ fn descend(
                     _ => break,
                 },
                 Some(&Inst::Split(first, second)) => {
-                    frames.push(Back::Try(second, p));
-                    pc = first;
+                    // A way that starts with a character it does not find
+                    // here ends there: neither tried nor kept.
+                    let c = char_at(b, p);
+                    if fails(prog, first, c) {
+                        pc = second;
+                    } else {
+                        if !fails(prog, second, c) {
+                            frames.push(Back::Try(second, p));
+                        }
+                        pc = first;
+                    }
                 }
                 Some(&Inst::Save(slot, next)) => {
                     if let Some(m) = marks.get_mut(usize::from(slot)) {
@@ -914,6 +923,13 @@ fn descend(
     }
     frames.truncate(floor);
     found
+}
+
+/// Whether step `pc` consumes a character of a set that `c` (the character
+/// at the position, if any) is not in.
+#[inline]
+fn fails(prog: &Prog, pc: u16, c: Option<u32>) -> bool {
+    matches!(prog.insts.get(usize::from(pc)), Some(Inst::Set(set, _)) if !c.is_some_and(|c| set.contains(c)))
 }
 
 /// The length of what at `p` is `text` (ignoring case as Python's `re` does
