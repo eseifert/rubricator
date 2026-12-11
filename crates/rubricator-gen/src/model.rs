@@ -14,13 +14,16 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 3;
+pub(crate) const VERSION: u8 = 4;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
 pub(crate) struct Grammar {
     /// The grammar's name (`grammars/NAME.toml`).
     pub(crate) name: String,
+    /// Pygments' name of the lexer and its aliases.
+    pub(crate) title: String,
+    pub(crate) aliases: Vec<String>,
     /// Whether it is an `ExtendedRegexLexer`'s.
     pub(crate) extended: bool,
     /// The hand-written filter of its tokens, if any.
@@ -318,6 +321,11 @@ impl Grammar {
     fn body(&self) -> Vec<u8> {
         let mut o = Out(Vec::new());
         o.str(&self.name);
+        o.str(&self.title);
+        o.len(self.aliases.len());
+        for alias in &self.aliases {
+            o.str(alias);
+        }
         o.flag(self.extended);
         o.str(self.filter.as_deref().unwrap_or_default());
         o.str(self.context.as_deref().unwrap_or_default());

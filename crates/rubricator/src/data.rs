@@ -42,6 +42,9 @@ impl Data {
 /// A lexer: its states and what they use.
 #[derive(Default)]
 pub(crate) struct Grammar {
+    /// Pygments' name of the lexer and its aliases.
+    pub(crate) name: String,
+    pub(crate) aliases: Vec<String>,
     /// Whether it is an `ExtendedRegexLexer`'s.
     pub(crate) extended: bool,
     /// The hand-written filter of its tokens, if any.
@@ -185,14 +188,19 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 3;
+const VERSION: u8 = 4;
 
-/// The most bytes that compressed data may stand for.
-const MAX_DATA: usize = 1 << 28;
+/// The most bytes that compressed data may stand for (the largest lexer's
+/// take about one MiB).
+const MAX_DATA: usize = 16 << 20;
+
+/// The most bytes that the tables of a decoded lexer may take (about; the
+/// largest lexer's take about two MiB).
+const MAX_DECODED: usize = 32 << 20;
 
 /// Why data is not valid.
 #[derive(Debug)]
-pub(crate) struct Invalid(#[allow(dead_code)] pub(crate) &'static str);
+pub(crate) struct Invalid(pub(crate) &'static str);
 
 type Result<T> = std::result::Result<T, Invalid>;
 
@@ -200,9 +208,20 @@ type Result<T> = std::result::Result<T, Invalid>;
 struct In<'a> {
     bytes: &'a [u8],
     at: usize,
+    /// The bytes that the decoded tables may still take.
+    budget: usize,
 }
 
 impl In<'_> {
+    /// Takes `bytes` from the budget of the decoded tables.
+    fn charge(&mut self, bytes: usize) -> Result<()> {
+        self.budget = self
+            .budget
+            .checked_sub(bytes)
+            .ok_or(Invalid("too large when decoded"))?;
+        Ok(())
+    }
+
     fn byte(&mut self) -> Result<u8> {
         let b = *self.bytes.get(self.at).ok_or(Invalid("data ends early"))?;
         self.at += 1;
@@ -271,6 +290,7 @@ impl In<'_> {
 
     fn str(&mut self) -> Result<String> {
         let n = self.len()?;
+        self.charge(n)?;
         let bytes = self
             .bytes
             .get(self.at..self.at + n)
@@ -281,11 +301,13 @@ impl In<'_> {
 
     fn ids(&mut self) -> Result<Vec<u16>> {
         let n = self.len()?;
+        self.charge(2 * n)?;
         (0..n).map(|_| self.id()).collect()
     }
 
     fn list<T>(&mut self, mut item: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
         let n = self.len()?;
+        self.charge(n.saturating_mul(size_of::<T>()))?;
         (0..n).map(|_| item(self)).collect()
     }
 }
@@ -301,8 +323,14 @@ impl Grammar {
         }
         let body = decompress(bytes.get(5..).unwrap_or_default())?;
         let bytes = body.as_slice();
-        let mut r = In { bytes, at: 0 };
-        let _name = r.str()?;
+        let mut r = In {
+            bytes,
+            at: 0,
+            budget: MAX_DECODED,
+        };
+        let _grammar = r.str()?;
+        let name = r.str()?;
+        let aliases = r.list(In::str)?;
         let extended = r.flag()?;
         let filter = match r.str()?.as_str() {
             "" => None,
@@ -314,37 +342,17 @@ impl Grammar {
         };
         let tokens: Vec<Token> =
             r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
-        let words = r.list(|r| Ok(Words::new(r.list(In::str)?)))?;
-        let sets = r.list(|r| {
-            let ascii = r.u128()?;
-            let other = r.list(|r| {
-                let lo = r.u32()?;
-                let hi = lo.checked_add(r.u32()?).ok_or(Invalid("range too large"))?;
-                Ok((lo, hi))
-            })?;
-            Ok(Set { ascii, other })
+        let words = r.list(|r| {
+            let list = r.list(In::str)?;
+            // The table of the words.
+            r.charge(4 * list.len() + 4)?;
+            Ok(Words::new(list))
         })?;
-        let atoms = r.list(|r| {
-            let mut ascii = [0; 128];
-            for a in &mut ascii {
-                *a = r.byte()?;
-            }
-            let (mut starts, mut other) = (Vec::new(), Vec::new());
-            let mut last: u32 = 0;
-            for _ in 0..r.len()? {
-                last = last
-                    .checked_add(r.u32()?)
-                    .ok_or(Invalid("character too large"))?;
-                starts.push(last);
-                other.push(r.byte()?);
-            }
-            Ok(Atoms {
-                ascii,
-                starts,
-                other,
-            })
-        })?;
+        let sets = r.list(set)?;
+        let atoms = r.list(atoms)?;
         let mut g = Grammar {
+            name,
+            aliases,
             extended,
             filter,
             context,
@@ -463,6 +471,7 @@ fn decompress(compressed: &[u8]) -> Result<Vec<u8>> {
     let mut r = In {
         bytes: compressed,
         at: 0,
+        budget: 0,
     };
     let n = r.usize()?;
     // Repeats make at most a few thousand bytes of one.
@@ -507,6 +516,39 @@ fn decompress(compressed: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
+fn set(r: &mut In<'_>) -> Result<Set> {
+    let ascii = r.u128()?;
+    let other = r.list(|r| {
+        let lo = r.u32()?;
+        let hi = lo.checked_add(r.u32()?).ok_or(Invalid("range too large"))?;
+        Ok((lo, hi))
+    })?;
+    Ok(Set { ascii, other })
+}
+
+fn atoms(r: &mut In<'_>) -> Result<Atoms> {
+    let mut ascii = [0; 128];
+    for a in &mut ascii {
+        *a = r.byte()?;
+    }
+    let n = r.len()?;
+    r.charge(5 * n)?;
+    let (mut starts, mut other) = (Vec::with_capacity(n), Vec::with_capacity(n));
+    let mut last: u32 = 0;
+    for _ in 0..n {
+        last = last
+            .checked_add(r.u32()?)
+            .ok_or(Invalid("character too large"))?;
+        starts.push(last);
+        other.push(r.byte()?);
+    }
+    Ok(Atoms {
+        ascii,
+        starts,
+        other,
+    })
+}
+
 fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     let atoms_id = r.id()?;
     let starts = r.ids()?;
@@ -516,6 +558,7 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     let mut stays = vec![[false; 256]];
     for _ in 0..r.len()? {
         let mask = r.u128()?;
+        r.charge(256)?;
         stays.push(stay(mask, r.flag()?));
     }
     let table = r.ids()?;
@@ -526,11 +569,12 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     let classes = atoms
         .get(usize::from(atoms_id))
         .ok_or(Invalid("no such atoms"))?;
-    if plain > hot || hot > leaves.len() || dense.len() < hot * width || width > 256 {
+    if plain > hot || hot > leaves.len() || dense.len() != hot * width || width > 256 {
         return Err(Invalid("bad rows"));
     }
     // The rows of the hot leaves a power of two apart.
     let shift = width.next_power_of_two().trailing_zeros();
+    r.charge(2 * (hot << shift))?;
     let mut rows = vec![u16::MAX; hot << shift];
     for (s, row) in dense.chunks(width.max(1)).take(hot).enumerate() {
         if let Some(to) = rows.get_mut(s << shift..(s << shift) + row.len()) {
@@ -539,6 +583,7 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
     }
     let dense = rows;
     let ascii_starts = if starts.len() > 1 {
+        r.charge(256)?;
         starts_by_byte(classes, &starts)
     } else {
         Vec::new()

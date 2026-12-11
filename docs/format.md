@@ -10,13 +10,13 @@
 - *texts* are a length and UTF-8 bytes; *lists* are a length and their items.
 - Kinds of items (steps, looks, actions, ...) start with a byte that says which.
 
-After the header's first five bytes (`RBLX` and the version, 3), the rest is compressed (LZ77): its length, then pieces, each a number `t`: if `t` is even, `t / 2 + 1` bytes as they are follow; if odd, a distance follows, and the piece is the `t / 2 + 4` bytes that start that far back (which may overlap the piece). The rows of the automata repeat much of each other: the data of all lexers takes about a quarter of the space it would take otherwise, and decoding a lexer takes a few milliseconds, once.
+After the header's first five bytes (`RBLX` and the version, 4), the rest is compressed (LZ77): its length, then pieces, each a number `t`: if `t` is even, `t / 2 + 1` bytes as they are follow; if odd, a distance follows, and the piece is the `t / 2 + 4` bytes that start that far back (which may overlap the piece). The rows of the automata repeat much of each other: the data of all lexers takes about a quarter of the space it would take otherwise, and decoding a lexer takes a few milliseconds, once.
 
 ## Layout
 
 | Part | Content |
 |---|---|
-| Header | `RBLX`, the version (3), then (compressed) the grammar's name, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
+| Header | `RBLX`, the version (4), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
 | Tokens | The token types it gives, by the names of the variants of `Token` |
 | Words | Lists of words of the lexer's Python code (for its filter) |
 | Sets | Sets of characters: a mask of ASCII characters and ranges of others (start, length) |

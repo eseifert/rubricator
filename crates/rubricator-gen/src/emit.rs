@@ -63,6 +63,8 @@ pub(crate) fn lexer(
     emitter.lookarounds()?;
     let mut model = emitter.model;
     name.clone_into(&mut model.name);
+    model.title.clone_from(&grammar.name);
+    model.aliases.clone_from(&grammar.aliases);
     model.extended = grammar.extended;
     model.filter.clone_from(&extra.filter);
     model.context.clone_from(&extra.context);
