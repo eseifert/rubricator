@@ -35,7 +35,8 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 | `scripts` | `snapshot.py` writes the snapshots of `grammars`; `gen_tables.py` generates the character and name tables from Pygments and Python's `unicodedata`; `gen_cases.py` the expected tokens of `tests/corpus` and the lexers Pygments picks for file names and MIME types (`tests/lookups.json`) |
 | `fuzz` | cargo-fuzz targets: `highlight` (all lexers), `hand_written`, `lookup`, and `data` (loading data, the repository's with bytes changed or any) |
 | `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace), and with Pygments' per language (`bench/by_language.sh CORPORA`; see the script); the README's figures come from them and are measured again before each release |
-| `docs/design.md` | The design |
+| `docs/architecture.md` | The architecture: concepts, challenges and trade-offs |
+| `docs/design.md` | The design in short |
 
 ## Snapshots, fixtures and tables
 

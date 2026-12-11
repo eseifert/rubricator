@@ -81,7 +81,7 @@ rubricator compiles Pygments' lexers rather than porting them by hand:
 3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`crates/rubricator/src/generated/NAME.bin`).
 4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and joins the tokens as docutils does.
 
-[docs/design.md](docs/design.md) describes the design, [CONTRIBUTING.md](CONTRIBUTING.md) the repository and its tools.
+[docs/architecture.md](docs/architecture.md) explains the architecture, its concepts and trade-offs, [docs/design.md](docs/design.md) sums up the design, [CONTRIBUTING.md](CONTRIBUTING.md) describes the repository and its tools.
 
 ## Credibility
 

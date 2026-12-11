@@ -1,5 +1,7 @@
 # rubricator design
 
+This is the design in short; [architecture.md](architecture.md) explains it at length, with diagrams.
+
 ## Goal
 
 A syntax highlighter that splits code into tokens exactly as Pygments' lexers do, at least a hundred times as fast, with time linear in the length of the code on any input, no `unsafe` code and no run-time dependencies. Tools can then highlight code as Pygments does (and as docutils and Sphinx do with it), use Pygments' style sheets, and highlight untrusted code safely. The first user is [rstx](https://github.com/eseifert/rstx), a reStructuredText toolkit, whose `code` directive and role highlight code as docutils does with Pygments.
