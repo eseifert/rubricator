@@ -25,6 +25,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = s0(b, pos, cx);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 8];
@@ -35,15 +40,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Punctuation, base, &s, 3);
                 }
             stack.push(1); }
-                    1 => { cx.out.push(T::Keyword, base + pos, base + end); }
-                    2 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    3 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    4 => { cx.out.push(T::Comment, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -51,6 +52,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             1 => {
                 let (rule, end) = s1(b, pos, cx);
+                if let Some(&Some(token)) = K1.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::Punctuation, base + pos, base + end); engine::push_top(&mut stack); }
                     1 => { cx.out.push(T::Punctuation, base + pos, base + end); engine::pop(&mut stack, 1); }
@@ -81,20 +87,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    5 => { cx.out.push(T::StringDouble, base + pos, base + end); }
-                    6 => { cx.out.push(T::String, base + pos, base + end); }
-                    7 => { cx.out.push(T::StringMultiline, base + pos, base + end); }
-                    8 => { cx.out.push(T::String, base + pos, base + end); }
-                    9 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    10 => { cx.out.push(T::Keyword, base + pos, base + end); }
-                    11 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    12 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    13 => { cx.out.push(T::Comment, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -228,6 +225,9 @@ fn s0(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     }
     found
 }
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 5] = [None, Some(T::Keyword), Some(T::Whitespace), Some(T::Comment), Some(T::Comment)];
 
 static S5: Set = Set {
     ascii: 0x07fffffe87fffffe03ff000000000000,
@@ -363,4 +363,7 @@ fn s1(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     }
     found
 }
+
+/// The tokens of the rules of state `args` that only give one.
+static K1: [Option<T>; 14] = [None, None, None, None, None, Some(T::StringDouble), Some(T::String), Some(T::StringMultiline), Some(T::String), Some(T::Whitespace), Some(T::Keyword), Some(T::Whitespace), Some(T::Comment), Some(T::Comment)];
 

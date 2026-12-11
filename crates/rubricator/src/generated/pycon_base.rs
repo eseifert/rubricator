@@ -25,6 +25,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 6];
@@ -44,12 +49,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
                     2 => { cx.out.push(T::OtherTraceback, base + pos, base + end); stack.push(2); }
                     3 => { cx.out.push(T::OtherTraceback, base + pos, base + end); stack.push(2); }
-                    4 => { cx.out.push(T::GenericOutput, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -77,9 +81,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     2 => { engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -87,6 +91,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             2 => {
                 let (rule, end) = engine::run(&D2, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K2.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::Text, base + pos, base + end); engine::pop(&mut stack, 1); }
                     1 => {
@@ -97,12 +106,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    2 => { cx.out.push(T::OtherTraceback, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -156,6 +164,9 @@ static D0: Dfa = Dfa {
     plain: 70,
 };
 
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 5] = [None, None, None, None, Some(T::GenericOutput)];
+
 static R1: [u32; 1] = [0x80];
 
 static A1: Atoms = Atoms {
@@ -203,6 +214,9 @@ static D2: Dfa = Dfa {
     hot: 21,
     plain: 20,
 };
+
+/// The tokens of the rules of state `traceback` that only give one.
+static K2: [Option<T>; 3] = [None, None, Some(T::OtherTraceback)];
 
 static A3: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

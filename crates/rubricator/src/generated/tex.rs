@@ -25,6 +25,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 10];
@@ -41,16 +46,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     3 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(2); }
                     4 => { cx.out.push(T::String, base + pos, base + end); stack.push(3); }
                     5 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
-                    6 => { cx.out.push(T::Keyword, base + pos, base + end); }
-                    7 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    8 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    9 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    10 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -58,6 +58,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             1 => {
                 let (rule, end) = engine::run(&D1, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K1.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 10];
@@ -69,18 +74,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameBuiltin, base, &s, 4);
                 }
             engine::pop(&mut stack, 1); }
-                    1 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    2 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    3 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    4 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    5 => { cx.out.push(T::Number, base + pos, base + end); }
-                    6 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    7 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -88,22 +86,19 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             2 => {
                 let (rule, end) = engine::run(&D2, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K2.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
                     1 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    2 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    3 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    4 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    5 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    6 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    7 => { cx.out.push(T::Number, base + pos, base + end); }
-                    8 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    9 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -111,21 +106,19 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             3 => {
                 let (rule, end) = engine::run(&D3, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K3.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
                     1 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    2 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    3 => { cx.out.push(T::Comment, base + pos, base + end); }
-                    4 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    5 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    6 => { cx.out.push(T::Number, base + pos, base + end); }
-                    7 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    8 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -133,15 +126,18 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             4 => {
                 let (rule, end) = engine::run(&D4, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K4.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::NameAttribute, base + pos, base + end); }
-                    1 => { cx.out.push(T::Keyword, base + pos, base + end); }
                     2 => { engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -194,6 +190,9 @@ static D0: Dfa = Dfa {
     plain: 30,
 };
 
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 11] = [None, None, None, None, None, None, Some(T::Keyword), Some(T::Comment), Some(T::NameBuiltin), Some(T::NameBuiltin), Some(T::Text)];
+
 static A1: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 3, 0, 0, 4, 5, 6, 0, 3, 3, 7, 3, 0, 3, 0, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 3, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3, 10, 3, 6, 6, 0, 11, 9, 9, 12, 13, 9, 14, 15, 16, 9, 9, 17, 18, 19, 20, 21, 22, 9, 23, 24, 25, 9, 9, 9, 26, 9, 27, 0, 28, 0, 0],
     starts: &R0,
@@ -216,6 +215,9 @@ static D1: Dfa = Dfa {
     hot: 40,
     plain: 31,
 };
+
+/// The tokens of the rules of state `environmentmath` that only give one.
+static K1: [Option<T>; 8] = [None, Some(T::NameVariable), Some(T::Comment), Some(T::NameBuiltin), Some(T::NameBuiltin), Some(T::Number), Some(T::Operator), Some(T::NameBuiltin)];
 
 static A2: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 3, 0, 0, 4, 5, 6, 0, 3, 3, 3, 3, 0, 3, 0, 3, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 3, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 3, 9, 10, 6, 6, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 11, 0, 11, 0, 0],
@@ -240,6 +242,9 @@ static D2: Dfa = Dfa {
     plain: 9,
 };
 
+/// The tokens of the rules of state `displaymath` that only give one.
+static K2: [Option<T>; 10] = [None, None, Some(T::NameBuiltin), Some(T::NameVariable), Some(T::Comment), Some(T::NameBuiltin), Some(T::NameBuiltin), Some(T::Number), Some(T::Operator), Some(T::NameBuiltin)];
+
 static A3: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 3, 0, 0, 4, 5, 6, 0, 3, 7, 3, 3, 0, 3, 0, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 3, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 3, 10, 3, 6, 6, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 11, 0, 11, 0, 0],
     starts: &R0,
@@ -262,6 +267,9 @@ static D3: Dfa = Dfa {
     hot: 15,
     plain: 9,
 };
+
+/// The tokens of the rules of state `inlinemath` that only give one.
+static K3: [Option<T>; 9] = [None, None, Some(T::NameVariable), Some(T::Comment), Some(T::NameBuiltin), Some(T::NameBuiltin), Some(T::Number), Some(T::Operator), Some(T::NameBuiltin)];
 
 static R1: [u32; 1] = [0x80];
 
@@ -287,4 +295,7 @@ static D4: Dfa = Dfa {
     hot: 5,
     plain: 2,
 };
+
+/// The tokens of the rules of state `command` that only give one.
+static K4: [Option<T>; 3] = [Some(T::NameAttribute), Some(T::Keyword), None];
 

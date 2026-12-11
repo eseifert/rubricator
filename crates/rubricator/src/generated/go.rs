@@ -25,9 +25,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    1 => { cx.out.push(T::Whitespace, base + pos, base + end); }
                     2 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
@@ -36,12 +39,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    3 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    4 => { cx.out.push(T::CommentMultiline, base + pos, base + end); }
-                    5 => { cx.out.push(T::KeywordNamespace, base + pos, base + end); }
-                    6 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); }
-                    7 => { cx.out.push(T::Keyword, base + pos, base + end); }
-                    8 => { cx.out.push(T::KeywordConstant, base + pos, base + end); }
                     9 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Rest(1), Piece::Fixed(0, 0), Piece::Fixed(2, 1)], b, pos, end, &mut s);
@@ -50,28 +47,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Punctuation, base, &s, 2);
                 }
             }
-                    10 => { cx.out.push(T::KeywordType, base + pos, base + end); }
-                    11 => { cx.out.push(T::Number, base + pos, base + end); }
-                    12 => { cx.out.push(T::Number, base + pos, base + end); }
-                    13 => { cx.out.push(T::Number, base + pos, base + end); }
-                    14 => { cx.out.push(T::Number, base + pos, base + end); }
-                    15 => { cx.out.push(T::NumberFloat, base + pos, base + end); }
-                    16 => { cx.out.push(T::NumberFloat, base + pos, base + end); }
-                    17 => { cx.out.push(T::NumberBin, base + pos, base + end); }
-                    18 => { cx.out.push(T::NumberOct, base + pos, base + end); }
-                    19 => { cx.out.push(T::NumberHex, base + pos, base + end); }
-                    20 => { cx.out.push(T::NumberInteger, base + pos, base + end); }
-                    21 => { cx.out.push(T::StringChar, base + pos, base + end); }
-                    22 => { cx.out.push(T::String, base + pos, base + end); }
-                    23 => { cx.out.push(T::String, base + pos, base + end); }
-                    24 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    25 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    26 => { cx.out.push(T::NameOther, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -124,4 +104,7 @@ static D0: Dfa = Dfa {
     hot: 128,
     plain: 52,
 };
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 27] = [Some(T::Whitespace), Some(T::Whitespace), None, Some(T::CommentSingle), Some(T::CommentMultiline), Some(T::KeywordNamespace), Some(T::KeywordDeclaration), Some(T::Keyword), Some(T::KeywordConstant), None, Some(T::KeywordType), Some(T::Number), Some(T::Number), Some(T::Number), Some(T::Number), Some(T::NumberFloat), Some(T::NumberFloat), Some(T::NumberBin), Some(T::NumberOct), Some(T::NumberHex), Some(T::NumberInteger), Some(T::StringChar), Some(T::String), Some(T::String), Some(T::Operator), Some(T::Punctuation), Some(T::NameOther)];
 

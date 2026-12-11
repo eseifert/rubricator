@@ -25,13 +25,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::Text, base + pos, base + end); }
-                    1 => { cx.out.push(T::NameEntity, base + pos, base + end); }
-                    2 => { cx.out.push(T::CommentPreproc, base + pos, base + end); }
-                    3 => { cx.out.push(T::CommentMultiline, base + pos, base + end); }
-                    4 => { cx.out.push(T::CommentPreproc, base + pos, base + end); }
-                    5 => { cx.out.push(T::CommentPreproc, base + pos, base + end); }
                     6 => {
                 let mut s = [usize::MAX; 10];
                 engine::layout(&[Piece::Fixed(1, 1), Piece::Run(2, &S0, 4294967295), Piece::Fixed(3, 6), Piece::Run(4, &S0, 4294967295)], b, pos, end, &mut s);
@@ -76,9 +75,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -105,9 +104,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     3 => { cx.using(super::javascript::lex, t, base, pos, end, &[0]); engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -115,8 +114,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             2 => {
                 let (rule, end) = engine::run(&D2, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K2.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::Text, base + pos, base + end); }
                     1 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Rest(1), Piece::Fixed(2, 1), Piece::Run(3, &S0, 4294967295)], b, pos, end, &mut s);
@@ -126,7 +129,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Text, base, &s, 3);
                 }
             stack.push(4); }
-                    2 => { cx.out.push(T::NameAttribute, base + pos, base + end); }
                     3 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Run(1, &S2, 1), Piece::Run(2, &S0, 4294967295), Piece::Fixed(3, 1)], b, pos, end, &mut s);
@@ -138,9 +140,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -167,9 +169,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     3 => { cx.using(super::css::lex, t, base, pos, end, &[0]); engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -183,9 +185,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     2 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -238,6 +240,9 @@ static D0: Dfa = Dfa {
     hot: 58,
     plain: 25,
 };
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 10] = [Some(T::Text), Some(T::NameEntity), Some(T::CommentPreproc), Some(T::CommentMultiline), Some(T::CommentPreproc), Some(T::CommentPreproc), None, None, None, None];
 
 static S0: Set = Set {
     ascii: 0x000000000000000000000001f0003e00,
@@ -298,6 +303,9 @@ static D2: Dfa = Dfa {
     hot: 12,
     plain: 5,
 };
+
+/// The tokens of the rules of state `tag` that only give one.
+static K2: [Option<T>; 4] = [Some(T::Text), None, Some(T::NameAttribute), None];
 
 static S2: Set = Set {
     ascii: 0x00000000000000000000800000000000,

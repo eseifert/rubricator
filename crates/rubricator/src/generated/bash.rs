@@ -25,6 +25,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = s0(b, pos, cx);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 6];
@@ -34,10 +39,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    1 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    2 => { cx.out.push(T::CommentHashbang, base + pos, base + end); }
-                    3 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    4 => { cx.out.push(T::StringEscape, base + pos, base + end); }
                     5 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P0_5, look, b, pos, end, cx, &mut s) {
@@ -46,33 +47,16 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    6 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    7 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    8 => { cx.out.push(T::String, base + pos, base + end); }
-                    9 => { cx.out.push(T::Operator, base + pos, base + end); }
                     10 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(1); }
-                    11 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     12 => { cx.out.push(T::StringDouble, base + pos, base + end); stack.push(2); }
-                    13 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    14 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    15 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    16 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    17 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    18 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    19 => { cx.out.push(T::Number, base + pos, base + end); }
-                    20 => { cx.out.push(T::Text, base + pos, base + end); }
-                    21 => { cx.out.push(T::Text, base + pos, base + end); }
                     22 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     23 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     24 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    25 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    26 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    27 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -80,6 +64,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             1 => {
                 let (rule, end) = s1(b, pos, cx);
+                if let Some(&Some(token)) = K1.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::StringBacktick, base + pos, base + end); engine::pop(&mut stack, 1); }
                     1 => {
@@ -90,10 +79,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    2 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    3 => { cx.out.push(T::CommentHashbang, base + pos, base + end); }
-                    4 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    5 => { cx.out.push(T::StringEscape, base + pos, base + end); }
                     6 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P1_6, look, b, pos, end, cx, &mut s) {
@@ -102,33 +87,16 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    7 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    8 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    9 => { cx.out.push(T::String, base + pos, base + end); }
-                    10 => { cx.out.push(T::Operator, base + pos, base + end); }
                     11 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(1); }
-                    12 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     13 => { cx.out.push(T::StringDouble, base + pos, base + end); stack.push(2); }
-                    14 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    15 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    16 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    17 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    18 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    19 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    20 => { cx.out.push(T::Number, base + pos, base + end); }
-                    21 => { cx.out.push(T::Text, base + pos, base + end); }
-                    22 => { cx.out.push(T::Text, base + pos, base + end); }
                     23 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     24 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     25 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    26 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    27 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    28 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -136,20 +104,21 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             2 => {
                 let (rule, end) = engine::run(&D2, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K2.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::StringDouble, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    1 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     2 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     3 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     4 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    5 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    6 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    7 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -157,14 +126,13 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             3 => {
                 let (rule, end) = s3(b, pos, cx);
+                if let Some(&Some(token)) = K3.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::Keyword, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    1 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    2 => { cx.out.push(T::Number, base + pos, base + end); }
-                    3 => { cx.out.push(T::Number, base + pos, base + end); }
-                    4 => { cx.out.push(T::Number, base + pos, base + end); }
-                    5 => { cx.out.push(T::Number, base + pos, base + end); }
-                    6 => { cx.out.push(T::NameVariable, base + pos, base + end); }
                     7 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(0, 0), Piece::Rest(1), Piece::Fixed(0, 0), Piece::Run(2, &S4, 4294967295)], b, pos, end, &mut s);
@@ -173,10 +141,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    8 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    9 => { cx.out.push(T::CommentHashbang, base + pos, base + end); }
-                    10 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    11 => { cx.out.push(T::StringEscape, base + pos, base + end); }
                     12 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P3_12, look, b, pos, end, cx, &mut s) {
@@ -185,33 +149,16 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    13 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    14 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    15 => { cx.out.push(T::String, base + pos, base + end); }
-                    16 => { cx.out.push(T::Operator, base + pos, base + end); }
                     17 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(1); }
-                    18 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     19 => { cx.out.push(T::StringDouble, base + pos, base + end); stack.push(2); }
-                    20 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    21 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    22 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    23 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    24 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    25 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    26 => { cx.out.push(T::Number, base + pos, base + end); }
-                    27 => { cx.out.push(T::Text, base + pos, base + end); }
-                    28 => { cx.out.push(T::Text, base + pos, base + end); }
                     29 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     30 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     31 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    32 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    33 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    34 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -219,6 +166,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             4 => {
                 let (rule, end) = s4(b, pos, cx);
+                if let Some(&Some(token)) = K4.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::Keyword, base + pos, base + end); engine::pop(&mut stack, 1); }
                     1 => {
@@ -229,10 +181,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    2 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    3 => { cx.out.push(T::CommentHashbang, base + pos, base + end); }
-                    4 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    5 => { cx.out.push(T::StringEscape, base + pos, base + end); }
                     6 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P4_6, look, b, pos, end, cx, &mut s) {
@@ -241,33 +189,16 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    7 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    8 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    9 => { cx.out.push(T::String, base + pos, base + end); }
-                    10 => { cx.out.push(T::Operator, base + pos, base + end); }
                     11 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(1); }
-                    12 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     13 => { cx.out.push(T::StringDouble, base + pos, base + end); stack.push(2); }
-                    14 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    15 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    16 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    17 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    18 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    19 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    20 => { cx.out.push(T::Number, base + pos, base + end); }
-                    21 => { cx.out.push(T::Text, base + pos, base + end); }
-                    22 => { cx.out.push(T::Text, base + pos, base + end); }
                     23 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     24 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     25 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    26 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    27 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    28 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -275,12 +206,13 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             5 => {
                 let (rule, end) = s5(b, pos, cx);
+                if let Some(&Some(token)) = K5.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => { cx.out.push(T::StringInterpol, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    1 => { cx.out.push(T::Keyword, base + pos, base + end); }
-                    2 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    3 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    4 => { cx.out.push(T::Punctuation, base + pos, base + end); }
                     5 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(0, 0), Piece::Rest(1), Piece::Fixed(0, 0), Piece::Run(2, &S4, 4294967295)], b, pos, end, &mut s);
@@ -289,10 +221,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    6 => { cx.out.push(T::NameBuiltin, base + pos, base + end); }
-                    7 => { cx.out.push(T::CommentHashbang, base + pos, base + end); }
-                    8 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    9 => { cx.out.push(T::StringEscape, base + pos, base + end); }
                     10 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P5_10, look, b, pos, end, cx, &mut s) {
@@ -301,33 +229,16 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Operator, base, &s, 3);
                 }
             }
-                    11 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    12 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    13 => { cx.out.push(T::String, base + pos, base + end); }
-                    14 => { cx.out.push(T::Operator, base + pos, base + end); }
                     15 => { cx.out.push(T::StringBacktick, base + pos, base + end); stack.push(1); }
-                    16 => { cx.out.push(T::StringDouble, base + pos, base + end); }
                     17 => { cx.out.push(T::StringDouble, base + pos, base + end); stack.push(2); }
-                    18 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    19 => { cx.out.push(T::StringSingle, base + pos, base + end); }
-                    20 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    21 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    22 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    23 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    24 => { cx.out.push(T::Number, base + pos, base + end); }
-                    25 => { cx.out.push(T::Text, base + pos, base + end); }
-                    26 => { cx.out.push(T::Text, base + pos, base + end); }
                     27 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(3); }
                     28 => { cx.out.push(T::Keyword, base + pos, base + end); stack.push(4); }
                     29 => { cx.out.push(T::StringInterpol, base + pos, base + end); stack.push(5); }
-                    30 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    31 => { cx.out.push(T::NameVariable, base + pos, base + end); }
-                    32 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -485,6 +396,9 @@ fn s0(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     found
 }
 
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 28] = [None, Some(T::NameBuiltin), Some(T::CommentHashbang), Some(T::CommentSingle), Some(T::StringEscape), None, Some(T::Operator), Some(T::Operator), Some(T::String), Some(T::Operator), None, Some(T::StringDouble), None, Some(T::StringSingle), Some(T::StringSingle), Some(T::Punctuation), Some(T::Punctuation), Some(T::Punctuation), Some(T::Whitespace), Some(T::Number), Some(T::Text), Some(T::Text), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
+
 static S7: Set = Set {
     ascii: 0x00000000000000002000000000000000,
     other: &[],
@@ -596,6 +510,9 @@ fn s1(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     found
 }
 
+/// The tokens of the rules of state `backticks` that only give one.
+static K1: [Option<T>; 29] = [None, None, Some(T::NameBuiltin), Some(T::CommentHashbang), Some(T::CommentSingle), Some(T::StringEscape), None, Some(T::Operator), Some(T::Operator), Some(T::String), Some(T::Operator), None, Some(T::StringDouble), None, Some(T::StringSingle), Some(T::StringSingle), Some(T::Punctuation), Some(T::Punctuation), Some(T::Punctuation), Some(T::Whitespace), Some(T::Number), Some(T::Text), Some(T::Text), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
+
 static P1_6: Prog = Prog {
     start: 15,
     slots: 8,
@@ -642,6 +559,9 @@ static D2: Dfa = Dfa {
     hot: 16,
     plain: 5,
 };
+
+/// The tokens of the rules of state `string` that only give one.
+static K2: [Option<T>; 8] = [None, Some(T::StringDouble), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
 
 static A3: Atoms = Atoms {
     ascii: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 15, 0, 8, 16, 17, 17, 17, 17, 17, 17, 17, 18, 18, 0, 19, 20, 21, 22, 23, 23, 24, 24, 24, 24, 24, 24, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 26, 25, 25, 27, 28, 27, 8, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 25, 47, 48, 49, 50, 51, 52, 53, 54, 25, 55, 56, 27, 0, 0],
@@ -731,6 +651,9 @@ fn s3(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     }
     found
 }
+
+/// The tokens of the rules of state `math` that only give one.
+static K3: [Option<T>; 35] = [None, Some(T::Operator), Some(T::Number), Some(T::Number), Some(T::Number), Some(T::Number), Some(T::NameVariable), None, Some(T::NameBuiltin), Some(T::CommentHashbang), Some(T::CommentSingle), Some(T::StringEscape), None, Some(T::Operator), Some(T::Operator), Some(T::String), Some(T::Operator), None, Some(T::StringDouble), None, Some(T::StringSingle), Some(T::StringSingle), Some(T::Punctuation), Some(T::Punctuation), Some(T::Punctuation), Some(T::Whitespace), Some(T::Number), Some(T::Text), Some(T::Text), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
 
 static P3_12: Prog = Prog {
     start: 15,
@@ -839,6 +762,9 @@ fn s4(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     found
 }
 
+/// The tokens of the rules of state `paren` that only give one.
+static K4: [Option<T>; 29] = [None, None, Some(T::NameBuiltin), Some(T::CommentHashbang), Some(T::CommentSingle), Some(T::StringEscape), None, Some(T::Operator), Some(T::Operator), Some(T::String), Some(T::Operator), None, Some(T::StringDouble), None, Some(T::StringSingle), Some(T::StringSingle), Some(T::Punctuation), Some(T::Punctuation), Some(T::Punctuation), Some(T::Whitespace), Some(T::Number), Some(T::Text), Some(T::Text), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
+
 static P4_6: Prog = Prog {
     start: 15,
     slots: 8,
@@ -945,6 +871,9 @@ fn s5(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     }
     found
 }
+
+/// The tokens of the rules of state `curly` that only give one.
+static K5: [Option<T>; 33] = [None, Some(T::Keyword), Some(T::NameVariable), Some(T::Punctuation), Some(T::Punctuation), None, Some(T::NameBuiltin), Some(T::CommentHashbang), Some(T::CommentSingle), Some(T::StringEscape), None, Some(T::Operator), Some(T::Operator), Some(T::String), Some(T::Operator), None, Some(T::StringDouble), None, Some(T::StringSingle), Some(T::StringSingle), Some(T::Punctuation), Some(T::Punctuation), Some(T::Punctuation), Some(T::Whitespace), Some(T::Number), Some(T::Text), Some(T::Text), None, None, None, Some(T::NameVariable), Some(T::NameVariable), Some(T::Text)];
 
 static P5_10: Prog = Prog {
     start: 15,

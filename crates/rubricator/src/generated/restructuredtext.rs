@@ -25,6 +25,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = s0(b, pos, cx);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
                     0 => {
                 let mut s = [usize::MAX; 14];
@@ -173,7 +178,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     }
                 }
             }
-                    13 => { cx.out.push(T::Comment, base + pos, base + end); }
                     14 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(0, 0), Piece::Run(1, &S16, 4294967295), Piece::Rest(2), Piece::Run(3, &S2, 4294967295)], b, pos, end, &mut s);
@@ -206,7 +210,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::String, base, &s, 6);
                 }
             }
-                    17 => { cx.out.push(T::Text, base + pos, base + end); }
                     18 => { cx.out.push(T::String, base + pos, base + end); stack.push(2); }
                     19 => {
                 let mut s = [usize::MAX; 8];
@@ -216,7 +219,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::String, base, &s, 3);
                 }
             }
-                    20 => { cx.out.push(T::String, base + pos, base + end); }
                     21 => {
                 let mut s = [usize::MAX; 6];
                 if engine::captures(&P0_21, look, b, pos, end, cx, &mut s) {
@@ -231,17 +233,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameVariable, base, &s, 2);
                 }
             }
-                    23 => { cx.out.push(T::GenericStrong, base + pos, base + end); }
-                    24 => { cx.out.push(T::GenericEmph, base + pos, base + end); }
-                    25 => { cx.out.push(T::String, base + pos, base + end); }
-                    26 => { cx.out.push(T::NameTag, base + pos, base + end); }
-                    27 => { cx.out.push(T::Text, base + pos, base + end); }
-                    28 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -249,8 +245,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             1 => {
                 let (rule, end) = engine::run(&D1, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K1.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::Text, base + pos, base + end); }
                     1 => { cx.out.push(T::String, base + pos, base + end); stack.push(2); }
                     2 => {
                 let mut s = [usize::MAX; 8];
@@ -260,7 +260,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::String, base, &s, 3);
                 }
             }
-                    3 => { cx.out.push(T::String, base + pos, base + end); }
                     4 => {
                 let mut s = [usize::MAX; 6];
                 if engine::captures(&P1_4, look, b, pos, end, cx, &mut s) {
@@ -275,17 +274,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameVariable, base, &s, 2);
                 }
             }
-                    6 => { cx.out.push(T::GenericStrong, base + pos, base + end); }
-                    7 => { cx.out.push(T::GenericEmph, base + pos, base + end); }
-                    8 => { cx.out.push(T::String, base + pos, base + end); }
-                    9 => { cx.out.push(T::NameTag, base + pos, base + end); }
-                    10 => { cx.out.push(T::Text, base + pos, base + end); }
-                    11 => { cx.out.push(T::Text, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -293,15 +286,18 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
             2 => {
                 let (rule, end) = engine::run(&D2, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K2.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::String, base + pos, base + end); }
                     1 => { cx.out.push(T::String, base + pos, base + end); engine::pop(&mut stack, 1); }
-                    2 => { cx.out.push(T::String, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -1157,6 +1153,9 @@ fn s0(b: &[u8], pos: usize, cx: &mut Cx<'_>) -> (u16, usize) {
     found
 }
 
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 29] = [None, None, None, None, None, None, None, None, None, None, None, None, None, Some(T::Comment), None, None, None, Some(T::Text), None, None, Some(T::String), None, None, Some(T::GenericStrong), Some(T::GenericEmph), Some(T::String), Some(T::NameTag), Some(T::Text), Some(T::Text)];
+
 static S34: Set = Set {
     ascii: 0xfffffffffffffffffffffffe0fffc1ff,
     other: &[(0x80, 0x84), (0x86, 0x9f), (0xa1, 0x167f), (0x1681, 0x1fff), (0x200b, 0x2027), (0x202a, 0x202e), (0x2030, 0x205e), (0x2060, 0x2fff), (0x3001, 0x10ffff)],
@@ -1591,6 +1590,9 @@ static D1: Dfa = Dfa {
     plain: 30,
 };
 
+/// The tokens of the rules of state `inline` that only give one.
+static K1: [Option<T>; 12] = [Some(T::Text), None, None, Some(T::String), None, None, Some(T::GenericStrong), Some(T::GenericEmph), Some(T::String), Some(T::NameTag), Some(T::Text), Some(T::Text)];
+
 static P1_2: Prog = Prog {
     start: 19,
     slots: 8,
@@ -1690,6 +1692,9 @@ static D2: Dfa = Dfa {
     hot: 5,
     plain: 3,
 };
+
+/// The tokens of the rules of state `literal` that only give one.
+static K2: [Option<T>; 3] = [Some(T::String), None, Some(T::String)];
 
 static A8: Atoms = Atoms {
     ascii: [0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1],

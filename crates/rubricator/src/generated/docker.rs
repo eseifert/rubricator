@@ -25,8 +25,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::Comment, base + pos, base + end); }
                     1 => {
                 let mut s = [usize::MAX; 16];
                 if engine::captures(&P0_1, look, b, pos, end, cx, &mut s) {
@@ -101,9 +105,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     8 => { cx.using(super::bash::lex, t, base, pos, end, &[0]); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -155,6 +159,9 @@ static D0: Dfa = Dfa {
     hot: 156,
     plain: 27,
 };
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 9] = [Some(T::Comment), None, None, None, None, None, None, None, None];
 
 static S0: Set = Set {
     ascii: 0xfffffffffffffffffffffffe0fffc1ff,

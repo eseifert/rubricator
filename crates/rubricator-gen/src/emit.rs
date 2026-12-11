@@ -71,11 +71,6 @@ pub(crate) fn lexer(
     let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut lex = String::new();
     let mut dispatch = String::new();
-    let (end, newline) = if grammar.extended {
-        ("mut end", "Text")
-    } else {
-        ("end", "Whitespace")
-    };
     for (id, name) in states.iter().enumerate() {
         let rules = grammar.states.get(name).ok_or(format!("no state {name}"))?;
         let mut regexes = Vec::with_capacity(rules.len());
@@ -88,33 +83,7 @@ pub(crate) fn lexer(
         emitter
             .state(id, name, &regexes, &mut find)
             .map_err(|e| format!("state {name}: {e}"))?;
-        write!(
-            dispatch,
-            "            {id} => {{\n\
-             \x20               let (rule, {end}) = {find};\n\
-             \x20               match rule {{\n"
-        )
-        .ok();
-        for (r, (rule, regex)) in rules.iter().zip(&regexes).enumerate() {
-            let code = emitter
-                .action(rule, regex, &states, id, r)
-                .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
-            writeln!(dispatch, "                    {r} => {{{code}}}").ok();
-        }
-        write!(
-            dispatch,
-            "                    _ => {{\n\
-             \x20                       if pos >= b.len() {{\n\
-             \x20                           break;\n\
-             \x20                       }}\n\
-             \x20                       engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n\
-             \x20                       continue;\n\
-             \x20                   }}\n\
-             \x20               }}\n\
-             \x20               pos = end;\n\
-             \x20           }}\n"
-        )
-        .ok();
+        emitter.dispatch(&mut dispatch, rules, &regexes, &states, (id, name), &find)?;
     }
     emitter.patterns(grammar, states.len())?;
     emitter.lookarounds()?;
@@ -736,6 +705,111 @@ impl<'o> Emitter<'o> {
                 Err(e) => return Err(e),
             }
         }
+    }
+
+    /// The arm of state `id` (`name`) in `lex`'s dispatch, given the code
+    /// that finds its rule, `find`.
+    fn dispatch(
+        &mut self,
+        dispatch: &mut String,
+        rules: &[Rule],
+        regexes: &[parse::Regex],
+        states: &[String],
+        (id, name): (usize, &str),
+        find: &str,
+    ) -> Result<(), String> {
+        let (end, newline) = if self.extended {
+            ("mut end", "Text")
+        } else {
+            ("end", "Whitespace")
+        };
+        // The rules that only give a token (most of them) get it from a
+        // table, the others their own code.
+        let simple: Vec<Option<&str>> = rules
+            .iter()
+            .map(|rule| match &rule.token {
+                Some(token)
+                    if rule.callback.is_none()
+                        && rule.pop.is_none()
+                        && rule.push.as_ref().is_none_or(Vec::is_empty) =>
+                {
+                    tokens::variant(token).map(Some)
+                }
+                _ => Ok(None),
+            })
+            .collect::<Result<_, _>>()?;
+        write!(
+            dispatch,
+            "            {id} => {{\n\
+             \x20               let (rule, {end}) = {find};\n"
+        )
+        .ok();
+        let table = simple.iter().any(Option::is_some);
+        if table {
+            let list: Vec<String> = simple
+                .iter()
+                .map(|t| {
+                    t.as_ref()
+                        .map_or("None".to_owned(), |t| format!("Some(T::{t})"))
+                })
+                .collect();
+            writeln!(
+                self.code,
+                "/// The tokens of the rules of state `{name}` that only give one.\n\
+                 static K{id}: [Option<T>; {}] = [{}];\n",
+                list.len(),
+                list.join(", ")
+            )
+            .ok();
+            let push = if self.filter {
+                "emit(cx, b, base, token, pos, end)"
+            } else {
+                "cx.out.push(token, base + pos, base + end)"
+            };
+            write!(
+                dispatch,
+                "                if let Some(&Some(token)) = K{id}.get(usize::from(rule)) {{\n\
+                 \x20                   {push};\n\
+                 \x20                   pos = end;\n\
+                 \x20                   continue;\n\
+                 \x20               }}\n"
+            )
+            .ok();
+        }
+        let mut arms = String::new();
+        for (r, (rule, regex)) in rules.iter().zip(regexes).enumerate() {
+            if table && simple.get(r).is_some_and(Option::is_some) {
+                continue;
+            }
+            let code = self
+                .action(rule, regex, states, id, r)
+                .map_err(|e| format!("state {name}, pattern {:?}: {e}", rule.pattern))?;
+            writeln!(arms, "                    {r} => {{{code}}}").ok();
+        }
+        let none = format!(
+            "if pos >= b.len() {{\n\
+             \x20                   break;\n\
+             \x20               }}\n\
+             \x20               engine::no_match(b, base, &mut pos, &mut stack, cx, T::{newline});\n"
+        );
+        if arms.is_empty() {
+            writeln!(dispatch, "                {none}            }}").ok();
+        } else {
+            write!(
+                dispatch,
+                "                match rule {{\n\
+                 {arms}\
+                 \x20                   _ => {{\n\
+                 \x20                       {none}\
+                 \x20                       continue;\n\
+                 \x20                   }}\n\
+                 \x20               }}\n\
+                 \x20               pos = end;\n\
+                 \x20           }}\n"
+            )
+            .ok();
+        }
+        Ok(())
     }
 
     /// The static `name` of the automaton of the rules of a state (or of

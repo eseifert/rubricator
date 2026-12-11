@@ -25,11 +25,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::NumberFloat, base + pos, base + end); }
-                    1 => { cx.out.push(T::NumberHex, base + pos, base + end); }
-                    2 => { cx.out.push(T::NumberBin, base + pos, base + end); }
-                    3 => { cx.out.push(T::NumberInteger, base + pos, base + end); }
                     4 => {
                 let mut s = [usize::MAX; 12];
                 if engine::captures(&P0_4, look, b, pos, end, cx, &mut s) {
@@ -50,7 +51,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::NameAttribute, base, &s, 2);
                 }
             }
-                    6 => { cx.out.push(T::Whitespace, base + pos, base + end); }
                     7 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Fixed(1, 1), Piece::Fixed(2, 1)], b, pos, end, &mut s);
@@ -59,19 +59,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             }
-                    8 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
-                    9 => { cx.out.push(T::CommentMultiline, base + pos, base + end); }
-                    10 => { cx.out.push(T::Whitespace, base + pos, base + end); }
-                    11 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    12 => { cx.out.push(T::Operator, base + pos, base + end); }
-                    13 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    14 => { cx.out.push(T::Punctuation, base + pos, base + end); }
-                    15 => { cx.out.push(T::String, base + pos, base + end); }
-                    16 => { cx.out.push(T::String, base + pos, base + end); }
-                    17 => { cx.out.push(T::String, base + pos, base + end); }
-                    18 => { cx.out.push(T::String, base + pos, base + end); }
-                    19 => { cx.out.push(T::StringChar, base + pos, base + end); }
-                    20 => { cx.out.push(T::Number, base + pos, base + end); }
                     21 => {
                 let mut s = [usize::MAX; 12];
                 if engine::captures(&P0_21, look, b, pos, end, cx, &mut s) {
@@ -91,7 +78,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Keyword, base, &s, 3);
                 }
             }
-                    23 => { cx.out.push(T::Keyword, base + pos, base + end); }
                     24 => {
                 let mut s = [usize::MAX; 8];
                 engine::layout(&[Piece::Fixed(1, 4), Piece::Run(2, &S1, 4294967295), Piece::Rest(3), Piece::Fixed(0, 0)], b, pos, end, &mut s);
@@ -109,7 +95,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Punctuation, base, &s, 2);
                 }
             }
-                    26 => { cx.out.push(T::KeywordType, base + pos, base + end); }
                     27 => {
                 let mut s = [usize::MAX; 6];
                 engine::layout(&[Piece::Rest(1), Piece::Run(2, &S1, 4294967295)], b, pos, end, &mut s);
@@ -126,12 +111,11 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::Whitespace, base, &s, 2);
                 }
             stack.push(2); }
-                    29 => { cx.out.push(T::Name, base + pos, base + end); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -144,9 +128,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     1 => { engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -159,9 +143,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     1 => { cx.out.push(T::NameNamespace, base + pos, base + end); engine::pop(&mut stack, 1); }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -215,6 +199,9 @@ static D0: Dfa = Dfa {
     hot: 113,
     plain: 90,
 };
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 30] = [Some(T::NumberFloat), Some(T::NumberHex), Some(T::NumberBin), Some(T::NumberInteger), None, None, Some(T::Whitespace), None, Some(T::CommentSingle), Some(T::CommentMultiline), Some(T::Whitespace), Some(T::Operator), Some(T::Operator), Some(T::Punctuation), Some(T::Punctuation), Some(T::String), Some(T::String), Some(T::String), Some(T::String), Some(T::StringChar), Some(T::Number), None, None, Some(T::Keyword), None, None, Some(T::KeywordType), None, None, Some(T::Name)];
 
 static S0: Set = Set {
     ascii: 0x00000000000000000000010000000000,

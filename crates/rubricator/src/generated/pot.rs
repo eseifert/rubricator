@@ -25,10 +25,12 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match stack.last().copied().unwrap_or(0) {
             0 => {
                 let (rule, end) = engine::run(&D0, b, pos, &mut cx.fuel);
+                if let Some(&Some(token)) = K0.get(usize::from(rule)) {
+                    cx.out.push(token, base + pos, base + end);
+                    pos = end;
+                    continue;
+                }
                 match rule {
-                    0 => { cx.out.push(T::KeywordType, base + pos, base + end); }
-                    1 => { cx.out.push(T::KeywordDeclaration, base + pos, base + end); }
-                    2 => { cx.out.push(T::CommentSingle, base + pos, base + end); }
                     3 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P0_3, look, b, pos, end, cx, &mut s) {
@@ -37,7 +39,6 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
                     cx.group(T::String, base, &s, 3);
                 }
             }
-                    4 => { cx.out.push(T::String, base + pos, base + end); }
                     5 => {
                 let mut s = [usize::MAX; 8];
                 if engine::captures(&P0_5, look, b, pos, end, cx, &mut s) {
@@ -59,9 +60,9 @@ pub(crate) fn lex(t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
             }
                     _ => {
                         if pos >= b.len() {
-                            break;
-                        }
-                        engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
+                    break;
+                }
+                engine::no_match(b, base, &mut pos, &mut stack, cx, T::Whitespace);
                         continue;
                     }
                 }
@@ -114,6 +115,9 @@ static D0: Dfa = Dfa {
     hot: 42,
     plain: 26,
 };
+
+/// The tokens of the rules of state `root` that only give one.
+static K0: [Option<T>; 7] = [Some(T::KeywordType), Some(T::KeywordDeclaration), Some(T::CommentSingle), None, Some(T::String), None, None];
 
 static S0: Set = Set {
     ascii: 0x00000000000000000000000400000000,
