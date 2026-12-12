@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # Releases from tags: pushing a signed tag vX.Y.Z (or vX.Y.Z-rc.N) on main
-# checks, packages and publishes the crate. Nothing is published by hand.
+# checks, packages and publishes the crates (the library and its data
+# crates, in lockstep). Nothing is published by hand.
 # The guard is the tag's signature, which GitHub must have verified with a
 # key of a maintainer's account; publishing runs in the `release`
 # environment, which only `v*` tags may deploy to and which crates.io's
@@ -112,7 +113,7 @@ jobs:
         run: cargo semver-checks -p rubricator --baseline-rev "$PREVIOUS"
 
   package:
-    name: Crate and SBOM
+    name: Crates and SBOM
     needs: verify
     runs-on: ubuntu-latest
     steps:
@@ -124,9 +125,10 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup default stable
-      - name: Package the crate (and build it from the package)
+      - name: Package the crates (and build them from the packages)
         run: |
-          cargo package -p rubricator
+          # The library's package resolves the data crates to their packages.
+          cargo package --workspace --exclude rubricator-gen
           mkdir -p dist && cp target/package/*.crate dist/
       - name: SBOM
         env:
@@ -171,17 +173,21 @@ jobs:
           subject-path: release/*
       - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
         id: crates-io
-      - name: Publish the crate
+      - name: Publish the crates
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.token }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          # Skip what an earlier attempt of this job published.
-          if curl -sSf "https://index.crates.io/ru/br/rubricator" | grep -q "\"vers\":\"$VERSION\""; then
-            echo "rubricator $VERSION is already published"
-          else
-            cargo publish -p rubricator
-          fi
+          # The data crates first: the library requires exactly their version.
+          data=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[].name | select(startswith("rubricator-data-"))' | sort)
+          for crate in $data rubricator; do
+            # Skip what an earlier attempt of this job published.
+            if curl -sSf "https://index.crates.io/ru/br/$crate" | grep -q "\"vers\":\"$VERSION\""; then
+              echo "$crate $VERSION is already published"
+            else
+              cargo publish -p "$crate"
+            fi
+          done
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
