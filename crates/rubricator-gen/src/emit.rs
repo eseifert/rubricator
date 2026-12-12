@@ -1552,16 +1552,61 @@ fn without_groups(node: &Node) -> Node {
 /// Whether the backtracking matcher matches `node` as Python does: it has
 /// no repeat of what may match nothing (where Python ends the repeat).
 fn check_backtracking(node: &Node) -> Result<(), String> {
+    check_repeats(node, node)
+}
+
+/// [`check_backtracking`] of `node`, a part of `root`.
+fn check_repeats(node: &Node, root: &Node) -> Result<(), String> {
     match node {
         Node::Repeat { node, max, .. } => {
-            if max.is_none() && first_of(node).1 {
+            if max.is_none() && may_be_empty(node, root, 0) {
                 return Err("repeat of what may match nothing, with a backreference".into());
             }
-            check_backtracking(node)
+            check_repeats(node, root)
         }
-        Node::Concat(items) | Node::Alt(items) => items.iter().try_for_each(check_backtracking),
-        Node::Look { node, .. } | Node::Group(_, node) => check_backtracking(node),
+        Node::Concat(items) | Node::Alt(items) => {
+            items.iter().try_for_each(|item| check_repeats(item, root))
+        }
+        Node::Look { node, .. } | Node::Group(_, node) => check_repeats(node, root),
+        Node::Cond { yes, no, .. } => {
+            check_repeats(yes, root)?;
+            check_repeats(no, root)
+        }
         _ => Ok(()),
+    }
+}
+
+/// Whether `node` (a part of `root`) may match nothing: a backreference if
+/// its group may (Raku's `(?P<c>[(<[{])(?P=c)*` repeats one that may not).
+fn may_be_empty(node: &Node, root: &Node, depth: usize) -> bool {
+    if depth > 64 {
+        return true;
+    }
+    let empty = |n: &Node| may_be_empty(n, root, depth + 1);
+    match node {
+        Node::Empty | Node::Assert(_) | Node::Look { .. } => true,
+        Node::Fail | Node::Set(_) => false,
+        Node::Group(_, inner) => empty(inner),
+        Node::Concat(items) => items.iter().all(empty),
+        Node::Alt(items) => items.iter().any(empty),
+        Node::Repeat { node, min, .. } => *min == 0 || empty(node),
+        Node::Backref(group, _) => group_of(root, *group).is_none_or(empty),
+        Node::Cond { yes, no, .. } => empty(yes) || empty(no),
+    }
+}
+
+/// The pattern of group `index` in `node`.
+fn group_of(node: &Node, index: u32) -> Option<&Node> {
+    match node {
+        Node::Group(i, inner) if *i == index => Some(inner),
+        Node::Group(_, inner)
+        | Node::Repeat { node: inner, .. }
+        | Node::Look { node: inner, .. } => group_of(inner, index),
+        Node::Concat(items) | Node::Alt(items) => {
+            items.iter().find_map(|item| group_of(item, index))
+        }
+        Node::Cond { yes, no, .. } => group_of(yes, index).or_else(|| group_of(no, index)),
+        _ => None,
     }
 }
 
@@ -2052,6 +2097,16 @@ mod tests {
     fn short_lists_are_no_gates() {
         let short = ["if".to_owned(), "else".to_owned()];
         assert!(word_gate(&rule("", &short, r"\b")).is_none());
+    }
+
+    #[test]
+    fn repeats_of_backreferences_to_groups_that_match_something() {
+        use super::check_backtracking;
+        let node = |p: &str| parse(p, Flags::default()).map_or(Node::Fail, |r| r.node);
+        assert!(check_backtracking(&node("(?P<c>[(<])(?P=c)*")).is_ok());
+        assert!(check_backtracking(&node("(a+)(\\1)*")).is_ok());
+        assert!(check_backtracking(&node("(a*)(\\1)*")).is_err());
+        assert!(check_backtracking(&node("(a)(\\1|)*")).is_err());
     }
 
     #[test]
