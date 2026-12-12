@@ -4,17 +4,21 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+471 lexers: 223 more of Pygments' lexers, and lexing that stays linear where lookaheads are tested at each character.
+
 ### Added
 
 - 223 more of Pygments' lexers (APL, J, BQN, Pony, Hare, QML, Typst, Turtle, Mason, Myghty, ...), behind their modules' features: 471 in all.
 
-### Fixed
-
-- Lookaheads tested at each character of a token no longer take quadratic time: they stop once the budget of steps is used up.
-
 ### Changed
 
 - Short code gets a larger budget of steps (16,384 plus 64 per byte), so that short snippets with slow rules give Pygments' tokens.
+
+### Fixed
+
+- Lookaheads tested at each character of a token no longer take quadratic time: they stop once the budget of steps is used up.
 
 ## [0.2.0] - 2026-12-11
 
@@ -50,6 +54,7 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/eseifert/rubricator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eseifert/rubricator/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eseifert/rubricator/releases/tag/v0.1.0

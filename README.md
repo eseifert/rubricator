@@ -39,7 +39,7 @@ The mainstream languages are on by default, each behind a Cargo feature named af
 
 ```toml
 [dependencies]
-rubricator = { version = "0.2", default-features = false, features = ["python", "rust", "lexers-haskell"] }
+rubricator = { version = "0.3", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
 Lexers left out can also be loaded at run time from their data (the files `crates/rubricator/src/generated/NAME.bin` of the same version), which the library checks, so that it can come from anywhere:
