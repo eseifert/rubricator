@@ -112,11 +112,11 @@ impl Remap {
         if !self.tokens.is_empty() && !self.tokens.contains(&token) {
             return false;
         }
-        if !text.contains(self.contains.as_str()) {
+        if !self.contains.is_empty() && !text.contains(self.contains.as_str()) {
             return false;
         }
-        let Some(list) = self.words else {
-            return true;
+        let Some(list) = self.words.and_then(|l| words.get(usize::from(l))) else {
+            return self.words.is_none();
         };
         let lower;
         let mut text = text;
@@ -124,10 +124,10 @@ impl Remap {
             lower = text.to_lowercase();
             text = &lower;
         }
-        let text = text.trim_end_matches(|c| self.strip.contains(c));
-        words
-            .get(usize::from(list))
-            .is_some_and(|w| w.contains(text.as_bytes()))
+        if !self.strip.is_empty() {
+            text = text.trim_end_matches(|c| self.strip.contains(c));
+        }
+        list.contains(text.as_bytes())
     }
 }
 
@@ -478,7 +478,7 @@ impl Grammar {
         };
         g.dfas = r.list(|r| dfa(r, &g.atoms))?;
         g.progs = r.list(prog)?;
-        g.looks = r.list(look)?;
+        g.looks = r.list(|r| look(r, &g.sets))?;
         let token = |t: u16| {
             tokens
                 .get(usize::from(t))
@@ -746,7 +746,7 @@ fn prog(r: &mut In<'_>) -> Result<Prog> {
     })
 }
 
-fn look(r: &mut In<'_>) -> Result<Look> {
+fn look(r: &mut In<'_>, char_sets: &[Set]) -> Result<Look> {
     Ok(match r.byte()? {
         0 => Look::TextStart,
         1 => Look::LineStart,
@@ -773,10 +773,34 @@ fn look(r: &mut In<'_>) -> Result<Look> {
                 0 => None,
                 w => Some(w - 1),
             };
-            Look::Seqs(seqs, behind, r.flag()?)
+            let first = first_ascii(&seqs, char_sets);
+            // Sequences of at most a character (or `$`): the first
+            // characters decide at an ASCII character.
+            let exact = seqs
+                .iter()
+                .all(|s| matches!(s.as_slice(), [] | [Step::Char(_) | Step::LineEnd]));
+            Look::Seqs(seqs, behind, r.flag()?, (first, exact))
         }
         _ => return Err(Invalid("no such look")),
     })
+}
+
+/// The ASCII characters (a bit each) at which one of the sequences may
+/// match: those of the sets of their first steps, a line end for one that
+/// starts with `$`, all for an empty one.
+fn first_ascii(seqs: &[Vec<Step>], char_sets: &[Set]) -> u128 {
+    let mut first = 0u128;
+    for seq in seqs {
+        first |= match seq.first() {
+            None => u128::MAX,
+            Some(Step::Char(set)) => char_sets
+                .get(usize::from(*set))
+                .map_or(u128::MAX, |s| s.ascii),
+            Some(Step::LineEnd) => 1 << b'\n',
+            Some(Step::TextEnd) => 0,
+        };
+    }
+    first
 }
 
 /// A state, and the number of its automaton.

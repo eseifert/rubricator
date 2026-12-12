@@ -485,8 +485,10 @@ pub(crate) enum Look {
     /// The automaton matches that many characters before the position.
     Behind(u32, u16, bool),
     /// One of the sequences matches at the position (ahead), or ends there
-    /// starting that many characters before it (behind).
-    Seqs(Vec<Vec<Step>>, Option<u32>, bool),
+    /// starting that many characters before it (behind); with the ASCII
+    /// characters at which one of them may match (a bit each), and whether
+    /// one of them does match at those (sequences of one character).
+    Seqs(Vec<Vec<Step>>, Option<u32>, bool, (u128, bool)),
 }
 
 /// A step of a sequence of a lookaround.
@@ -548,7 +550,15 @@ pub(crate) fn look(g: &Grammar, id: u16, b: &[u8], p: usize, fuel: &mut usize) -
                 .is_some_and(|s| run(g, d, b, s, fuel).0 != NONE)
                 != negate
         }
-        Some(Look::Seqs(seqs, behind, negate)) => {
+        Some(&Look::Seqs(_, None, negate, (first, exact)))
+            if b.get(p)
+                .is_some_and(|&c| c < 0x80 && (exact || first >> c & 1 == 0)) =>
+        {
+            // The ASCII character decides.
+            let c = b.get(p).copied().unwrap_or(0);
+            (first >> c & 1 == 1) != negate
+        }
+        Some(Look::Seqs(seqs, behind, negate, _)) => {
             let start = match behind {
                 None => Some(p),
                 Some(width) => usize::try_from(*width).ok().and_then(|w| back(b, p, w)),
