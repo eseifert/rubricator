@@ -581,7 +581,7 @@ pub(crate) fn back(b: &[u8], p: usize, n: usize) -> Option<usize> {
 }
 
 /// Python's `\w` (with `re.ASCII` if `ascii`): `str.isalnum()` or `_`.
-fn word(c: Option<u32>, ascii: bool) -> bool {
+pub(crate) fn word(c: Option<u32>, ascii: bool) -> bool {
     c.is_some_and(|c| {
         if c < 0x80 {
             (c as u8).is_ascii_alphanumeric() || c == u32::from(b'_')

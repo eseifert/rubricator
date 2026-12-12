@@ -35,6 +35,8 @@ pub(crate) mod make;
 pub(crate) mod markup;
 #[cfg(feature = "lexers-modula2")]
 pub(crate) mod modula2;
+#[cfg(feature = "lexers-perl")]
+pub(crate) mod perl;
 #[cfg(feature = "ruby")]
 pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
@@ -112,6 +114,8 @@ pub(crate) enum Context {
     Yaml(yaml::Context),
     #[cfg(feature = "ruby")]
     Ruby(ruby::Context),
+    #[cfg(feature = "lexers-perl")]
+    Perl(perl::Context),
 }
 
 /// The filter of this name.
@@ -146,6 +150,8 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "yaml::Context" => Some(|| Context::Yaml(yaml::Context::default())),
         #[cfg(feature = "ruby")]
         "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
+        #[cfg(feature = "lexers-perl")]
+        "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
         _ => None,
     }
 }
@@ -165,6 +171,14 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
         #[cfg(feature = "lexers-lisp")]
         "lisp::decimal" => Some(f(lisp::decimal)),
+        #[cfg(feature = "lexers-perl")]
+        "perl::brackets" => Some(f(perl::brackets)),
+        #[cfg(feature = "lexers-perl")]
+        "perl::closing_brace" => Some(f(perl::closing_brace)),
+        #[cfg(feature = "lexers-perl")]
+        "perl::embedded" => Some(f(perl::embedded)),
+        #[cfg(feature = "lexers-perl")]
+        "perl::opening_brace" => Some(f(perl::opening_brace)),
         #[cfg(feature = "ruby")]
         "ruby::heredoc" => Some(f(ruby::heredoc)),
         #[cfg(feature = "ruby")]

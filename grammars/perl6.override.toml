@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' Perl6Lexer (Raku) does in Python: quoting constructs and
+# comments up to the delimiter that closes them (brackets nest; `:to` makes
+# a here-document), and the braces of code embedded in a token, whose depth
+# the context keeps.
+context = "perl::Context"
+
+[callbacks]
+"pygments.lexers.perl.Perl6Lexer.brackets_callback" = "perl::brackets"
+"pygments.lexers.perl.Perl6Lexer.opening_brace_callback" = "perl::opening_brace"
+"pygments.lexers.perl.Perl6Lexer.closing_brace_callback" = "perl::closing_brace"
+"pygments.lexers.perl.Perl6Lexer.embedded_perl6_callback" = "perl::embedded"
+
+[words]
+brackets = ["PERL6_BRACKETS"]

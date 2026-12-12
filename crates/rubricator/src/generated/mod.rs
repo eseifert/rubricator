@@ -3494,6 +3494,16 @@ pub(crate) static PERL: Info = Info {
     kind: Kind::Data(&PERL_DATA),
 };
 
+#[cfg(feature = "lexers-perl")]
+pub(crate) static PERL6_DATA: Data = Data::new(include_bytes!("perl6.bin"));
+/// Pygments' `Perl6Lexer`.
+#[cfg(feature = "lexers-perl")]
+pub(crate) static PERL6: Info = Info {
+    name: "Perl6",
+    aliases: &["perl6", "pl6", "raku"],
+    kind: Kind::Data(&PERL6_DATA),
+};
+
 #[cfg(feature = "lexers-phix")]
 pub(crate) static PHIX_DATA: Data = Data::new(include_bytes!("phix.bin"));
 /// Pygments' `PhixLexer`.
@@ -6077,6 +6087,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PEG,
     #[cfg(feature = "lexers-perl")]
     &PERL,
+    #[cfg(feature = "lexers-perl")]
+    &PERL6,
     #[cfg(feature = "lexers-phix")]
     &PHIX,
     #[cfg(feature = "php")]
@@ -7038,6 +7050,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("peg", &PEG_DATA),
     #[cfg(feature = "lexers-perl")]
     ("perl", &PERL_DATA),
+    #[cfg(feature = "lexers-perl")]
+    ("perl6", &PERL6_DATA),
     #[cfg(feature = "lexers-phix")]
     ("phix", &PHIX_DATA),
     #[cfg(feature = "php")]
@@ -8044,6 +8058,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "peg" => Some(&PEG),
         #[cfg(feature = "lexers-perl")]
         "perl" | "pl" => Some(&PERL),
+        #[cfg(feature = "lexers-perl")]
+        "perl6" | "pl6" | "raku" => Some(&PERL6),
         #[cfg(feature = "lexers-phix")]
         "phix" => Some(&PHIX),
         #[cfg(feature = "php")]
@@ -9092,6 +9108,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "peg" => Some(&PEG),
         #[cfg(feature = "lexers-perl")]
         "perl" => Some(&PERL),
+        #[cfg(feature = "lexers-perl")]
+        "perl6" => Some(&PERL6),
         #[cfg(feature = "lexers-phix")]
         "phix" => Some(&PHIX),
         #[cfg(feature = "php")]

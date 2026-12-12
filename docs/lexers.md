@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 521 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 522 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -395,6 +395,7 @@ rubricator has 521 of Pygments' lexers. Each is known by Pygments' name and alia
 | PDDL | `pddl` | `lexers-pddl` |
 | PEG | `peg` | `lexers-grammar_notation` |
 | Perl | `perl`, `pl` | `lexers-perl` |
+| Perl6 | `perl6`, `pl6`, `raku` | `lexers-perl` |
 | Phix | `phix` | `lexers-phix` |
 | PHP | `php`, `php3`, `php4`, `php5` | `php` |
 | Pig | `pig` | `lexers-jvm` |
