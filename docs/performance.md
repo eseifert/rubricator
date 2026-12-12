@@ -4,35 +4,35 @@ rubricator's lexers run as automata over tables: per state of a lexer, one pass 
 
 ## By language, compared with Pygments
 
-On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.3, on the corpora listed [below](#corpora), which `bench/corpora.sh` fetches at these versions.
+On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.4, on the corpora listed [below](#corpora), which `bench/corpora.sh` fetches at these versions.
 
 | Language | Corpus | rubricator | Pygments 2.21 | Ratio |
 |---|---|---:|---:|---:|
-| Python | CPython 3.14.11 standard library | 95.7 MiB/s | 0.42 MiB/s | 228× |
-| Go | Go 1.27.5 standard library (net, crypto, go) | 95.2 MiB/s | 0.48 MiB/s | 198× |
-| Rust | Rust 1.100.1 standard library (core, alloc, std) | 127.2 MiB/s | 0.74 MiB/s | 172× |
-| C | Linux 7.3 (kernel, mm, lib, fs/ext4) | 55.5 MiB/s | 0.35 MiB/s | 159× |
-| C++ | Boost 1.93 (JSON, Filesystem, Regex) | 60.5 MiB/s | 0.39 MiB/s | 155× |
-| JavaScript | npm 11.21.3 and its dependencies | 70.4 MiB/s | 0.55 MiB/s | 128× |
-| TypeScript | Vue 3.5.47 (core packages) | 71.0 MiB/s | 0.48 MiB/s | 148× |
-| Java | JDK 25.0.5 (java.base, java.sql, java.awt) | 118.0 MiB/s | 1.08 MiB/s | 109× |
-| C# | ASP.NET Core 10.0.16 (Mvc, Http, Servers) | 95.3 MiB/s | 0.70 MiB/s | 136× |
-| Kotlin | kotlinx.coroutines 1.11.0 | 104.3 MiB/s | 0.80 MiB/s | 130× |
-| Swift | SwiftNIO 2.106.0 | 94.9 MiB/s | 0.98 MiB/s | 97× |
-| PHP | Laravel framework 12.77.0 | 100.5 MiB/s | 1.31 MiB/s | 77× |
-| Ruby | Ruby 3.4.13 standard library | 69.7 MiB/s | 0.29 MiB/s | 240× |
-| Perl | Perl 5.44.0 modules (cpan, dist, lib) | 106.9 MiB/s | 0.55 MiB/s | 194× |
-| Lua | Neovim 0.13.0 Lua runtime | 107.3 MiB/s | 1.57 MiB/s | 68× |
-| Zig | Zig 0.15.2 standard library | 107.5 MiB/s | 0.55 MiB/s | 195× |
-| Groovy | Spock 2.5 | 82.6 MiB/s | 0.85 MiB/s | 97× |
-| Fortran | GCC 16.2.0 Fortran tests | 89.9 MiB/s | 0.65 MiB/s | 138× |
-| R | R 4.6.2 base packages | 103.2 MiB/s | 0.88 MiB/s | 117× |
-| TeX/LaTeX | PGF/TikZ 3.1.12 | 159.7 MiB/s | 1.80 MiB/s | 89× |
-| reStructuredText | CMake 4.5.1 documentation | 54.4 MiB/s | 1.18 MiB/s | 46× |
-| YAML | MLT 7.42.0 module descriptions | 27.6 MiB/s | 0.83 MiB/s | 33× |
-| Makefile | Linux 7.3 Makefiles | 23.3 MiB/s | 0.84 MiB/s | 28× |
+| Python | CPython 3.14.11 standard library | 98.4 MiB/s | 0.45 MiB/s | 219× |
+| Go | Go 1.27.5 standard library (net, crypto, go) | 100.5 MiB/s | 0.51 MiB/s | 197× |
+| Rust | Rust 1.100.1 standard library (core, alloc, std) | 125.0 MiB/s | 0.75 MiB/s | 167× |
+| C | Linux 7.3 (kernel, mm, lib, fs/ext4) | 58.2 MiB/s | 0.36 MiB/s | 162× |
+| C++ | Boost 1.93 (JSON, Filesystem, Regex) | 62.6 MiB/s | 0.40 MiB/s | 156× |
+| JavaScript | npm 11.21.3 and its dependencies | 70.4 MiB/s | 0.56 MiB/s | 126× |
+| TypeScript | Vue 3.5.47 (core packages) | 69.2 MiB/s | 0.48 MiB/s | 144× |
+| Java | JDK 25.0.5 (java.base, java.sql, java.awt) | 119.1 MiB/s | 1.07 MiB/s | 111× |
+| C# | ASP.NET Core 10.0.16 (Mvc, Http, Servers) | 95.0 MiB/s | 0.71 MiB/s | 134× |
+| Kotlin | kotlinx.coroutines 1.11.0 | 101.9 MiB/s | 0.80 MiB/s | 127× |
+| Swift | SwiftNIO 2.106.0 | 96.4 MiB/s | 0.98 MiB/s | 98× |
+| PHP | Laravel framework 12.77.0 | 105.6 MiB/s | 1.34 MiB/s | 79× |
+| Ruby | Ruby 3.4.13 standard library | 66.0 MiB/s | 0.30 MiB/s | 220× |
+| Perl | Perl 5.44.0 modules (cpan, dist, lib) | 105.6 MiB/s | 0.54 MiB/s | 196× |
+| Lua | Neovim 0.13.0 Lua runtime | 107.9 MiB/s | 1.56 MiB/s | 69× |
+| Zig | Zig 0.15.2 standard library | 113.4 MiB/s | 0.57 MiB/s | 199× |
+| Groovy | Spock 2.5 | 78.7 MiB/s | 0.85 MiB/s | 93× |
+| Fortran | GCC 16.2.0 Fortran tests | 88.7 MiB/s | 0.65 MiB/s | 136× |
+| R | R 4.6.2 base packages | 102.2 MiB/s | 0.94 MiB/s | 109× |
+| TeX/LaTeX | PGF/TikZ 3.1.12 | 154.3 MiB/s | 1.80 MiB/s | 86× |
+| reStructuredText | CMake 4.5.1 documentation | 55.5 MiB/s | 1.22 MiB/s | 45× |
+| YAML | MLT 7.42.0 module descriptions | 30.2 MiB/s | 0.83 MiB/s | 36× |
+| Makefile | Linux 7.3 Makefiles | 25.3 MiB/s | 0.83 MiB/s | 30× |
 
-The corpora are new in 0.3: earlier versions were measured on files at hand, so their figures are not quite comparable. Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
+Against 0.3, most languages are within a few percent: YAML is about 10% faster (lookarounds of short sequences decided by a character), Ruby about 5% slower (the token list of 8 bytes per token, which takes a third of the memory, costs some cycles). The corpora are new in 0.3: earlier versions were measured on files at hand, so their figures are not quite comparable. Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
 
 The figures vary by language with how the grammar is built:
 
@@ -81,18 +81,18 @@ The memory each takes beyond the files it reads, at its peak, in MiB: each highl
 
 ## Memory and size
 
-Measured for 0.3 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
+Measured for 0.4 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
 
 ### Size
 
 | Size | |
 |---|---:|
-| Data of the lexers (421 files: one per grammar; lexers that only delegate to others have none) | 7.4 MiB (median 11 KiB, largest 440 KiB) |
-| Crate, packaged | 8.0 MiB (4.9 MiB compressed) |
+| Data of the lexers (459 files: one per grammar; lexers that only delegate to others have none) | 11.8 MiB (median 12 KiB, largest 440 KiB) |
+| Crate, packaged | 12.5 MiB (8.1 MiB compressed) |
 | Stripped binary, lexers on by default | 1.8 MiB |
-| Stripped binary, all lexers | 8.2 MiB |
+| Stripped binary, all lexers | 12.8 MiB |
 
-The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 15 KiB on average) and a lexer left out by its feature adds nothing. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
+The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 23 KiB on average; the lexers with thousands of names, as Objective-C's, MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
 
 ### Memory at run time
 
@@ -101,12 +101,12 @@ A lexer built in decodes its data when it is first used and keeps it for the res
 | Memory | Median | Largest |
 |---|---:|---:|
 | Decoded data of a lexer | 107 KiB | 4.2 MiB (logos) |
-| Time to decode it, once | 0.79 ms | 22.8 ms (logos) |
+| Time to decode it, once | 0.84 ms | 22.1 ms (mql) |
 | While lexing its fixtures, per byte of code | 2 bytes | 35 bytes (xml+evoque) |
 | Tokens per byte of its fixtures | 0.10 | 0.64 (befunge) |
 | While lexing hostile input, per byte of code | 10 bytes | 109 bytes (xml+myghty) |
 
-All 522 lexers decoded take 107.3 MiB; the 48 on by default, 11.1 MiB. (Measured for 0.4 with all lexers; the lexers that came with it, as Objective-C, MATLAB and LilyPond with their thousands of names, have the largest data.) The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
+All 522 lexers decoded take 107.3 MiB; the 48 on by default, 11.1 MiB. The lexers that came with 0.4, as Objective-C, MATLAB and LilyPond with their thousands of names, have the largest data. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
 ## Corpora
 
@@ -162,7 +162,7 @@ The figures in this document are measured again before each release.
 
 On input made to make regular expressions look far ahead again and again (unclosed strings, comments and here-documents, repeated thousands of times), Pygments may slow down to quadratic time. rubricator counts the steps of its automata and, past a budget of 64 steps per byte of code plus 16,384, gives the rest of the code as plain text; a test checks every lexer for linear time on such input.
 
-The bounds below were measured for 0.3 over all 471 lexers: each lexer on 39 units of hostile input (openers that are never closed, lone backslashes, non-ASCII letters and the like), each repeated to 64 KiB, and on Pygments' example files and its fixtures, repeated to 1 MiB.
+The bounds of time and tokens below were measured for 0.3 over its 471 lexers, that of memory for 0.4 over all 522 (and the linear-time test checks all of them on such input): each lexer on 39 units of hostile input (openers that are never closed, lone backslashes, non-ASCII letters and the like), each repeated to 64 KiB, and on Pygments' example files and its fixtures, repeated to 1 MiB.
 
 | Resource | Bound | Where it is reached |
 |---|---|---|
