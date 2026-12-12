@@ -39,6 +39,8 @@ pub(crate) mod modula2;
 pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
 pub(crate) mod sessions;
+#[cfg(feature = "lexers-templates")]
+pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
 pub(crate) mod textedit;
 #[cfg(feature = "yaml")]

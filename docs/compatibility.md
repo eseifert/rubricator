@@ -41,7 +41,7 @@ For 0.3, on the corpora that [performance.md](performance.md#corpora) measures s
 | reStructuredText | CMake 4.5.1 documentation | 2,493 of 2,493 |
 | YAML | MLT 7.42.0 module descriptions | 200 of 200 |
 | Makefile | Linux 7.3 Makefiles | 3,214 of 3,214 |
-| All lexers that Pygments has example files for (368, among them 328 of those not on by default) | Pygments 2.21.0's own example files (`tests/examplefiles` of its source) | 554 of 555 |
+| All lexers that Pygments has example files for (369, among them 329 of those not on by default) | Pygments 2.21.0's own example files (`tests/examplefiles` of its source) | 556 of 557 |
 
 For 0.1 and 0.2, on files at hand, which were not pinned: projects (rules_python, Jinja and Django templates, the documentation of CPython and docutils) and files of the developer's Linux system (Gentoo, under `/usr`: configuration, data and markup files, scripts, ebuilds, patches); the shell sessions are Pygments' examples and those in CPython's and docutils' documentation:
 

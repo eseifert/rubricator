@@ -1149,6 +1149,19 @@ pub(crate) static CSS_PHP: Info = Info {
     },
 };
 
+/// Pygments' `CssErbLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CSS_RUBY: Info = Info {
+    name: "CSS+Ruby",
+    aliases: &["css+ruby", "css+erb"],
+    kind: Kind::Delegate {
+        root: &CSS,
+        language: &ERB,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `CSSUL4Lexer`.
 #[cfg(feature = "lexers-ul4")]
 pub(crate) static CSS_UL4: Info = Info {
@@ -1473,6 +1486,14 @@ pub(crate) static EMACS_LISP: Info = Info {
     name: "EmacsLisp",
     aliases: &["emacs-lisp", "elisp", "emacs"],
     kind: Kind::Data(&EMACS_LISP_DATA),
+};
+
+/// Pygments' `ErbLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static ERB: Info = Info {
+    name: "ERB",
+    aliases: &["erb"],
+    kind: Kind::Native(crate::custom::templates::erb),
 };
 
 #[cfg(feature = "lexers-erlang")]
@@ -2348,6 +2369,19 @@ pub(crate) static JAVASCRIPT_PHP: Info = Info {
     kind: Kind::Delegate {
         root: &JAVASCRIPT,
         language: &PHP,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+/// Pygments' `JavascriptErbLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JAVASCRIPT_RUBY: Info = Info {
+    name: "JavaScript+Ruby",
+    aliases: &["javascript+ruby", "js+ruby", "javascript+erb", "js+erb"],
+    kind: Kind::Delegate {
+        root: &JAVASCRIPT,
+        language: &ERB,
         needle: crate::Token::Other,
         stack: &["root"],
     },
@@ -3976,6 +4010,19 @@ pub(crate) static REXX: Info = Info {
     kind: Kind::Data(&REXX_DATA),
 };
 
+/// Pygments' `RhtmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static RHTML: Info = Info {
+    name: "RHTML",
+    aliases: &["rhtml", "html+erb", "html+ruby"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &ERB,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 #[cfg(feature = "lexers-ride")]
 pub(crate) static RIDE_DATA: Data = Data::new(include_bytes!("ride.bin"));
 /// Pygments' `RideLexer`.
@@ -5134,6 +5181,19 @@ pub(crate) static XML_PHP: Info = Info {
     },
 };
 
+/// Pygments' `XmlErbLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static XML_RUBY: Info = Info {
+    name: "XML+Ruby",
+    aliases: &["xml+ruby", "xml+erb"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &ERB,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `XMLUL4Lexer`.
 #[cfg(feature = "lexers-ul4")]
 pub(crate) static XML_UL4: Info = Info {
@@ -5505,6 +5565,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CSS_MYGHTY,
     #[cfg(feature = "lexers-templates")]
     &CSS_PHP,
+    #[cfg(feature = "lexers-templates")]
+    &CSS_RUBY,
     #[cfg(feature = "lexers-ul4")]
     &CSS_UL4,
     #[cfg(feature = "lexers-c_like")]
@@ -5569,6 +5631,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ELPI,
     #[cfg(feature = "lexers-lisp")]
     &EMACS_LISP,
+    #[cfg(feature = "lexers-templates")]
+    &ERB,
     #[cfg(feature = "lexers-erlang")]
     &ERLANG,
     #[cfg(feature = "lexers-shell")]
@@ -5735,6 +5799,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVASCRIPT_MYGHTY,
     #[cfg(feature = "lexers-templates")]
     &JAVASCRIPT_PHP,
+    #[cfg(feature = "lexers-templates")]
+    &JAVASCRIPT_RUBY,
     #[cfg(feature = "lexers-scripting")]
     &JCL,
     #[cfg(feature = "lexers-jmespath")]
@@ -6053,6 +6119,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &RESTRUCTUREDTEXT,
     #[cfg(feature = "lexers-scripting")]
     &REXX,
+    #[cfg(feature = "lexers-templates")]
+    &RHTML,
     #[cfg(feature = "lexers-ride")]
     &RIDE,
     #[cfg(feature = "lexers-rita")]
@@ -6281,6 +6349,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &XML_MYGHTY,
     #[cfg(feature = "lexers-templates")]
     &XML_PHP,
+    #[cfg(feature = "lexers-templates")]
+    &XML_RUBY,
     #[cfg(feature = "lexers-ul4")]
     &XML_UL4,
     #[cfg(feature = "lexers-templates")]
@@ -7446,6 +7516,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "css+myghty" => Some(&CSS_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "css+php" => Some(&CSS_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "css+ruby" | "css+erb" => Some(&CSS_RUBY),
         #[cfg(feature = "lexers-ul4")]
         "css+ul4" => Some(&CSS_UL4),
         #[cfg(feature = "lexers-c_like")]
@@ -7510,6 +7582,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "elpi" => Some(&ELPI),
         #[cfg(feature = "lexers-lisp")]
         "emacs-lisp" | "elisp" | "emacs" => Some(&EMACS_LISP),
+        #[cfg(feature = "lexers-templates")]
+        "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
         #[cfg(feature = "lexers-shell")]
@@ -7676,6 +7750,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "javascript+myghty" | "js+myghty" => Some(&JAVASCRIPT_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "javascript+php" | "js+php" => Some(&JAVASCRIPT_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+ruby" | "js+ruby" | "javascript+erb" | "js+erb" => Some(&JAVASCRIPT_RUBY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
         #[cfg(feature = "lexers-jmespath")]
@@ -7994,6 +8070,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "restructuredtext" | "rst" | "rest" => Some(&RESTRUCTUREDTEXT),
         #[cfg(feature = "lexers-scripting")]
         "rexx" | "arexx" => Some(&REXX),
+        #[cfg(feature = "lexers-templates")]
+        "rhtml" | "html+erb" | "html+ruby" => Some(&RHTML),
         #[cfg(feature = "lexers-ride")]
         "ride" => Some(&RIDE),
         #[cfg(feature = "lexers-rita")]
@@ -8222,6 +8300,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "xml+myghty" => Some(&XML_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "xml+php" => Some(&XML_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "xml+ruby" | "xml+erb" => Some(&XML_RUBY),
         #[cfg(feature = "lexers-ul4")]
         "xml+ul4" => Some(&XML_UL4),
         #[cfg(feature = "lexers-templates")]
@@ -8474,6 +8554,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "css+myghty" => Some(&CSS_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "css+php" => Some(&CSS_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "css+ruby" => Some(&CSS_RUBY),
         #[cfg(feature = "lexers-ul4")]
         "css+ul4" => Some(&CSS_UL4),
         #[cfg(feature = "lexers-c_like")]
@@ -8538,6 +8620,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "elpi" => Some(&ELPI),
         #[cfg(feature = "lexers-lisp")]
         "emacs-lisp" => Some(&EMACS_LISP),
+        #[cfg(feature = "lexers-templates")]
+        "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
         #[cfg(feature = "lexers-shell")]
@@ -8704,6 +8788,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "javascript+myghty" => Some(&JAVASCRIPT_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "javascript+php" => Some(&JAVASCRIPT_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+ruby" => Some(&JAVASCRIPT_RUBY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
         #[cfg(feature = "lexers-jmespath")]
@@ -9024,6 +9110,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "restructuredtext" => Some(&RESTRUCTUREDTEXT),
         #[cfg(feature = "lexers-scripting")]
         "rexx" => Some(&REXX),
+        #[cfg(feature = "lexers-templates")]
+        "rhtml" => Some(&RHTML),
         #[cfg(feature = "lexers-ride")]
         "ride" => Some(&RIDE),
         #[cfg(feature = "lexers-rita")]
@@ -9252,6 +9340,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xml+myghty" => Some(&XML_MYGHTY),
         #[cfg(feature = "lexers-templates")]
         "xml+php" => Some(&XML_PHP),
+        #[cfg(feature = "lexers-templates")]
+        "xml+ruby" => Some(&XML_RUBY),
         #[cfg(feature = "lexers-ul4")]
         "xml+ul4" => Some(&XML_UL4),
         #[cfg(feature = "lexers-templates")]

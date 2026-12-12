@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 516 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -166,6 +166,7 @@ rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and alia
 | CSS+mozpreproc | `css+mozpreproc` | `lexers-markup` |
 | CSS+Myghty | `css+myghty` | `lexers-templates` |
 | CSS+PHP | `css+php` | `lexers-templates` |
+| CSS+Ruby | `css+ruby`, `css+erb` | `lexers-templates` |
 | CSS+UL4 | `css+ul4` | `lexers-ul4` |
 | CUDA | `cuda`, `cu` | `lexers-c_like` |
 | Cypher | `cypher` | `lexers-graph` |
@@ -199,6 +200,7 @@ rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and alia
 | Elpi | `elpi` | `lexers-elpi` |
 | EmacsLisp | `emacs-lisp`, `elisp`, `emacs` | `lexers-lisp` |
 | Embedded Ragel | `ragel-em` | `lexers-parsers` |
+| ERB | `erb` | `lexers-templates` |
 | Erlang | `erlang` | `lexers-erlang` |
 | execline | `execline` | `lexers-shell` |
 | Ezhil | `ezhil` | `lexers-ezhil` |
@@ -283,6 +285,7 @@ rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and alia
 | Javascript+mozpreproc | `javascript+mozpreproc` | `lexers-markup` |
 | JavaScript+Myghty | `javascript+myghty`, `js+myghty` | `lexers-templates` |
 | JavaScript+PHP | `javascript+php`, `js+php` | `lexers-templates` |
+| JavaScript+Ruby | `javascript+ruby`, `js+ruby`, `javascript+erb`, `js+erb` | `lexers-templates` |
 | Javascript+UL4 | `js+ul4` | `lexers-ul4` |
 | JCL | `jcl` | `lexers-scripting` |
 | JMESPath | `jmespath`, `jp` | `lexers-jmespath` |
@@ -440,6 +443,7 @@ rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and alia
 | ResourceBundle | `resourcebundle`, `resource` | `lexers-resource` |
 | reStructuredText | `restructuredtext`, `rst`, `rest` | `restructuredtext` |
 | Rexx | `rexx`, `arexx` | `lexers-scripting` |
+| RHTML | `rhtml`, `html+erb`, `html+ruby` | `lexers-templates` |
 | Ride | `ride` | `lexers-ride` |
 | Rita | `rita` | `lexers-rita` |
 | Roboconf Graph | `roboconf-graph` | `lexers-roboconf` |
@@ -555,6 +559,7 @@ rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and alia
 | XML+Mako | `xml+mako` | `lexers-templates` |
 | XML+Myghty | `xml+myghty` | `lexers-templates` |
 | XML+PHP | `xml+php` | `lexers-templates` |
+| XML+Ruby | `xml+ruby`, `xml+erb` | `lexers-templates` |
 | XML+UL4 | `xml+ul4` | `lexers-ul4` |
 | XML+Velocity | `xml+velocity` | `lexers-templates` |
 | Xorg | `xorg.conf` | `lexers-xorg` |

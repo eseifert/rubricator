@@ -74,7 +74,7 @@ Where a lexer does more in Python than its rules say, an *override* (`grammars/N
 | changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords |
 | a filter of the tokens (Rust) | Lua splits dotted names that are not builtins, Vim takes abbreviations of its commands, Modula-2 follows the dialect a comment names |
 | callbacks, with the context they share | Ruby's here-documents, YAML's indentation |
-| a whole lexer | JSON, Makefile, sessions |
+| a whole lexer | JSON, Makefile, ERB, sessions |
 | words and patterns that this code uses | C's type names, the Makefile's patterns |
 
 The price is that hand-written parts must follow Pygments by hand. The snapshots keep this visible, since a callback that changes in Pygments usually comes with a changed rule, and the fixtures catch the rest.

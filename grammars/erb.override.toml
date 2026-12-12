@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' ErbLexer is Python code, not rules: it splits the text at the
+# tags, and lexes the code in them with Ruby's lexer.
+lexer = "templates::erb"
+# The lexers that the hand-written one uses.
+uses = ["ruby"]

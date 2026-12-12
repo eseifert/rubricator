@@ -347,6 +347,16 @@ FRAGMENTS = {
         "!", "(", ")", "/", "é", "text",
     ],
 }
+# ERB's tags and Ruby in them, alone and with the languages around them.
+ERB = [
+    "<%", "<%=", "<%-", "<%#", "%>", "-%>", "<%%", "%%>", "%", "% x = 1\n", "\n% if a\n", "%%", " @x ",
+    " x.each do |y| ", " end ", " # c ", " 'é' ", "<%= x %>", "<%# c %>",
+]
+FRAGMENTS["erb"] = ERB + ["text", " ", "\n", "<p>", "a: 1", "é"]
+FRAGMENTS["rhtml"] = ERB + FRAGMENTS["html"]
+FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
+FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
+FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 
 
 def sample(pattern, flags, rng):
