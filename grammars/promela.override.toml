@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CFamilyLexer does in Python: names of the standard
+# library's, C99's, C11's atomic and Linux' types are types.
+
+[[remap]]
+tokens = ["Name"]
+words = "ctypes"
+to = "Keyword.Type"
+
+[words]
+ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]

@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CudaLexer does in Python, after CFamilyLexer's: names
+# of CUDA's qualifiers, vector types, variables and functions.
+
+[[remap]]
+tokens = ["Name"]
+words = "ctypes"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name"]
+words = "variable_qualifiers"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name"]
+words = "vector_types"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name"]
+words = "variables"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name"]
+words = "execution_confs"
+to = "Keyword.Pseudo"
+
+[[remap]]
+tokens = ["Name"]
+words = "function_qualifiers"
+to = "Keyword.Reserved"
+
+[[remap]]
+tokens = ["Name"]
+words = "functions"
+to = "Name.Function"
+
+[words]
+ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]
+variable_qualifiers = ["variable_qualifiers"]
+vector_types = ["vector_types"]
+variables = ["variables"]
+execution_confs = ["execution_confs"]
+function_qualifiers = ["function_qualifiers"]
+functions = ["functions"]

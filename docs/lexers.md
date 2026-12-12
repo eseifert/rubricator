@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -78,15 +78,18 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | ANTLR With C# Target | `antlr-csharp`, `antlr-c#` | `lexers-parsers` |
 | ANTLR With CPP Target | `antlr-cpp` | `lexers-parsers` |
 | ANTLR With Java Target | `antlr-java` | `lexers-parsers` |
+| ANTLR With ObjectiveC Target | `antlr-objc` | `lexers-parsers` |
 | ANTLR With Perl Target | `antlr-perl` | `lexers-parsers` |
 | ANTLR With Python Target | `antlr-python` | `lexers-parsers` |
 | ANTLR With Ruby Target | `antlr-ruby`, `antlr-rb` | `lexers-parsers` |
 | ApacheConf | `apacheconf`, `aconf`, `apache` | `lexers-configs` |
 | APL | `apl` | `lexers-apl` |
 | AppleScript | `applescript` | `lexers-scripting` |
+| Arduino | `arduino` | `lexers-c_like` |
 | Arrow | `arrow` | `lexers-arrow` |
 | ASCII armored | `asc`, `pem` | `lexers-asc` |
 | ASN.1 | `asn1` | `lexers-asn1` |
+| Asymptote | `asymptote`, `asy` | `lexers-graphics` |
 | Augeas | `augeas` | `lexers-configs` |
 | autohotkey | `autohotkey`, `ahk` | `lexers-automation` |
 | AutoIt | `autoit` | `lexers-automation` |
@@ -133,6 +136,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | cfstatement | `cfs` | `lexers-templates` |
 | ChaiScript | `chaiscript`, `chai` | `lexers-scripting` |
 | Chapel | `chapel`, `chpl` | `lexers-chapel` |
+| Charmci | `charmci` | `lexers-c_like` |
 | Cirru | `cirru` | `lexers-webmisc` |
 | Clay | `clay` | `lexers-c_like` |
 | Clean | `clean` | `lexers-clean` |
@@ -144,21 +148,25 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | CodeQL | `codeql`, `ql` | `lexers-codeql` |
 | CoffeeScript | `coffeescript`, `coffee-script`, `coffee` | `lexers-javascript` |
 | COMAL-80 | `comal`, `comal80` | `lexers-comal` |
+| Common Lisp | `common-lisp`, `cl`, `lisp` | `lexers-lisp` |
 | Component Pascal | `componentpascal`, `cp` | `lexers-oberon` |
 | cplint | `cplint` | `lexers-cplint` |
 | cpp-objdump | `cpp-objdump`, `c++-objdumb`, `cxx-objdump` | `lexers-asm` |
 | CPSA | `cpsa` | `lexers-lisp` |
 | Crmsh | `crmsh`, `pcmk` | `lexers-dsls` |
 | Croc | `croc` | `lexers-d` |
+| Cryptol | `cryptol`, `cry` | `lexers-haskell` |
 | Csound Score | `csound-score`, `csound-sco` | `lexers-csound` |
 | CSS | `css` | `css` |
 | CSS+Django/Jinja | `css+django`, `css+jinja` | `css+django` |
 | CSS+Genshi Text | `css+genshitext`, `css+genshi` | `lexers-templates` |
+| CSS+Lasso | `css+lasso` | `lexers-templates` |
 | CSS+Mako | `css+mako` | `lexers-templates` |
 | CSS+mozpreproc | `css+mozpreproc` | `lexers-markup` |
 | CSS+Myghty | `css+myghty` | `lexers-templates` |
 | CSS+PHP | `css+php` | `lexers-templates` |
 | CSS+UL4 | `css+ul4` | `lexers-ul4` |
+| CUDA | `cuda`, `cu` | `lexers-c_like` |
 | Cypher | `cypher` | `lexers-graph` |
 | Cython | `cython`, `pyx`, `pyrex` | `lexers-python` |
 | D | `d` | `lexers-d` |
@@ -177,14 +185,18 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Docker | `docker`, `dockerfile` | `docker` |
 | DTD | `dtd` | `lexers-html` |
 | Duel | `duel`, `jbst`, `jsonml+bst` | `lexers-webmisc` |
+| Dylan | `dylan` | `lexers-dylan` |
 | DylanLID | `dylan-lid`, `lid` | `lexers-dylan` |
 | Earl Grey | `earl-grey`, `earlgrey`, `eg` | `lexers-javascript` |
 | Easytrieve | `easytrieve` | `lexers-scripting` |
 | EBNF | `ebnf` | `lexers-parsers` |
+| eC | `ec` | `lexers-c_like` |
 | ECL | `ecl` | `lexers-ecl` |
 | Eiffel | `eiffel` | `lexers-eiffel` |
+| Elixir | `elixir`, `ex`, `exs` | `lexers-erlang` |
 | Elm | `elm` | `lexers-elm` |
 | Elpi | `elpi` | `lexers-elpi` |
+| EmacsLisp | `emacs-lisp`, `elisp`, `emacs` | `lexers-lisp` |
 | Embedded Ragel | `ragel-em` | `lexers-parsers` |
 | Erlang | `erlang` | `lexers-erlang` |
 | execline | `execline` | `lexers-shell` |
@@ -202,6 +214,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Forth | `forth` | `lexers-forth` |
 | Fortran | `fortran`, `f90` | `lexers-fortran` |
 | FoxPro | `foxpro`, `vfp`, `clipper`, `xbase` | `lexers-foxpro` |
+| Freefem | `freefem` | `lexers-freefem` |
 | FStar | `fstar` | `lexers-ml` |
 | FunC | `func`, `fc` | `lexers-func` |
 | Futhark | `futhark` | `lexers-futhark` |
@@ -236,6 +249,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | HTML + Angular2 | `html+ng2` | `lexers-templates` |
 | HTML+Django/Jinja | `html+django`, `html+jinja`, `htmldjango` | `html+django` |
 | HTML+Handlebars | `html+handlebars` | `html+handlebars` |
+| HTML+Lasso | `html+lasso` | `lexers-templates` |
 | HTML+Mako | `html+mako` | `lexers-templates` |
 | HTML+Myghty | `html+myghty` | `lexers-templates` |
 | HTML+PHP | `html+php` | `lexers-templates` |
@@ -262,6 +276,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | JavaScript | `javascript`, `js` | `javascript` |
 | JavaScript+Django/Jinja | `javascript+django`, `js+django`, `javascript+jinja`, `js+jinja` | `javascript+django` |
 | JavaScript+Genshi Text | `js+genshitext`, `js+genshi`, `javascript+genshitext`, `javascript+genshi` | `lexers-templates` |
+| JavaScript+Lasso | `javascript+lasso`, `js+lasso` | `lexers-templates` |
 | JavaScript+Mako | `javascript+mako`, `js+mako` | `lexers-templates` |
 | Javascript+mozpreproc | `javascript+mozpreproc` | `lexers-markup` |
 | JavaScript+Myghty | `javascript+myghty`, `js+myghty` | `lexers-templates` |
@@ -285,6 +300,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Kotlin | `kotlin` | `kotlin` |
 | Kuin | `kuin` | `lexers-kuin` |
 | Kusto | `kql`, `kusto` | `lexers-kusto` |
+| Lasso | `lasso`, `lassoscript` | `lexers-javascript` |
 | LDAP configuration file | `ldapconf`, `ldaprc` | `lexers-ldap` |
 | LDIF | `ldif` | `lexers-ldap` |
 | Lean | `lean`, `lean3` | `lexers-lean` |
@@ -297,6 +313,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | LLVM | `llvm` | `lexers-asm` |
 | LLVM-MIR | `llvm-mir` | `lexers-asm` |
 | LLVM-MIR Body | `llvm-mir-body` | `lexers-asm` |
+| Logos | `logos` | `lexers-objective` |
 | Logtalk | `logtalk` | `lexers-prolog` |
 | LSL | `lsl` | `lexers-scripting` |
 | Lua | `lua` | `lua` |
@@ -321,9 +338,11 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Monkey | `monkey` | `lexers-basic` |
 | Monte | `monte` | `lexers-monte` |
 | MOOCode | `moocode`, `moo` | `lexers-scripting` |
+| MoonScript | `moonscript`, `moon` | `lexers-scripting` |
 | Mosel | `mosel` | `lexers-mosel` |
 | mozhashpreproc | `mozhashpreproc` | `lexers-markup` |
 | mozpercentpreproc | `mozpercentpreproc` | `lexers-markup` |
+| MQL | `mql`, `mq4`, `mq5`, `mql4`, `mql5` | `lexers-c_like` |
 | Mscgen | `mscgen`, `msc` | `lexers-dsls` |
 | MuPAD | `mupad` | `lexers-algebra` |
 | MXML | `mxml` | `lexers-actionscript` |
@@ -332,6 +351,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | NASM | `nasm` | `lexers-asm` |
 | NCL | `ncl` | `lexers-ncl` |
 | Nemerle | `nemerle` | `lexers-dotnet` |
+| nesC | `nesc` | `lexers-c_like` |
 | NestedText | `nestedtext`, `nt` | `lexers-configs` |
 | NewLisp | `newlisp` | `lexers-lisp` |
 | Newspeak | `newspeak` | `lexers-smalltalk` |
@@ -341,13 +361,17 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Nix | `nixos`, `nix` | `lexers-nix` |
 | NSIS | `nsis`, `nsi`, `nsh` | `lexers-installers` |
 | Numba_IR | `numba_ir`, `numbair` | `lexers-numbair` |
+| NumPy | `numpy` | `lexers-python` |
 | NuSMV | `nusmv` | `lexers-smv` |
 | objdump | `objdump` | `lexers-asm` |
 | objdump-nasm | `objdump-nasm` | `lexers-asm` |
+| Objective-C | `objective-c`, `objectivec`, `obj-c`, `objc` | `lexers-objective` |
+| Objective-C++ | `objective-c++`, `objectivec++`, `obj-c++`, `objc++` | `lexers-objective` |
 | Objective-J | `objective-j`, `objectivej`, `obj-j`, `objj` | `lexers-javascript` |
 | OCaml | `ocaml` | `lexers-ml` |
 | Octave | `octave` | `lexers-matlab` |
 | ODIN | `odin` | `lexers-archetype` |
+| OMG Interface Definition Language | `omg-idl` | `lexers-c_like` |
 | Ooc | `ooc` | `lexers-ooc` |
 | Opa | `opa` | `lexers-ml` |
 | OpenEdge ABL | `openedge`, `abl`, `progress` | `lexers-business` |
@@ -363,6 +387,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Phix | `phix` | `lexers-phix` |
 | PHP | `php`, `php3`, `php4`, `php5` | `php` |
 | Pig | `pig` | `lexers-jvm` |
+| Pike | `pike` | `lexers-c_like` |
 | PkgConfig | `pkgconfig` | `lexers-configs` |
 | Pointless | `pointless` | `lexers-pointless` |
 | Pony | `pony` | `lexers-pony` |
@@ -373,6 +398,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Praat | `praat` | `lexers-praat` |
 | Procfile | `procfile` | `lexers-procfile` |
 | Prolog | `prolog` | `lexers-prolog` |
+| Promela | `promela` | `lexers-c_like` |
 | PromQL | `promql` | `lexers-promql` |
 | Properties | `properties`, `jproperties` | `lexers-configs` |
 | Protocol Buffer | `protobuf`, `proto` | `lexers-dsls` |
@@ -398,6 +424,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Ragel in CPP Host | `ragel-cpp` | `lexers-parsers` |
 | Ragel in D Host | `ragel-d` | `lexers-parsers` |
 | Ragel in Java Host | `ragel-java` | `lexers-parsers` |
+| Ragel in Objective C Host | `ragel-objc` | `lexers-parsers` |
 | Ragel in Ruby Host | `ragel-ruby`, `ragel-rb` | `lexers-parsers` |
 | Rd | `rd` | `lexers-r` |
 | ReasonML | `reasonml`, `reason` | `lexers-ml` |
@@ -425,6 +452,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Savi | `savi` | `lexers-savi` |
 | Scala | `scala` | `lexers-jvm` |
 | scdoc | `scdoc`, `scd` | `lexers-scdoc` |
+| Scheme | `scheme`, `scm` | `lexers-lisp` |
 | Scilab | `scilab` | `lexers-matlab` |
 | SCSS | `scss` | `lexers-css` |
 | Sed | `sed`, `gsed`, `ssed` | `lexers-textedit` |
@@ -432,6 +460,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Sieve | `sieve` | `lexers-sieve` |
 | Silver | `silver` | `lexers-verification` |
 | Singularity | `singularity` | `lexers-configs` |
+| Slurm | `slurm`, `sbatch` | `lexers-shell` |
 | Smali | `smali` | `lexers-dalvik` |
 | Smalltalk | `smalltalk`, `squeak`, `st` | `lexers-smalltalk` |
 | SmartGameFormat | `sgf` | `lexers-sgf` |
@@ -441,6 +470,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Solidity | `solidity` | `lexers-solidity` |
 | Soong | `androidbp`, `bp`, `soong` | `lexers-soong` |
 | Sophia | `sophia` | `lexers-sophia` |
+| SourcePawn | `sp` | `lexers-pawn` |
 | SPARQL | `sparql` | `lexers-rdf` |
 | Spice | `spice`, `spicelang` | `lexers-spice` |
 | SQL | `sql` | `sql` |
@@ -451,6 +481,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | Stata | `stata`, `do` | `lexers-stata` |
 | SuperCollider | `supercollider`, `sc` | `lexers-supercollider` |
 | Swift | `swift` | `swift` |
+| SWIG | `swig` | `lexers-c_like` |
 | Systemd | `systemd` | `lexers-configs` |
 | systemverilog | `systemverilog`, `sv` | `lexers-hdl` |
 | TableGen | `tablegen`, `td` | `lexers-tablegen` |
@@ -513,6 +544,7 @@ rubricator has 471 of Pygments' lexers. Each is known by Pygments' name and alia
 | X10 | `x10`, `xten` | `lexers-x10` |
 | XML | `xml` | `xml` |
 | XML+Django/Jinja | `xml+django`, `xml+jinja` | `xml+django` |
+| XML+Lasso | `xml+lasso` | `lexers-templates` |
 | XML+Mako | `xml+mako` | `lexers-templates` |
 | XML+Myghty | `xml+myghty` | `lexers-templates` |
 | XML+PHP | `xml+php` | `lexers-templates` |

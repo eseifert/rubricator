@@ -64,7 +64,7 @@ struct Lexer<'c, 'o> {
 
 impl Lexer<'_, '_> {
     fn emit(&mut self, token: Token, start: usize, end: usize) {
-        self.cx.out.push(token, self.base + start, self.base + end);
+        self.cx.push(token, self.base + start, self.base + end);
     }
 
     /// Adds the token to the queue if it is not empty, else emits it.

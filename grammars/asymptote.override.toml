@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' AsymptoteLexer does in Python: names of Asymptote's
+# functions and variables.
+
+[[remap]]
+tokens = ["Name"]
+words = "functions"
+to = "Name.Function"
+
+[[remap]]
+tokens = ["Name"]
+words = "variables"
+to = "Name.Variable"
+
+[words]
+functions = ["pygments.lexers._asy_builtins.ASYFUNCNAME"]
+variables = ["pygments.lexers._asy_builtins.ASYVARNAME"]

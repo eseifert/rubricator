@@ -79,6 +79,10 @@ pub(crate) struct Override {
     /// first of these that applies to a token gives its type.
     #[serde(default)]
     pub(crate) remap: Vec<Remap>,
+    /// The states a `DelegatingLexer`'s language lexer starts in (for the
+    /// snapshot).
+    #[allow(dead_code)]
+    pub(crate) delegate_stack: Option<Vec<String>>,
 }
 
 /// A change of a token's type (see `Override::remap`): a token of one of
@@ -108,6 +112,8 @@ pub(crate) struct Delegate {
     pub(crate) root: String,
     pub(crate) language: String,
     pub(crate) needle: String,
+    /// The states the language lexer starts in (`root` if none).
+    pub(crate) stack: Option<Vec<String>>,
 }
 
 /// A regular expression of a lexer's Python code.

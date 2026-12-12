@@ -256,10 +256,14 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
         }
         let kind = match (&grammar.delegate, &extra.lexer) {
             (Some(delegate), _) => format!(
-                "Kind::Delegate {{\n        root: &{},\n        language: &{},\n        needle: crate::Token::{},\n    }}",
+                "Kind::Delegate {{\n        root: &{},\n        language: &{},\n        needle: crate::Token::{},\n        stack: &{:?},\n    }}",
                 self::module(&delegate.root).to_uppercase(),
                 self::module(&delegate.language).to_uppercase(),
-                tokens::variant(&delegate.needle)?
+                tokens::variant(&delegate.needle)?,
+                delegate
+                    .stack
+                    .clone()
+                    .unwrap_or_else(|| vec!["root".to_owned()])
             ),
             (None, Some(lexer)) => format!("Kind::Native(crate::custom::{lexer})"),
             (None, None) => format!("Kind::Data(&{item}_DATA)"),

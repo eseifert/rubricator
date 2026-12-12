@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' FreeFemLexer does in Python, after CFamilyLexer's: words
+# of FreeFem's lists get their types, whatever the token (so they come first).
+
+[[remap]]
+words = "operators"
+to = "Operator"
+
+[[remap]]
+words = "types"
+to = "Keyword.Type"
+
+[[remap]]
+words = "fespaces"
+to = "Name.Class"
+
+[[remap]]
+words = "preprocessor"
+to = "Comment.Preproc"
+
+[[remap]]
+words = "keywords"
+to = "Keyword.Reserved"
+
+[[remap]]
+words = "functions"
+to = "Name.Function"
+
+[[remap]]
+words = "parameters"
+to = "Keyword.Pseudo"
+
+[[remap]]
+words = "suppress_highlight"
+to = "Name"
+
+[[remap]]
+tokens = ["Name"]
+words = "ctypes"
+to = "Keyword.Type"
+
+[words]
+ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]
+operators = ["operators"]
+types = ["types"]
+fespaces = ["fespaces"]
+preprocessor = ["preprocessor"]
+keywords = ["keywords"]
+functions = ["functions"]
+parameters = ["parameters"]
+suppress_highlight = ["suppress_highlight"]

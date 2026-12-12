@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SourcePawnLexer does in Python (with the default
+# options): SourceMod's types and functions.
+
+[[remap]]
+tokens = ["Name"]
+words = "types"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name"]
+words = "functions"
+to = "Name.Builtin"
+
+[words]
+types = ["SM_TYPES"]
+functions = ["_functions"]

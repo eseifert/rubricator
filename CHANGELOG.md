@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- 32 more of Pygments' lexers (Objective-C, CUDA, Arduino, Elixir, Common Lisp, Emacs Lisp, Scheme, NumPy, Dylan, Lasso, ...): 503 in all.
+
 ### Changed
 
 - Lexers that only change token types by lists of words (C, C++, PHP, Swift) do so as data, not Rust; data format 5, so data of 0.3 is not read.

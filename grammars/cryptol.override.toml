@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CryptolLexer does in Python: its extra keywords are
+# builtins.
+
+[[remap]]
+tokens = ["Name"]
+words = "EXTRA_KEYWORDS"
+to = "Name.Builtin"
+
+[words]
+EXTRA_KEYWORDS = ["EXTRA_KEYWORDS"]

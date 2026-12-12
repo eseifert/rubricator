@@ -24,7 +24,7 @@ pub(crate) fn functions(
 ) {
     let functions = g.words.first();
     if token != Token::NameBuiltin || super::is_word(functions, b, start, end) {
-        super::keep(cx, g, b, base, token, start, end);
+        super::keep(cx, base, token, start, end);
         return;
     }
     let dot = b
@@ -33,10 +33,10 @@ pub(crate) fn functions(
     match dot {
         Some(i) => {
             let dot = start + i;
-            super::keep(cx, g, b, base, Token::Name, start, dot);
-            super::keep(cx, g, b, base, Token::Punctuation, dot, dot + 1);
-            super::keep(cx, g, b, base, Token::Name, dot + 1, end);
+            super::keep(cx, base, Token::Name, start, dot);
+            super::keep(cx, base, Token::Punctuation, dot, dot + 1);
+            super::keep(cx, base, Token::Name, dot + 1, end);
         }
-        None => super::keep(cx, g, b, base, Token::Name, start, end),
+        None => super::keep(cx, base, Token::Name, start, end),
     }
 }

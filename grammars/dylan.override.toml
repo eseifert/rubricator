@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' DylanLexer does in Python: names, lowercased, that are
+# Dylan's builtins, keywords, functions and operators.
+
+[[remap]]
+tokens = ["Name"]
+words = "builtins"
+lowercase = true
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name"]
+words = "keywords"
+lowercase = true
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name"]
+words = "functions"
+lowercase = true
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name"]
+words = "operators"
+lowercase = true
+to = "Operator"
+
+[words]
+builtins = ["builtins"]
+keywords = ["keywords"]
+functions = ["functions"]
+operators = ["operators"]

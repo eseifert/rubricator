@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments passes LassoLexer the option requiredelimiters, with which it
+# starts in the state delimiters (code only between Lasso's delimiters).
+delegate_stack = ["root", "delimiters"]

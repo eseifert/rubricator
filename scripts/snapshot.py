@@ -33,7 +33,9 @@ may change the stack themselves.
 
 A DelegatingLexer (as ``html+django``) gets ``delegate``: the first aliases
 of its root lexer and its language lexer, and the token type of what goes to
-the root lexer (``needle``); it has no states.
+the root lexer (``needle``), and ``stack``, the states the language lexer
+starts in, where an override gives them (``delegate_stack``: CSS and
+JavaScript with Lasso pass it ``requiredelimiters``); it has no states.
 
 A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
@@ -219,15 +221,20 @@ def patterns(lexer, names):
     return out
 
 
-def delegate(lexer):
-    """What a DelegatingLexer delegates to, or None."""
+def delegate(lexer, extra):
+    """What a DelegatingLexer delegates to, or None; with the stack of states
+    the language lexer starts with if the override gives one (where the
+    DelegatingLexer passes the language lexer an option that sets it)."""
     if not isinstance(lexer, DelegatingLexer):
         return None
-    return {
+    out = {
         "root": type(lexer.root_lexer).aliases[0],
         "language": type(lexer.language_lexer).aliases[0],
         "needle": token_name(lexer.needle),
     }
+    if "delegate_stack" in extra:
+        out["stack"] = extra["delegate_stack"]
+    return out
 
 
 def grammar(cls, extra):
@@ -253,7 +260,7 @@ def grammar(cls, extra):
         "mimetypes": list(cls.mimetypes),
         "flags": flags(getattr(cls, "flags", 0)),
         "extended": issubclass(cls, ExtendedRegexLexer),
-        "delegate": None if "lexer" in extra else delegate(lexer),
+        "delegate": None if "lexer" in extra else delegate(lexer, extra),
         "words": word_lists(lexer, extra.get("words", {})),
         "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,

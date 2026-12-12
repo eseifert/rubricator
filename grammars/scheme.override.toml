@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SchemeLexer does in Python: functions and variables that
+# are Scheme's keywords and builtins.
+
+[[remap]]
+tokens = ["Name.Function", "Name.Variable"]
+words = "keywords"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Function", "Name.Variable"]
+words = "builtins"
+to = "Name.Builtin"
+
+[words]
+keywords = ["pygments.lexers._scheme_builtins.scheme_keywords"]
+builtins = ["pygments.lexers._scheme_builtins.scheme_builtins"]
+
+[callbacks]
+"pygments.lexers.lisp.SchemeLexer.decimal_cb" = "lisp::decimal"

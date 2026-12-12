@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' ElixirLexer does in Python: names of its lists of
+# keywords, operators, builtins, constants and pseudo variables.
+
+[[remap]]
+tokens = ["Name"]
+words = "KEYWORD"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name"]
+words = "KEYWORD_OPERATOR"
+to = "Operator.Word"
+
+[[remap]]
+tokens = ["Name"]
+words = "BUILTIN"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name"]
+words = "BUILTIN_DECLARATION"
+to = "Keyword.Declaration"
+
+[[remap]]
+tokens = ["Name"]
+words = "BUILTIN_NAMESPACE"
+to = "Keyword.Namespace"
+
+[[remap]]
+tokens = ["Name"]
+words = "CONSTANT"
+to = "Name.Constant"
+
+[[remap]]
+tokens = ["Name"]
+words = "PSEUDO_VAR"
+to = "Name.Builtin.Pseudo"
+
+[words]
+KEYWORD = ["KEYWORD"]
+KEYWORD_OPERATOR = ["KEYWORD_OPERATOR"]
+BUILTIN = ["BUILTIN"]
+BUILTIN_DECLARATION = ["BUILTIN_DECLARATION"]
+BUILTIN_NAMESPACE = ["BUILTIN_NAMESPACE"]
+CONSTANT = ["CONSTANT"]
+PSEUDO_VAR = ["PSEUDO_VAR"]

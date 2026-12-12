@@ -62,7 +62,7 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
             if code.has_insertions() {
                 super::splice_into(cx, base, &code, &BASH);
             }
-            cx.out.push(Token::GenericOutput, base + from, base + end);
+            cx.push(Token::GenericOutput, base + from, base + end);
             code = Spliced::default();
         }
         start = end;
@@ -79,12 +79,12 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
 pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::{PYCON_BASE, PYTB, PYTHON};
 
-    let Some(session) = cx.tokens_of(&PYCON_BASE, t) else {
-        cx.out.push(Token::Text, base, base + t.len());
+    let Some(session) = cx.tokens_of(&PYCON_BASE, t, &[0]) else {
+        cx.push(Token::Text, base, base + t.len());
         return;
     };
     let code = super::delegated(cx, t, session, Token::OtherCode, &PYTHON);
     for (token, range) in super::delegated(cx, t, code, Token::OtherTraceback, &PYTB) {
-        cx.out.push(token, base + range.start, base + range.end);
+        cx.push(token, base + range.start, base + range.end);
     }
 }

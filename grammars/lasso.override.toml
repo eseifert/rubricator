@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' LassoLexer does in Python (with the default options):
+# builtins and members, lowercased (members without a final =).
+
+[[remap]]
+tokens = ["Name.Other"]
+words = "builtins"
+lowercase = true
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name.Other.Member"]
+words = "members"
+lowercase = true
+strip = "="
+to = "Name.Builtin"
+
+[words]
+builtins = ["_builtins"]
+members = ["_members"]

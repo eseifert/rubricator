@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' MoonScriptLexer does in Python: LuaLexer's filter (builtin
+# names that are not Lua's functions are names, split at a dot), then every
+# dot is an operator.
+filter = "lua::functions"
+
+[[remap]]
+tokens = ["Punctuation"]
+words = "dot"
+to = "Operator"
+
+[words]
+functions = ["_functions"]
+dot = ["literal:."]

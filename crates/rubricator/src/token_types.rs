@@ -67,6 +67,7 @@ tokens! {
     NumberIntegerLong, "Literal.Number.Integer.Long", "literal.number.integer.long", "il";
     NumberOct, "Literal.Number.Oct", "literal.number.oct", "mo";
     NumberRadix, "Literal.Number.Radix", "literal.number.radix", "m-Radix";
+    LiteralOther, "Literal.Other", "literal.other", "l-Other";
     ScalarPlain, "Literal.Scalar.Plain", "literal.scalar.plain", "l-Scalar-Plain";
     String, "Literal.String", "literal.string", "s";
     StringAffix, "Literal.String.Affix", "literal.string.affix", "sa";
@@ -117,6 +118,7 @@ tokens! {
     NameNamespace, "Name.Namespace", "name.namespace", "nn";
     NameOperator, "Name.Operator", "name.operator", "n-Operator";
     NameOther, "Name.Other", "name.other", "nx";
+    NameOtherMember, "Name.Other.Member", "name.other.member", "nx-Member";
     NameProperty, "Name.Property", "name.property", "py";
     NamePseudo, "Name.Pseudo", "name.pseudo", "n-Pseudo";
     NameQuoted, "Name.Quoted", "name.quoted", "n-Quoted";

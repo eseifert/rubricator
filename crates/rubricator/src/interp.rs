@@ -5,6 +5,8 @@
 //! The lexers from their data: Pygments' `RegexLexer.get_tokens_unprocessed`
 //! (and `ExtendedRegexLexer`'s) over the states of a [`Grammar`].
 
+use std::sync::Arc;
+
 use crate::Token;
 use crate::custom::{Call, Context};
 use crate::data::{Action, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using};
@@ -18,7 +20,13 @@ const SLOTS: usize = 16;
 pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
     let mut stack = stack.to_vec();
     let mut ctx = g.context.map_or(Context::None, |new| new());
+    // The grammar's changes of token types apply to all its tokens, also
+    // those of the lexers it uses.
+    let remaps = g.remaps.as_ref().map(|r| cx.remaps.push(Arc::clone(r)));
     run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx);
+    if remaps.is_some() {
+        cx.remaps.pop();
+    }
 }
 
 /// The loop of `get_tokens_unprocessed` on a context: lexes `t` from `*at`
@@ -51,7 +59,7 @@ pub(crate) fn run(
         loop {
             if cx.fuel == 0 {
                 if pos < b.len() {
-                    cx.out.push(Token::Text, base + pos, base + b.len());
+                    cx.push(Token::Text, base + pos, base + b.len());
                 }
                 break 'states;
             }
@@ -143,24 +151,10 @@ fn emit(
     start: usize,
     end: usize,
 ) {
-    if let Some(filter) = g.filter {
-        // The filter's tokens get the grammar's changes of types.
-        filter(cx, g, b, base, token, start, end);
-    } else {
-        let token = if g.remaps.is_empty() {
-            token
-        } else {
-            g.remap(token, t_of(b, start, end))
-        };
-        cx.out.push(token, base + start, base + end);
+    match g.filter {
+        Some(filter) => filter(cx, g, b, base, token, start, end),
+        None => cx.push(token, base + start, base + end),
     }
-}
-
-/// The text of `b` from `start` to `end` (empty if that is not text).
-fn t_of(b: &[u8], start: usize, end: usize) -> &str {
-    b.get(start..end)
-        .and_then(|t| std::str::from_utf8(t).ok())
-        .unwrap_or_default()
 }
 
 /// Pops and pushes of a rule whose match ends at `end`.

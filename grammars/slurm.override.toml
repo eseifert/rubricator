@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SlurmBashLexer does in Python: Slurm's commands, and
+# comments with #SBATCH.
+
+[[remap]]
+tokens = ["Text"]
+words = "EXTRA_KEYWORDS"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Comment.Single"]
+contains = "SBATCH"
+to = "Keyword.Pseudo"
+
+[words]
+EXTRA_KEYWORDS = ["EXTRA_KEYWORDS"]

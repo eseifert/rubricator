@@ -98,6 +98,10 @@ def token_names():
 
     for path in GRAMMARS.glob("*.toml"):
         if path.stem.endswith(".override"):
+            # The types of the changes of token types by lists of words.
+            for remap in tomllib.loads(path.read_text(encoding="utf-8")).get("remap", []):
+                for token in [*remap.get("tokens", []), remap["to"]]:
+                    add(token)
             continue
         grammar = tomllib.loads(path.read_text(encoding="utf-8"))
         if "delegate" in grammar:
@@ -184,6 +188,10 @@ def main() -> None:
     OUT.write_text(header + body)
     names = token_names()
     variants = [variant(n) for n in names]
+    # A type whose name without `Literal.` or `Text.` would be another's
+    # (`Literal.Other` and `Other`) keeps the prefix in its variant.
+    plain = {"".join(n.split(".")) for n in names}
+    variants = [v if v == "".join(n.split(".")) or v not in plain else "".join(n.split(".")) for n, v in zip(names, variants)]
     assert len(set(variants)) == len(variants), "two token types with one variant"
     rows = "\n".join(f'    {v}, "{n}", "{n.lower()}", "{short(n)}";' for n, v in zip(names, variants))
     # REUSE-IgnoreStart

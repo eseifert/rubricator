@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' EmacsLispLexer does in Python: variables that are
+# builtin functions, special forms, error keywords, macros and the like.
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "builtin_function"
+to = "Name.Function"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "special_forms"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "error_keywords"
+to = "Name.Exception"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "builtin_function_highlighted"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "macros"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "lambda_list_keywords"
+to = "Keyword.Pseudo"
+
+[words]
+builtin_function = ["builtin_function"]
+special_forms = ["special_forms"]
+error_keywords = ["error_keywords"]
+builtin_function_highlighted = ["builtin_function_highlighted"]
+macros = ["macros"]
+lambda_list_keywords = ["lambda_list_keywords"]

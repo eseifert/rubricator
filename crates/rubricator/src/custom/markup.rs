@@ -22,7 +22,7 @@ fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
 /// The token of group `i`, as Pygments yields it (even if empty).
 fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
     if let Some((start, end)) = span(s, i) {
-        cx.out.push(token, base + start, base + end);
+        cx.push(token, base + start, base + end);
     }
 }
 
@@ -51,7 +51,7 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
         .and_then(|(a, e)| t.get(a..e))
         .map_or(0, |i| i.chars().count());
     let Some(lexer) = lexer_of(t, language) else {
-        cx.out.push(Token::String, base + start, base + end);
+        cx.push(Token::String, base + start, base + end);
         return;
     };
     // Without the first `indent` characters of each line longer than that,
@@ -72,13 +72,13 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
         code.push(t, from + cut, to);
         from = to;
     }
-    match cx.tokens_of(lexer, &code.code) {
+    match cx.tokens_of(lexer, &code.code, &[0]) {
         Some(found) => {
             for (token, range) in code.splice(found) {
-                cx.out.push(token, base + range.start, base + range.end);
+                cx.push(token, base + range.start, base + range.end);
             }
         }
-        None => cx.out.push(Token::Text, base + start, base + end),
+        None => cx.push(Token::Text, base + start, base + end),
     }
 }
 
@@ -96,7 +96,7 @@ pub(crate) fn markdown_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usi
     if let Some((start, end)) = span(s, 7) {
         match span(s, 2).and_then(|lang| lexer_of(t, lang)) {
             Some(lexer) => cx.using(lexer, t, base, (start, end), &[0]),
-            None => cx.out.push(Token::String, base + start, base + end),
+            None => cx.push(Token::String, base + start, base + end),
         }
     }
     group(cx, base, s, 9, Token::StringBacktick);

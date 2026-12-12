@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' ArduinoLexer does in Python, after CFamilyLexer's: words
+# of Arduino's lists get their types, whatever the token (so they come first).
+
+[[remap]]
+words = "structure"
+to = "Name.Builtin"
+
+[[remap]]
+words = "operators"
+to = "Operator"
+
+[[remap]]
+words = "variables"
+to = "Keyword.Reserved"
+
+[[remap]]
+words = "suppress_highlight"
+to = "Name"
+
+[[remap]]
+words = "functions"
+to = "Name.Function"
+
+[[remap]]
+tokens = ["Name"]
+words = "ctypes"
+to = "Keyword.Type"
+
+[words]
+ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]
+structure = ["structure"]
+operators = ["operators"]
+variables = ["variables"]
+suppress_highlight = ["suppress_highlight"]
+functions = ["functions"]

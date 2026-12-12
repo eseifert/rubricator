@@ -240,7 +240,7 @@ fn highlight(code: &str, lex: impl FnOnce(&str, &mut engine::Cx<'_>)) -> Highlig
         tokens: Vec::with_capacity(text.len() / 4 + 16),
         join: true,
     };
-    lex(&text, &mut engine::Cx::new(&mut out, text.len()));
+    lex(&text, &mut engine::Cx::new(&mut out, &text));
     let mut tokens = out.tokens;
     // docutils removes the line end Pygments adds (`removesuffix`), and the
     // last token if that leaves it empty.

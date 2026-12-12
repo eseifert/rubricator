@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' NumPyLexer does in Python: NumPy's names are pseudo
+# keywords.
+
+[[remap]]
+tokens = ["Name"]
+words = "EXTRA_KEYWORDS"
+to = "Keyword.Pseudo"
+
+[words]
+EXTRA_KEYWORDS = ["EXTRA_KEYWORDS"]

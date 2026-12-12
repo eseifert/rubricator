@@ -11,7 +11,7 @@
 //! hand-written parts and other lexers the data names exist. Data that
 //! fails is not used (the lexer gives the text as plain text).
 
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use crate::Token;
 use crate::custom::{self, Callback, Context, Filter, Words};
@@ -51,11 +51,11 @@ pub(crate) struct Grammar {
     pub(crate) filter: Option<Filter>,
     /// The context of its callbacks.
     pub(crate) context: Option<fn() -> Context>,
-    /// The lists of words of its Python code (for the filter).
-    pub(crate) words: Vec<Words>,
-    /// The changes of token types by lists of words, in order (the first
-    /// that applies to a token gives its type).
-    pub(crate) remaps: Vec<Remap>,
+    /// The lists of words of its Python code (for the filter and the
+    /// changes of token types).
+    pub(crate) words: Arc<[Words]>,
+    /// The changes of token types by lists of words, if any.
+    pub(crate) remaps: Option<Arc<Remaps>>,
     pub(crate) sets: Vec<Set>,
     pub(crate) atoms: Vec<Atoms>,
     pub(crate) dfas: Vec<Dfa>,
@@ -80,9 +80,26 @@ pub(crate) struct Remap {
     pub(crate) to: Token,
 }
 
+/// A lexer's changes of token types, in order (the first that applies to a
+/// token gives its type), with its lists of words.
+pub(crate) struct Remaps {
+    rules: Vec<Remap>,
+    words: Arc<[Words]>,
+}
+
+impl Remaps {
+    /// The type of a token after the changes.
+    pub(crate) fn remap(&self, token: Token, text: &str) -> Token {
+        self.rules
+            .iter()
+            .find(|r| r.applies(&self.words, token, text))
+            .map_or(token, |r| r.to)
+    }
+}
+
 impl Remap {
     /// Whether it applies to a token of this type and text.
-    fn applies(&self, g: &Grammar, token: Token, text: &str) -> bool {
+    fn applies(&self, words: &[Words], token: Token, text: &str) -> bool {
         if !self.tokens.is_empty() && !self.tokens.contains(&token) {
             return false;
         }
@@ -99,21 +116,13 @@ impl Remap {
             text = &lower;
         }
         let text = text.trim_end_matches(|c| self.strip.contains(c));
-        g.words
+        words
             .get(usize::from(list))
             .is_some_and(|w| w.contains(text.as_bytes()))
     }
 }
 
 impl Grammar {
-    /// The type of a token after the grammar's changes of types.
-    pub(crate) fn remap(&self, token: Token, text: &str) -> Token {
-        self.remaps
-            .iter()
-            .find(|r| r.applies(self, token, text))
-            .map_or(token, |r| r.to)
-    }
-
     /// The id of the state of this name.
     pub(crate) fn state(&self, name: &str) -> Option<u16> {
         let i = self.states.iter().position(|s| s.name == name)?;
@@ -428,7 +437,14 @@ impl Grammar {
             r.charge(4 * list.len() + 4)?;
             Ok(Words::new(list))
         })?;
-        let remaps = r.list(|r| remap(r, &tokens, words.len()))?;
+        let rules = r.list(|r| remap(r, &tokens, words.len()))?;
+        let words: Arc<[Words]> = words.into();
+        let remaps = (!rules.is_empty()).then(|| {
+            Arc::new(Remaps {
+                rules,
+                words: Arc::clone(&words),
+            })
+        });
         let sets = r.list(set)?;
         let atoms = r.list(atoms)?;
         let mut g = Grammar {
@@ -913,7 +929,7 @@ mod tests {
             "<a href='x'>{{ y }}</a>\n\t$ z\n",
         ] {
             let mut out = Out::default();
-            let mut cx = Cx::new(&mut out, text.len());
+            let mut cx = Cx::new(&mut out, text);
             crate::interp::lex(&g, text, 0, &[0], &mut cx);
         }
     }

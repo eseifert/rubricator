@@ -50,7 +50,7 @@ fn cut(t: &str, start: usize, end: usize, k: i64) -> usize {
 }
 
 fn push(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
-    cx.out.push(token, base + start, base + end);
+    cx.push(token, base + start, base + end);
 }
 
 /// `something`: the match, unless it is empty (then the position stays).

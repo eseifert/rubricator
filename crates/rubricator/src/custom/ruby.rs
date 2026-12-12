@@ -27,7 +27,7 @@ pub(crate) struct Context {
 
 fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
     if let Some((start, end)) = span(s, i) {
-        cx.out.push(token, base + start, base + end);
+        cx.push(token, base + start, base + end);
     }
 }
 
@@ -103,7 +103,7 @@ pub(crate) fn heredoc(c: &mut Call<'_, '_>) {
         }
         if !found && line_start > first {
             // No end: the lines are errors.
-            cx.out.push(Token::Error, base + first, base + line_start);
+            cx.push(Token::Error, base + first, base + line_start);
             *pos = line_start;
         }
     }
@@ -120,7 +120,7 @@ fn interpolated(c: &mut Call<'_, '_>, token: Token, state: &str) {
     if let Some((start, end)) = span(s, 3) {
         match c.g.state(state) {
             Some(state) => c.cx.using_grammar(c.g, t, base, (start, end), &[state]),
-            None => c.cx.out.push(token, base + start, base + end),
+            None => c.cx.push(token, base + start, base + end),
         }
     }
     group(c.cx, base, s, 4, token);

@@ -19,7 +19,9 @@ use crate::engine::{Cx, Info, Spliced};
 
 #[cfg(feature = "json")]
 pub(crate) mod json;
-#[cfg(feature = "lua")]
+#[cfg(feature = "lexers-lisp")]
+pub(crate) mod lisp;
+#[cfg(any(feature = "lua", feature = "lexers-scripting"))]
 pub(crate) mod lua;
 #[cfg(feature = "make")]
 pub(crate) mod make;
@@ -84,7 +86,7 @@ pub(crate) enum Context {
 /// The filter of this name.
 pub(crate) fn filter(name: &str) -> Option<Filter> {
     match name {
-        #[cfg(feature = "lua")]
+        #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
         "lua::functions" => Some(lua::functions),
         _ => None,
     }
@@ -114,6 +116,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         }
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
+        #[cfg(feature = "lexers-lisp")]
+        "lisp::decimal" => Some(f(lisp::decimal)),
         #[cfg(feature = "ruby")]
         "ruby::heredoc" => Some(f(ruby::heredoc)),
         #[cfg(feature = "ruby")]
@@ -242,14 +246,14 @@ fn line_ends(text: &str) -> Vec<usize> {
 /// plain text.
 fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info) {
     for (token, range) in splice(cx, code, lex) {
-        cx.out.push(token, base + range.start, base + range.end);
+        cx.push(token, base + range.start, base + range.end);
     }
 }
 
 /// The tokens of the spliced code (by `lex`) and its insertions, in the text.
 fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Vec<(Token, Range<usize>)> {
     let found = cx
-        .tokens_of(lex, &code.code)
+        .tokens_of(lex, &code.code, &[0])
         .unwrap_or_else(|| vec![(Token::Text, 0..code.code.len())]);
     code.splice(found)
 }
@@ -282,15 +286,16 @@ pub(crate) fn delegate(
     t: &str,
     base: usize,
     root: &'static Info,
-    language: &'static Info,
+    (language, stack): (&'static Info, &[&str]),
     needle: Token,
 ) {
-    let Some(tokens) = cx.tokens_of(language, t) else {
-        cx.out.push(Token::Text, base, base + t.len());
+    let stack = language.states(stack);
+    let Some(tokens) = cx.tokens_of(language, t, &stack) else {
+        cx.push(Token::Text, base, base + t.len());
         return;
     };
     for (token, range) in delegated(cx, t, tokens, needle, root) {
-        cx.out.push(token, base + range.start, base + range.end);
+        cx.push(token, base + range.start, base + range.end);
     }
 }
 
@@ -357,34 +362,17 @@ impl Words {
 }
 
 /// Whether the text of `b` from `start` to `end` is one of `words`.
-#[cfg(feature = "lua")]
+#[cfg(any(feature = "lua", feature = "lexers-scripting"))]
 fn is_word(words: Option<&Words>, b: &[u8], start: usize, end: usize) -> bool {
     words.is_some_and(|w| w.contains(b.get(start..end).unwrap_or_default()))
 }
 
-/// Adds a token of a filter, of the type that the grammar's changes of
-/// types give it (they come after the filter, as a subclass's
-/// `get_tokens_unprocessed` after its base class's).
-#[cfg(feature = "lua")]
-fn keep(
-    cx: &mut Cx<'_>,
-    g: &Grammar,
-    b: &[u8],
-    base: usize,
-    token: Token,
-    start: usize,
-    end: usize,
-) {
-    let token = if g.remaps.is_empty() {
-        token
-    } else {
-        let text = b
-            .get(start..end)
-            .and_then(|t| std::str::from_utf8(t).ok())
-            .unwrap_or_default();
-        g.remap(token, text)
-    };
-    cx.out.push(token, base + start, base + end);
+/// Adds a token of a filter (which gets the changes of token types of the
+/// lexers running, as a subclass's `get_tokens_unprocessed` comes after its
+/// base class's).
+#[cfg(any(feature = "lua", feature = "lexers-scripting"))]
+fn keep(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
+    cx.push(token, base + start, base + end);
 }
 
 #[cfg(test)]

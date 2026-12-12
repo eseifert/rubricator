@@ -12,10 +12,11 @@
 //! apart: ASCII characters by a table, others by a sorted list of runs.
 
 use std::ops::Range;
+use std::sync::Arc;
 
 use crate::Out;
 use crate::Token;
-use crate::data::{Data, Grammar};
+use crate::data::{Data, Grammar, Remaps};
 use crate::tables::ALNUM;
 
 /// A lexer: Pygments' name of it, its aliases and what it is.
@@ -39,6 +40,8 @@ pub(crate) enum Kind {
         root: &'static Info,
         language: &'static Info,
         needle: Token,
+        /// The states `language` starts in.
+        stack: &'static [&'static str],
     },
 }
 
@@ -49,18 +52,32 @@ impl Info {
     /// Lexes `t` (at `base` in the code) from the stack of states.
     pub(crate) fn lex(&'static self, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match self.kind {
-            Kind::Text => cx.out.push(Token::Text, base, base + t.len()),
+            Kind::Text => cx.push(Token::Text, base, base + t.len()),
             Kind::Data(data) => match data.grammar() {
                 Some(g) => crate::interp::lex(g, t, base, stack, cx),
-                None => cx.out.push(Token::Text, base, base + t.len()),
+                None => cx.push(Token::Text, base, base + t.len()),
             },
             Kind::Native(lex) => lex(t, base, stack, cx),
             Kind::Delegate {
                 root,
                 language,
                 needle,
-            } => crate::custom::delegate(cx, t, base, root, language, needle),
+                stack,
+            } => crate::custom::delegate(cx, t, base, root, (language, stack), needle),
         }
+    }
+
+    /// The ids of these states of the lexer's grammar (`root` for those it
+    /// does not have, and for a lexer without a grammar).
+    pub(crate) fn states(&self, names: &[&str]) -> Vec<u16> {
+        let grammar = match self.kind {
+            Kind::Data(data) => data.grammar(),
+            _ => None,
+        };
+        names
+            .iter()
+            .map(|name| grammar.and_then(|g| g.state(name)).unwrap_or(0))
+            .collect()
     }
 }
 
@@ -601,6 +618,12 @@ pub(crate) fn text_end_or_final_newline(b: &[u8], p: usize) -> bool {
 /// it may still take and how deep `using(this)` nests.
 pub(crate) struct Cx<'o> {
     pub(crate) out: &'o mut Out,
+    /// The text that the tokens' ranges are in.
+    text: &'o str,
+    /// The changes of token types of the lexers running (outermost first):
+    /// each applies to the tokens of the lexers it runs, as a subclass's
+    /// `get_tokens_unprocessed` sees all that its base class yields.
+    pub(crate) remaps: Vec<Arc<Remaps>>,
     /// Steps of the automata left: on input that makes the rules look far
     /// ahead again and again, the rest of the text is plain once it runs
     /// out, which keeps the time linear.
@@ -616,16 +639,31 @@ pub(crate) struct Cx<'o> {
 }
 
 impl<'o> Cx<'o> {
-    pub(crate) fn new(out: &'o mut Out, len: usize) -> Cx<'o> {
+    pub(crate) fn new(out: &'o mut Out, text: &'o str) -> Cx<'o> {
         Cx {
             out,
-            fuel: len.saturating_mul(64).saturating_add(16384),
+            text,
+            remaps: Vec::new(),
+            fuel: text.len().saturating_mul(64).saturating_add(16384),
             depth: 0,
             threads: Threads::default(),
             marks: Vec::new(),
             frames: Vec::new(),
             visited: Vec::new(),
         }
+    }
+
+    /// Adds a token (`start..end` in the text), of the type that the changes
+    /// of types of the lexers running give it, innermost first.
+    pub(crate) fn push(&mut self, token: Token, start: usize, end: usize) {
+        let mut token = token;
+        if !self.remaps.is_empty() {
+            let text = self.text.get(start..end).unwrap_or_default();
+            for remaps in self.remaps.iter().rev() {
+                token = remaps.remap(token, text);
+            }
+        }
+        self.out.push(token, start, end);
     }
 
     /// Lexes `t[start..end]` with `lexer` (Pygments' `using`), or makes it
@@ -668,7 +706,7 @@ impl<'o> Cx<'o> {
         lex: impl FnOnce(&str, usize, &mut Cx<'o>),
     ) {
         if self.depth >= MAX_DEPTH {
-            self.out.push(Token::Text, base + start, base + end);
+            self.push(Token::Text, base + start, base + end);
             return;
         }
         self.depth += 1;
@@ -683,6 +721,7 @@ impl<'o> Cx<'o> {
         &mut self,
         lexer: &'static Info,
         text: &str,
+        stack: &[u16],
     ) -> Option<Vec<(Token, Range<usize>)>> {
         if self.depth >= MAX_DEPTH {
             return None;
@@ -691,10 +730,10 @@ impl<'o> Cx<'o> {
             join: false,
             ..Out::default()
         };
-        let mut cx = Cx::new(&mut out, 0);
+        let mut cx = Cx::new(&mut out, text);
         cx.fuel = self.fuel;
         cx.depth = self.depth + 1;
-        lexer.lex(text, 0, &[0], &mut cx);
+        lexer.lex(text, 0, stack, &mut cx);
         self.fuel = cx.fuel;
         Some(out.tokens)
     }
@@ -713,7 +752,7 @@ impl<'o> Cx<'o> {
             && start < end
             && end != usize::MAX
         {
-            self.out.push(token, base + start, base + end);
+            self.push(token, base + start, base + end);
         }
     }
 }
@@ -857,14 +896,14 @@ pub(crate) fn no_match(
     if b.get(start) == Some(&b'\n') {
         stack.clear();
         stack.push(0);
-        cx.out.push(newline, base + start, base + start + 1);
+        cx.push(newline, base + start, base + start + 1);
         *pos += 1;
     } else {
         let len = match b.get(start) {
             Some(&c) if c >= 0x80 => decode(b, start).1,
             _ => 1,
         };
-        cx.out.push(Token::Error, base + start, base + start + len);
+        cx.push(Token::Error, base + start, base + start + len);
         *pos += len;
     }
     cx.fuel = cx.fuel.saturating_sub(1);
@@ -1594,7 +1633,7 @@ mod tests {
         ] {
             for matcher in [bounded, pike] {
                 let mut out = Out::default();
-                let mut cx = Cx::new(&mut out, text.len());
+                let mut cx = Cx::new(&mut out, text);
                 let mut slots = [M; 8];
                 assert!(matcher(
                     &g,
@@ -1608,7 +1647,7 @@ mod tests {
                 assert_eq!(slots, expected, "{text}");
             }
             let mut out = Out::default();
-            let mut cx = Cx::new(&mut out, text.len());
+            let mut cx = Cx::new(&mut out, text);
             let mut slots = [M; 8];
             assert!(!bounded(
                 &g,

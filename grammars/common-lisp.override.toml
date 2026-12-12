@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CommonLispLexer does in Python: variables that are
+# builtin functions, special forms, macros and the like.
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "builtin_function"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "special_forms"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "macros"
+to = "Name.Builtin"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "lambda_list_keywords"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "declarations"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "builtin_types"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name.Variable"]
+words = "builtin_classes"
+to = "Name.Class"
+
+[words]
+builtin_function = ["builtin_function"]
+special_forms = ["special_forms"]
+macros = ["macros"]
+lambda_list_keywords = ["lambda_list_keywords"]
+declarations = ["declarations"]
+builtin_types = ["builtin_types"]
+builtin_classes = ["builtin_classes"]

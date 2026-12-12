@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' Objective-C lexers do in Python, after CFamilyLexer's
+# (through CppLexer): names of Cocoa's interfaces, protocols and primitives
+# are pseudo builtins.
+
+[[remap]]
+tokens = ["Name"]
+words = "ctypes"
+to = "Keyword.Type"
+
+[[remap]]
+tokens = ["Name", "Name.Class"]
+words = "cocoa"
+to = "Name.Builtin.Pseudo"
+
+[words]
+ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]
+cocoa = ["pygments.lexers._cocoa_builtins.COCOA_INTERFACES", "pygments.lexers._cocoa_builtins.COCOA_PROTOCOLS", "pygments.lexers._cocoa_builtins.COCOA_PRIMITIVES"]
