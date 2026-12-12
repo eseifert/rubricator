@@ -11,7 +11,7 @@ mimetypes = ['text/x-chdr', 'text/x-csrc', 'image/x-xbitmap', 'image/x-xpixmap']
 flags = ['m']
 
 [words]
-types = [
+ctypes = [
     'DIR',
     'FILE',
     'atomic_bool',

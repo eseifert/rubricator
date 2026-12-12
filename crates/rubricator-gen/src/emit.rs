@@ -61,6 +61,29 @@ pub(crate) fn lexer(
     }
     emitter.patterns(grammar)?;
     emitter.lookarounds()?;
+    for remap in &extra.remap {
+        let tokens = remap
+            .tokens
+            .iter()
+            .map(|t| emitter.token(t))
+            .collect::<Result<_, _>>()?;
+        let words = match &remap.words {
+            Some(list) => Some(id(grammar
+                .words
+                .get_index_of(list)
+                .ok_or(format!("remap: no list of words {list}"))?)?),
+            None => None,
+        };
+        let to = emitter.token(&remap.to)?;
+        emitter.model.remaps.push(model::Remap {
+            tokens,
+            words,
+            lowercase: remap.lowercase,
+            strip: remap.strip.clone(),
+            contains: remap.contains.clone(),
+            to,
+        });
+    }
     let mut model = emitter.model;
     name.clone_into(&mut model.name);
     model.title.clone_from(&grammar.name);

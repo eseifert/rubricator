@@ -39,6 +39,15 @@ A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
 lexer that uses it); it is snapshot by the name of its file.
 
+A lexer whose own ``get_tokens_unprocessed`` only changes the types of
+tokens by lists of words has an override file with ``remap``, the changes in
+order (the first that applies to a token gives its type): ``tokens`` (the
+types it applies to; any if none), ``words`` (the name of a list of
+``[words]``; any text if none), ``lowercase`` and ``strip`` (characters
+removed from the end) for the text, ``contains`` (text it must contain) and
+``to``, the new type. ``[words]`` may also name words themselves
+(``literal:WORD``).
+
 A lexer whose own ``get_tokens_unprocessed`` only handles an option (as
 Typst's ``start``) is in ``OPTIONS_ONLY``: with the default options, it
 lexes as its rules do.
@@ -191,7 +200,10 @@ def word_lists(lexer, words):
 
 
 def source(lexer, name):
-    """An attribute of the lexer, or of a module (by its qualified name)."""
+    """An attribute of the lexer, or of a module (by its qualified name), or
+    a word itself (``literal:WORD``)."""
+    if name.startswith("literal:"):
+        return [name.removeprefix("literal:")]
     if "." in name:
         module, _, attr = name.rpartition(".")
         return getattr(importlib.import_module(module), attr)
@@ -336,7 +348,7 @@ def main() -> None:
             issubclass(cls, RegexLexer)
             and cls.get_tokens_unprocessed
             not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
-            and not {"filter", "lexer", "context"} & extra.keys()
+            and not {"filter", "lexer", "context", "remap"} & extra.keys()
             and f"{cls.__module__}.{cls.__qualname__}" not in OPTIONS_ONLY
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")

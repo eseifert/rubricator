@@ -17,8 +17,6 @@ use crate::Token;
 use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
 
-#[cfg(any(feature = "c", feature = "cpp"))]
-pub(crate) mod c_family;
 #[cfg(feature = "json")]
 pub(crate) mod json;
 #[cfg(feature = "lua")]
@@ -27,21 +25,17 @@ pub(crate) mod lua;
 pub(crate) mod make;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
-#[cfg(feature = "php")]
-pub(crate) mod php;
 #[cfg(feature = "ruby")]
 pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
 pub(crate) mod sessions;
-#[cfg(feature = "swift")]
-pub(crate) mod swift;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
 /// A filter of the tokens of a lexer's rules: the token (at `base` in the
 /// code), as the lexer's `get_tokens_unprocessed` changes it, with the
 /// lexer's lists of words.
-pub(crate) type Filter = fn(&mut Cx<'_>, &[u8], usize, Token, usize, usize, &[Words]);
+pub(crate) type Filter = fn(&mut Cx<'_>, &Grammar, &[u8], usize, Token, usize, usize);
 
 /// A callback of a rule (or of a group of its match).
 pub(crate) type Callback = fn(&mut Call<'_, '_>);
@@ -90,14 +84,8 @@ pub(crate) enum Context {
 /// The filter of this name.
 pub(crate) fn filter(name: &str) -> Option<Filter> {
     match name {
-        #[cfg(any(feature = "c", feature = "cpp"))]
-        "c_family::types" => Some(c_family::types),
         #[cfg(feature = "lua")]
         "lua::functions" => Some(lua::functions),
-        #[cfg(feature = "php")]
-        "php::functions" => Some(php::functions),
-        #[cfg(feature = "swift")]
-        "swift::cocoa" => Some(swift::cocoa),
         _ => None,
     }
 }
@@ -345,7 +333,7 @@ impl Words {
     }
 
     /// Whether the text is one of the words.
-    fn contains(&self, text: &[u8]) -> bool {
+    pub(crate) fn contains(&self, text: &[u8]) -> bool {
         let mask = self.slots.len().wrapping_sub(1);
         let mut i = hash(text) as usize & mask;
         // At most as many probes as slots.
@@ -369,12 +357,33 @@ impl Words {
 }
 
 /// Whether the text of `b` from `start` to `end` is one of `words`.
+#[cfg(feature = "lua")]
 fn is_word(words: Option<&Words>, b: &[u8], start: usize, end: usize) -> bool {
     words.is_some_and(|w| w.contains(b.get(start..end).unwrap_or_default()))
 }
 
-/// Adds the token unchanged.
-fn keep(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
+/// Adds a token of a filter, of the type that the grammar's changes of
+/// types give it (they come after the filter, as a subclass's
+/// `get_tokens_unprocessed` after its base class's).
+#[cfg(feature = "lua")]
+fn keep(
+    cx: &mut Cx<'_>,
+    g: &Grammar,
+    b: &[u8],
+    base: usize,
+    token: Token,
+    start: usize,
+    end: usize,
+) {
+    let token = if g.remaps.is_empty() {
+        token
+    } else {
+        let text = b
+            .get(start..end)
+            .and_then(|t| std::str::from_utf8(t).ok())
+            .unwrap_or_default();
+        g.remap(token, text)
+    };
     cx.out.push(token, base + start, base + end);
 }
 

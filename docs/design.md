@@ -33,7 +33,7 @@ flowchart LR
 | Part | What it does |
 |---|---|
 | **Snapshots** | a script writes each lexer's processed rules (includes expanded, `words()` as expressions, combined states made) to `grammars/NAME.toml`; a Pygments update shows as a diff of rules |
-| **Overrides** | written by hand where a lexer's Python code does more than its rules: they name Rust code (`src/custom`) for filters of tokens, callbacks with their context, or whole lexers, and ask the snapshot for the words and patterns that code uses |
+| **Overrides** | written by hand where a lexer's Python code does more than its rules: changes of token types by lists of words (as data), or Rust code (`src/custom`) for filters of tokens, callbacks with their context, or whole lexers, and ask the snapshot for the words and patterns that code uses |
 | **Generator** | parses each pattern as Python's `re` does, builds one automaton per state that finds the rule and match Python's backtracking finds, and writes each lexer as compact data |
 | **Library** | decodes a lexer's data when it is first used, runs it with one interpreter of Pygments' `RegexLexer`, joins the tokens as docutils does, and finds lexers by Pygments' names, file names and MIME types |
 

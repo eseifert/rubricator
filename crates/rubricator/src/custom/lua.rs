@@ -5,6 +5,7 @@
 //! Pygments' `LuaLexer.get_tokens_unprocessed`.
 
 use crate::Token;
+use crate::data::Grammar;
 use crate::engine::Cx;
 
 /// A builtin name that is not a function of Lua's standard modules
@@ -14,16 +15,16 @@ use crate::engine::Cx;
 /// splits at the first.)
 pub(crate) fn functions(
     cx: &mut Cx<'_>,
+    g: &Grammar,
     b: &[u8],
     base: usize,
     token: Token,
     start: usize,
     end: usize,
-    words: &[super::Words],
 ) {
-    let functions = words.first();
+    let functions = g.words.first();
     if token != Token::NameBuiltin || super::is_word(functions, b, start, end) {
-        super::keep(cx, base, token, start, end);
+        super::keep(cx, g, b, base, token, start, end);
         return;
     }
     let dot = b
@@ -32,10 +33,10 @@ pub(crate) fn functions(
     match dot {
         Some(i) => {
             let dot = start + i;
-            cx.out.push(Token::Name, base + start, base + dot);
-            cx.out.push(Token::Punctuation, base + dot, base + dot + 1);
-            cx.out.push(Token::Name, base + dot + 1, base + end);
+            super::keep(cx, g, b, base, Token::Name, start, dot);
+            super::keep(cx, g, b, base, Token::Punctuation, dot, dot + 1);
+            super::keep(cx, g, b, base, Token::Name, dot + 1, end);
         }
-        None => cx.out.push(Token::Name, base + start, base + end),
+        None => super::keep(cx, g, b, base, Token::Name, start, end),
     }
 }

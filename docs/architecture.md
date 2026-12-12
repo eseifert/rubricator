@@ -67,11 +67,12 @@ Pygments builds a lexer's rules when its class is first used: it expands `includ
 
 Snapshots have two benefits beyond saving work. They are reviewable: a Pygments update shows as a diff of rules. And they make a clean cut between the two halves of the project, so that everything after the snapshots is Rust and needs no Python.
 
-Where a lexer does more in Python than its rules say, an *override* (`grammars/NAME.override.toml`, written by hand) names Rust code for it:
+Where a lexer does more in Python than its rules say, an *override* (`grammars/NAME.override.toml`, written by hand) describes it as data or names Rust code for it:
 
 | Override | Example |
 |---|---|
-| a filter of the tokens | C and C++ make known type names `Keyword.Type`; PHP and Lua mark builtins |
+| changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords |
+| a filter of the tokens (Rust) | Lua splits dotted names that are not builtins |
 | callbacks, with the context they share | Ruby's here-documents, YAML's indentation |
 | a whole lexer | JSON, Makefile, sessions |
 | words and patterns that this code uses | C's type names, the Makefile's patterns |
@@ -222,7 +223,7 @@ flowchart TD
         subgraph z["compressed"]
             NM["names, filter, context"]
             TK["token types"]
-            WD["word lists"]
+            WD["word lists,<br/>changes of token types"]
             CS["sets and classes of characters"]
             AU["automata"]
             PR["programs for groups"]
@@ -338,7 +339,7 @@ What remains, compared with the tables as statics, is a fixed amount of work per
 
 ### Hand-written parts
 
-Callbacks, filters and contexts are Rust functions, found by name when the data is decoded. A callback gets one value with everything it may need: the match and its groups, the text, the position and the stack (which an `ExtendedRegexLexer`'s callbacks change), the context, and the values its Python closure had. Ruby's here-document callback, for example, runs the interpreter again on the rest of the line with the same context, as Pygments' does.
+Callbacks, filters and contexts are Rust functions, found by name when the data is decoded. Where a lexer's Python code only changes the types of tokens by lists of words (as most do that have a `get_tokens_unprocessed` of their own), the changes are data instead: a list of rules (token types, a list of words, the new type), of which the first that applies gives a token its type, after the filter if there is one, as a subclass's method comes after its base class's. Such lexers need no Rust of their own, and can be loaded at run time. A callback gets one value with everything it may need: the match and its groups, the text, the position and the stack (which an `ExtendedRegexLexer`'s callbacks change), the context, and the values its Python closure had. Ruby's here-document callback, for example, runs the interpreter again on the rest of the line with the same context, as Pygments' does.
 
 ```mermaid
 sequenceDiagram

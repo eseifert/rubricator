@@ -11,7 +11,7 @@ mimetypes = ['text/x-c++hdr', 'text/x-c++src']
 flags = ['m']
 
 [words]
-types = [
+ctypes = [
     'DIR',
     'FILE',
     'atomic_bool',

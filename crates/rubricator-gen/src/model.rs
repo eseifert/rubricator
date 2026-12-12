@@ -14,7 +14,7 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 4;
+pub(crate) const VERSION: u8 = 5;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -34,6 +34,8 @@ pub(crate) struct Grammar {
     pub(crate) tokens: Vec<String>,
     /// The lists of words of its Python code (for the filter).
     pub(crate) words: Vec<Vec<String>>,
+    /// The changes of token types by lists of words, in order.
+    pub(crate) remaps: Vec<Remap>,
     pub(crate) sets: Vec<Set>,
     pub(crate) atoms: Vec<Atoms>,
     pub(crate) dfas: Vec<Dfa>,
@@ -42,6 +44,20 @@ pub(crate) struct Grammar {
     pub(crate) states: Vec<State>,
     /// The patterns of its Python code that hand-written parts use.
     pub(crate) patterns: Vec<Pattern>,
+}
+
+/// A change of a token's type (see `grammar::Remap`): token types, the
+/// list of words (none: any text), whether the text is lowercased, the
+/// characters stripped from its end, the text it must contain, and the
+/// new type.
+#[derive(Debug)]
+pub(crate) struct Remap {
+    pub(crate) tokens: Vec<u16>,
+    pub(crate) words: Option<u16>,
+    pub(crate) lowercase: bool,
+    pub(crate) strip: String,
+    pub(crate) contains: String,
+    pub(crate) to: u16,
 }
 
 /// A set of characters: a bit per ASCII character and sorted ranges of
@@ -339,6 +355,15 @@ impl Grammar {
             for w in list {
                 o.str(w);
             }
+        }
+        o.len(self.remaps.len());
+        for remap in &self.remaps {
+            o.ids(&remap.tokens);
+            o.opt(remap.words);
+            o.flag(remap.lowercase);
+            o.str(&remap.strip);
+            o.str(&remap.contains);
+            o.id(remap.to);
         }
         o.len(self.sets.len());
         for set in &self.sets {

@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- Lexers that only change token types by lists of words (C, C++, PHP, Swift) do so as data, not Rust; data format 5, so data of 0.3 is not read.
+
 ## [0.3.0] - 2026-12-12
 
 471 lexers: 223 more of Pygments' lexers, and lexing that stays linear where lookaheads are tested at each character.

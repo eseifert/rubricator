@@ -53,6 +53,9 @@ pub(crate) struct Grammar {
     pub(crate) context: Option<fn() -> Context>,
     /// The lists of words of its Python code (for the filter).
     pub(crate) words: Vec<Words>,
+    /// The changes of token types by lists of words, in order (the first
+    /// that applies to a token gives its type).
+    pub(crate) remaps: Vec<Remap>,
     pub(crate) sets: Vec<Set>,
     pub(crate) atoms: Vec<Atoms>,
     pub(crate) dfas: Vec<Dfa>,
@@ -63,7 +66,54 @@ pub(crate) struct Grammar {
     pub(crate) patterns: Vec<Pattern>,
 }
 
+/// A change of a token's type, as a lexer's own `get_tokens_unprocessed`
+/// makes it: a token of one of `tokens` (any if none) whose text,
+/// lowercased if `lowercase` and without the characters of `strip` at its
+/// end, is in list `words` of the grammar (any text if none) and contains
+/// `contains` gets the type `to`.
+pub(crate) struct Remap {
+    pub(crate) tokens: Vec<Token>,
+    pub(crate) words: Option<u16>,
+    pub(crate) lowercase: bool,
+    pub(crate) strip: String,
+    pub(crate) contains: String,
+    pub(crate) to: Token,
+}
+
+impl Remap {
+    /// Whether it applies to a token of this type and text.
+    fn applies(&self, g: &Grammar, token: Token, text: &str) -> bool {
+        if !self.tokens.is_empty() && !self.tokens.contains(&token) {
+            return false;
+        }
+        if !text.contains(self.contains.as_str()) {
+            return false;
+        }
+        let Some(list) = self.words else {
+            return true;
+        };
+        let lower;
+        let mut text = text;
+        if self.lowercase {
+            lower = text.to_lowercase();
+            text = &lower;
+        }
+        let text = text.trim_end_matches(|c| self.strip.contains(c));
+        g.words
+            .get(usize::from(list))
+            .is_some_and(|w| w.contains(text.as_bytes()))
+    }
+}
+
 impl Grammar {
+    /// The type of a token after the grammar's changes of types.
+    pub(crate) fn remap(&self, token: Token, text: &str) -> Token {
+        self.remaps
+            .iter()
+            .find(|r| r.applies(self, token, text))
+            .map_or(token, |r| r.to)
+    }
+
     /// The id of the state of this name.
     pub(crate) fn state(&self, name: &str) -> Option<u16> {
         let i = self.states.iter().position(|s| s.name == name)?;
@@ -188,7 +238,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 4;
+const VERSION: u8 = 5;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -312,6 +362,36 @@ impl In<'_> {
     }
 }
 
+/// A change of token types, with the grammar's token types and the number
+/// of its lists of words.
+fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
+    let types = r.ids()?;
+    let types = types
+        .iter()
+        .map(|&t| tokens.get(usize::from(t)).copied())
+        .collect::<Option<Vec<_>>>()
+        .ok_or(Invalid("no such token type"))?;
+    let words = r.opt()?;
+    if words.is_some_and(|l| usize::from(l) >= lists) {
+        return Err(Invalid("no such list of words"));
+    }
+    let lowercase = r.flag()?;
+    let strip = r.str()?;
+    let contains = r.str()?;
+    let to = tokens
+        .get(usize::from(r.id()?))
+        .copied()
+        .ok_or(Invalid("no such token type"))?;
+    Ok(Remap {
+        tokens: types,
+        words,
+        lowercase,
+        strip,
+        contains,
+        to,
+    })
+}
+
 impl Grammar {
     /// Decodes and checks a lexer's data.
     pub(crate) fn decode(bytes: &[u8]) -> Result<Grammar> {
@@ -348,6 +428,7 @@ impl Grammar {
             r.charge(4 * list.len() + 4)?;
             Ok(Words::new(list))
         })?;
+        let remaps = r.list(|r| remap(r, &tokens, words.len()))?;
         let sets = r.list(set)?;
         let atoms = r.list(atoms)?;
         let mut g = Grammar {
@@ -357,6 +438,7 @@ impl Grammar {
             filter,
             context,
             words,
+            remaps,
             sets,
             atoms,
             ..Grammar::default()

@@ -74,6 +74,30 @@ pub(crate) struct Override {
     /// The grammars whose lexers the hand-written lexer uses.
     #[serde(default)]
     pub(crate) uses: Vec<String>,
+    /// What the lexer's own `get_tokens_unprocessed` does to the tokens of
+    /// its rules, where it only changes token types by lists of words: the
+    /// first of these that applies to a token gives its type.
+    #[serde(default)]
+    pub(crate) remap: Vec<Remap>,
+}
+
+/// A change of a token's type (see `Override::remap`): a token of one of
+/// `tokens` (any if none) whose text, lowercased if `lowercase`, without
+/// the characters of `strip` at its end, is in the list `words` (any text
+/// if none) and contains `contains` gets the type `to`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Remap {
+    #[serde(default)]
+    pub(crate) tokens: Vec<String>,
+    pub(crate) words: Option<String>,
+    #[serde(default)]
+    pub(crate) lowercase: bool,
+    #[serde(default)]
+    pub(crate) strip: String,
+    #[serde(default)]
+    pub(crate) contains: String,
+    pub(crate) to: String,
 }
 
 /// The lexers of a `DelegatingLexer`, by the names of their grammars, and

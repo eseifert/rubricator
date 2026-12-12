@@ -143,10 +143,24 @@ fn emit(
     start: usize,
     end: usize,
 ) {
-    match g.filter {
-        Some(filter) => filter(cx, b, base, token, start, end, &g.words),
-        None => cx.out.push(token, base + start, base + end),
+    if let Some(filter) = g.filter {
+        // The filter's tokens get the grammar's changes of types.
+        filter(cx, g, b, base, token, start, end);
+    } else {
+        let token = if g.remaps.is_empty() {
+            token
+        } else {
+            g.remap(token, t_of(b, start, end))
+        };
+        cx.out.push(token, base + start, base + end);
     }
+}
+
+/// The text of `b` from `start` to `end` (empty if that is not text).
+fn t_of(b: &[u8], start: usize, end: usize) -> &str {
+    b.get(start..end)
+        .and_then(|t| std::str::from_utf8(t).ok())
+        .unwrap_or_default()
 }
 
 /// Pops and pushes of a rule whose match ends at `end`.

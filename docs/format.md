@@ -14,7 +14,7 @@
 
 ```mermaid
 flowchart LR
-    H["RBLX + version (4)<br/>5 bytes, as they are"] --> C["The rest: LZ77"]
+    H["RBLX + version (5)<br/>5 bytes, as they are"] --> C["The rest: LZ77"]
     C --> LEN["Length of what it stands for"]
     LEN --> PC["Pieces, each a number t"]
     PC -->|"t even"| LIT["t / 2 + 1 bytes<br/>as they are"]
@@ -27,9 +27,10 @@ The rows of the automata repeat much of each other, so the compressed data of al
 
 | Part | Content |
 |---|---|
-| Header | `RBLX`, the version (4), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
+| Header | `RBLX`, the version (5), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
 | Tokens | The token types it gives, by the names of the variants of `Token` |
-| Words | Lists of words of the lexer's Python code (for its filter) |
+| Words | Lists of words of the lexer's Python code (for its filter and its changes of token types) |
+| Remaps | Changes of token types, in order (the first that applies to a token gives its type): the token types they apply to (none: any), the list of words (none: any text), whether the text is lowercased (flag), the characters stripped from its end, the text it must contain, the new type |
 | Sets | Sets of characters: a mask of ASCII characters and ranges of others (start, length) |
 | Atoms | Classes of characters: one byte per ASCII character, and runs of other characters (distance from the last run's start, class) |
 | Automata | Per automaton: its classes, its start states, the first terminal leaf, the leaves (rule matched before the last character, rule matched at the end of the text, the class of the exception and its next state, the start of the row, the mask of characters that keep the leaf), the decision trees (look, next state if it holds, if not), the masks of characters that keep leaves, the shared rows, the rows of the hot leaves, and their width, number and the number of plain ones |
@@ -53,7 +54,7 @@ Decoding rejects data that:
 - does not follow the format;
 - stands for more than 16 MiB, or more than 4096 bytes per compressed byte;
 - would make decoded tables of more than 32 MiB;
-- names a token type, filter, callback, context or lexer that the library does not have;
+- names a token type, filter, callback, context, list of words or lexer that the library or the data does not have;
 - has decision trees or lookarounds that could test themselves again (which would never end).
 
 Every access to the tables is checked besides, and the budget of steps bounds the time on any input: data that passes but is wrong gives wrong tokens, never a panic or a hang.
