@@ -43,25 +43,41 @@ The figures vary by language with how the grammar is built:
 
 ## Compared with other highlighters
 
-The same corpora for five languages, the same files for every highlighter (each file whole, valid UTF-8 only), the fastest of three rounds; Pygments on the first 4 MiB, once. In MiB/s:
+The same corpora for five languages, the same files for every highlighter (each file whole, valid UTF-8 only), the fastest of three rounds, measured in December 2026 with `bench/compare.sh`. In MiB/s:
 
 | | Python | Go | C | JavaScript | TeX/LaTeX |
 |---|---:|---:|---:|---:|---:|
-| rubricator (tokens) | 96.2 | 97.7 | 61.2 | 70.2 | 159.1 |
-| tree-sitter 0.25, parsing only | 4.3 | 3.8 | 2.4 | 4.2 | 0.8 |
-| tree-sitter-highlight 0.25 | 2.5 | 2.3 | 1.8 | 2.2 | no query |
-| syntect 5.3 (Oniguruma), scopes only | 0.54 | 0.99 | 0.81 | 0.24 | 2.05 |
-| syntect 5.3 (Oniguruma), styles | 0.37 | 0.49 | 0.52 | 0.18 | 1.09 |
-| Chroma 2.27, tokens | 0.33 | 0.41 | 0.52 | 0.50 | 1.45 |
-| Chroma 2.27, styles | 0.32 | 0.40 | 0.50 | 0.49 | 1.39 |
-| Skylighting 0.16, tokens | 0.34 | 0.54 | 0.59 | 0.19 | 0.26 |
-| Pygments 2.21 | 0.46 | 0.51 | 0.36 | 0.56 | 1.81 |
+| rubricator (tokens) | 96.3 | 94.7 | 57.8 | 68.1 | 154.5 |
+| tree-sitter 0.25, parsing only | 4.2 | 3.7 | 2.4 | 4.1 | 0.8 |
+| tree-sitter-highlight 0.25 | 2.5 | 2.3 | 1.8 | 2.1 | no query |
+| syntect 5.3 (Oniguruma), scopes only | 0.54 | 1.01 | 0.82 | 0.23 | 2.00 |
+| syntect 5.3 (Oniguruma), styles | 0.37 | 0.49 | 0.52 | 0.18 | 1.08 |
+| Chroma 2.27, tokens | 0.32 | 0.41 | 0.51 | 0.51 | 1.48 |
+| Chroma 2.27, styles | 0.31 | 0.39 | 0.49 | 0.49 | 1.41 |
+| Skylighting 0.16, tokens | 0.34 | 0.54 | 0.56 | 0.18 | 0.24 |
+| Pygments 2.21, tokens | 0.32 | 0.55 | 0.37 | 0.55 | 1.81 |
 
-- rubricator is 17 to 190 times as fast as tree-sitter's parser alone, and 75 to 370 times as fast as syntect, Chroma and Skylighting.
+The memory each takes beyond the files it reads, at its peak, in MiB: each highlighter alone in a process for one round, its peak (Linux's `VmHWM`) less what the process takes after reading the files and a garbage collection where the runtime has one (`VmRSS`). It includes the highlighter's grammars or data and what it needs for the largest file.
+
+| | Python | Go | C | JavaScript | TeX/LaTeX |
+|---|---:|---:|---:|---:|---:|
+| rubricator (tokens) | 1.9 | 3.0 | 3.7 | 1.1 | 0.5 |
+| tree-sitter 0.25, parsing only | 14.4 | 35.6 | 18.8 | 7.6 | 7.5 |
+| tree-sitter-highlight 0.25 | 15.5 | 36.7 | 20.0 | 8.6 | no query |
+| syntect 5.3 (Oniguruma), scopes only | 3.3 | 18.2 | 2.5 | 7.1 | 2.2 |
+| syntect 5.3 (Oniguruma), styles | 3.4 | 29.3 | 2.9 | 8.2 | 2.4 |
+| Chroma 2.27, tokens | 46.4 | 19.6 | 41.1 | 23.0 | 7.2 |
+| Chroma 2.27, styles | 46.6 | 19.3 | 41.3 | 23.7 | 7.5 |
+| Skylighting 0.16, tokens | 15.6 | 96.4 | 49.2 | 12.1 | 23.5 |
+| Pygments 2.21, tokens | 4.7 | 2.8 | 4.8 | 12.7 | 6.0 |
+
+- rubricator is 17 to 190 times as fast as tree-sitter's parser alone, and 70 to 640 times as fast as syntect, Chroma, Skylighting and Pygments (85 to 300 times as fast as Pygments).
+- It takes the least memory but for syntect on C (2.5 MiB to rubricator's 3.7, whose largest file there has about a million tokens) and Pygments on Go (2.8 to 3.0); the garbage-collected highlighters (Chroma, Skylighting, Pygments) depend on when their runtimes collect.
 - tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. Its LaTeX grammar (`codebook-tree-sitter-latex`) has no highlight query, so only its parsing is measured.
 - syntect (Rust) runs Sublime Text's grammars line by line with Oniguruma, its fastest regular expression engine; "styles" also gives each piece its style (theme `InspiredGitHub`).
 - Chroma (Go) is a port of Pygments' lexers to Go's `regexp2`, a backtracking engine; its tokens are close to Pygments' and rubricator's. "styles" also looks up each token's style (`github`).
 - Skylighting (Haskell) is the highlighter of pandoc, with KDE's syntax definitions; built with GHC 9.10.3 in the official Haskell image, the versions of its dependencies pinned (`bench/skylighting/cabal.project.freeze`).
+- Pygments (Python 3.14) is measured as docutils uses it: `pygments.lex`, going through all of its tokens (`bench/pygments_bench.py`).
 
 ## Memory and size
 
@@ -84,13 +100,13 @@ A lexer built in decodes its data when it is first used and keeps it for the res
 
 | Memory | Median | Largest |
 |---|---:|---:|
-| Decoded data of a lexer | 99 KiB | 3.2 MiB (batch) |
-| Time to decode it, once | 0.75 ms | 19.2 ms (batch) |
-| While lexing its fixtures, per byte of code | 6 bytes | 81 bytes (javascript+mozpreproc) |
-| Tokens per byte of its fixtures | 0.11 | 0.64 (befunge) |
-| While lexing hostile input, per byte of code | 26 bytes | 131 bytes (xml+myghty) |
+| Decoded data of a lexer | 107 KiB | 4.2 MiB (logos) |
+| Time to decode it, once | 0.79 ms | 22.8 ms (logos) |
+| While lexing its fixtures, per byte of code | 2 bytes | 35 bytes (xml+evoque) |
+| Tokens per byte of its fixtures | 0.10 | 0.64 (befunge) |
+| While lexing hostile input, per byte of code | 10 bytes | 109 bytes (xml+myghty) |
 
-All 471 lexers decoded take 65.8 MiB; the 48 on by default, 11.6 MiB. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
+All 522 lexers decoded take 107.3 MiB; the 48 on by default, 11.1 MiB. (Measured for 0.4 with all lexers; the lexers that came with it, as Objective-C, MATLAB and LilyPond with their thousands of names, have the largest data.) The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
 ## Corpora
 
@@ -152,6 +168,6 @@ The bounds below were measured for 0.3 over all 471 lexers: each lexer on 39 uni
 |---|---|---|
 | Time | about 1.5 µs per byte of code (0.7 MiB/s), once the budget is used up | rules that scan ahead and fail at every position, on non-ASCII letters (Makefiles, Nix) or unclosed comments |
 | Tokens | at most one per byte, two with empty tokens (Racket) | |
-| Memory while lexing | at most about 130 bytes per byte of code, in lexers that delegate; 26 in the median ([Memory and size](#memory-and-size)) | `xml+myghty`, `css+django`, `antlr-cpp` on unclosed openers |
+| Memory while lexing | at most about 110 bytes per byte of code, in lexers that delegate; 10 in the median ([Memory and size](#memory-and-size)) | `xml+myghty`, `xml+mako`, `javascript+mako` on unclosed openers |
 
 Most lexers lex real code at 40 to 200 MiB/s (median 114 MiB/s). Mason and Myghty templates run at about 1.5 MiB/s: rules of Pygments' Mason and Myghty lexers take cubic time on `<%name>` blocks, and rubricator spends its whole budget on them.
