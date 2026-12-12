@@ -94,6 +94,30 @@ fn loaded_lexers_give_the_tokens_of_those_built_in() {
 }
 
 #[test]
+fn data_with_a_base_loads() {
+    // Data of the library's lexers, some compressed after another's (a base
+    // lexer that the library has built in).
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let mut with_base = 0;
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "bin") {
+            let bytes = fs::read(&path).unwrap();
+            with_base += usize::from(bytes[5] > 0);
+            // Hand-written lexers' data has only patterns, and is refused.
+            if let Err(e) = LoadedLexer::from_bytes(&bytes) {
+                assert!(
+                    e.to_string().contains("hand-written"),
+                    "{}: {e}",
+                    path.display()
+                );
+            }
+        }
+    }
+    assert!(with_base > 0);
+}
+
+#[test]
 fn other_data_does_not_load() {
     let python = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated/python.bin");
     let bytes = fs::read(python).unwrap();

@@ -32,6 +32,11 @@ impl Data {
         }
     }
 
+    /// The data, as embedded.
+    pub(crate) fn bytes(&self) -> &'static [u8] {
+        self.bytes
+    }
+
     /// The decoded lexer (None if the data is not valid).
     pub(crate) fn grammar(&self) -> Option<&Grammar> {
         self.grammar
@@ -270,7 +275,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 5;
+const VERSION: u8 = 6;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -430,11 +435,8 @@ impl Grammar {
         if bytes.get(..4) != Some(MAGIC.as_slice()) {
             return Err(Invalid("not a lexer's data"));
         }
-        if bytes.get(4) != Some(&VERSION) {
-            return Err(Invalid("another version of the format"));
-        }
-        let body = decompress(bytes.get(5..).unwrap_or_default())?;
-        let bytes = body.as_slice();
+        let (body, start) = body(bytes)?;
+        let bytes = body.get(start..).unwrap_or_default();
         let mut r = In {
             bytes,
             at: 0,
@@ -584,30 +586,100 @@ impl Grammar {
     }
 }
 
+/// The most bases a lexer's base may have in turn (the generator's limit).
+const MAX_DEPTH: usize = 3;
+
+/// The body of a lexer's data: its header checked, decompressed after its
+/// base lexer's body if it has a base. The base is a lexer built in, found
+/// by its grammar's name, whose body must have the checksum the data names;
+/// bases may have bases, [`MAX_DEPTH`] at most, so that this decompresses a
+/// few bodies at most, and cycles end there too. The bodies follow each other
+/// in what it returns, the lexer's last, from the index it returns.
+fn body(bytes: &[u8]) -> Result<(Vec<u8>, usize)> {
+    body_at(bytes, 0)
+}
+
+/// [`body`] of data that is the base of `depth` others.
+fn body_at(bytes: &[u8], depth: usize) -> Result<(Vec<u8>, usize)> {
+    let mut r = In {
+        bytes,
+        at: 0,
+        budget: MAX_DECODED,
+    };
+    if bytes.get(..4) != Some(MAGIC.as_slice()) {
+        return Err(Invalid("not a lexer's data"));
+    }
+    r.at = 4;
+    if r.byte()? != VERSION {
+        return Err(Invalid("another version of the format"));
+    }
+    let base = r.str()?;
+    if base.is_empty() {
+        let mut out = Vec::new();
+        decompress(bytes.get(r.at..).unwrap_or_default(), &mut out, 0)?;
+        return Ok((out, 0));
+    }
+    let sum = r.uint()?;
+    if depth >= MAX_DEPTH {
+        return Err(Invalid("bases nested too deep"));
+    }
+    let data = crate::generated::DATA
+        .iter()
+        .find(|(name, _)| *name == base)
+        .ok_or(Invalid("no such base lexer built in"))?
+        .1
+        .bytes();
+    let (mut out, start) = body_at(data, depth + 1)?;
+    if checksum(out.get(start..).unwrap_or_default()) != sum {
+        return Err(Invalid("base lexer of other data"));
+    }
+    let end = out.len();
+    decompress(bytes.get(r.at..).unwrap_or_default(), &mut out, start)?;
+    Ok((out, end))
+}
+
+/// The checksum of a base lexer's body (as `checksum` of the generator's
+/// `model.rs`): eight bytes at a time.
+fn checksum(body: &[u8]) -> u64 {
+    let mix = |h: u64, w: u64| (h.rotate_left(5) ^ w).wrapping_mul(0x517c_c1b7_2722_0a95);
+    let (words, rest) = body.as_chunks::<8>();
+    let mut last = [0u8; 8];
+    for (to, from) in last.iter_mut().zip(rest) {
+        *to = *from;
+    }
+    let h = words
+        .iter()
+        .fold(body.len() as u64, |h, w| mix(h, u64::from_le_bytes(*w)));
+    mix(h, u64::from_le_bytes(last))
+}
+
 /// The shortest repeat that compressed data refers back to.
 const MIN_MATCH: usize = 4;
 
-/// The data that `compressed` stands for (LZ77; see `compress` of the
-/// generator's `model.rs`): its length, then pieces of bytes as they are
-/// and of repeats of bytes before.
-fn decompress(compressed: &[u8]) -> Result<Vec<u8>> {
+/// Appends the data that `compressed` stands for (LZ77; see `compress` of
+/// the generator's `model.rs`) to `out`: its length, then pieces of bytes as
+/// they are and of repeats of bytes before, which may reach back into `out`
+/// as far as `window` (the body of the base lexer, as if it came first).
+fn decompress(compressed: &[u8], out: &mut Vec<u8>, window: usize) -> Result<()> {
     let mut r = In {
         bytes: compressed,
         at: 0,
         budget: 0,
     };
     let n = r.usize()?;
+    let prefix = out.len().saturating_sub(window);
     // Repeats make at most a few thousand bytes of one.
-    if n > MAX_DATA || n > compressed.len().saturating_mul(4096) {
+    if n > MAX_DATA || n > (compressed.len() + prefix).saturating_mul(4096) {
         return Err(Invalid("data too large"));
     }
-    let mut out = Vec::with_capacity(n);
-    while out.len() < n {
+    out.reserve_exact(n);
+    let end = out.len() + n;
+    while out.len() < end {
         let t = r.usize()?;
         let len = (t >> 1)
             .checked_add(if t & 1 == 0 { 1 } else { MIN_MATCH })
             .ok_or(Invalid("piece too long"))?;
-        if len > n - out.len() {
+        if len > end - out.len() {
             return Err(Invalid("piece beyond the data"));
         }
         if t & 1 == 0 {
@@ -621,22 +693,23 @@ fn decompress(compressed: &[u8]) -> Result<Vec<u8>> {
             let from = out
                 .len()
                 .checked_sub(distance)
-                .filter(|_| distance > 0)
+                .filter(|&from| distance > 0 && from >= window)
                 .ok_or(Invalid("repeat before the start"))?;
-            // Byte by byte: a repeat may overlap what it makes.
-            for k in from..from + len {
-                let byte = out
-                    .get(k)
-                    .copied()
-                    .ok_or(Invalid("repeat beyond the data"))?;
-                out.push(byte);
+            // A repeat may overlap what it makes: copied in pieces of what
+            // is there already, each up to the end.
+            let mut copied = 0;
+            while copied < len {
+                let at = from + copied;
+                let n = (len - copied).min(out.len() - at);
+                out.extend_from_within(at..at + n);
+                copied += n;
             }
         }
     }
     if r.at != compressed.len() {
         return Err(Invalid("data after the end"));
     }
-    Ok(out)
+    Ok(())
 }
 
 fn set(r: &mut In<'_>) -> Result<Set> {
@@ -1007,6 +1080,28 @@ mod tests {
         }
     }
 
+    #[test]
+    fn bases_are_checked() {
+        // Data compressed after a base lexer's: its base's name follows the
+        // version.
+        let (name, data) = DATA
+            .iter()
+            .find(|(_, data)| data.bytes[5] > 0)
+            .expect("a lexer with a base");
+        let bytes = data.bytes;
+        assert!(Grammar::decode(bytes).is_ok(), "{name}");
+        // A base not built in.
+        let mut other = bytes.to_vec();
+        other[6] = b'\x01';
+        assert!(Grammar::decode(&other).is_err(), "{name}");
+        // A base with other data than the data was compressed after.
+        let n = usize::from(bytes[5]);
+        let mut other = bytes.to_vec();
+        other[6 + n] ^= 0x01;
+        let e = Grammar::decode(&other).err().expect("rejected");
+        assert_eq!(e.0, "base lexer of other data", "{name}");
+    }
+
     /// Lexes text with every grammar that `decode` accepts of the data.
     fn lex_with(bytes: &[u8]) {
         let Ok(g) = Grammar::decode(bytes) else {
@@ -1034,8 +1129,10 @@ mod tests {
             seed
         };
         // Lexers with callbacks, patterns, lookarounds and other lexers, not
-        // too large.
-        let some = ["console", "diff", "ini", "make", "python", "toml", "yaml"];
+        // too large; with a base (Docker's is Bash's), and without.
+        let some = [
+            "console", "diff", "docker", "ini", "make", "python", "toml", "yaml",
+        ];
         for (name, data) in DATA.iter().filter(|(name, _)| some.contains(name)) {
             let bytes = data.bytes;
             // Cut short anywhere: never valid.

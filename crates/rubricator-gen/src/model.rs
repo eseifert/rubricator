@@ -14,7 +14,7 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 5;
+pub(crate) const VERSION: u8 = 6;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -334,17 +334,105 @@ impl Out {
     }
 }
 
-impl Grammar {
-    /// The binary encoding.
-    pub(crate) fn encode(&self) -> Vec<u8> {
-        let mut out = MAGIC.to_vec();
-        out.push(VERSION);
-        out.extend(compress(&self.body()));
-        out
-    }
+/// The data of a lexer: the header, the base lexer if any (its grammar's
+/// name and the checksum of its body), and the body, compressed after the
+/// base's body (whose bytes repeats may refer to).
+pub(crate) fn encode(body: &[u8], base: Option<(&str, &[u8])>) -> Vec<u8> {
+    let mut o = Out(MAGIC.to_vec());
+    o.0.push(VERSION);
+    let prefix = if let Some((name, base)) = base {
+        o.str(name);
+        o.uint(checksum(base));
+        base
+    } else {
+        o.str("");
+        &[]
+    };
+    o.0.extend(compress(prefix, body));
+    o.0
+}
 
+/// The checksum of a base lexer's body, so that data compressed after
+/// another body is rejected: eight bytes at a time (the last padded with
+/// zeros), each mixed in as `FxHash` does, after the length.
+pub(crate) fn checksum(body: &[u8]) -> u64 {
+    let mix = |h: u64, w: u64| (h.rotate_left(5) ^ w).wrapping_mul(0x517c_c1b7_2722_0a95);
+    let (words, rest) = body.as_chunks::<8>();
+    let mut last = [0u8; 8];
+    for (to, from) in last.iter_mut().zip(rest) {
+        *to = *from;
+    }
+    let h = words
+        .iter()
+        .fold(body.len() as u64, |h, w| mix(h, u64::from_le_bytes(*w)));
+    mix(h, u64::from_le_bytes(last))
+}
+
+/// The base lexer and the body of data that [`encode`] wrote (`None` if it
+/// is not valid), given the bodies of possible bases.
+pub(crate) fn decode<'a>(
+    data: &[u8],
+    base_body: impl Fn(&str) -> Option<&'a [u8]>,
+) -> Option<(Option<String>, Vec<u8>)> {
+    if data.get(..4) != Some(MAGIC.as_slice()) || data.get(4) != Some(&VERSION) {
+        return None;
+    }
+    let mut at = 5;
+    let len = usize::try_from(uint(data, &mut at)?).ok()?;
+    let name = std::str::from_utf8(data.get(at..at + len)?)
+        .ok()?
+        .to_owned();
+    at += len;
+    if name.is_empty() {
+        return Some((None, decompress(&[], data.get(at..)?)?));
+    }
+    let sum = uint(data, &mut at)?;
+    let prefix = base_body(&name)?;
+    if checksum(prefix) != sum {
+        return None;
+    }
+    Some((Some(name), decompress(prefix, data.get(at..)?)?))
+}
+
+/// A varint at `at`, which it moves past it.
+fn uint(data: &[u8], at: &mut usize) -> Option<u64> {
+    let mut v = 0u64;
+    for shift in (0..64).step_by(7) {
+        let b = *data.get(*at)?;
+        *at += 1;
+        v |= u64::from(b & 0x7f) << shift;
+        if b < 0x80 {
+            return Some(v);
+        }
+    }
+    None
+}
+
+/// The data that [`compress`] made after `prefix`.
+fn decompress(prefix: &[u8], data: &[u8]) -> Option<Vec<u8>> {
+    let mut at = 0;
+    let n = usize::try_from(uint(data, &mut at)?).ok()?;
+    let mut out = prefix.to_vec();
+    while out.len() < prefix.len() + n {
+        let t = usize::try_from(uint(data, &mut at)?).ok()?;
+        if t & 1 == 0 {
+            let len = t / 2 + 1;
+            out.extend_from_slice(data.get(at..at + len)?);
+            at += len;
+        } else {
+            let distance = usize::try_from(uint(data, &mut at)?).ok()?;
+            let from = out.len().checked_sub(distance)?;
+            for k in from..from + t / 2 + MIN_MATCH {
+                out.push(*out.get(k)?);
+            }
+        }
+    }
+    (at == data.len() && out.len() == prefix.len() + n).then(|| out.split_off(prefix.len()))
+}
+
+impl Grammar {
     /// The data after the header, not compressed.
-    fn body(&self) -> Vec<u8> {
+    pub(crate) fn body(&self) -> Vec<u8> {
         let mut o = Out(Vec::new());
         o.str(&self.name);
         o.str(&self.title);
@@ -744,12 +832,15 @@ const MIN_MATCH: usize = 4;
 /// Compressed data (LZ77): its length, then pieces, each a varint `t`: if
 /// `t` is even, `t / 2 + 1` bytes as they are follow; if odd, the
 /// `t / 2 + MIN_MATCH` bytes that start a varint distance back (at least 1,
-/// and they may overlap what they make).
-pub(crate) fn compress(data: &[u8]) -> Vec<u8> {
+/// and they may overlap what they make). Repeats may refer to `prefix`,
+/// which the data follows as if it came first.
+pub(crate) fn compress(prefix: &[u8], data: &[u8]) -> Vec<u8> {
     const BITS: u32 = 16;
     const CHAIN: usize = 128;
     let mut o = Out(Vec::new());
     o.len(data.len());
+    let start = prefix.len();
+    let data = &[prefix, data].concat();
     let hash = |i: usize| {
         data.get(i..i + MIN_MATCH).map_or(0, |b| {
             let word = b.iter().fold(0u32, |w, &c| w << 8 | u32::from(c));
@@ -779,7 +870,10 @@ pub(crate) fn compress(data: &[u8]) -> Vec<u8> {
             o.0.extend_from_slice(data.get(from..to).unwrap_or_default());
         }
     };
-    let (mut literal, mut i) = (0, 0);
+    for k in 0..start {
+        insert(k, &mut head, &mut prev);
+    }
+    let (mut literal, mut i) = (start, start);
     while i < data.len() {
         let mut best = (0, 0);
         let mut j = head.get(hash(i)).copied().unwrap_or(usize::MAX);

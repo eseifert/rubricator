@@ -21,6 +21,7 @@ use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod bases;
 mod charset;
 mod dfa;
 mod emit;
@@ -113,15 +114,11 @@ fn data_dir(krate: &str) -> String {
     }
 }
 
-/// Writes the data of the lexer of a grammar, if it has any, into the
-/// crate of its feature.
-fn generate(name: &str, named: &BTreeSet<String>) -> Result<(), String> {
+/// The data of the lexer of a grammar, not compressed (see `model`).
+fn generate(name: &str) -> Result<Vec<u8>, String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let extra = load_override(name)?;
-    if !has_data(&grammar, &extra) {
-        return Ok(());
-    }
     // A hand-written lexer has only its start (`root`).
     let other = |other: &str| {
         let extra = load_override(other)?;
@@ -132,9 +129,102 @@ fn generate(name: &str, named: &BTreeSet<String>) -> Result<(), String> {
     };
     let (model, _) =
         emit::lexer(&grammar, &extra, name, &other).map_err(|e| format!("{file}: {e}"))?;
-    let krate = data_crate(&feature_of(name, &grammar, &extra, named))?;
-    let out = root().join(format!("{}/{}.bin", data_dir(krate), module(name)));
-    std::fs::write(&out, model.encode()).map_err(|e| format!("{}: {e}", out.display()))
+    Ok(model.body())
+}
+
+/// The file of a lexer's data in its crate.
+fn data_file(name: &str, krate: &str) -> PathBuf {
+    root().join(format!("{}/{}.bin", data_dir(krate), module(name)))
+}
+
+/// The lexers with data, by grammar: their crates, and their data generated
+/// for those named (all if none are), read from their files for the others
+/// (as written before, decompressed after their old bases, so that they can
+/// be compressed after other bases).
+fn lexers(
+    all: &[String],
+    names: &[String],
+    own: &BTreeSet<String>,
+    features: &Features,
+) -> Result<BTreeMap<String, bases::Lexer>, String> {
+    let mut lexers = BTreeMap::new();
+    let mut files = BTreeMap::new();
+    for name in all {
+        let grammar = load(name)?;
+        let extra = load_override(name)?;
+        if !has_data(&grammar, &extra) {
+            continue;
+        }
+        let feature = feature_of(name, &grammar, &extra, own);
+        let krate = data_crate(&feature)?;
+        let body = if names.is_empty() || names.contains(name) {
+            generate(name)?
+        } else {
+            if let Ok(data) = std::fs::read(data_file(name, krate)) {
+                files.insert(name.clone(), data);
+            }
+            Vec::new()
+        };
+        let enabled = enabled(features, &feature);
+        lexers.insert(
+            name.clone(),
+            bases::Lexer {
+                krate,
+                feature,
+                enabled,
+                body,
+            },
+        );
+    }
+    if names.is_empty() {
+        return Ok(lexers);
+    }
+    // The old bases of the others may be among those generated.
+    for name in names {
+        if let Some(lexer) = lexers.get(name)
+            && let Ok(data) = std::fs::read(data_file(name, lexer.krate))
+        {
+            files.insert(name.clone(), data);
+        }
+    }
+    // Bases before the lexers that need them.
+    let mut old: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    for _ in 0..=bases::MAX_DEPTH {
+        for (name, data) in &files {
+            if !old.contains_key(name)
+                && let Some((_, body)) = model::decode(data, |b| old.get(b).map(Vec::as_slice))
+            {
+                old.insert(name.clone(), body);
+            }
+        }
+    }
+    for (name, lexer) in &mut lexers {
+        if !names.contains(name) {
+            lexer.body = old
+                .remove(name)
+                .ok_or_else(|| format!("{name}: no data of this version, generate all"))?;
+        }
+    }
+    Ok(lexers)
+}
+
+/// Writes the data of the lexers, each compressed after its base's (if it
+/// changed: files keep their times otherwise).
+fn write_data(
+    lexers: &BTreeMap<String, bases::Lexer>,
+    bases: &BTreeMap<String, String>,
+) -> Result<(), String> {
+    for (name, lexer) in lexers {
+        let base = bases
+            .get(name)
+            .and_then(|b| Some((b.as_str(), lexers.get(b)?.body.as_slice())));
+        let data = model::encode(&lexer.body, base);
+        let file = data_file(name, lexer.krate);
+        if std::fs::read(&file).ok().as_deref() != Some(data.as_slice()) {
+            std::fs::write(&file, data).map_err(|e| format!("{}: {e}", file.display()))?;
+        }
+    }
+    Ok(())
 }
 
 /// The library's manifest.
@@ -197,13 +287,13 @@ fn uses_of(grammar: &grammar::Grammar, extra: &grammar::Override) -> BTreeSet<St
     uses
 }
 
-/// The `[features]` of the library's manifest, written again: a feature per
-/// lexer built by default (the `default` list), a feature per module of
-/// Pygments for the others (which also enables the features of the module's
-/// lexers built by default), each enabling the features of the lexers it
-/// uses, and `all`.
-fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String> {
-    let mut features: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+/// The features of the library's manifest (but `default` and `all`): a
+/// feature per lexer built by default (the `default` list), a feature per
+/// module of Pygments for the others (which also enables the features of the
+/// module's lexers built by default), each enabling the features of the
+/// lexers it uses and the data crate of its lexers.
+fn features(grammars: &[String], named: &BTreeSet<String>) -> Result<Features, String> {
+    let mut features: Features = BTreeMap::new();
     for name in grammars {
         let grammar = load(name)?;
         let extra = load_override(name)?;
@@ -233,6 +323,28 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
         }
         features.entry(feature).or_default().extend(deps);
     }
+    Ok(features)
+}
+
+/// The features of the library, by name, with what each enables.
+type Features = BTreeMap<String, BTreeSet<String>>;
+
+/// The features that a feature enables, itself included.
+fn enabled(features: &Features, feature: &str) -> BTreeSet<String> {
+    let mut all = BTreeSet::from([feature.to_owned()]);
+    let mut todo = vec![feature.to_owned()];
+    while let Some(f) = todo.pop() {
+        for next in features.get(&f).into_iter().flatten() {
+            if !next.starts_with("dep:") && all.insert(next.clone()) {
+                todo.push(next.clone());
+            }
+        }
+    }
+    all
+}
+
+/// Writes the `[features]` of the library's manifest.
+fn write_features(features: &Features, named: &BTreeSet<String>) -> Result<(), String> {
     let list = |items: &mut dyn Iterator<Item = &String>| {
         items
             .map(|i| format!("{i:?}"))
@@ -256,7 +368,7 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
     );
     writeln!(table, "default = [{}]", list(&mut named.iter())).ok();
     writeln!(table, "all = [{}]", list(&mut features.keys())).ok();
-    for (feature, deps) in &features {
+    for (feature, deps) in features {
         writeln!(table, "{} = [{}]", key(feature), list(&mut deps.iter())).ok();
     }
     let file = manifest_path();
@@ -280,10 +392,64 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
 /// The items of each data crate (`lib.rs`), by its name.
 type CrateItems = BTreeMap<&'static str, String>;
 
-/// The static of a lexer's data in `generated/mod.rs`: its bytes included
-/// from the library's own file, or a static of a data crate, which is added
-/// to the items of that crate.
-fn data_static(
+/// The kind of a lexer, as `generated/mod.rs` writes it (its `Info`'s).
+fn kind(
+    grammar: &grammar::Grammar,
+    extra: &grammar::Override,
+    item: &str,
+) -> Result<String, String> {
+    Ok(match (&grammar.delegate, &extra.lexer) {
+        (Some(delegate), _) => format!(
+            "Kind::Delegate {{\n        root: &{},\n        language: &{},\n        needle: crate::Token::{},\n        stack: &{:?},\n    }}",
+            module(&delegate.root).to_uppercase(),
+            module(&delegate.language).to_uppercase(),
+            tokens::variant(&delegate.needle)?,
+            delegate
+                .stack
+                .clone()
+                .unwrap_or_else(|| vec!["root".to_owned()])
+        ),
+        (None, Some(lexer)) => format!("Kind::Native(crate::custom::{lexer})"),
+        (None, None) => format!("Kind::Data(&{item}_DATA)"),
+    })
+}
+
+/// The features that build each lexer's data: its own, and those of the
+/// lexers it is the base of (or the base of their base).
+fn data_features<'a>(
+    grammars: &'a [String],
+    named: &BTreeSet<String>,
+    bases: &'a BTreeMap<String, String>,
+) -> Result<BTreeMap<&'a str, BTreeSet<String>>, String> {
+    let mut features: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    for name in grammars {
+        let feature = feature_of(name, &load(name)?, &load_override(name)?, named);
+        let mut next = Some(name);
+        while let Some(lexer) = next {
+            features.entry(lexer).or_default().insert(feature.clone());
+            next = bases.get(lexer);
+        }
+    }
+    Ok(features)
+}
+
+/// The condition of a lexer's data: one of the features of the lexers that
+/// use it (its own, and those it is the base of).
+fn data_cfg(features: &BTreeSet<String>) -> String {
+    let any: Vec<String> = features
+        .iter()
+        .map(|f| format!("feature = {f:?}"))
+        .collect();
+    match any.as_slice() {
+        [one] => format!("#[cfg({one})]"),
+        _ => format!("#[cfg(any({}))]", any.join(", ")),
+    }
+}
+
+/// The bytes of a lexer's data in `generated/mod.rs`: included from the
+/// library's own file, or a static of a data crate, which is added to the
+/// items of that crate.
+fn data_bytes(
     grammar: &grammar::Grammar,
     feature: &str,
     module: &str,
@@ -302,15 +468,18 @@ fn data_static(
         .ok();
         format!("{}::{item}", krate.replace('-', "_"))
     };
-    Ok(format!(
-        "#[cfg(feature = \"{feature}\")]\npub(crate) static {item}_DATA: Data = Data::new({bytes});\n"
-    ))
+    Ok(bytes)
 }
 
 /// `generated/mod.rs`: the data of the lexers and the list of them, each
 /// behind the feature of its name; and the table of lexers. Returns the
 /// items of each data crate.
-fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<CrateItems, String> {
+fn registry(
+    grammars: &[String],
+    named: &BTreeSet<String>,
+    bases: &BTreeMap<String, String>,
+) -> Result<CrateItems, String> {
+    let data_features = data_features(grammars, named, bases)?;
     let mut statics = String::new();
     let mut list = String::new();
     let mut arms = String::new();
@@ -330,23 +499,20 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<CrateItems,
         let item = module.to_uppercase();
         let cfg = format!("#[cfg(feature = \"{feature}\")]");
         if has_data(&grammar, &extra) {
-            statics.push_str(&data_static(&grammar, &feature, &module, &mut crates)?);
-            writeln!(data_list, "    {cfg}\n    ({name:?}, &{item}_DATA),").ok();
+            let features = data_features
+                .get(name.as_str())
+                .cloned()
+                .unwrap_or_default();
+            let data_cfg = data_cfg(&features);
+            let bytes = data_bytes(&grammar, &feature, &module, &mut crates)?;
+            writeln!(
+                statics,
+                "{data_cfg}\npub(crate) static {item}_DATA: Data = Data::new({bytes});"
+            )
+            .ok();
+            writeln!(data_list, "    {data_cfg}\n    ({name:?}, &{item}_DATA),").ok();
         }
-        let kind = match (&grammar.delegate, &extra.lexer) {
-            (Some(delegate), _) => format!(
-                "Kind::Delegate {{\n        root: &{},\n        language: &{},\n        needle: crate::Token::{},\n        stack: &{:?},\n    }}",
-                self::module(&delegate.root).to_uppercase(),
-                self::module(&delegate.language).to_uppercase(),
-                tokens::variant(&delegate.needle)?,
-                delegate
-                    .stack
-                    .clone()
-                    .unwrap_or_else(|| vec!["root".to_owned()])
-            ),
-            (None, Some(lexer)) => format!("Kind::Native(crate::custom::{lexer})"),
-            (None, None) => format!("Kind::Data(&{item}_DATA)"),
-        };
+        let kind = kind(&grammar, &extra, &item)?;
         let aliases: Vec<String> = grammar.aliases.iter().map(|a| format!("{a:?}")).collect();
         writeln!(
             statics,
@@ -488,22 +654,19 @@ fn lexer_table(mut rows: Vec<(String, String, String)>) -> Result<(), String> {
 
 fn run(args: &[String]) -> Result<(), String> {
     let all = grammars()?;
-    let names: Vec<String> = if args.is_empty() {
-        all.clone()
-    } else {
-        args.to_vec()
-    };
+    let names = args.to_vec();
     let own = named_lexers()?;
     let mut errors = Vec::new();
-    for name in &names {
-        if let Err(e) = generate(name, &own) {
-            errors.push(e);
-        }
-    }
-    if let Err(e) = write_features(&all, &own) {
+    let features = features(&all, &own)?;
+    let lexers = lexers(&all, &names, &own, &features)?;
+    let bases = bases::choose(&lexers);
+    if let Err(e) = write_data(&lexers, &bases) {
         errors.push(e);
     }
-    match registry(&all, &own) {
+    if let Err(e) = write_features(&features, &own) {
+        errors.push(e);
+    }
+    match registry(&all, &own, &bases) {
         Ok(crates) => {
             for (krate, items) in crates {
                 if let Err(e) = data_crate_lib(krate, &items) {

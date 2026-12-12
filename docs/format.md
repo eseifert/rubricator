@@ -14,20 +14,23 @@
 
 ```mermaid
 flowchart LR
-    H["RBLX + version (5)<br/>5 bytes, as they are"] --> C["The rest: LZ77"]
+    H["RBLX + version (6)<br/>5 bytes, as they are"] --> B["Base lexer: its grammar's name<br/>(empty if none), the checksum<br/>of its body"]
+    B --> C["The rest: LZ77"]
     C --> LEN["Length of what it stands for"]
     LEN --> PC["Pieces, each a number t"]
     PC -->|"t even"| LIT["t / 2 + 1 bytes<br/>as they are"]
-    PC -->|"t odd"| REP["A distance d:<br/>t / 2 + 4 bytes from d back<br/>(may overlap the piece)"]
+    PC -->|"t odd"| REP["A distance d:<br/>t / 2 + 4 bytes from d back<br/>(may overlap the piece,<br/>may reach into the base's body)"]
 ```
 
 The rows of the automata repeat much of each other, so the compressed data of all lexers takes about a quarter of the space it would take otherwise; decoding a lexer takes a few milliseconds, once.
+
+Many lexers are near-copies of another (CUDA, Arduino and SWIG of C++; NumPy of Python), whose lists of words differ, which changes their automata throughout. So a lexer's data may name a *base* lexer, and is compressed as if it followed the base's body (everything after the header, decompressed): its repeats reach back into the base, and CUDA's data takes 0.5 KB instead of 240 KB. The checksum (FxHash's mixing over eight bytes at a time, after the length) makes sure that the base has the body the data was compressed after. A base may have a base, three deep at most. The generator chooses bases so that no build carries data it does not use but for near-copies: a base comes with the lexer anyway (the lexer's feature enables the base's, as for the lexers of one module), or the lexer is a near-copy of it, saving at least three quarters of what a build would carry besides, from the library or its own data crate; the data of a base is built with the features of the lexers it is the base of.
 
 ## Layout
 
 | Part | Content |
 |---|---|
-| Header | `RBLX`, the version (5), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
+| Header | `RBLX`, the version (6), the base lexer's grammar and the checksum of its body (if it has a base), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
 | Tokens | The token types it gives, by the names of the variants of `Token` |
 | Words | Lists of words of the lexer's Python code (for its filter and its changes of token types) |
 | Remaps | Changes of token types, in order (the first that applies to a token gives its type): the token types they apply to (none: any), the list of words (none: any text), whether the text is lowercased (flag), the characters stripped from its end, the text it must contain, the new type |
@@ -52,9 +55,10 @@ An action:
 Decoding rejects data that:
 
 - does not follow the format;
-- stands for more than 16 MiB, or more than 4096 bytes per compressed byte;
+- stands for more than 16 MiB, or more than 4096 bytes per byte of it and of its base's body;
 - would make decoded tables of more than 32 MiB;
 - names a token type, filter, callback, context, list of words or lexer that the library or the data does not have;
+- names a base lexer that is not built in, whose body has another checksum, or that is the fourth base in a row (which also ends cycles);
 - has decision trees or lookarounds that could test themselves again (which would never end).
 
 Every access to the tables is checked besides, and the budget of steps bounds the time on any input: data that passes but is wrong gives wrong tokens, never a panic or a hang.

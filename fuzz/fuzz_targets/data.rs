@@ -19,6 +19,8 @@ static DATA: &[&[u8]] = &[
     include_bytes!("../../crates/rubricator/src/generated/tex.bin"),
     include_bytes!("../../crates/rubricator/src/generated/markdown.bin"),
     include_bytes!("../../crates/rubricator/src/generated/ini.bin"),
+    // Compressed after Bash's data (its base lexer).
+    include_bytes!("../../crates/rubricator/src/generated/docker.bin"),
 ];
 
 static TEXTS: &[&str] = &[

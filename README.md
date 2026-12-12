@@ -42,7 +42,7 @@ The mainstream languages are on by default, each behind a Cargo feature named af
 rubricator = { version = "0.4", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
-Lexers left out can also be loaded at run time from their data (the files `NAME.bin` of the same version, in `crates/rubricator/src/generated` and `crates/rubricator-data-*/src`), which the library checks, so that it can come from anywhere:
+Lexers left out can also be loaded at run time from their data (the files `NAME.bin` of the same version, in `crates/rubricator/src/generated` and `crates/rubricator-data-*/src`), which the library checks, so that it can come from anywhere; the data of a near-copy of another lexer (CUDA of C++) needs that lexer built in ([docs/format.md](docs/format.md#compression)):
 
 ```rust,ignore
 let lexer = rubricator::LoadedLexer::from_bytes(&std::fs::read("python.bin")?)?;

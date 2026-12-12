@@ -338,7 +338,8 @@ impl LoadedLexer {
     /// # Errors
     ///
     /// If the data is not a lexer's of this version of rubricator, names a
-    /// hand-written part or another lexer that is not built in, or is a
+    /// hand-written part or another lexer that is not built in (also the
+    /// base lexer that the data of a near-copy is compressed after), or is a
     /// hand-written lexer's (which has no states, only patterns).
     pub fn from_bytes(bytes: &[u8]) -> Result<LoadedLexer, LoadError> {
         let grammar = data::Grammar::decode(bytes).map_err(|e| LoadError(e.0))?;
