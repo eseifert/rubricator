@@ -58,14 +58,14 @@ dependencies = [
 
 [[package]]
 name = "rubricator"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "rubricator-gen"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "indexmap",
  "serde",

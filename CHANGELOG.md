@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-12
+
+522 lexers: 51 more of Pygments' lexers, among them those whose Python code changes their tokens or matches by hand, and a third of the memory while lexing.
+
 ### Added
 
 - 51 more of Pygments' lexers (Objective-C, CUDA, Elixir, Common Lisp, Scheme, Lasso, Vim script, XSLT, Luau, Modula-2, ERB, MATLAB, LilyPond, Evoque, Raku, ...): 522 in all.
@@ -11,8 +15,8 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Changed
 
 - Lexers that only change token types by lists of words (C, C++, PHP, Swift) do so as data, not Rust; data format 5, so data of 0.3 is not read.
-- Tokens of types that no filter or change of types of the lexers running touches skip them: Lua, Python, Ruby and C++ lex 5 to 12% faster.
 - A token takes 8 bytes instead of 24: lexing takes about a third of the memory it took (2 bytes per byte of code in the median, 6 before).
+- Speed is within a few percent of 0.3's; YAML lexes about 10% faster, Ruby about 5% slower.
 
 ## [0.3.0] - 2026-12-12
 
@@ -65,7 +69,8 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/eseifert/rubricator/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eseifert/rubricator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eseifert/rubricator/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eseifert/rubricator/releases/tag/v0.1.0
