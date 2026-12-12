@@ -62,10 +62,11 @@ pub(crate) struct Override {
     #[allow(dead_code)]
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
-    /// Where the snapshot's patterns come from (for the snapshot).
+    /// Where the snapshot's patterns come from (for the snapshot): an
+    /// attribute, or a pattern put together from attributes.
     #[allow(dead_code)]
     #[serde(default)]
-    pub(crate) patterns: IndexMap<String, String>,
+    pub(crate) patterns: IndexMap<String, toml::Value>,
     /// The hand-written functions (of `crate::custom`) for the lexer's
     /// callbacks, by their qualified names in Python; each gets the match's
     /// groups.

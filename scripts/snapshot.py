@@ -64,11 +64,15 @@ Rust functions for its callbacks (by their qualified names), and ``words``
 lists of words its Python code uses, ``context`` the hand-written type of the
 context an ExtendedRegexLexer's callbacks share (as YamlLexerContext),
 ``entries`` states that hand-written code starts in, each the union of attributes of a lexer
-made with the default options (``_functions``) or of modules
-(``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``), and ``patterns``
+made with the default options (``_functions``) or after a call of one of
+its methods (``set_dialect(m2pim).reserved_words``) or of modules
+(``pygments.lexers._cocoa_builtins.COCOA_INTERFACES``; pairs of words become
+the two words with a space between them), and ``patterns``
 regular expressions its Python code uses (attributes of the lexer or of
-modules, as for words). The snapshot gets those lists, sorted, as
-``[words]``, and the patterns with their flags as ``[patterns.NAME]``.
+modules, as for words, or ``{ format = "..." }``, a pattern put together
+from attributes of the lexer, ``{ATTR}``). The snapshot gets those lists,
+sorted, as ``[words]``, and the patterns with their flags as
+``[patterns.NAME]``.
 """
 
 import importlib
@@ -194,29 +198,53 @@ def override(name):
 
 
 def word_lists(lexer, words):
-    """The word lists the override file asks for, each sorted."""
+    """The word lists the override file asks for, each sorted; pairs of
+    words (as Vim's abbreviations and their commands) as the two words with a
+    space between them, sorted as pairs."""
     out = {}
     for name, sources in words.items():
-        out[name] = sorted(set().union(*(source(lexer, s) for s in sources)))
+        items = sorted(set().union(*(source(lexer, s) for s in sources)))
+        out[name] = [" ".join(w) if isinstance(w, tuple) else w for w in items]
     return out
 
 
 def source(lexer, name):
-    """An attribute of the lexer, or of a module (by its qualified name), or
-    a word itself (``literal:WORD``)."""
+    """An attribute of the lexer, of a new lexer after a call of one of its
+    methods (``METHOD(ARG, ...).ATTR``) or of a module (by its qualified
+    name), or a word itself (``literal:WORD``)."""
     if name.startswith("literal:"):
         return [name.removeprefix("literal:")]
+    if m := re.fullmatch(r"(\w+)\((.*)\)\.(\w+)", name):
+        other = type(lexer)(stripnl=False)
+        getattr(other, m[1])(*m[2].split(", "))
+        return getattr(other, m[3])
     if "." in name:
         module, _, attr = name.rpartition(".")
         return getattr(importlib.import_module(module), attr)
     return getattr(lexer, name)
 
 
+class Attributes(dict):
+    """The attributes of a lexer, for ``str.format_map``."""
+
+    def __init__(self, lexer):
+        super().__init__()
+        self.lexer = lexer
+
+    def __missing__(self, key):
+        return getattr(self.lexer, key)
+
+
 def patterns(lexer, names):
-    """The patterns the override file asks for, with their flags."""
+    """The patterns the override file asks for, with their flags: each an
+    attribute (as words) or, as ``{ format = "..." }``, a pattern that the
+    lexer's code puts together from its attributes (``{ATTR}``)."""
     out = {}
     for name, attr in names.items():
-        regex = source(lexer, attr)
+        if isinstance(attr, dict):
+            regex = re.compile(attr["format"].format_map(Attributes(lexer)))
+        else:
+            regex = source(lexer, attr)
         out[name] = {"pattern": regex.pattern, "flags": flags(regex.flags)}
     return out
 
