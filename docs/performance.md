@@ -88,11 +88,15 @@ Measured for 0.4 on Linux (x86-64, release builds) with `bench/memory_and_size.s
 | Size | |
 |---|---:|
 | Data of the lexers (459 files: one per grammar; lexers that only delegate to others have none) | 11.8 MiB (median 12 KiB, largest 440 KiB) |
-| Crate, packaged | 12.5 MiB (8.1 MiB compressed) |
+| Crate `rubricator`, packaged | 2.1 MiB (1.1 MiB compressed) |
+| Crate `rubricator-data-1`, packaged | 3.1 MiB (2.2 MiB compressed) |
+| Crate `rubricator-data-2`, packaged | 2.5 MiB (1.6 MiB compressed) |
+| Crate `rubricator-data-3`, packaged | 2.1 MiB (1.5 MiB compressed) |
+| Crate `rubricator-data-4`, packaged | 2.8 MiB (1.8 MiB compressed) |
 | Stripped binary, lexers on by default | 1.8 MiB |
 | Stripped binary, all lexers | 12.8 MiB |
 
-The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 23 KiB on average; the lexers with thousands of names, as Objective-C's, MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
+The crates are measured since the data of the lexers not on by default moved to data crates (before, in 0.4, one crate of 12.5 MiB, 8.1 MiB compressed); a build downloads the library and the data crates its features need ([why](design.md#data-crates)). The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 23 KiB on average; the lexers with thousands of names, as Objective-C's, MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
 
 ### Memory at run time
 
