@@ -2661,6 +2661,16 @@ pub(crate) static LIGHTTPD: Info = Info {
     kind: Kind::Data(&LIGHTTPD_DATA),
 };
 
+#[cfg(feature = "lexers-lilypond")]
+pub(crate) static LILYPOND_DATA: Data = Data::new(include_bytes!("lilypond.bin"));
+/// Pygments' `LilyPondLexer`.
+#[cfg(feature = "lexers-lilypond")]
+pub(crate) static LILYPOND: Info = Info {
+    name: "LilyPond",
+    aliases: &["lilypond"],
+    kind: Kind::Data(&LILYPOND_DATA),
+};
+
 #[cfg(feature = "lexers-inferno")]
 pub(crate) static LIMBO_DATA: Data = Data::new(include_bytes!("limbo.bin"));
 /// Pygments' `LimboLexer`.
@@ -2849,6 +2859,16 @@ pub(crate) static MATHEMATICA: Info = Info {
     name: "Mathematica",
     aliases: &["mathematica", "mma", "nb", "wl", "wolfram"],
     kind: Kind::Data(&MATHEMATICA_DATA),
+};
+
+#[cfg(feature = "lexers-matlab")]
+pub(crate) static MATLAB_DATA: Data = Data::new(include_bytes!("matlab.bin"));
+/// Pygments' `MatlabLexer`.
+#[cfg(feature = "lexers-matlab")]
+pub(crate) static MATLAB: Info = Info {
+    name: "Matlab",
+    aliases: &["matlab"],
+    kind: Kind::Data(&MATLAB_DATA),
 };
 
 #[cfg(feature = "lexers-maxima")]
@@ -5855,6 +5875,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &LESS,
     #[cfg(feature = "lexers-configs")]
     &LIGHTTPD,
+    #[cfg(feature = "lexers-lilypond")]
+    &LILYPOND,
     #[cfg(feature = "lexers-inferno")]
     &LIMBO,
     #[cfg(feature = "lexers-templates")]
@@ -5893,6 +5915,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MASON,
     #[cfg(feature = "lexers-algebra")]
     &MATHEMATICA,
+    #[cfg(feature = "lexers-matlab")]
+    &MATLAB,
     #[cfg(feature = "lexers-maxima")]
     &MAXIMA,
     #[cfg(feature = "lexers-minecraft")]
@@ -6808,6 +6832,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("less", &LESS_DATA),
     #[cfg(feature = "lexers-configs")]
     ("lighttpd", &LIGHTTPD_DATA),
+    #[cfg(feature = "lexers-lilypond")]
+    ("lilypond", &LILYPOND_DATA),
     #[cfg(feature = "lexers-inferno")]
     ("limbo", &LIMBO_DATA),
     #[cfg(feature = "lexers-templates")]
@@ -6846,6 +6872,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("mason", &MASON_DATA),
     #[cfg(feature = "lexers-algebra")]
     ("mathematica", &MATHEMATICA_DATA),
+    #[cfg(feature = "lexers-matlab")]
+    ("matlab", &MATLAB_DATA),
     #[cfg(feature = "lexers-maxima")]
     ("maxima", &MAXIMA_DATA),
     #[cfg(feature = "lexers-minecraft")]
@@ -7806,6 +7834,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "less" => Some(&LESS),
         #[cfg(feature = "lexers-configs")]
         "lighttpd" | "lighty" => Some(&LIGHTTPD),
+        #[cfg(feature = "lexers-lilypond")]
+        "lilypond" => Some(&LILYPOND),
         #[cfg(feature = "lexers-inferno")]
         "limbo" => Some(&LIMBO),
         #[cfg(feature = "lexers-templates")]
@@ -7844,6 +7874,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "mason" => Some(&MASON),
         #[cfg(feature = "lexers-algebra")]
         "mathematica" | "mma" | "nb" | "wl" | "wolfram" => Some(&MATHEMATICA),
+        #[cfg(feature = "lexers-matlab")]
+        "matlab" => Some(&MATLAB),
         #[cfg(feature = "lexers-maxima")]
         "maxima" | "macsyma" => Some(&MAXIMA),
         #[cfg(feature = "lexers-minecraft")]
@@ -8844,6 +8876,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "less" => Some(&LESS),
         #[cfg(feature = "lexers-configs")]
         "lighttpd" => Some(&LIGHTTPD),
+        #[cfg(feature = "lexers-lilypond")]
+        "lilypond" => Some(&LILYPOND),
         #[cfg(feature = "lexers-inferno")]
         "limbo" => Some(&LIMBO),
         #[cfg(feature = "lexers-templates")]
@@ -8882,6 +8916,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "mason" => Some(&MASON),
         #[cfg(feature = "lexers-algebra")]
         "mathematica" => Some(&MATHEMATICA),
+        #[cfg(feature = "lexers-matlab")]
+        "matlab" => Some(&MATLAB),
         #[cfg(feature = "lexers-maxima")]
         "maxima" => Some(&MAXIMA),
         #[cfg(feature = "lexers-minecraft")]

@@ -188,6 +188,22 @@ FRAGMENTS = {
         "for", "if", "else", "while", ";", ",", "!c\n", "[", "]", "Object", "->", "with", "name", "'w'",
         '"s"', "1", "$FF", "#Ifdef", "Endif", "print", "return", "true", "é",
     ],
+    "matlab": [
+        "zeros", "zerosx", "ones", "plot", "H5.open", "H5.openx", "H5", "H5.", "x.zeros", "i", "j", "ij",
+        "Combine", "CombinedDatastore", "CombinedDatastorex", "function", "end", "if", "else", "elseif",
+        "for", "while", "break", "x", "_x", "é", " ", "\n", "(", ")", "[", "]", "{", "}", ";", ",", ".",
+        "=", "==", "~=", "+", "-", "'", "''", '"s"', "1", "1.5", "1e3", "% c\n", "%{\n", "%}\n", "...",
+        "!ls\n", "disp hello\n", "properties (", "@",
+    ],
+    "lilypond": [
+        "\\relative", "\\new", "Staff", "Voice", "\\clef", "treble", "bass", "\\time", "\\key",
+        "\\major", "\\minor", "\\markup", "\\bold", "\\override", "NoteHead", "color", "Staff.NoteHead",
+        "\\set", "fontSize", "\\f", "\\p", "\\fermata", "\\foo", "c'4", "d,8", "es", "fis", "a-flat",
+        "r2", "s", "~", "(", ")", "[", "]", "{", "}", "<<", ">>", "<", ">", "-", "_", "^", ".", "|", "=",
+        "#", "#'", "$", "#(define x 1)", "(lambda (x) x)", "display", "car", "x", "title", "composer",
+        "\\header", "\\paper", "indent", "1", "1.5", "3/4", "\\breve", "\\cm", '"s"', "% c\n",
+        "%{ c %}", " ", "\n", "é",
+    ],
     "modula2": [
         "(*!m2pim*)", "(*!m2iso*)", "(*!m2r10*)", "(*!objm2*)", "(*!m2iso+xds*)", "(*!m2pim+gm2*)",
         "(*!unknown*)", "(*!x*)", "MODULE", "BEGIN", "END", "PROCEDURE", "VAR", "CONST", "TYPE", "INTEGER",

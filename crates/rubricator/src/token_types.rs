@@ -6,6 +6,7 @@
 // (without `Token.`), the long and the short class name.
 
 tokens! {
+    ChordModifier, "ChordModifier", "chordmodifier", "-ChordModifier";
     Comment, "Comment", "comment", "c";
     CommentDirective, "Comment.Directive", "comment.directive", "c-Directive";
     CommentDoc, "Comment.Doc", "comment.doc", "c-Doc";
@@ -62,6 +63,7 @@ tokens! {
     NumberDecimal, "Literal.Number.Decimal", "literal.number.decimal", "m-Decimal";
     NumberDouble, "Literal.Number.Double", "literal.number.double", "m-Double";
     NumberFloat, "Literal.Number.Float", "literal.number.float", "mf";
+    NumberFraction, "Literal.Number.Fraction", "literal.number.fraction", "m-Fraction";
     NumberHex, "Literal.Number.Hex", "literal.number.hex", "mh";
     NumberInteger, "Literal.Number.Integer", "literal.number.integer", "mi";
     NumberIntegerLong, "Literal.Number.Integer.Long", "literal.number.integer.long", "il";
@@ -95,8 +97,26 @@ tokens! {
     NameAttribute, "Name.Attribute", "name.attribute", "na";
     NameAttributeVariable, "Name.Attribute.Variable", "name.attribute.variable", "na-Variable";
     NameAttributes, "Name.Attributes", "name.attributes", "n-Attributes";
+    NameBackslashReference, "Name.BackslashReference", "name.backslashreference", "n-BackslashReference";
     NameBuiltin, "Name.Builtin", "name.builtin", "nb";
+    NameBuiltinArticulation, "Name.Builtin.Articulation", "name.builtin.articulation", "nb-Articulation";
+    NameBuiltinClef, "Name.Builtin.Clef", "name.builtin.clef", "nb-Clef";
+    NameBuiltinContext, "Name.Builtin.Context", "name.builtin.context", "nb-Context";
+    NameBuiltinContextProperty, "Name.Builtin.ContextProperty", "name.builtin.contextproperty", "nb-ContextProperty";
+    NameBuiltinDynamic, "Name.Builtin.Dynamic", "name.builtin.dynamic", "nb-Dynamic";
+    NameBuiltinGrob, "Name.Builtin.Grob", "name.builtin.grob", "nb-Grob";
+    NameBuiltinGrobProperty, "Name.Builtin.GrobProperty", "name.builtin.grobproperty", "nb-GrobProperty";
+    NameBuiltinHeaderVariable, "Name.Builtin.HeaderVariable", "name.builtin.headervariable", "nb-HeaderVariable";
+    NameBuiltinMarkupCommand, "Name.Builtin.MarkupCommand", "name.builtin.markupcommand", "nb-MarkupCommand";
+    NameBuiltinMusicCommand, "Name.Builtin.MusicCommand", "name.builtin.musiccommand", "nb-MusicCommand";
+    NameBuiltinMusicFunction, "Name.Builtin.MusicFunction", "name.builtin.musicfunction", "nb-MusicFunction";
+    NameBuiltinPaperVariable, "Name.Builtin.PaperVariable", "name.builtin.papervariable", "nb-PaperVariable";
     NameBuiltinPseudo, "Name.Builtin.Pseudo", "name.builtin.pseudo", "bp";
+    NameBuiltinRepeatType, "Name.Builtin.RepeatType", "name.builtin.repeattype", "nb-RepeatType";
+    NameBuiltinScale, "Name.Builtin.Scale", "name.builtin.scale", "nb-Scale";
+    NameBuiltinSchemeBuiltin, "Name.Builtin.SchemeBuiltin", "name.builtin.schemebuiltin", "nb-SchemeBuiltin";
+    NameBuiltinSchemeFunction, "Name.Builtin.SchemeFunction", "name.builtin.schemefunction", "nb-SchemeFunction";
+    NameBuiltinTranslator, "Name.Builtin.Translator", "name.builtin.translator", "nb-Translator";
     NameBuiltinType, "Name.Builtin.Type", "name.builtin.type", "nb-Type";
     NameBuiltins, "Name.Builtins", "name.builtins", "n-Builtins";
     NameClass, "Name.Class", "name.class", "nc";
@@ -114,11 +134,13 @@ tokens! {
     NameFunctionMagic, "Name.Function.Magic", "name.function.magic", "fm";
     NameKeywordTokens, "Name.Keyword.Tokens", "name.keyword.tokens", "n-Keyword-Tokens";
     NameLabel, "Name.Label", "name.label", "nl";
+    NameLvalue, "Name.Lvalue", "name.lvalue", "n-Lvalue";
     NameMagic, "Name.Magic", "name.magic", "n-Magic";
     NameNamespace, "Name.Namespace", "name.namespace", "nn";
     NameOperator, "Name.Operator", "name.operator", "n-Operator";
     NameOther, "Name.Other", "name.other", "nx";
     NameOtherMember, "Name.Other.Member", "name.other.member", "nx-Member";
+    NamePitchLanguage, "Name.PitchLanguage", "name.pitchlanguage", "n-PitchLanguage";
     NameProperty, "Name.Property", "name.property", "py";
     NamePseudo, "Name.Pseudo", "name.pseudo", "n-Pseudo";
     NameQuoted, "Name.Quoted", "name.quoted", "n-Quoted";
@@ -141,6 +163,7 @@ tokens! {
     Other, "Other", "other", "x";
     OtherCode, "Other.Code", "other.code", "x-Code";
     OtherTraceback, "Other.Traceback", "other.traceback", "x-Traceback";
+    Pitch, "Pitch", "pitch", "-Pitch";
     Punctuation, "Punctuation", "punctuation", "p";
     PunctuationIndicator, "Punctuation.Indicator", "punctuation.indicator", "p-Indicator";
     PunctuationMarker, "Punctuation.Marker", "punctuation.marker", "pm";

@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 516 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 518 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -312,6 +312,7 @@ rubricator has 516 of Pygments' lexers. Each is known by Pygments' name and alia
 | Lean4 | `lean4` | `lexers-lean` |
 | LessCss | `less` | `lexers-css` |
 | Lighttpd configuration file | `lighttpd`, `lighty` | `lexers-configs` |
+| LilyPond | `lilypond` | `lexers-lilypond` |
 | Limbo | `limbo` | `lexers-inferno` |
 | liquid | `liquid` | `lexers-templates` |
 | LiveScript | `livescript`, `live-script` | `lexers-javascript` |
@@ -331,6 +332,7 @@ rubricator has 516 of Pygments' lexers. Each is known by Pygments' name and alia
 | Mask | `mask` | `lexers-javascript` |
 | Mason | `mason` | `lexers-templates` |
 | Mathematica | `mathematica`, `mma`, `nb`, `wl`, `wolfram` | `lexers-algebra` |
+| Matlab | `matlab` | `lexers-matlab` |
 | Maxima | `maxima`, `macsyma` | `lexers-maxima` |
 | MCFunction | `mcfunction`, `mcf` | `lexers-minecraft` |
 | MCSchema | `mcschema` | `lexers-minecraft` |

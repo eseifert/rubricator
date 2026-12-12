@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' LilyPondLexer does in Python, after what its base class
+# SchemeLexer does: Scheme's keywords and builtins among functions and
+# variables (Scheme's change), Scheme's builtins and LilyPond's Scheme
+# functions as builtins of their own (LilyPond's), in one list.
+
+[[remap]]
+tokens = ["Name.Function", "Name.Variable"]
+words = "keywords"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Function", "Name.Variable"]
+words = "builtins"
+to = "Name.Builtin.SchemeBuiltin"
+
+[[remap]]
+tokens = ["Name.Function", "Name.Variable"]
+words = "functions"
+to = "Name.Builtin.SchemeFunction"
+
+[[remap]]
+tokens = ["Name.Builtin"]
+to = "Name.Builtin.SchemeBuiltin"
+
+[words]
+keywords = ["pygments.lexers._scheme_builtins.scheme_keywords"]
+builtins = ["pygments.lexers._scheme_builtins.scheme_builtins"]
+functions = ["pygments.lexers._lilypond_builtins.scheme_functions"]
+
+[callbacks]
+"pygments.lexers.lisp.SchemeLexer.decimal_cb" = "lisp::decimal"
