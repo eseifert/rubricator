@@ -34,7 +34,7 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 | `tests/corpus` | A directory per language, named as Pygments names it: source files with Pygments' tokens for them (`NAME.tokens`) and snippets of the language's corner cases (`random.json`) |
 | `scripts` | `snapshot.py` writes the snapshots of `grammars`; `gen_tables.py` generates the character and name tables from Pygments and Python's `unicodedata`, and the token types from Pygments and the snapshots; `gen_cases.py` the expected tokens of `tests/corpus` and the lexers Pygments picks for file names and MIME types (`tests/lookups.json`) |
 | `fuzz` | cargo-fuzz targets: `highlight` (all lexers), `hand_written`, `lookup`, and `data` (loading data, the repository's with bytes changed or any) |
-| `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace), and with Pygments' per language (`bench/by_language.sh CORPORA`; see the script); the README's figures come from them and are measured again before each release; `bench/memory_and_size.sh` prints the sizes of the data, the crate and binaries, and the memory each lexer takes (`cargo run --release --bin memory` in `bench`), measured again before each release too |
+| `bench` | Benchmarks, measured again before each release (see [docs/performance.md](docs/performance.md#reproducing)): `corpora.sh` fetches the corpora at pinned versions, `by_language.sh` measures rubricator and Pygments per language, `compare.sh` compares with syntect and tree-sitter (`src/main.rs`, a crate of its own, outside the workspace), Chroma (`chroma`, Go) and Skylighting (`skylighting`, Haskell in a Podman container), and `memory_and_size.sh` the sizes and the memory each lexer takes (`src/bin/memory.rs`) |
 | `docs/architecture.md` | The architecture: concepts, challenges and trade-offs |
 | `docs/design.md` | The design in short |
 
@@ -63,7 +63,7 @@ A new lexer needs its snapshot and a directory of fixtures in `tests/corpus`. Th
 
 ## Comparing with Pygments on a corpus
 
-The fixtures are small; before a change to the generator or a lexer is done, compare the lexers concerned with Pygments on real code (a list of files, one path per line):
+The fixtures are small; before a change to the generator or a lexer is done, compare the lexers concerned with Pygments on real code (a list of files, one path per line; `bench/corpora.sh` fetches the corpora of [docs/compatibility.md](docs/compatibility.md) for 23 languages):
 
 ```sh
 python3 -I scripts/pygments_tokens.py go < files.txt > go.jsonl       # Pygments' tokens (once)
@@ -108,7 +108,7 @@ flowchart LR
     P --> GH["GitHub release<br/>(changelog section as notes)"]
 ```
 
-1. Measure the speed, sizes and memory again and update the figures in the README and `docs/performance.md` (`bench/by_language.sh`, `cargo run --release` in `bench` for the comparison with other highlighters, and `bench/memory_and_size.sh`).
+1. Measure the speed, sizes and memory again and update the figures in the README and `docs/performance.md`: `bench/corpora.sh` (the corpora; raise their versions if newer ones are out, and say so), `bench/by_language.sh`, `bench/compare.sh` and `bench/memory_and_size.sh`.
 2. Move the entries of "Unreleased" in `CHANGELOG.md` to a section `## [X.Y.Z] - YYYY-MM-DD`, and set the version in `Cargo.toml` (`workspace.package` and `workspace.dependencies`, if any).
 3. Commit, push, wait for CI, then tag and push the tag: `git tag -s vX.Y.Z -m "rubricator X.Y.Z"` and `git push origin vX.Y.Z`.
 

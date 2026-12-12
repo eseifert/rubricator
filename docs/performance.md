@@ -4,55 +4,68 @@ rubricator's lexers run as automata over tables: per state of a lexer, one pass 
 
 ## By language, compared with Pygments
 
-On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.3.
+On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.3, on the corpora listed [below](#corpora), which `bench/corpora.sh` fetches at these versions.
 
 | Language | Corpus | rubricator | Pygments 2.21 | Ratio |
 |---|---|---:|---:|---:|
-| Python | CPython 3.14 standard library | 98.1 MiB/s | 0.39 MiB/s | 252× |
-| Go | Go 1.27 standard library | 108.0 MiB/s | 0.58 MiB/s | 186× |
-| Rust | 4,000 files of crates from crates.io | 106.8 MiB/s | 0.58 MiB/s | 184× |
-| C | Linux 7.3 sources | 56.5 MiB/s | 0.37 MiB/s | 153× |
-| C++ | Boost 1.91 (json, filesystem, regex, asio) | 65.6 MiB/s | 0.41 MiB/s | 160× |
-| JavaScript | npm and its dependencies | 71.0 MiB/s | 0.50 MiB/s | 142× |
-| Ruby | Ruby 3.3 standard library and gems | 70.8 MiB/s | 0.31 MiB/s | 228× |
-| Lua | Lua files of nmap, WirePlumber and TeX Live | 83.9 MiB/s | 1.08 MiB/s | 78× |
-| TeX/LaTeX | TeX Live and other .tex files | 170.0 MiB/s | 1.84 MiB/s | 92× |
-| reStructuredText | CMake and Linux documentation | 70.2 MiB/s | 1.28 MiB/s | 55× |
-| YAML | YAML files of MLT and libcamera | 46.0 MiB/s | 0.81 MiB/s | 57× |
-| Makefile | Linux Makefiles | 24.0 MiB/s | 0.77 MiB/s | 31× |
-| Perl | Perl 5 modules | 111.3 MiB/s | 0.54 MiB/s | 206× |
-| Fortran | Fortran 90 files of GCC and others | 107.6 MiB/s | 0.71 MiB/s | 152× |
-| R | R files of R's own packages | 95.0 MiB/s | 0.82 MiB/s | 116× |
+| Python | CPython 3.14.11 standard library | 95.7 MiB/s | 0.42 MiB/s | 228× |
+| Go | Go 1.27.5 standard library (net, crypto, go) | 95.2 MiB/s | 0.48 MiB/s | 198× |
+| Rust | Rust 1.100.1 standard library (core, alloc, std) | 127.2 MiB/s | 0.74 MiB/s | 172× |
+| C | Linux 7.3 (kernel, mm, lib, fs/ext4) | 55.5 MiB/s | 0.35 MiB/s | 159× |
+| C++ | Boost 1.93 (JSON, Filesystem, Regex) | 60.5 MiB/s | 0.39 MiB/s | 155× |
+| JavaScript | npm 11.21.3 and its dependencies | 70.4 MiB/s | 0.55 MiB/s | 128× |
+| TypeScript | Vue 3.5.47 (core packages) | 71.0 MiB/s | 0.48 MiB/s | 148× |
+| Java | JDK 25.0.5 (java.base, java.sql, java.awt) | 118.0 MiB/s | 1.08 MiB/s | 109× |
+| C# | ASP.NET Core 10.0.16 (Mvc, Http, Servers) | 95.3 MiB/s | 0.70 MiB/s | 136× |
+| Kotlin | kotlinx.coroutines 1.11.0 | 104.3 MiB/s | 0.80 MiB/s | 130× |
+| Swift | SwiftNIO 2.106.0 | 94.9 MiB/s | 0.98 MiB/s | 97× |
+| PHP | Laravel framework 12.77.0 | 100.5 MiB/s | 1.31 MiB/s | 77× |
+| Ruby | Ruby 3.4.13 standard library | 69.7 MiB/s | 0.29 MiB/s | 240× |
+| Perl | Perl 5.44.0 modules (cpan, dist, lib) | 106.9 MiB/s | 0.55 MiB/s | 194× |
+| Lua | Neovim 0.13.0 Lua runtime | 107.3 MiB/s | 1.57 MiB/s | 68× |
+| Zig | Zig 0.15.2 standard library | 107.5 MiB/s | 0.55 MiB/s | 195× |
+| Groovy | Spock 2.5 | 82.6 MiB/s | 0.85 MiB/s | 97× |
+| Fortran | GCC 16.2.0 Fortran tests | 89.9 MiB/s | 0.65 MiB/s | 138× |
+| R | R 4.6.2 base packages | 103.2 MiB/s | 0.88 MiB/s | 117× |
+| TeX/LaTeX | PGF/TikZ 3.1.12 | 159.7 MiB/s | 1.80 MiB/s | 89× |
+| reStructuredText | CMake 4.5.1 documentation | 54.4 MiB/s | 1.18 MiB/s | 46× |
+| YAML | MLT 7.42.0 module descriptions | 27.6 MiB/s | 0.83 MiB/s | 33× |
+| Makefile | Linux 7.3 Makefiles | 23.3 MiB/s | 0.84 MiB/s | 28× |
 
-Perl, Fortran and R are among the lexers that 0.2 added; they give Pygments' tokens on every file of their corpora. Java, TypeScript, C#, Kotlin, Swift, PHP, Zig and Groovy were measured for 0.1 on corpora that were not at hand for 0.2; the 0.1.0 version of this document has their figures (43 to 93 MiB/s then). Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
+The corpora are new in 0.3: earlier versions were measured on files at hand, so their figures are not quite comparable. Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
 
 The figures vary by language with how the grammar is built:
 
 - lookaheads tested at many positions;
 - rules that need the backtracking matcher (C's function definitions, Ruby's here-documents and percent strings);
 - lexers that lex parts of the code again (Makefiles, sessions, templates in other languages);
-- the size of the tokens (about 5 bytes in Python, 10 in TeX).
+- the size of the tokens (about 5 bytes in Python, 10 in TeX; YAML's tokens are short).
 
 ## Compared with other highlighters
 
-CPython 3.14's standard library (1,870 files, 35 MiB) and 394 TeX files of TeX Live and others (6.8 MiB), fastest of three rounds (Pygments: from the table above):
+The same corpora for five languages, the same files for every highlighter (each file whole, valid UTF-8 only), the fastest of three rounds; Pygments on the first 4 MiB, once. In MiB/s:
 
-| | Python | TeX/LaTeX |
-|---|---:|---:|
-| rubricator (tokens) | 100 MiB/s | 168 MiB/s |
-| tree-sitter 0.25, parsing only | 4.3 MiB/s | 0.7 MiB/s |
-| tree-sitter-highlight 0.25 | 2.5 MiB/s | no query |
-| syntect 5.3 (Oniguruma), scopes only | 0.6 MiB/s | 1.9 MiB/s |
-| syntect 5.3 (Oniguruma), styles | 0.4 MiB/s | 1.1 MiB/s |
-| Pygments 2.21 | 0.39 MiB/s | 1.8 MiB/s |
+| | Python | Go | C | JavaScript | TeX/LaTeX |
+|---|---:|---:|---:|---:|---:|
+| rubricator (tokens) | 96.2 | 97.7 | 61.2 | 70.2 | 159.1 |
+| tree-sitter 0.25, parsing only | 4.3 | 3.8 | 2.4 | 4.2 | 0.8 |
+| tree-sitter-highlight 0.25 | 2.5 | 2.3 | 1.8 | 2.2 | no query |
+| syntect 5.3 (Oniguruma), scopes only | 0.54 | 0.99 | 0.81 | 0.24 | 2.05 |
+| syntect 5.3 (Oniguruma), styles | 0.37 | 0.49 | 0.52 | 0.18 | 1.09 |
+| Chroma 2.27, tokens | 0.33 | 0.41 | 0.52 | 0.50 | 1.45 |
+| Chroma 2.27, styles | 0.32 | 0.40 | 0.50 | 0.49 | 1.39 |
+| Skylighting 0.16, tokens | 0.34 | 0.54 | 0.59 | 0.19 | 0.26 |
+| Pygments 2.21 | 0.46 | 0.51 | 0.36 | 0.56 | 1.81 |
 
-- rubricator is 23 to 240 times as fast as tree-sitter's parser alone and 90 to 260 times as fast as syntect.
-- tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files.
-- tree-sitter's LaTeX grammar (`codebook-tree-sitter-latex`) has no highlight query, so only its parsing is measured.
+- rubricator is 17 to 190 times as fast as tree-sitter's parser alone, and 75 to 370 times as fast as syntect, Chroma and Skylighting.
+- tree-sitter builds a whole syntax tree and can parse again after an edit, which rubricator does not: the comparison is for highlighting whole files. Its LaTeX grammar (`codebook-tree-sitter-latex`) has no highlight query, so only its parsing is measured.
+- syntect (Rust) runs Sublime Text's grammars line by line with Oniguruma, its fastest regular expression engine; "styles" also gives each piece its style (theme `InspiredGitHub`).
+- Chroma (Go) is a port of Pygments' lexers to Go's `regexp2`, a backtracking engine; its tokens are close to Pygments' and rubricator's. "styles" also looks up each token's style (`github`).
+- Skylighting (Haskell) is the highlighter of pandoc, with KDE's syntax definitions; built with GHC 9.10.3 in the official Haskell image, the versions of its dependencies pinned (`bench/skylighting/cabal.project.freeze`).
 
 ## Memory and size
 
-Measured for 0.3 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release.
+Measured for 0.3 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
 
 ### Size
 
@@ -79,19 +92,52 @@ A lexer built in decodes its data when it is first used and keeps it for the res
 
 All 471 lexers decoded take 65.8 MiB; the 48 on by default, 11.6 MiB. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
+## Corpora
+
+`bench/corpora.sh DIR` fetches the corpora into DIR from their public sources at these versions (shallow, sparse git clones of the tags, npm from its registry) and prints this table; the language is as rubricator and Pygments name it, the directories are those of the source that are read, with the patterns of the files' names:
+
+| Language | Corpus | Source | Version | Directories | Files | Size |
+|---|---|---|---|---|---:|---:|
+| python | CPython standard library | python/cpython | v3.14.11 | `Lib` (`*.py`) | 1875 | 35.6 MiB |
+| go | Go standard library (net, crypto, go) | golang/go | go1.27.5 | `src/net`, `src/crypto`, `src/go` (`*.go`) | 1297 | 11.8 MiB |
+| rust | Rust standard library (core, alloc, std) | rust-lang/rust | 1.100.1 | `library/core`, `library/alloc`, `library/std` (`*.rs`) | 1082 | 13.7 MiB |
+| c | Linux (kernel, mm, lib, fs/ext4) | torvalds/linux | v7.3 | `kernel`, `mm`, `lib`, `fs/ext4` (`*.c,*.h`) | 1654 | 31.1 MiB |
+| cpp | Boost.JSON | boostorg/json | boost-1.93.0 | `include`, `src` (`*.hpp,*.ipp,*.cpp`) | 119 | 1.1 MiB |
+| cpp | Boost.Filesystem | boostorg/filesystem | boost-1.93.0 | `include`, `src` (`*.hpp,*.ipp,*.cpp`) | 34 | 0.7 MiB |
+| cpp | Boost.Regex | boostorg/regex | boost-1.93.0 | `include`, `src` (`*.hpp,*.ipp,*.cpp`) | 57 | 0.8 MiB |
+| javascript | npm and its dependencies | npm | 11.21.3 | the package (`*.js`) | 1136 | 6.3 MiB |
+| java | JDK (java.base, java.sql, java.awt) | openjdk/jdk25u | jdk-25.0.5-ga | `src/java.base/share/classes`, `src/java.sql/share/classes`, `src/java.desktop/share/classes/java/awt` (`*.java`) | 3540 | 51.4 MiB |
+| typescript | Vue (core packages) | vuejs/core | v3.5.47 | `packages` (`*.ts`) | 455 | 4.5 MiB |
+| csharp | ASP.NET Core (Mvc, Http, Servers) | dotnet/aspnetcore | v10.0.16 | `src/Mvc`, `src/Http`, `src/Servers` (`*.cs`) | 4611 | 31.0 MiB |
+| kotlin | kotlinx.coroutines | Kotlin/kotlinx.coroutines | 1.11.0 | all files (`*.kt`) | 1039 | 3.8 MiB |
+| swift | SwiftNIO | apple/swift-nio | 2.106.0 | `Sources`, `Tests` (`*.swift`) | 483 | 7.7 MiB |
+| php | Laravel framework | laravel/framework | v12.77.0 | `src` (`*.php`) | 1562 | 6.7 MiB |
+| zig | Zig standard library | ziglang/zig | 0.15.2 | `lib/std` (`*.zig`) | 540 | 14.4 MiB |
+| groovy | Spock | spockframework/spock | spock-2.5 | all files (`*.groovy`) | 609 | 1.7 MiB |
+| ruby | Ruby standard library | ruby/ruby | v3_4_13 | `lib` (`*.rb`) | 869 | 6.4 MiB |
+| lua | Neovim's Lua runtime | neovim/neovim | v0.13.0 | `runtime/lua` (`*.lua`) | 167 | 3.4 MiB |
+| latex | PGF/TikZ | pgf-tikz/pgf | 3.1.12 | `tex` (`*.tex`) | 221 | 3.3 MiB |
+| restructuredtext | CMake documentation | Kitware/CMake | v4.5.1 | `Help` (`*.rst`) | 2493 | 4.0 MiB |
+| yaml | MLT's module descriptions | mltframework/mlt | v7.42.0 | `src/modules` (`*.yml,*.yaml`) | 200 | 0.4 MiB |
+| make | Linux's Makefiles | torvalds/linux | v7.3 | all files (`Makefile`) | 3214 | 2.8 MiB |
+| perl | Perl 5 modules (cpan, dist, lib) | Perl/perl5 | v5.44.0 | `cpan`, `dist`, `lib` (`*.pm`) | 892 | 12.1 MiB |
+| fortran | GCC's Fortran tests | gcc-mirror/gcc | releases/gcc-16.2.0 | `gcc/testsuite/gfortran.dg` (`*.f90`) | 7218 | 8.8 MiB |
+| splus | R's base packages | wch/r-source | tags/R-4-6-2 | `src/library` (`*.R`) | 844 | 7.5 MiB |
+
 ## Reproducing
 
 ```sh
-# rubricator on a list of files (one path per line)
-cargo run --release --example speed -- python 5 < files.txt
-# Pygments on the same files
-python3 -I bench/pygments_speed.py python 4 < files.txt
-# the table above, for a list of corpora (see the script)
-bench/by_language.sh corpora.tsv
+# the corpora, and the list of them for the scripts below
+bench/corpora.sh corpora
+# rubricator and Pygments per language: the first table
+bench/by_language.sh corpora/corpora.tsv
+# the comparison with other highlighters; needs Go and Podman (see the script)
+bench/compare.sh corpora/corpora.tsv
 # sizes and memory, per lexer into a table if given (see the script)
 bench/memory_and_size.sh memory.tsv
-# the comparison with syntect and tree-sitter (a crate of its own)
-cd bench && cargo run --release -- python path/to/Lib py
+# rubricator alone on a list of files (one path per line), and Pygments
+cargo run --release --example speed -- python 5 < files.txt
+python3 -I bench/pygments_speed.py python 4 < files.txt
 ```
 
 The figures in this document are measured again before each release.
