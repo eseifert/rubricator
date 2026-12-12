@@ -21,7 +21,7 @@ SPDX-License-Identifier = "MIT OR Apache-2.0"
 
 # The data of the lexers, generated from Pygments' grammars.
 [[annotations]]
-path = "crates/rubricator/src/generated/*.bin"
+path = ["crates/rubricator/src/generated/*.bin", "crates/rubricator-data-*/src/*.bin"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2006-2025 the Pygments team"
 SPDX-License-Identifier = "BSD-2-Clause"

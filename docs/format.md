@@ -1,6 +1,6 @@
 # The data of a lexer
 
-`rubricator-gen` writes the lexer of each grammar as data (`crates/rubricator/src/generated/NAME.bin`, from `crates/rubricator-gen/src/model.rs`), which the library decodes when the lexer is first used, or when `LoadedLexer::from_bytes` loads it (`crates/rubricator/src/data.rs`). The format is internal: it changes with the library, the version byte says which, and data of another version is not read.
+`rubricator-gen` writes the lexer of each grammar as data (`NAME.bin`, from `crates/rubricator-gen/src/model.rs`: in `crates/rubricator/src/generated` for the lexers on by default, in `crates/rubricator-data-*/src` for the others), which the library decodes when the lexer is first used, or when `LoadedLexer::from_bytes` loads it (`crates/rubricator/src/data.rs`). The format is internal: it changes with the library, the version byte says which, and data of another version is not read.
 
 ## Encoding
 

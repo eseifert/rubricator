@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Generates rubricator's lexers from the grammar snapshots of Pygments'
-//! lexers (`grammars/NAME.toml`) into `crates/rubricator/src/generated/`.
+//! lexers (`grammars/NAME.toml`) into `crates/rubricator/src/generated/`
+//! (the lexers on by default, and the list of all) and the data crates
+//! (`crates/rubricator-data-*`, the data of the others).
 //!
 //! Usage: `cargo run -p rubricator-gen [NAME...]` (by default, the lexers
 //! of all grammars, and the list of lexers, `generated/mod.rs`).
@@ -12,7 +14,7 @@
 //! deterministic one that finds the match Python's backtracking finds
 //! (`dfa`); a lexer's automata and the actions of its rules are its data
 //! (`emit`), written in a binary format (`model`) to `NAME.bin`, which the
-//! library embeds.
+//! library embeds, from its own crate or a data crate.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -71,14 +73,53 @@ fn load_override(name: &str) -> Result<grammar::Override, String> {
     }
 }
 
-/// Writes the data of the lexer of a grammar (unless a hand-written lexer
-/// without patterns replaces it, or it delegates to other lexers).
-fn generate(name: &str) -> Result<(), String> {
+/// The crates of the data of the lexers that are not on by default, by the
+/// first letter of their module of Pygments (`lexers-MODULE`); a module
+/// never spans two. Each stays well under crates.io's limit of 10 MB, so
+/// that builds download only the data of the lexers they enable.
+const DATA_CRATES: &[(&str, std::ops::RangeInclusive<char>)] = &[
+    ("rubricator-data-1", 'a'..='c'),
+    ("rubricator-data-2", 'd'..='j'),
+    ("rubricator-data-3", 'k'..='o'),
+    ("rubricator-data-4", 'p'..='z'),
+];
+
+/// Whether a grammar's lexer has data (`NAME.bin`): not if it delegates to
+/// other lexers, or if a hand-written lexer without patterns replaces it.
+fn has_data(grammar: &grammar::Grammar, extra: &grammar::Override) -> bool {
+    grammar.delegate.is_none() && (extra.lexer.is_none() || !grammar.patterns.is_empty())
+}
+
+/// The crate that has the data of the lexer behind a feature: the library
+/// for the lexers on by default, a data crate for the others.
+fn data_crate(feature: &str) -> Result<&'static str, String> {
+    let Some(module) = feature.strip_prefix("lexers-") else {
+        return Ok("rubricator");
+    };
+    let first = module.chars().next().unwrap_or_default();
+    DATA_CRATES
+        .iter()
+        .find(|(_, letters)| letters.contains(&first))
+        .map(|&(krate, _)| krate)
+        .ok_or_else(|| format!("no data crate for the module {module}"))
+}
+
+/// The directory of a crate's data (`NAME.bin`).
+fn data_dir(krate: &str) -> String {
+    if krate == "rubricator" {
+        "crates/rubricator/src/generated".to_owned()
+    } else {
+        format!("crates/{krate}/src")
+    }
+}
+
+/// Writes the data of the lexer of a grammar, if it has any, into the
+/// crate of its feature.
+fn generate(name: &str, named: &BTreeSet<String>) -> Result<(), String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let extra = load_override(name)?;
-    // A hand-written lexer needs data only for the patterns it uses.
-    if extra.lexer.is_some() && grammar.patterns.is_empty() {
+    if !has_data(&grammar, &extra) {
         return Ok(());
     }
     // A hand-written lexer has only its start (`root`).
@@ -89,16 +130,11 @@ fn generate(name: &str) -> Result<(), String> {
             None => emit::reachable(&load(other)?, &extra.entries),
         }
     };
-    if grammar.delegate.is_none() {
-        let (model, _) =
-            emit::lexer(&grammar, &extra, name, &other).map_err(|e| format!("{file}: {e}"))?;
-        let out = root().join(format!(
-            "crates/rubricator/src/generated/{}.bin",
-            module(name)
-        ));
-        std::fs::write(&out, model.encode()).map_err(|e| format!("{}: {e}", out.display()))?;
-    }
-    Ok(())
+    let (model, _) =
+        emit::lexer(&grammar, &extra, name, &other).map_err(|e| format!("{file}: {e}"))?;
+    let krate = data_crate(&feature_of(name, &grammar, &extra, named))?;
+    let out = root().join(format!("{}/{}.bin", data_dir(krate), module(name)));
+    std::fs::write(&out, model.encode()).map_err(|e| format!("{}: {e}", out.display()))
 }
 
 /// The library's manifest.
@@ -173,6 +209,12 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
         let extra = load_override(name)?;
         let feature = feature_of(name, &grammar, &extra, named);
         let mut deps = BTreeSet::new();
+        // Only `dep:`, never a feature of the data crate (`krate?/...`),
+        // which would put it into every user's `Cargo.lock` and download.
+        let krate = data_crate(&feature)?;
+        if has_data(&grammar, &extra) && krate != "rubricator" {
+            deps.insert(format!("dep:{krate}"));
+        }
         for used in uses_of(&grammar, &extra) {
             let used_feature = feature_of(&used, &load(&used)?, &load_override(&used)?, named);
             if used_feature != feature {
@@ -235,14 +277,46 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
     std::fs::write(&file, out).map_err(|e| format!("{}: {e}", file.display()))
 }
 
+/// The items of each data crate (`lib.rs`), by its name.
+type CrateItems = BTreeMap<&'static str, String>;
+
+/// The static of a lexer's data in `generated/mod.rs`: its bytes included
+/// from the library's own file, or a static of a data crate, which is added
+/// to the items of that crate.
+fn data_static(
+    grammar: &grammar::Grammar,
+    feature: &str,
+    module: &str,
+    crates: &mut CrateItems,
+) -> Result<String, String> {
+    let krate = data_crate(feature)?;
+    let item = module.to_uppercase();
+    let bytes = if krate == "rubricator" {
+        format!("include_bytes!(\"{module}.bin\")")
+    } else {
+        writeln!(
+            crates.entry(krate).or_default(),
+            "/// The data of Pygments' `{}`.\npub static {item}: &[u8] = include_bytes!(\"{module}.bin\");\n",
+            grammar.class.rsplit('.').next().unwrap_or_default(),
+        )
+        .ok();
+        format!("{}::{item}", krate.replace('-', "_"))
+    };
+    Ok(format!(
+        "#[cfg(feature = \"{feature}\")]\npub(crate) static {item}_DATA: Data = Data::new({bytes});\n"
+    ))
+}
+
 /// `generated/mod.rs`: the data of the lexers and the list of them, each
-/// behind the feature of its name.
-fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String> {
+/// behind the feature of its name; and the table of lexers. Returns the
+/// items of each data crate.
+fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<CrateItems, String> {
     let mut statics = String::new();
     let mut list = String::new();
     let mut arms = String::new();
     let mut grammar_arms = String::new();
     let mut data_list = String::new();
+    let mut crates = BTreeMap::new();
     let mut rows = vec![(
         "Text only".to_owned(),
         "`text`".to_owned(),
@@ -255,14 +329,8 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
         let module = module(name);
         let item = module.to_uppercase();
         let cfg = format!("#[cfg(feature = \"{feature}\")]");
-        let data =
-            grammar.delegate.is_none() && (extra.lexer.is_none() || !grammar.patterns.is_empty());
-        if data {
-            writeln!(
-                statics,
-                "{cfg}\npub(crate) static {item}_DATA: Data = Data::new(include_bytes!(\"{module}.bin\"));"
-            )
-            .ok();
+        if has_data(&grammar, &extra) {
+            statics.push_str(&data_static(&grammar, &feature, &module, &mut crates)?);
             writeln!(data_list, "    {cfg}\n    ({name:?}, &{item}_DATA),").ok();
         }
         let kind = match (&grammar.delegate, &extra.lexer) {
@@ -350,7 +418,34 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
     // REUSE-IgnoreEnd
     let out = root().join("crates/rubricator/src/generated/mod.rs");
     std::fs::write(&out, code).map_err(|e| format!("{}: {e}", out.display()))?;
-    lexer_table(rows)
+    lexer_table(rows)?;
+    Ok(crates)
+}
+
+/// The `lib.rs` of a data crate: a static per lexer.
+fn data_crate_lib(krate: &str, items: &str) -> Result<(), String> {
+    let letters = DATA_CRATES
+        .iter()
+        .find(|(name, _)| *name == krate)
+        .map(|(_, letters)| format!("{} to {}", letters.start(), letters.end()))
+        .unwrap_or_default();
+    // REUSE-IgnoreStart
+    let code = format!(
+        "// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>\n\
+         // SPDX-License-Identifier: MIT OR Apache-2.0\n\n\
+         //! The data of lexers of [rubricator](https://crates.io/crates/rubricator):\n\
+         //! those that are not on by default, of Pygments' modules from {letters}.\n\
+         //! rubricator depends on this crate for the features of these modules\n\
+         //! (`lexers-*`), so that builds download only the data they need. It is\n\
+         //! not meant to be used otherwise: its items change with every version.\n\
+         //! Written by `rubricator-gen`; do not edit.\n\n\
+         #![no_std]\n\n\
+         {items}"
+    );
+    // REUSE-IgnoreEnd
+    let out = root().join(format!("crates/{krate}/src/lib.rs"));
+    std::fs::write(&out, code.trim_end().to_owned() + "\n")
+        .map_err(|e| format!("{}: {e}", out.display()))
 }
 
 /// `docs/lexers.md`: the lexers on by default, then all, with their aliases
@@ -371,11 +466,14 @@ fn lexer_table(mut rows: Vec<(String, String, String)>) -> Result<(), String> {
          `default`), the others with a feature per module of Pygments (`lexers-*`, \
          which also enables the module's lexers on by default); `all` enables every \
          lexer. [design.md](design.md#lexers-on-by-default) says why these are on by \
-         default. Written by `rubricator-gen`; do not edit.\n\n\
+         default. The data of the others is in the crates `rubricator-data-1` to `-{}` \
+         ([why](design.md#data-crates)), which Cargo downloads only for the features \
+         that need them. Written by `rubricator-gen`; do not edit.\n\n\
          ## On by default\n\n\
          | Lexer | Aliases | Feature |\n|---|---|---|\n",
         rows.len(),
-        default.len()
+        default.len(),
+        DATA_CRATES.len()
     );
     for (name, aliases, feature) in &default {
         writeln!(text, "| {name} | {aliases} | {feature} |").ok();
@@ -398,15 +496,22 @@ fn run(args: &[String]) -> Result<(), String> {
     let own = named_lexers()?;
     let mut errors = Vec::new();
     for name in &names {
-        if let Err(e) = generate(name) {
+        if let Err(e) = generate(name, &own) {
             errors.push(e);
         }
     }
     if let Err(e) = write_features(&all, &own) {
         errors.push(e);
     }
-    if let Err(e) = registry(&all, &own) {
-        errors.push(e);
+    match registry(&all, &own) {
+        Ok(crates) => {
+            for (krate, items) in crates {
+                if let Err(e) = data_crate_lib(krate, &items) {
+                    errors.push(e);
+                }
+            }
+        }
+        Err(e) => errors.push(e),
     }
     if errors.is_empty() {
         Ok(())

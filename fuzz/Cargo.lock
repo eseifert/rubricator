@@ -78,6 +78,28 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 [[package]]
 name = "rubricator"
 version = "0.4.0"
+dependencies = [
+ "rubricator-data-1",
+ "rubricator-data-2",
+ "rubricator-data-3",
+ "rubricator-data-4",
+]
+
+[[package]]
+name = "rubricator-data-1"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-2"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-3"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-4"
+version = "0.4.0"
 
 [[package]]
 name = "rubricator-fuzz"

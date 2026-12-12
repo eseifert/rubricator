@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+[package]
+name = "rubricator-data-1"
+description = "Data of rubricator's lexers of Pygments' modules from a to c, for rubricator's features"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The data of the lexers is generated from Pygments' (see COPYRIGHT.md).
+license = "(MIT OR Apache-2.0) AND BSD-2-Clause"
+repository.workspace = true
+authors.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true

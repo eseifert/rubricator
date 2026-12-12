@@ -35,14 +35,14 @@ for (token, text) in lexer.highlight("print('Hello')").iter() {
 assert_eq!(Lexer::for_filename("src/main.rs").map(Lexer::name), Some("Rust"));
 ```
 
-The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. To build only some:
+The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.1 MiB. To build only some:
 
 ```toml
 [dependencies]
 rubricator = { version = "0.4", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
-Lexers left out can also be loaded at run time from their data (the files `crates/rubricator/src/generated/NAME.bin` of the same version), which the library checks, so that it can come from anywhere:
+Lexers left out can also be loaded at run time from their data (the files `NAME.bin` of the same version, in `crates/rubricator/src/generated` and `crates/rubricator-data-*/src`), which the library checks, so that it can come from anywhere:
 
 ```rust,ignore
 let lexer = rubricator::LoadedLexer::from_bytes(&std::fs::read("python.bin")?)?;
@@ -89,7 +89,7 @@ rubricator compiles Pygments' lexers rather than porting them by hand:
 
 1. **Snapshots** (`grammars/NAME.toml`): `scripts/snapshot.py` writes each lexer's rules as Pygments processes them, so that a Pygments update shows as a diff of rules.
 2. **Overrides** (`grammars/NAME.override.toml`): where a lexer does more in Python than its rules, they name hand-written Rust for it (`crates/rubricator/src/custom`): filters of tokens, callbacks, whole lexers.
-3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`crates/rubricator/src/generated/NAME.bin`).
+3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`NAME.bin`, in the library for the lexers on by default and in data crates for the others).
 4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and joins the tokens as docutils does.
 
 Since 0.2, lexers are data rather than compiled Rust tables: against 0.1, the library builds in 2 seconds instead of 16, a binary with the same lexers is a quarter of the size, lexers can be loaded at run time, and most languages lex faster ([why](docs/architecture.md#from-compiled-tables-to-data)).
@@ -121,6 +121,6 @@ Licensed under either of
 
 at your option.
 
-The lexers are generated or ported from Pygments' and keep its license besides (BSD-2-Clause), and the character tables are generated from Unicode data (Unicode-3.0): [COPYRIGHT.md](COPYRIGHT.md) lists them, and the crate includes it with the license texts.
+The lexers are generated or ported from Pygments' and keep its license besides (BSD-2-Clause), and the character tables are generated from Unicode data (Unicode-3.0): [COPYRIGHT.md](COPYRIGHT.md) lists them, and the crates include it with the license texts.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this project by you, as defined in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.

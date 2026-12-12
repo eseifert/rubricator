@@ -7,6 +7,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Changed
 
 - On by default also: PowerShell, Dart, R, Nix, Perl, VB.NET, GDScript and MATLAB (docs/design.md says why); a module's feature also enables its lexers on by default.
+- The data of the lexers not on by default is in four crates, `rubricator-data-1` to `-4`, which Cargo downloads only for their features: the library is 1.1 MiB instead of 8.1.
 
 ## [0.4.0] - 2026-12-12
 

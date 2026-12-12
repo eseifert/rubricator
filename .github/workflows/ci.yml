@@ -50,8 +50,8 @@ jobs:
       - name: Generated lexers are up to date
         run: |
           cargo run --release -p rubricator-gen
-          git diff --exit-code -- crates/rubricator/src/generated crates/rubricator/Cargo.toml docs/lexers.md
-          test -z "$(git status --porcelain -- crates/rubricator/src/generated docs)"
+          git diff --exit-code -- crates/rubricator/src/generated crates/rubricator-data-* crates/rubricator/Cargo.toml docs/lexers.md
+          test -z "$(git status --porcelain -- crates/rubricator/src/generated crates/rubricator-data-* docs)"
 
   test:
     name: test (${{ matrix.os }})

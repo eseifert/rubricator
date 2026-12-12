@@ -60,8 +60,28 @@ dependencies = [
 name = "rubricator"
 version = "0.4.0"
 dependencies = [
+ "rubricator-data-1",
+ "rubricator-data-2",
+ "rubricator-data-3",
+ "rubricator-data-4",
  "serde_json",
 ]
+
+[[package]]
+name = "rubricator-data-1"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-2"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-3"
+version = "0.4.0"
+
+[[package]]
+name = "rubricator-data-4"
+version = "0.4.0"
 
 [[package]]
 name = "rubricator-gen"

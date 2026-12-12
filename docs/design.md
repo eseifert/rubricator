@@ -120,12 +120,30 @@ The lexers on by default are those most users need, so that they need no feature
 
 Some languages of the documentation sample are not in rubricator yet and would be defaults: HCL (Terraform), BibTeX (citations in 16 of the 300 READMEs) and HTTP. Assembly (7.2% of developers) is several languages (NASM, GAS, ...), none of them a clear default.
 
+## Data crates
+
+Cargo downloads and unpacks a whole crate, whatever its features build, and crates.io takes crates of at most 10 MB. With all lexers in one crate, every user downloaded 8.1 MiB (0.4.0) for the 1.5 MiB of data that the lexers on by default use, and the crate neared the limit. So the library keeps the data of the lexers on by default, and the data of the others is in data crates, `rubricator-data-1` to `rubricator-data-4`; the features of the modules (`lexers-*`) enable them as optional dependencies.
+
+```mermaid
+flowchart LR
+    APP["A build"] --> CORE["rubricator<br/>engine, hand-written parts,<br/>data of the lexers on by default"]
+    CORE -.->|"lexers-ada, ..."| D1["rubricator-data-1<br/>modules a to c"]
+    CORE -.->|"lexers-d, ..."| D2["rubricator-data-2<br/>modules d to j"]
+    CORE -.->|"lexers-lisp, ..."| D3["rubricator-data-3<br/>modules k to o"]
+    CORE -.->|"lexers-perl, ..."| D4["rubricator-data-4<br/>modules p to z"]
+```
+
+- A data crate holds the modules of Pygments by the first letter of their name, so that a module is never split; each is about 1.5 to 2.2 MiB compressed, which leaves room for the lexers still to come. Its items are statics of the bytes (`pub static ABAP: &[u8]`), which the library's `generated/mod.rs` names; the linker drops those a build does not use, so binaries are as large as with one crate.
+- Cargo leaves an optional dependency that no feature enables out of `Cargo.lock` and does not download it, as long as only `dep:` names it: a feature of the dependency (`rubricator-data-1?/...`) would put it into every user's `Cargo.lock` and download it. The library has no such features.
+- The data's format changes with the library, so the library requires exactly its own version of the data crates (`=X.Y.Z`), and they are released together (`release.yml` publishes the data crates first). They have no API to speak of: their items change with every version.
+- The data that lexers in different modules have in common (the near-copies of C++: CUDA, Arduino, ...) comes from lexers on by default, so splitting by module keeps it within one crate or the library.
+
 ## Decisions
 
 | Decision | Choice |
 |---|---|
 | Name | rubricator |
-| Crates | `rubricator` (the library), `rubricator-gen` (the generator, not published) |
+| Crates | `rubricator` (the library), `rubricator-data-1` to `-4` (the data of the lexers not on by default, [why](#data-crates)), `rubricator-gen` (the generator, not published) |
 | Form of the lexers | generated data (0.1 had them as Rust tables, before that as Rust code); the library compiles in seconds and is a quarter of the size ([why](architecture.md#from-compiled-tables-to-data)) |
 | Source of the lexers | Pygments' grammars, through committed snapshots and override files (TOML, patterns as literal strings) |
 | Lexers in a build | embedded, decoded when first used; mainstream languages on by default, each behind a feature of its own, the others behind a feature per module of Pygments (crates.io allows 300 features); others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |

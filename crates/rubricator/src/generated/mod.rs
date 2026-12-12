@@ -19,7 +19,7 @@ pub(crate) static TEXT: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static ABAP_DATA: Data = Data::new(include_bytes!("abap.bin"));
+pub(crate) static ABAP_DATA: Data = Data::new(rubricator_data_1::ABAP);
 /// Pygments' `ABAPLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static ABAP: Info = Info {
@@ -29,7 +29,7 @@ pub(crate) static ABAP: Info = Info {
 };
 
 #[cfg(feature = "lexers-grammar_notation")]
-pub(crate) static ABNF_DATA: Data = Data::new(include_bytes!("abnf.bin"));
+pub(crate) static ABNF_DATA: Data = Data::new(rubricator_data_2::ABNF);
 /// Pygments' `AbnfLexer`.
 #[cfg(feature = "lexers-grammar_notation")]
 pub(crate) static ABNF: Info = Info {
@@ -39,7 +39,7 @@ pub(crate) static ABNF: Info = Info {
 };
 
 #[cfg(feature = "lexers-actionscript")]
-pub(crate) static ACTIONSCRIPT_DATA: Data = Data::new(include_bytes!("actionscript.bin"));
+pub(crate) static ACTIONSCRIPT_DATA: Data = Data::new(rubricator_data_1::ACTIONSCRIPT);
 /// Pygments' `ActionScriptLexer`.
 #[cfg(feature = "lexers-actionscript")]
 pub(crate) static ACTIONSCRIPT: Info = Info {
@@ -49,7 +49,7 @@ pub(crate) static ACTIONSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-actionscript")]
-pub(crate) static ACTIONSCRIPT3_DATA: Data = Data::new(include_bytes!("actionscript3.bin"));
+pub(crate) static ACTIONSCRIPT3_DATA: Data = Data::new(rubricator_data_1::ACTIONSCRIPT3);
 /// Pygments' `ActionScript3Lexer`.
 #[cfg(feature = "lexers-actionscript")]
 pub(crate) static ACTIONSCRIPT3: Info = Info {
@@ -59,7 +59,7 @@ pub(crate) static ACTIONSCRIPT3: Info = Info {
 };
 
 #[cfg(feature = "lexers-ada")]
-pub(crate) static ADA_DATA: Data = Data::new(include_bytes!("ada.bin"));
+pub(crate) static ADA_DATA: Data = Data::new(rubricator_data_1::ADA);
 /// Pygments' `AdaLexer`.
 #[cfg(feature = "lexers-ada")]
 pub(crate) static ADA: Info = Info {
@@ -69,7 +69,7 @@ pub(crate) static ADA: Info = Info {
 };
 
 #[cfg(feature = "lexers-archetype")]
-pub(crate) static ADL_DATA: Data = Data::new(include_bytes!("adl.bin"));
+pub(crate) static ADL_DATA: Data = Data::new(rubricator_data_1::ADL);
 /// Pygments' `AdlLexer`.
 #[cfg(feature = "lexers-archetype")]
 pub(crate) static ADL: Info = Info {
@@ -79,7 +79,7 @@ pub(crate) static ADL: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static AGDA_DATA: Data = Data::new(include_bytes!("agda.bin"));
+pub(crate) static AGDA_DATA: Data = Data::new(rubricator_data_2::AGDA);
 /// Pygments' `AgdaLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static AGDA: Info = Info {
@@ -89,7 +89,7 @@ pub(crate) static AGDA: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static AHEUI_DATA: Data = Data::new(include_bytes!("aheui.bin"));
+pub(crate) static AHEUI_DATA: Data = Data::new(rubricator_data_2::AHEUI);
 /// Pygments' `AheuiLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static AHEUI: Info = Info {
@@ -99,7 +99,7 @@ pub(crate) static AHEUI: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static ALLOY_DATA: Data = Data::new(include_bytes!("alloy.bin"));
+pub(crate) static ALLOY_DATA: Data = Data::new(rubricator_data_2::ALLOY);
 /// Pygments' `AlloyLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static ALLOY: Info = Info {
@@ -109,7 +109,7 @@ pub(crate) static ALLOY: Info = Info {
 };
 
 #[cfg(feature = "lexers-ambient")]
-pub(crate) static AMBIENTTALK_DATA: Data = Data::new(include_bytes!("ambienttalk.bin"));
+pub(crate) static AMBIENTTALK_DATA: Data = Data::new(rubricator_data_1::AMBIENTTALK);
 /// Pygments' `AmbientTalkLexer`.
 #[cfg(feature = "lexers-ambient")]
 pub(crate) static AMBIENTTALK: Info = Info {
@@ -119,7 +119,7 @@ pub(crate) static AMBIENTTALK: Info = Info {
 };
 
 #[cfg(feature = "lexers-amdgpu")]
-pub(crate) static AMDGPU_DATA: Data = Data::new(include_bytes!("amdgpu.bin"));
+pub(crate) static AMDGPU_DATA: Data = Data::new(rubricator_data_1::AMDGPU);
 /// Pygments' `AMDGPULexer`.
 #[cfg(feature = "lexers-amdgpu")]
 pub(crate) static AMDGPU: Info = Info {
@@ -129,7 +129,7 @@ pub(crate) static AMDGPU: Info = Info {
 };
 
 #[cfg(feature = "lexers-ampl")]
-pub(crate) static AMPL_DATA: Data = Data::new(include_bytes!("ampl.bin"));
+pub(crate) static AMPL_DATA: Data = Data::new(rubricator_data_1::AMPL);
 /// Pygments' `AmplLexer`.
 #[cfg(feature = "lexers-ampl")]
 pub(crate) static AMPL: Info = Info {
@@ -139,7 +139,7 @@ pub(crate) static AMPL: Info = Info {
 };
 
 #[cfg(feature = "lexers-soong")]
-pub(crate) static ANDROIDBP_DATA: Data = Data::new(include_bytes!("androidbp.bin"));
+pub(crate) static ANDROIDBP_DATA: Data = Data::new(rubricator_data_4::ANDROIDBP);
 /// Pygments' `SoongLexer`.
 #[cfg(feature = "lexers-soong")]
 pub(crate) static ANDROIDBP: Info = Info {
@@ -149,7 +149,7 @@ pub(crate) static ANDROIDBP: Info = Info {
 };
 
 #[cfg(feature = "lexers-apdlexer")]
-pub(crate) static ANSYS_DATA: Data = Data::new(include_bytes!("ansys.bin"));
+pub(crate) static ANSYS_DATA: Data = Data::new(rubricator_data_1::ANSYS);
 /// Pygments' `apdlexer`.
 #[cfg(feature = "lexers-apdlexer")]
 pub(crate) static ANSYS: Info = Info {
@@ -159,7 +159,7 @@ pub(crate) static ANSYS: Info = Info {
 };
 
 #[cfg(feature = "lexers-parsers")]
-pub(crate) static ANTLR_DATA: Data = Data::new(include_bytes!("antlr.bin"));
+pub(crate) static ANTLR_DATA: Data = Data::new(rubricator_data_4::ANTLR);
 /// Pygments' `AntlrLexer`.
 #[cfg(feature = "lexers-parsers")]
 pub(crate) static ANTLR: Info = Info {
@@ -273,7 +273,7 @@ pub(crate) static ANTLR_RUBY: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static APACHECONF_DATA: Data = Data::new(include_bytes!("apacheconf.bin"));
+pub(crate) static APACHECONF_DATA: Data = Data::new(rubricator_data_1::APACHECONF);
 /// Pygments' `ApacheConfLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static APACHECONF: Info = Info {
@@ -283,7 +283,7 @@ pub(crate) static APACHECONF: Info = Info {
 };
 
 #[cfg(feature = "lexers-apl")]
-pub(crate) static APL_DATA: Data = Data::new(include_bytes!("apl.bin"));
+pub(crate) static APL_DATA: Data = Data::new(rubricator_data_1::APL);
 /// Pygments' `APLLexer`.
 #[cfg(feature = "lexers-apl")]
 pub(crate) static APL: Info = Info {
@@ -293,7 +293,7 @@ pub(crate) static APL: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static APPLESCRIPT_DATA: Data = Data::new(include_bytes!("applescript.bin"));
+pub(crate) static APPLESCRIPT_DATA: Data = Data::new(rubricator_data_4::APPLESCRIPT);
 /// Pygments' `AppleScriptLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static APPLESCRIPT: Info = Info {
@@ -303,7 +303,7 @@ pub(crate) static APPLESCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static ARDUINO_DATA: Data = Data::new(include_bytes!("arduino.bin"));
+pub(crate) static ARDUINO_DATA: Data = Data::new(rubricator_data_1::ARDUINO);
 /// Pygments' `ArduinoLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static ARDUINO: Info = Info {
@@ -313,7 +313,7 @@ pub(crate) static ARDUINO: Info = Info {
 };
 
 #[cfg(feature = "lexers-arrow")]
-pub(crate) static ARROW_DATA: Data = Data::new(include_bytes!("arrow.bin"));
+pub(crate) static ARROW_DATA: Data = Data::new(rubricator_data_1::ARROW);
 /// Pygments' `ArrowLexer`.
 #[cfg(feature = "lexers-arrow")]
 pub(crate) static ARROW: Info = Info {
@@ -323,7 +323,7 @@ pub(crate) static ARROW: Info = Info {
 };
 
 #[cfg(feature = "lexers-asc")]
-pub(crate) static ASC_DATA: Data = Data::new(include_bytes!("asc.bin"));
+pub(crate) static ASC_DATA: Data = Data::new(rubricator_data_1::ASC);
 /// Pygments' `AscLexer`.
 #[cfg(feature = "lexers-asc")]
 pub(crate) static ASC: Info = Info {
@@ -333,7 +333,7 @@ pub(crate) static ASC: Info = Info {
 };
 
 #[cfg(feature = "lexers-asn1")]
-pub(crate) static ASN1_DATA: Data = Data::new(include_bytes!("asn1.bin"));
+pub(crate) static ASN1_DATA: Data = Data::new(rubricator_data_1::ASN1);
 /// Pygments' `Asn1Lexer`.
 #[cfg(feature = "lexers-asn1")]
 pub(crate) static ASN1: Info = Info {
@@ -343,7 +343,7 @@ pub(crate) static ASN1: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static ASPECTJ_DATA: Data = Data::new(include_bytes!("aspectj.bin"));
+pub(crate) static ASPECTJ_DATA: Data = Data::new(rubricator_data_2::ASPECTJ);
 /// Pygments' `AspectJLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static ASPECTJ: Info = Info {
@@ -353,7 +353,7 @@ pub(crate) static ASPECTJ: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static ASYMPTOTE_DATA: Data = Data::new(include_bytes!("asymptote.bin"));
+pub(crate) static ASYMPTOTE_DATA: Data = Data::new(rubricator_data_2::ASYMPTOTE);
 /// Pygments' `AsymptoteLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static ASYMPTOTE: Info = Info {
@@ -363,7 +363,7 @@ pub(crate) static ASYMPTOTE: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static AUGEAS_DATA: Data = Data::new(include_bytes!("augeas.bin"));
+pub(crate) static AUGEAS_DATA: Data = Data::new(rubricator_data_1::AUGEAS);
 /// Pygments' `AugeasLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static AUGEAS: Info = Info {
@@ -373,7 +373,7 @@ pub(crate) static AUGEAS: Info = Info {
 };
 
 #[cfg(feature = "lexers-automation")]
-pub(crate) static AUTOHOTKEY_DATA: Data = Data::new(include_bytes!("autohotkey.bin"));
+pub(crate) static AUTOHOTKEY_DATA: Data = Data::new(rubricator_data_1::AUTOHOTKEY);
 /// Pygments' `AutohotkeyLexer`.
 #[cfg(feature = "lexers-automation")]
 pub(crate) static AUTOHOTKEY: Info = Info {
@@ -383,7 +383,7 @@ pub(crate) static AUTOHOTKEY: Info = Info {
 };
 
 #[cfg(feature = "lexers-automation")]
-pub(crate) static AUTOIT_DATA: Data = Data::new(include_bytes!("autoit.bin"));
+pub(crate) static AUTOIT_DATA: Data = Data::new(rubricator_data_1::AUTOIT);
 /// Pygments' `AutoItLexer`.
 #[cfg(feature = "lexers-automation")]
 pub(crate) static AUTOIT: Info = Info {
@@ -393,7 +393,7 @@ pub(crate) static AUTOIT: Info = Info {
 };
 
 #[cfg(feature = "lexers-textedit")]
-pub(crate) static AWK_DATA: Data = Data::new(include_bytes!("awk.bin"));
+pub(crate) static AWK_DATA: Data = Data::new(rubricator_data_4::AWK);
 /// Pygments' `AwkLexer`.
 #[cfg(feature = "lexers-textedit")]
 pub(crate) static AWK: Info = Info {
@@ -403,7 +403,7 @@ pub(crate) static AWK: Info = Info {
 };
 
 #[cfg(feature = "lexers-bare")]
-pub(crate) static BARE_DATA: Data = Data::new(include_bytes!("bare.bin"));
+pub(crate) static BARE_DATA: Data = Data::new(rubricator_data_1::BARE);
 /// Pygments' `BareLexer`.
 #[cfg(feature = "lexers-bare")]
 pub(crate) static BARE: Info = Info {
@@ -433,7 +433,7 @@ pub(crate) static BASH: Info = Info {
 };
 
 #[cfg(feature = "lexers-shell")]
-pub(crate) static BATCH_DATA: Data = Data::new(include_bytes!("batch.bin"));
+pub(crate) static BATCH_DATA: Data = Data::new(rubricator_data_4::BATCH);
 /// Pygments' `BatchLexer`.
 #[cfg(feature = "lexers-shell")]
 pub(crate) static BATCH: Info = Info {
@@ -443,7 +443,7 @@ pub(crate) static BATCH: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static BBCBASIC_DATA: Data = Data::new(include_bytes!("bbcbasic.bin"));
+pub(crate) static BBCBASIC_DATA: Data = Data::new(rubricator_data_1::BBCBASIC);
 /// Pygments' `BBCBasicLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static BBCBASIC: Info = Info {
@@ -453,7 +453,7 @@ pub(crate) static BBCBASIC: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static BBCODE_DATA: Data = Data::new(include_bytes!("bbcode.bin"));
+pub(crate) static BBCODE_DATA: Data = Data::new(rubricator_data_3::BBCODE);
 /// Pygments' `BBCodeLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static BBCODE: Info = Info {
@@ -463,7 +463,7 @@ pub(crate) static BBCODE: Info = Info {
 };
 
 #[cfg(feature = "lexers-algebra")]
-pub(crate) static BC_DATA: Data = Data::new(include_bytes!("bc.bin"));
+pub(crate) static BC_DATA: Data = Data::new(rubricator_data_1::BC);
 /// Pygments' `BCLexer`.
 #[cfg(feature = "lexers-algebra")]
 pub(crate) static BC: Info = Info {
@@ -473,7 +473,7 @@ pub(crate) static BC: Info = Info {
 };
 
 #[cfg(feature = "lexers-bdd")]
-pub(crate) static BDD_DATA: Data = Data::new(include_bytes!("bdd.bin"));
+pub(crate) static BDD_DATA: Data = Data::new(rubricator_data_1::BDD);
 /// Pygments' `BddLexer`.
 #[cfg(feature = "lexers-bdd")]
 pub(crate) static BDD: Info = Info {
@@ -483,7 +483,7 @@ pub(crate) static BDD: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static BEFUNGE_DATA: Data = Data::new(include_bytes!("befunge.bin"));
+pub(crate) static BEFUNGE_DATA: Data = Data::new(rubricator_data_2::BEFUNGE);
 /// Pygments' `BefungeLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static BEFUNGE: Info = Info {
@@ -493,7 +493,7 @@ pub(crate) static BEFUNGE: Info = Info {
 };
 
 #[cfg(feature = "lexers-berry")]
-pub(crate) static BERRY_DATA: Data = Data::new(include_bytes!("berry.bin"));
+pub(crate) static BERRY_DATA: Data = Data::new(rubricator_data_1::BERRY);
 /// Pygments' `BerryLexer`.
 #[cfg(feature = "lexers-berry")]
 pub(crate) static BERRY: Info = Info {
@@ -503,7 +503,7 @@ pub(crate) static BERRY: Info = Info {
 };
 
 #[cfg(feature = "lexers-bitbake")]
-pub(crate) static BITBAKE_DATA: Data = Data::new(include_bytes!("bitbake.bin"));
+pub(crate) static BITBAKE_DATA: Data = Data::new(rubricator_data_1::BITBAKE);
 /// Pygments' `BitBakeLexer`.
 #[cfg(feature = "lexers-bitbake")]
 pub(crate) static BITBAKE: Info = Info {
@@ -513,7 +513,7 @@ pub(crate) static BITBAKE: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static BLITZBASIC_DATA: Data = Data::new(include_bytes!("blitzbasic.bin"));
+pub(crate) static BLITZBASIC_DATA: Data = Data::new(rubricator_data_1::BLITZBASIC);
 /// Pygments' `BlitzBasicLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static BLITZBASIC: Info = Info {
@@ -523,7 +523,7 @@ pub(crate) static BLITZBASIC: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static BLITZMAX_DATA: Data = Data::new(include_bytes!("blitzmax.bin"));
+pub(crate) static BLITZMAX_DATA: Data = Data::new(rubricator_data_1::BLITZMAX);
 /// Pygments' `BlitzMaxLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static BLITZMAX: Info = Info {
@@ -533,7 +533,7 @@ pub(crate) static BLITZMAX: Info = Info {
 };
 
 #[cfg(feature = "lexers-blueprint")]
-pub(crate) static BLUEPRINT_DATA: Data = Data::new(include_bytes!("blueprint.bin"));
+pub(crate) static BLUEPRINT_DATA: Data = Data::new(rubricator_data_1::BLUEPRINT);
 /// Pygments' `BlueprintLexer`.
 #[cfg(feature = "lexers-blueprint")]
 pub(crate) static BLUEPRINT: Info = Info {
@@ -543,7 +543,7 @@ pub(crate) static BLUEPRINT: Info = Info {
 };
 
 #[cfg(feature = "lexers-grammar_notation")]
-pub(crate) static BNF_DATA: Data = Data::new(include_bytes!("bnf.bin"));
+pub(crate) static BNF_DATA: Data = Data::new(rubricator_data_2::BNF);
 /// Pygments' `BnfLexer`.
 #[cfg(feature = "lexers-grammar_notation")]
 pub(crate) static BNF: Info = Info {
@@ -553,7 +553,7 @@ pub(crate) static BNF: Info = Info {
 };
 
 #[cfg(feature = "lexers-boa")]
-pub(crate) static BOA_DATA: Data = Data::new(include_bytes!("boa.bin"));
+pub(crate) static BOA_DATA: Data = Data::new(rubricator_data_1::BOA);
 /// Pygments' `BoaLexer`.
 #[cfg(feature = "lexers-boa")]
 pub(crate) static BOA: Info = Info {
@@ -563,7 +563,7 @@ pub(crate) static BOA: Info = Info {
 };
 
 #[cfg(feature = "lexers-dotnet")]
-pub(crate) static BOO_DATA: Data = Data::new(include_bytes!("boo.bin"));
+pub(crate) static BOO_DATA: Data = Data::new(rubricator_data_2::BOO);
 /// Pygments' `BooLexer`.
 #[cfg(feature = "lexers-dotnet")]
 pub(crate) static BOO: Info = Info {
@@ -573,7 +573,7 @@ pub(crate) static BOO: Info = Info {
 };
 
 #[cfg(feature = "lexers-verification")]
-pub(crate) static BOOGIE_DATA: Data = Data::new(include_bytes!("boogie.bin"));
+pub(crate) static BOOGIE_DATA: Data = Data::new(rubricator_data_4::BOOGIE);
 /// Pygments' `BoogieLexer`.
 #[cfg(feature = "lexers-verification")]
 pub(crate) static BOOGIE: Info = Info {
@@ -583,7 +583,7 @@ pub(crate) static BOOGIE: Info = Info {
 };
 
 #[cfg(feature = "lexers-bqn")]
-pub(crate) static BQN_DATA: Data = Data::new(include_bytes!("bqn.bin"));
+pub(crate) static BQN_DATA: Data = Data::new(rubricator_data_1::BQN);
 /// Pygments' `BQNLexer`.
 #[cfg(feature = "lexers-bqn")]
 pub(crate) static BQN: Info = Info {
@@ -593,7 +593,7 @@ pub(crate) static BQN: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static BRAINFUCK_DATA: Data = Data::new(include_bytes!("brainfuck.bin"));
+pub(crate) static BRAINFUCK_DATA: Data = Data::new(rubricator_data_2::BRAINFUCK);
 /// Pygments' `BrainfuckLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static BRAINFUCK: Info = Info {
@@ -603,7 +603,7 @@ pub(crate) static BRAINFUCK: Info = Info {
 };
 
 #[cfg(feature = "lexers-bibtex")]
-pub(crate) static BST_DATA: Data = Data::new(include_bytes!("bst.bin"));
+pub(crate) static BST_DATA: Data = Data::new(rubricator_data_1::BST);
 /// Pygments' `BSTLexer`.
 #[cfg(feature = "lexers-bibtex")]
 pub(crate) static BST: Info = Info {
@@ -613,7 +613,7 @@ pub(crate) static BST: Info = Info {
 };
 
 #[cfg(feature = "lexers-modeling")]
-pub(crate) static BUGS_DATA: Data = Data::new(include_bytes!("bugs.bin"));
+pub(crate) static BUGS_DATA: Data = Data::new(rubricator_data_3::BUGS);
 /// Pygments' `BugsLexer`.
 #[cfg(feature = "lexers-modeling")]
 pub(crate) static BUGS: Info = Info {
@@ -646,7 +646,7 @@ pub(crate) static C_OBJDUMP: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static CA65_DATA: Data = Data::new(include_bytes!("ca65.bin"));
+pub(crate) static CA65_DATA: Data = Data::new(rubricator_data_1::CA65);
 /// Pygments' `Ca65Lexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static CA65: Info = Info {
@@ -656,7 +656,7 @@ pub(crate) static CA65: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static CADDYFILE_DATA: Data = Data::new(include_bytes!("caddyfile.bin"));
+pub(crate) static CADDYFILE_DATA: Data = Data::new(rubricator_data_1::CADDYFILE);
 /// Pygments' `CaddyfileLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static CADDYFILE: Info = Info {
@@ -666,7 +666,7 @@ pub(crate) static CADDYFILE: Info = Info {
 };
 
 #[cfg(feature = "lexers-archetype")]
-pub(crate) static CADL_DATA: Data = Data::new(include_bytes!("cadl.bin"));
+pub(crate) static CADL_DATA: Data = Data::new(rubricator_data_1::CADL);
 /// Pygments' `CadlLexer`.
 #[cfg(feature = "lexers-archetype")]
 pub(crate) static CADL: Info = Info {
@@ -676,7 +676,7 @@ pub(crate) static CADL: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static CAMKES_DATA: Data = Data::new(include_bytes!("camkes.bin"));
+pub(crate) static CAMKES_DATA: Data = Data::new(rubricator_data_2::CAMKES);
 /// Pygments' `CAmkESLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static CAMKES: Info = Info {
@@ -686,7 +686,7 @@ pub(crate) static CAMKES: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static CAPDL_DATA: Data = Data::new(include_bytes!("capdl.bin"));
+pub(crate) static CAPDL_DATA: Data = Data::new(rubricator_data_2::CAPDL);
 /// Pygments' `CapDLLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static CAPDL: Info = Info {
@@ -696,7 +696,7 @@ pub(crate) static CAPDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-capnproto")]
-pub(crate) static CAPNP_DATA: Data = Data::new(include_bytes!("capnp.bin"));
+pub(crate) static CAPNP_DATA: Data = Data::new(rubricator_data_1::CAPNP);
 /// Pygments' `CapnProtoLexer`.
 #[cfg(feature = "lexers-capnproto")]
 pub(crate) static CAPNP: Info = Info {
@@ -706,7 +706,7 @@ pub(crate) static CAPNP: Info = Info {
 };
 
 #[cfg(feature = "lexers-carbon")]
-pub(crate) static CARBON_DATA: Data = Data::new(include_bytes!("carbon.bin"));
+pub(crate) static CARBON_DATA: Data = Data::new(rubricator_data_1::CARBON);
 /// Pygments' `CarbonLexer`.
 #[cfg(feature = "lexers-carbon")]
 pub(crate) static CARBON: Info = Info {
@@ -716,7 +716,7 @@ pub(crate) static CARBON: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static CBMBAS_DATA: Data = Data::new(include_bytes!("cbmbas.bin"));
+pub(crate) static CBMBAS_DATA: Data = Data::new(rubricator_data_1::CBMBAS);
 /// Pygments' `CbmBasicV2Lexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static CBMBAS: Info = Info {
@@ -726,7 +726,7 @@ pub(crate) static CBMBAS: Info = Info {
 };
 
 #[cfg(feature = "lexers-cddl")]
-pub(crate) static CDDL_DATA: Data = Data::new(include_bytes!("cddl.bin"));
+pub(crate) static CDDL_DATA: Data = Data::new(rubricator_data_1::CDDL);
 /// Pygments' `CddlLexer`.
 #[cfg(feature = "lexers-cddl")]
 pub(crate) static CDDL: Info = Info {
@@ -736,7 +736,7 @@ pub(crate) static CDDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-cel")]
-pub(crate) static CEL_DATA: Data = Data::new(include_bytes!("cel.bin"));
+pub(crate) static CEL_DATA: Data = Data::new(rubricator_data_1::CEL);
 /// Pygments' `CELLexer`.
 #[cfg(feature = "lexers-cel")]
 pub(crate) static CEL: Info = Info {
@@ -746,7 +746,7 @@ pub(crate) static CEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static CEYLON_DATA: Data = Data::new(include_bytes!("ceylon.bin"));
+pub(crate) static CEYLON_DATA: Data = Data::new(rubricator_data_2::CEYLON);
 /// Pygments' `CeylonLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static CEYLON: Info = Info {
@@ -756,7 +756,7 @@ pub(crate) static CEYLON: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static CFENGINE3_DATA: Data = Data::new(include_bytes!("cfengine3.bin"));
+pub(crate) static CFENGINE3_DATA: Data = Data::new(rubricator_data_1::CFENGINE3);
 /// Pygments' `Cfengine3Lexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static CFENGINE3: Info = Info {
@@ -766,7 +766,7 @@ pub(crate) static CFENGINE3: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static CFS_DATA: Data = Data::new(include_bytes!("cfs.bin"));
+pub(crate) static CFS_DATA: Data = Data::new(rubricator_data_4::CFS);
 /// Pygments' `ColdfusionLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static CFS: Info = Info {
@@ -776,7 +776,7 @@ pub(crate) static CFS: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static CHAISCRIPT_DATA: Data = Data::new(include_bytes!("chaiscript.bin"));
+pub(crate) static CHAISCRIPT_DATA: Data = Data::new(rubricator_data_4::CHAISCRIPT);
 /// Pygments' `ChaiscriptLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static CHAISCRIPT: Info = Info {
@@ -786,7 +786,7 @@ pub(crate) static CHAISCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-chapel")]
-pub(crate) static CHAPEL_DATA: Data = Data::new(include_bytes!("chapel.bin"));
+pub(crate) static CHAPEL_DATA: Data = Data::new(rubricator_data_1::CHAPEL);
 /// Pygments' `ChapelLexer`.
 #[cfg(feature = "lexers-chapel")]
 pub(crate) static CHAPEL: Info = Info {
@@ -796,7 +796,7 @@ pub(crate) static CHAPEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static CHARMCI_DATA: Data = Data::new(include_bytes!("charmci.bin"));
+pub(crate) static CHARMCI_DATA: Data = Data::new(rubricator_data_1::CHARMCI);
 /// Pygments' `CharmciLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static CHARMCI: Info = Info {
@@ -806,7 +806,7 @@ pub(crate) static CHARMCI: Info = Info {
 };
 
 #[cfg(feature = "lexers-webmisc")]
-pub(crate) static CIRRU_DATA: Data = Data::new(include_bytes!("cirru.bin"));
+pub(crate) static CIRRU_DATA: Data = Data::new(rubricator_data_4::CIRRU);
 /// Pygments' `CirruLexer`.
 #[cfg(feature = "lexers-webmisc")]
 pub(crate) static CIRRU: Info = Info {
@@ -816,7 +816,7 @@ pub(crate) static CIRRU: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static CLAY_DATA: Data = Data::new(include_bytes!("clay.bin"));
+pub(crate) static CLAY_DATA: Data = Data::new(rubricator_data_1::CLAY);
 /// Pygments' `ClayLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static CLAY: Info = Info {
@@ -826,7 +826,7 @@ pub(crate) static CLAY: Info = Info {
 };
 
 #[cfg(feature = "lexers-clean")]
-pub(crate) static CLEAN_DATA: Data = Data::new(include_bytes!("clean.bin"));
+pub(crate) static CLEAN_DATA: Data = Data::new(rubricator_data_1::CLEAN);
 /// Pygments' `CleanLexer`.
 #[cfg(feature = "lexers-clean")]
 pub(crate) static CLEAN: Info = Info {
@@ -836,7 +836,7 @@ pub(crate) static CLEAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static CLOJURE_DATA: Data = Data::new(include_bytes!("clojure.bin"));
+pub(crate) static CLOJURE_DATA: Data = Data::new(rubricator_data_2::CLOJURE);
 /// Pygments' `ClojureLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static CLOJURE: Info = Info {
@@ -846,7 +846,7 @@ pub(crate) static CLOJURE: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static CLOJURESCRIPT_DATA: Data = Data::new(include_bytes!("clojurescript.bin"));
+pub(crate) static CLOJURESCRIPT_DATA: Data = Data::new(rubricator_data_2::CLOJURESCRIPT);
 /// Pygments' `ClojureScriptLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static CLOJURESCRIPT: Info = Info {
@@ -866,7 +866,7 @@ pub(crate) static CMAKE: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static COBOL_DATA: Data = Data::new(include_bytes!("cobol.bin"));
+pub(crate) static COBOL_DATA: Data = Data::new(rubricator_data_1::COBOL);
 /// Pygments' `CobolLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static COBOL: Info = Info {
@@ -876,7 +876,7 @@ pub(crate) static COBOL: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static COBOLFREE_DATA: Data = Data::new(include_bytes!("cobolfree.bin"));
+pub(crate) static COBOLFREE_DATA: Data = Data::new(rubricator_data_1::COBOLFREE);
 /// Pygments' `CobolFreeformatLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static COBOLFREE: Info = Info {
@@ -886,7 +886,7 @@ pub(crate) static COBOLFREE: Info = Info {
 };
 
 #[cfg(feature = "lexers-codeql")]
-pub(crate) static CODEQL_DATA: Data = Data::new(include_bytes!("codeql.bin"));
+pub(crate) static CODEQL_DATA: Data = Data::new(rubricator_data_1::CODEQL);
 /// Pygments' `CodeQLLexer`.
 #[cfg(feature = "lexers-codeql")]
 pub(crate) static CODEQL: Info = Info {
@@ -896,7 +896,7 @@ pub(crate) static CODEQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static COFFEESCRIPT_DATA: Data = Data::new(include_bytes!("coffeescript.bin"));
+pub(crate) static COFFEESCRIPT_DATA: Data = Data::new(rubricator_data_2::COFFEESCRIPT);
 /// Pygments' `CoffeeScriptLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static COFFEESCRIPT: Info = Info {
@@ -906,7 +906,7 @@ pub(crate) static COFFEESCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-comal")]
-pub(crate) static COMAL_DATA: Data = Data::new(include_bytes!("comal.bin"));
+pub(crate) static COMAL_DATA: Data = Data::new(rubricator_data_1::COMAL);
 /// Pygments' `Comal80Lexer`.
 #[cfg(feature = "lexers-comal")]
 pub(crate) static COMAL: Info = Info {
@@ -916,7 +916,7 @@ pub(crate) static COMAL: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static COMMON_LISP_DATA: Data = Data::new(include_bytes!("common_lisp.bin"));
+pub(crate) static COMMON_LISP_DATA: Data = Data::new(rubricator_data_3::COMMON_LISP);
 /// Pygments' `CommonLispLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static COMMON_LISP: Info = Info {
@@ -926,7 +926,7 @@ pub(crate) static COMMON_LISP: Info = Info {
 };
 
 #[cfg(feature = "lexers-oberon")]
-pub(crate) static COMPONENTPASCAL_DATA: Data = Data::new(include_bytes!("componentpascal.bin"));
+pub(crate) static COMPONENTPASCAL_DATA: Data = Data::new(rubricator_data_3::COMPONENTPASCAL);
 /// Pygments' `ComponentPascalLexer`.
 #[cfg(feature = "lexers-oberon")]
 pub(crate) static COMPONENTPASCAL: Info = Info {
@@ -946,7 +946,7 @@ pub(crate) static CONSOLE: Info = Info {
 };
 
 #[cfg(feature = "lexers-theorem")]
-pub(crate) static COQ_DATA: Data = Data::new(include_bytes!("coq.bin"));
+pub(crate) static COQ_DATA: Data = Data::new(rubricator_data_4::COQ);
 /// Pygments' `RocqLexer`.
 #[cfg(feature = "lexers-theorem")]
 pub(crate) static COQ: Info = Info {
@@ -956,7 +956,7 @@ pub(crate) static COQ: Info = Info {
 };
 
 #[cfg(feature = "lexers-cplint")]
-pub(crate) static CPLINT_DATA: Data = Data::new(include_bytes!("cplint.bin"));
+pub(crate) static CPLINT_DATA: Data = Data::new(rubricator_data_1::CPLINT);
 /// Pygments' `CplintLexer`.
 #[cfg(feature = "lexers-cplint")]
 pub(crate) static CPLINT: Info = Info {
@@ -989,7 +989,7 @@ pub(crate) static CPP_OBJDUMP: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static CPSA_DATA: Data = Data::new(include_bytes!("cpsa.bin"));
+pub(crate) static CPSA_DATA: Data = Data::new(rubricator_data_3::CPSA);
 /// Pygments' `CPSALexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static CPSA: Info = Info {
@@ -999,7 +999,7 @@ pub(crate) static CPSA: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static CRMSH_DATA: Data = Data::new(include_bytes!("crmsh.bin"));
+pub(crate) static CRMSH_DATA: Data = Data::new(rubricator_data_2::CRMSH);
 /// Pygments' `CrmshLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static CRMSH: Info = Info {
@@ -1009,7 +1009,7 @@ pub(crate) static CRMSH: Info = Info {
 };
 
 #[cfg(feature = "lexers-d")]
-pub(crate) static CROC_DATA: Data = Data::new(include_bytes!("croc.bin"));
+pub(crate) static CROC_DATA: Data = Data::new(rubricator_data_2::CROC);
 /// Pygments' `CrocLexer`.
 #[cfg(feature = "lexers-d")]
 pub(crate) static CROC: Info = Info {
@@ -1019,7 +1019,7 @@ pub(crate) static CROC: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static CRYPTOL_DATA: Data = Data::new(include_bytes!("cryptol.bin"));
+pub(crate) static CRYPTOL_DATA: Data = Data::new(rubricator_data_2::CRYPTOL);
 /// Pygments' `CryptolLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static CRYPTOL: Info = Info {
@@ -1039,7 +1039,7 @@ pub(crate) static CSHARP: Info = Info {
 };
 
 #[cfg(feature = "lexers-csound")]
-pub(crate) static CSOUND_SCORE_DATA: Data = Data::new(include_bytes!("csound_score.bin"));
+pub(crate) static CSOUND_SCORE_DATA: Data = Data::new(rubricator_data_1::CSOUND_SCORE);
 /// Pygments' `CsoundScoreLexer`.
 #[cfg(feature = "lexers-csound")]
 pub(crate) static CSOUND_SCORE: Info = Info {
@@ -1176,7 +1176,7 @@ pub(crate) static CSS_UL4: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static CUDA_DATA: Data = Data::new(include_bytes!("cuda.bin"));
+pub(crate) static CUDA_DATA: Data = Data::new(rubricator_data_1::CUDA);
 /// Pygments' `CudaLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static CUDA: Info = Info {
@@ -1186,7 +1186,7 @@ pub(crate) static CUDA: Info = Info {
 };
 
 #[cfg(feature = "lexers-graph")]
-pub(crate) static CYPHER_DATA: Data = Data::new(include_bytes!("cypher.bin"));
+pub(crate) static CYPHER_DATA: Data = Data::new(rubricator_data_2::CYPHER);
 /// Pygments' `CypherLexer`.
 #[cfg(feature = "lexers-graph")]
 pub(crate) static CYPHER: Info = Info {
@@ -1196,7 +1196,7 @@ pub(crate) static CYPHER: Info = Info {
 };
 
 #[cfg(feature = "lexers-python")]
-pub(crate) static CYTHON_DATA: Data = Data::new(include_bytes!("cython.bin"));
+pub(crate) static CYTHON_DATA: Data = Data::new(rubricator_data_4::CYTHON);
 /// Pygments' `CythonLexer`.
 #[cfg(feature = "lexers-python")]
 pub(crate) static CYTHON: Info = Info {
@@ -1206,7 +1206,7 @@ pub(crate) static CYTHON: Info = Info {
 };
 
 #[cfg(feature = "lexers-d")]
-pub(crate) static D_DATA: Data = Data::new(include_bytes!("d.bin"));
+pub(crate) static D_DATA: Data = Data::new(rubricator_data_2::D);
 /// Pygments' `DLexer`.
 #[cfg(feature = "lexers-d")]
 pub(crate) static D: Info = Info {
@@ -1239,7 +1239,7 @@ pub(crate) static DART: Info = Info {
 };
 
 #[cfg(feature = "lexers-dax")]
-pub(crate) static DAX_DATA: Data = Data::new(include_bytes!("dax.bin"));
+pub(crate) static DAX_DATA: Data = Data::new(rubricator_data_2::DAX);
 /// Pygments' `DaxLexer`.
 #[cfg(feature = "lexers-dax")]
 pub(crate) static DAX: Info = Info {
@@ -1249,7 +1249,7 @@ pub(crate) static DAX: Info = Info {
 };
 
 #[cfg(feature = "lexers-installers")]
-pub(crate) static DEBCONTROL_DATA: Data = Data::new(include_bytes!("debcontrol.bin"));
+pub(crate) static DEBCONTROL_DATA: Data = Data::new(rubricator_data_2::DEBCONTROL);
 /// Pygments' `DebianControlLexer`.
 #[cfg(feature = "lexers-installers")]
 pub(crate) static DEBCONTROL: Info = Info {
@@ -1259,7 +1259,7 @@ pub(crate) static DEBCONTROL: Info = Info {
 };
 
 #[cfg(feature = "lexers-installers")]
-pub(crate) static DEBIAN_SOURCES_DATA: Data = Data::new(include_bytes!("debian_sources.bin"));
+pub(crate) static DEBIAN_SOURCES_DATA: Data = Data::new(rubricator_data_2::DEBIAN_SOURCES);
 /// Pygments' `DebianSourcesLexer`.
 #[cfg(feature = "lexers-installers")]
 pub(crate) static DEBIAN_SOURCES: Info = Info {
@@ -1269,7 +1269,7 @@ pub(crate) static DEBIAN_SOURCES: Info = Info {
 };
 
 #[cfg(feature = "lexers-installers")]
-pub(crate) static DEBSOURCES_DATA: Data = Data::new(include_bytes!("debsources.bin"));
+pub(crate) static DEBSOURCES_DATA: Data = Data::new(rubricator_data_2::DEBSOURCES);
 /// Pygments' `SourcesListLexer`.
 #[cfg(feature = "lexers-installers")]
 pub(crate) static DEBSOURCES: Info = Info {
@@ -1279,7 +1279,7 @@ pub(crate) static DEBSOURCES: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static DESKTOP_DATA: Data = Data::new(include_bytes!("desktop.bin"));
+pub(crate) static DESKTOP_DATA: Data = Data::new(rubricator_data_1::DESKTOP);
 /// Pygments' `DesktopLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static DESKTOP: Info = Info {
@@ -1289,7 +1289,7 @@ pub(crate) static DESKTOP: Info = Info {
 };
 
 #[cfg(feature = "lexers-devicetree")]
-pub(crate) static DEVICETREE_DATA: Data = Data::new(include_bytes!("devicetree.bin"));
+pub(crate) static DEVICETREE_DATA: Data = Data::new(rubricator_data_2::DEVICETREE);
 /// Pygments' `DevicetreeLexer`.
 #[cfg(feature = "lexers-devicetree")]
 pub(crate) static DEVICETREE: Info = Info {
@@ -1299,7 +1299,7 @@ pub(crate) static DEVICETREE: Info = Info {
 };
 
 #[cfg(feature = "lexers-python")]
-pub(crate) static DG_DATA: Data = Data::new(include_bytes!("dg.bin"));
+pub(crate) static DG_DATA: Data = Data::new(rubricator_data_4::DG);
 /// Pygments' `DgLexer`.
 #[cfg(feature = "lexers-python")]
 pub(crate) static DG: Info = Info {
@@ -1339,7 +1339,7 @@ pub(crate) static DOCKER: Info = Info {
 };
 
 #[cfg(feature = "lexers-diff")]
-pub(crate) static DPATCH_DATA: Data = Data::new(include_bytes!("dpatch.bin"));
+pub(crate) static DPATCH_DATA: Data = Data::new(rubricator_data_2::DPATCH);
 /// Pygments' `DarcsPatchLexer`.
 #[cfg(feature = "lexers-diff")]
 pub(crate) static DPATCH: Info = Info {
@@ -1349,7 +1349,7 @@ pub(crate) static DPATCH: Info = Info {
 };
 
 #[cfg(feature = "lexers-html")]
-pub(crate) static DTD_DATA: Data = Data::new(include_bytes!("dtd.bin"));
+pub(crate) static DTD_DATA: Data = Data::new(rubricator_data_2::DTD);
 /// Pygments' `DtdLexer`.
 #[cfg(feature = "lexers-html")]
 pub(crate) static DTD: Info = Info {
@@ -1359,7 +1359,7 @@ pub(crate) static DTD: Info = Info {
 };
 
 #[cfg(feature = "lexers-webmisc")]
-pub(crate) static DUEL_DATA: Data = Data::new(include_bytes!("duel.bin"));
+pub(crate) static DUEL_DATA: Data = Data::new(rubricator_data_4::DUEL);
 /// Pygments' `DuelLexer`.
 #[cfg(feature = "lexers-webmisc")]
 pub(crate) static DUEL: Info = Info {
@@ -1369,7 +1369,7 @@ pub(crate) static DUEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-dylan")]
-pub(crate) static DYLAN_DATA: Data = Data::new(include_bytes!("dylan.bin"));
+pub(crate) static DYLAN_DATA: Data = Data::new(rubricator_data_2::DYLAN);
 /// Pygments' `DylanLexer`.
 #[cfg(feature = "lexers-dylan")]
 pub(crate) static DYLAN: Info = Info {
@@ -1379,7 +1379,7 @@ pub(crate) static DYLAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-dylan")]
-pub(crate) static DYLAN_LID_DATA: Data = Data::new(include_bytes!("dylan_lid.bin"));
+pub(crate) static DYLAN_LID_DATA: Data = Data::new(rubricator_data_2::DYLAN_LID);
 /// Pygments' `DylanLidLexer`.
 #[cfg(feature = "lexers-dylan")]
 pub(crate) static DYLAN_LID: Info = Info {
@@ -1389,7 +1389,7 @@ pub(crate) static DYLAN_LID: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static EARL_GREY_DATA: Data = Data::new(include_bytes!("earl_grey.bin"));
+pub(crate) static EARL_GREY_DATA: Data = Data::new(rubricator_data_2::EARL_GREY);
 /// Pygments' `EarlGreyLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static EARL_GREY: Info = Info {
@@ -1399,7 +1399,7 @@ pub(crate) static EARL_GREY: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static EASYTRIEVE_DATA: Data = Data::new(include_bytes!("easytrieve.bin"));
+pub(crate) static EASYTRIEVE_DATA: Data = Data::new(rubricator_data_4::EASYTRIEVE);
 /// Pygments' `EasytrieveLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static EASYTRIEVE: Info = Info {
@@ -1409,7 +1409,7 @@ pub(crate) static EASYTRIEVE: Info = Info {
 };
 
 #[cfg(feature = "lexers-parsers")]
-pub(crate) static EBNF_DATA: Data = Data::new(include_bytes!("ebnf.bin"));
+pub(crate) static EBNF_DATA: Data = Data::new(rubricator_data_4::EBNF);
 /// Pygments' `EbnfLexer`.
 #[cfg(feature = "lexers-parsers")]
 pub(crate) static EBNF: Info = Info {
@@ -1419,7 +1419,7 @@ pub(crate) static EBNF: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static EC_DATA: Data = Data::new(include_bytes!("ec.bin"));
+pub(crate) static EC_DATA: Data = Data::new(rubricator_data_1::EC);
 /// Pygments' `ECLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static EC: Info = Info {
@@ -1429,7 +1429,7 @@ pub(crate) static EC: Info = Info {
 };
 
 #[cfg(feature = "lexers-ecl")]
-pub(crate) static ECL_DATA: Data = Data::new(include_bytes!("ecl.bin"));
+pub(crate) static ECL_DATA: Data = Data::new(rubricator_data_2::ECL);
 /// Pygments' `ECLLexer`.
 #[cfg(feature = "lexers-ecl")]
 pub(crate) static ECL: Info = Info {
@@ -1439,7 +1439,7 @@ pub(crate) static ECL: Info = Info {
 };
 
 #[cfg(feature = "lexers-eiffel")]
-pub(crate) static EIFFEL_DATA: Data = Data::new(include_bytes!("eiffel.bin"));
+pub(crate) static EIFFEL_DATA: Data = Data::new(rubricator_data_2::EIFFEL);
 /// Pygments' `EiffelLexer`.
 #[cfg(feature = "lexers-eiffel")]
 pub(crate) static EIFFEL: Info = Info {
@@ -1449,7 +1449,7 @@ pub(crate) static EIFFEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-erlang")]
-pub(crate) static ELIXIR_DATA: Data = Data::new(include_bytes!("elixir.bin"));
+pub(crate) static ELIXIR_DATA: Data = Data::new(rubricator_data_2::ELIXIR);
 /// Pygments' `ElixirLexer`.
 #[cfg(feature = "lexers-erlang")]
 pub(crate) static ELIXIR: Info = Info {
@@ -1459,7 +1459,7 @@ pub(crate) static ELIXIR: Info = Info {
 };
 
 #[cfg(feature = "lexers-elm")]
-pub(crate) static ELM_DATA: Data = Data::new(include_bytes!("elm.bin"));
+pub(crate) static ELM_DATA: Data = Data::new(rubricator_data_2::ELM);
 /// Pygments' `ElmLexer`.
 #[cfg(feature = "lexers-elm")]
 pub(crate) static ELM: Info = Info {
@@ -1469,7 +1469,7 @@ pub(crate) static ELM: Info = Info {
 };
 
 #[cfg(feature = "lexers-elpi")]
-pub(crate) static ELPI_DATA: Data = Data::new(include_bytes!("elpi.bin"));
+pub(crate) static ELPI_DATA: Data = Data::new(rubricator_data_2::ELPI);
 /// Pygments' `ElpiLexer`.
 #[cfg(feature = "lexers-elpi")]
 pub(crate) static ELPI: Info = Info {
@@ -1479,7 +1479,7 @@ pub(crate) static ELPI: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static EMACS_LISP_DATA: Data = Data::new(include_bytes!("emacs_lisp.bin"));
+pub(crate) static EMACS_LISP_DATA: Data = Data::new(rubricator_data_3::EMACS_LISP);
 /// Pygments' `EmacsLispLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static EMACS_LISP: Info = Info {
@@ -1497,7 +1497,7 @@ pub(crate) static ERB: Info = Info {
 };
 
 #[cfg(feature = "lexers-erlang")]
-pub(crate) static ERLANG_DATA: Data = Data::new(include_bytes!("erlang.bin"));
+pub(crate) static ERLANG_DATA: Data = Data::new(rubricator_data_2::ERLANG);
 /// Pygments' `ErlangLexer`.
 #[cfg(feature = "lexers-erlang")]
 pub(crate) static ERLANG: Info = Info {
@@ -1507,7 +1507,7 @@ pub(crate) static ERLANG: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static EVOQUE_DATA: Data = Data::new(include_bytes!("evoque.bin"));
+pub(crate) static EVOQUE_DATA: Data = Data::new(rubricator_data_4::EVOQUE);
 /// Pygments' `EvoqueLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static EVOQUE: Info = Info {
@@ -1517,7 +1517,7 @@ pub(crate) static EVOQUE: Info = Info {
 };
 
 #[cfg(feature = "lexers-shell")]
-pub(crate) static EXECLINE_DATA: Data = Data::new(include_bytes!("execline.bin"));
+pub(crate) static EXECLINE_DATA: Data = Data::new(rubricator_data_4::EXECLINE);
 /// Pygments' `ExeclineLexer`.
 #[cfg(feature = "lexers-shell")]
 pub(crate) static EXECLINE: Info = Info {
@@ -1527,7 +1527,7 @@ pub(crate) static EXECLINE: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static EXTEMPORE_DATA: Data = Data::new(include_bytes!("extempore.bin"));
+pub(crate) static EXTEMPORE_DATA: Data = Data::new(rubricator_data_3::EXTEMPORE);
 /// Pygments' `XtlangLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static EXTEMPORE: Info = Info {
@@ -1537,7 +1537,7 @@ pub(crate) static EXTEMPORE: Info = Info {
 };
 
 #[cfg(feature = "lexers-ezhil")]
-pub(crate) static EZHIL_DATA: Data = Data::new(include_bytes!("ezhil.bin"));
+pub(crate) static EZHIL_DATA: Data = Data::new(rubricator_data_2::EZHIL);
 /// Pygments' `EzhilLexer`.
 #[cfg(feature = "lexers-ezhil")]
 pub(crate) static EZHIL: Info = Info {
@@ -1547,7 +1547,7 @@ pub(crate) static EZHIL: Info = Info {
 };
 
 #[cfg(feature = "lexers-factor")]
-pub(crate) static FACTOR_DATA: Data = Data::new(include_bytes!("factor.bin"));
+pub(crate) static FACTOR_DATA: Data = Data::new(rubricator_data_2::FACTOR);
 /// Pygments' `FactorLexer`.
 #[cfg(feature = "lexers-factor")]
 pub(crate) static FACTOR: Info = Info {
@@ -1557,7 +1557,7 @@ pub(crate) static FACTOR: Info = Info {
 };
 
 #[cfg(feature = "lexers-fantom")]
-pub(crate) static FAN_DATA: Data = Data::new(include_bytes!("fan.bin"));
+pub(crate) static FAN_DATA: Data = Data::new(rubricator_data_2::FAN);
 /// Pygments' `FantomLexer`.
 #[cfg(feature = "lexers-fantom")]
 pub(crate) static FAN: Info = Info {
@@ -1567,7 +1567,7 @@ pub(crate) static FAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-ruby")]
-pub(crate) static FANCY_DATA: Data = Data::new(include_bytes!("fancy.bin"));
+pub(crate) static FANCY_DATA: Data = Data::new(rubricator_data_4::FANCY);
 /// Pygments' `FancyLexer`.
 #[cfg(feature = "lexers-ruby")]
 pub(crate) static FANCY: Info = Info {
@@ -1577,7 +1577,7 @@ pub(crate) static FANCY: Info = Info {
 };
 
 #[cfg(feature = "lexers-felix")]
-pub(crate) static FELIX_DATA: Data = Data::new(include_bytes!("felix.bin"));
+pub(crate) static FELIX_DATA: Data = Data::new(rubricator_data_2::FELIX);
 /// Pygments' `FelixLexer`.
 #[cfg(feature = "lexers-felix")]
 pub(crate) static FELIX: Info = Info {
@@ -1587,7 +1587,7 @@ pub(crate) static FELIX: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static FENNEL_DATA: Data = Data::new(include_bytes!("fennel.bin"));
+pub(crate) static FENNEL_DATA: Data = Data::new(rubricator_data_3::FENNEL);
 /// Pygments' `FennelLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static FENNEL: Info = Info {
@@ -1597,7 +1597,7 @@ pub(crate) static FENNEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-fift")]
-pub(crate) static FIFT_DATA: Data = Data::new(include_bytes!("fift.bin"));
+pub(crate) static FIFT_DATA: Data = Data::new(rubricator_data_2::FIFT);
 /// Pygments' `FiftLexer`.
 #[cfg(feature = "lexers-fift")]
 pub(crate) static FIFT: Info = Info {
@@ -1607,7 +1607,7 @@ pub(crate) static FIFT: Info = Info {
 };
 
 #[cfg(feature = "lexers-shell")]
-pub(crate) static FISH_DATA: Data = Data::new(include_bytes!("fish.bin"));
+pub(crate) static FISH_DATA: Data = Data::new(rubricator_data_4::FISH);
 /// Pygments' `FishShellLexer`.
 #[cfg(feature = "lexers-shell")]
 pub(crate) static FISH: Info = Info {
@@ -1617,7 +1617,7 @@ pub(crate) static FISH: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static FLATLINE_DATA: Data = Data::new(include_bytes!("flatline.bin"));
+pub(crate) static FLATLINE_DATA: Data = Data::new(rubricator_data_2::FLATLINE);
 /// Pygments' `FlatlineLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static FLATLINE: Info = Info {
@@ -1627,7 +1627,7 @@ pub(crate) static FLATLINE: Info = Info {
 };
 
 #[cfg(feature = "lexers-floscript")]
-pub(crate) static FLOSCRIPT_DATA: Data = Data::new(include_bytes!("floscript.bin"));
+pub(crate) static FLOSCRIPT_DATA: Data = Data::new(rubricator_data_2::FLOSCRIPT);
 /// Pygments' `FloScriptLexer`.
 #[cfg(feature = "lexers-floscript")]
 pub(crate) static FLOSCRIPT: Info = Info {
@@ -1637,7 +1637,7 @@ pub(crate) static FLOSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-forth")]
-pub(crate) static FORTH_DATA: Data = Data::new(include_bytes!("forth.bin"));
+pub(crate) static FORTH_DATA: Data = Data::new(rubricator_data_2::FORTH);
 /// Pygments' `ForthLexer`.
 #[cfg(feature = "lexers-forth")]
 pub(crate) static FORTH: Info = Info {
@@ -1647,7 +1647,7 @@ pub(crate) static FORTH: Info = Info {
 };
 
 #[cfg(feature = "lexers-fortran")]
-pub(crate) static FORTRAN_DATA: Data = Data::new(include_bytes!("fortran.bin"));
+pub(crate) static FORTRAN_DATA: Data = Data::new(rubricator_data_2::FORTRAN);
 /// Pygments' `FortranLexer`.
 #[cfg(feature = "lexers-fortran")]
 pub(crate) static FORTRAN: Info = Info {
@@ -1657,7 +1657,7 @@ pub(crate) static FORTRAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-foxpro")]
-pub(crate) static FOXPRO_DATA: Data = Data::new(include_bytes!("foxpro.bin"));
+pub(crate) static FOXPRO_DATA: Data = Data::new(rubricator_data_2::FOXPRO);
 /// Pygments' `FoxProLexer`.
 #[cfg(feature = "lexers-foxpro")]
 pub(crate) static FOXPRO: Info = Info {
@@ -1667,7 +1667,7 @@ pub(crate) static FOXPRO: Info = Info {
 };
 
 #[cfg(feature = "lexers-freefem")]
-pub(crate) static FREEFEM_DATA: Data = Data::new(include_bytes!("freefem.bin"));
+pub(crate) static FREEFEM_DATA: Data = Data::new(rubricator_data_2::FREEFEM);
 /// Pygments' `FreeFemLexer`.
 #[cfg(feature = "lexers-freefem")]
 pub(crate) static FREEFEM: Info = Info {
@@ -1677,7 +1677,7 @@ pub(crate) static FREEFEM: Info = Info {
 };
 
 #[cfg(feature = "lexers-dotnet")]
-pub(crate) static FSHARP_DATA: Data = Data::new(include_bytes!("fsharp.bin"));
+pub(crate) static FSHARP_DATA: Data = Data::new(rubricator_data_2::FSHARP);
 /// Pygments' `FSharpLexer`.
 #[cfg(feature = "lexers-dotnet")]
 pub(crate) static FSHARP: Info = Info {
@@ -1687,7 +1687,7 @@ pub(crate) static FSHARP: Info = Info {
 };
 
 #[cfg(feature = "lexers-ml")]
-pub(crate) static FSTAR_DATA: Data = Data::new(include_bytes!("fstar.bin"));
+pub(crate) static FSTAR_DATA: Data = Data::new(rubricator_data_3::FSTAR);
 /// Pygments' `FStarLexer`.
 #[cfg(feature = "lexers-ml")]
 pub(crate) static FSTAR: Info = Info {
@@ -1697,7 +1697,7 @@ pub(crate) static FSTAR: Info = Info {
 };
 
 #[cfg(feature = "lexers-func")]
-pub(crate) static FUNC_DATA: Data = Data::new(include_bytes!("func.bin"));
+pub(crate) static FUNC_DATA: Data = Data::new(rubricator_data_2::FUNC);
 /// Pygments' `FuncLexer`.
 #[cfg(feature = "lexers-func")]
 pub(crate) static FUNC: Info = Info {
@@ -1707,7 +1707,7 @@ pub(crate) static FUNC: Info = Info {
 };
 
 #[cfg(feature = "lexers-futhark")]
-pub(crate) static FUTHARK_DATA: Data = Data::new(include_bytes!("futhark.bin"));
+pub(crate) static FUTHARK_DATA: Data = Data::new(rubricator_data_2::FUTHARK);
 /// Pygments' `FutharkLexer`.
 #[cfg(feature = "lexers-futhark")]
 pub(crate) static FUTHARK: Info = Info {
@@ -1717,7 +1717,7 @@ pub(crate) static FUTHARK: Info = Info {
 };
 
 #[cfg(feature = "lexers-algebra")]
-pub(crate) static GAP_DATA: Data = Data::new(include_bytes!("gap.bin"));
+pub(crate) static GAP_DATA: Data = Data::new(rubricator_data_1::GAP);
 /// Pygments' `GAPLexer`.
 #[cfg(feature = "lexers-algebra")]
 pub(crate) static GAP: Info = Info {
@@ -1727,7 +1727,7 @@ pub(crate) static GAP: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static GAS_DATA: Data = Data::new(include_bytes!("gas.bin"));
+pub(crate) static GAS_DATA: Data = Data::new(rubricator_data_1::GAS);
 /// Pygments' `GasLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static GAS: Info = Info {
@@ -1737,7 +1737,7 @@ pub(crate) static GAS: Info = Info {
 };
 
 #[cfg(feature = "lexers-gcodelexer")]
-pub(crate) static GCODE_DATA: Data = Data::new(include_bytes!("gcode.bin"));
+pub(crate) static GCODE_DATA: Data = Data::new(rubricator_data_2::GCODE);
 /// Pygments' `GcodeLexer`.
 #[cfg(feature = "lexers-gcodelexer")]
 pub(crate) static GCODE: Info = Info {
@@ -1757,7 +1757,7 @@ pub(crate) static GDSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static GENSHITEXT_DATA: Data = Data::new(include_bytes!("genshitext.bin"));
+pub(crate) static GENSHITEXT_DATA: Data = Data::new(rubricator_data_4::GENSHITEXT);
 /// Pygments' `GenshiTextLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static GENSHITEXT: Info = Info {
@@ -1767,7 +1767,7 @@ pub(crate) static GENSHITEXT: Info = Info {
 };
 
 #[cfg(feature = "lexers-testing")]
-pub(crate) static GHERKIN_DATA: Data = Data::new(include_bytes!("gherkin.bin"));
+pub(crate) static GHERKIN_DATA: Data = Data::new(rubricator_data_4::GHERKIN);
 /// Pygments' `GherkinLexer`.
 #[cfg(feature = "lexers-testing")]
 pub(crate) static GHERKIN: Info = Info {
@@ -1777,7 +1777,7 @@ pub(crate) static GHERKIN: Info = Info {
 };
 
 #[cfg(feature = "lexers-gleam")]
-pub(crate) static GLEAM_DATA: Data = Data::new(include_bytes!("gleam.bin"));
+pub(crate) static GLEAM_DATA: Data = Data::new(rubricator_data_2::GLEAM);
 /// Pygments' `GleamLexer`.
 #[cfg(feature = "lexers-gleam")]
 pub(crate) static GLEAM: Info = Info {
@@ -1787,7 +1787,7 @@ pub(crate) static GLEAM: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static GLSL_DATA: Data = Data::new(include_bytes!("glsl.bin"));
+pub(crate) static GLSL_DATA: Data = Data::new(rubricator_data_2::GLSL);
 /// Pygments' `GLShaderLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static GLSL: Info = Info {
@@ -1797,7 +1797,7 @@ pub(crate) static GLSL: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static GNUPLOT_DATA: Data = Data::new(include_bytes!("gnuplot.bin"));
+pub(crate) static GNUPLOT_DATA: Data = Data::new(rubricator_data_2::GNUPLOT);
 /// Pygments' `GnuplotLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static GNUPLOT: Info = Info {
@@ -1817,7 +1817,7 @@ pub(crate) static GO: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static GOLO_DATA: Data = Data::new(include_bytes!("golo.bin"));
+pub(crate) static GOLO_DATA: Data = Data::new(rubricator_data_2::GOLO);
 /// Pygments' `GoloLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static GOLO: Info = Info {
@@ -1827,7 +1827,7 @@ pub(crate) static GOLO: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static GOODDATA_CL_DATA: Data = Data::new(include_bytes!("gooddata_cl.bin"));
+pub(crate) static GOODDATA_CL_DATA: Data = Data::new(rubricator_data_1::GOODDATA_CL);
 /// Pygments' `GoodDataCLLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static GOODDATA_CL: Info = Info {
@@ -1837,7 +1837,7 @@ pub(crate) static GOODDATA_CL: Info = Info {
 };
 
 #[cfg(feature = "lexers-sql")]
-pub(crate) static GOOGLESQL_DATA: Data = Data::new(include_bytes!("googlesql.bin"));
+pub(crate) static GOOGLESQL_DATA: Data = Data::new(rubricator_data_4::GOOGLESQL);
 /// Pygments' `GoogleSqlLexer`.
 #[cfg(feature = "lexers-sql")]
 pub(crate) static GOOGLESQL: Info = Info {
@@ -1847,7 +1847,7 @@ pub(crate) static GOOGLESQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static GOSU_DATA: Data = Data::new(include_bytes!("gosu.bin"));
+pub(crate) static GOSU_DATA: Data = Data::new(rubricator_data_2::GOSU);
 /// Pygments' `GosuLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static GOSU: Info = Info {
@@ -1857,7 +1857,7 @@ pub(crate) static GOSU: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphql")]
-pub(crate) static GRAPHQL_DATA: Data = Data::new(include_bytes!("graphql.bin"));
+pub(crate) static GRAPHQL_DATA: Data = Data::new(rubricator_data_2::GRAPHQL);
 /// Pygments' `GraphQLLexer`.
 #[cfg(feature = "lexers-graphql")]
 pub(crate) static GRAPHQL: Info = Info {
@@ -1867,7 +1867,7 @@ pub(crate) static GRAPHQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphviz")]
-pub(crate) static GRAPHVIZ_DATA: Data = Data::new(include_bytes!("graphviz.bin"));
+pub(crate) static GRAPHVIZ_DATA: Data = Data::new(rubricator_data_2::GRAPHVIZ);
 /// Pygments' `GraphvizLexer`.
 #[cfg(feature = "lexers-graphviz")]
 pub(crate) static GRAPHVIZ: Info = Info {
@@ -1877,7 +1877,7 @@ pub(crate) static GRAPHVIZ: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static GROFF_DATA: Data = Data::new(include_bytes!("groff.bin"));
+pub(crate) static GROFF_DATA: Data = Data::new(rubricator_data_3::GROFF);
 /// Pygments' `GroffLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static GROFF: Info = Info {
@@ -1897,7 +1897,7 @@ pub(crate) static GROOVY: Info = Info {
 };
 
 #[cfg(feature = "lexers-gsql")]
-pub(crate) static GSQL_DATA: Data = Data::new(include_bytes!("gsql.bin"));
+pub(crate) static GSQL_DATA: Data = Data::new(rubricator_data_2::GSQL);
 /// Pygments' `GSQLLexer`.
 #[cfg(feature = "lexers-gsql")]
 pub(crate) static GSQL: Info = Info {
@@ -1917,7 +1917,7 @@ pub(crate) static HANDLEBARS: Info = Info {
 };
 
 #[cfg(feature = "lexers-hare")]
-pub(crate) static HARE_DATA: Data = Data::new(include_bytes!("hare.bin"));
+pub(crate) static HARE_DATA: Data = Data::new(rubricator_data_2::HARE);
 /// Pygments' `HareLexer`.
 #[cfg(feature = "lexers-hare")]
 pub(crate) static HARE: Info = Info {
@@ -1927,7 +1927,7 @@ pub(crate) static HARE: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static HASKELL_DATA: Data = Data::new(include_bytes!("haskell.bin"));
+pub(crate) static HASKELL_DATA: Data = Data::new(rubricator_data_2::HASKELL);
 /// Pygments' `HaskellLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static HASKELL: Info = Info {
@@ -1937,7 +1937,7 @@ pub(crate) static HASKELL: Info = Info {
 };
 
 #[cfg(feature = "lexers-haxe")]
-pub(crate) static HAXEML_DATA: Data = Data::new(include_bytes!("haxeml.bin"));
+pub(crate) static HAXEML_DATA: Data = Data::new(rubricator_data_2::HAXEML);
 /// Pygments' `HxmlLexer`.
 #[cfg(feature = "lexers-haxe")]
 pub(crate) static HAXEML: Info = Info {
@@ -1947,7 +1947,7 @@ pub(crate) static HAXEML: Info = Info {
 };
 
 #[cfg(feature = "lexers-hexdump")]
-pub(crate) static HEXDUMP_DATA: Data = Data::new(include_bytes!("hexdump.bin"));
+pub(crate) static HEXDUMP_DATA: Data = Data::new(rubricator_data_2::HEXDUMP);
 /// Pygments' `HexdumpLexer`.
 #[cfg(feature = "lexers-hexdump")]
 pub(crate) static HEXDUMP: Info = Info {
@@ -1957,7 +1957,7 @@ pub(crate) static HEXDUMP: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static HLSL_DATA: Data = Data::new(include_bytes!("hlsl.bin"));
+pub(crate) static HLSL_DATA: Data = Data::new(rubricator_data_2::HLSL);
 /// Pygments' `HLSLShaderLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static HLSL: Info = Info {
@@ -1967,7 +1967,7 @@ pub(crate) static HLSL: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static HSAIL_DATA: Data = Data::new(include_bytes!("hsail.bin"));
+pub(crate) static HSAIL_DATA: Data = Data::new(rubricator_data_1::HSAIL);
 /// Pygments' `HsailLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static HSAIL: Info = Info {
@@ -1977,7 +1977,7 @@ pub(crate) static HSAIL: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static HSPEC_DATA: Data = Data::new(include_bytes!("hspec.bin"));
+pub(crate) static HSPEC_DATA: Data = Data::new(rubricator_data_2::HSPEC);
 /// Pygments' `HspecLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static HSPEC: Info = Info {
@@ -2140,7 +2140,7 @@ pub(crate) static HTML_VELOCITY: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static HYBRIS_DATA: Data = Data::new(include_bytes!("hybris.bin"));
+pub(crate) static HYBRIS_DATA: Data = Data::new(rubricator_data_4::HYBRIS);
 /// Pygments' `HybrisLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static HYBRIS: Info = Info {
@@ -2150,7 +2150,7 @@ pub(crate) static HYBRIS: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static HYLANG_DATA: Data = Data::new(include_bytes!("hylang.bin"));
+pub(crate) static HYLANG_DATA: Data = Data::new(rubricator_data_3::HYLANG);
 /// Pygments' `HyLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static HYLANG: Info = Info {
@@ -2160,7 +2160,7 @@ pub(crate) static HYLANG: Info = Info {
 };
 
 #[cfg(feature = "lexers-unicon")]
-pub(crate) static ICON_DATA: Data = Data::new(include_bytes!("icon.bin"));
+pub(crate) static ICON_DATA: Data = Data::new(rubricator_data_4::ICON);
 /// Pygments' `IconLexer`.
 #[cfg(feature = "lexers-unicon")]
 pub(crate) static ICON: Info = Info {
@@ -2170,7 +2170,7 @@ pub(crate) static ICON: Info = Info {
 };
 
 #[cfg(feature = "lexers-idl")]
-pub(crate) static IDL_DATA: Data = Data::new(include_bytes!("idl.bin"));
+pub(crate) static IDL_DATA: Data = Data::new(rubricator_data_2::IDL);
 /// Pygments' `IDLLexer`.
 #[cfg(feature = "lexers-idl")]
 pub(crate) static IDL: Info = Info {
@@ -2180,7 +2180,7 @@ pub(crate) static IDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static IDRIS_DATA: Data = Data::new(include_bytes!("idris.bin"));
+pub(crate) static IDRIS_DATA: Data = Data::new(rubricator_data_2::IDRIS);
 /// Pygments' `IdrisLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static IDRIS: Info = Info {
@@ -2190,7 +2190,7 @@ pub(crate) static IDRIS: Info = Info {
 };
 
 #[cfg(feature = "lexers-igor")]
-pub(crate) static IGOR_DATA: Data = Data::new(include_bytes!("igor.bin"));
+pub(crate) static IGOR_DATA: Data = Data::new(rubricator_data_2::IGOR);
 /// Pygments' `IgorLexer`.
 #[cfg(feature = "lexers-igor")]
 pub(crate) static IGOR: Info = Info {
@@ -2200,7 +2200,7 @@ pub(crate) static IGOR: Info = Info {
 };
 
 #[cfg(feature = "lexers-int_fiction")]
-pub(crate) static INFORM6_DATA: Data = Data::new(include_bytes!("inform6.bin"));
+pub(crate) static INFORM6_DATA: Data = Data::new(rubricator_data_2::INFORM6);
 /// Pygments' `Inform6Lexer`.
 #[cfg(feature = "lexers-int_fiction")]
 pub(crate) static INFORM6: Info = Info {
@@ -2220,7 +2220,7 @@ pub(crate) static INI: Info = Info {
 };
 
 #[cfg(feature = "lexers-iolang")]
-pub(crate) static IO_DATA: Data = Data::new(include_bytes!("io.bin"));
+pub(crate) static IO_DATA: Data = Data::new(rubricator_data_2::IO);
 /// Pygments' `IoLexer`.
 #[cfg(feature = "lexers-iolang")]
 pub(crate) static IO: Info = Info {
@@ -2230,7 +2230,7 @@ pub(crate) static IO: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static IOKE_DATA: Data = Data::new(include_bytes!("ioke.bin"));
+pub(crate) static IOKE_DATA: Data = Data::new(rubricator_data_2::IOKE);
 /// Pygments' `IokeLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static IOKE: Info = Info {
@@ -2240,7 +2240,7 @@ pub(crate) static IOKE: Info = Info {
 };
 
 #[cfg(feature = "lexers-textfmts")]
-pub(crate) static IRC_DATA: Data = Data::new(include_bytes!("irc.bin"));
+pub(crate) static IRC_DATA: Data = Data::new(rubricator_data_4::IRC);
 /// Pygments' `IrcLogsLexer`.
 #[cfg(feature = "lexers-textfmts")]
 pub(crate) static IRC: Info = Info {
@@ -2250,7 +2250,7 @@ pub(crate) static IRC: Info = Info {
 };
 
 #[cfg(feature = "lexers-theorem")]
-pub(crate) static ISABELLE_DATA: Data = Data::new(include_bytes!("isabelle.bin"));
+pub(crate) static ISABELLE_DATA: Data = Data::new(rubricator_data_4::ISABELLE);
 /// Pygments' `IsabelleLexer`.
 #[cfg(feature = "lexers-theorem")]
 pub(crate) static ISABELLE: Info = Info {
@@ -2260,7 +2260,7 @@ pub(crate) static ISABELLE: Info = Info {
 };
 
 #[cfg(feature = "lexers-j")]
-pub(crate) static J_DATA: Data = Data::new(include_bytes!("j.bin"));
+pub(crate) static J_DATA: Data = Data::new(rubricator_data_2::J);
 /// Pygments' `JLexer`.
 #[cfg(feature = "lexers-j")]
 pub(crate) static J: Info = Info {
@@ -2270,7 +2270,7 @@ pub(crate) static J: Info = Info {
 };
 
 #[cfg(feature = "lexers-modeling")]
-pub(crate) static JAGS_DATA: Data = Data::new(include_bytes!("jags.bin"));
+pub(crate) static JAGS_DATA: Data = Data::new(rubricator_data_3::JAGS);
 /// Pygments' `JagsLexer`.
 #[cfg(feature = "lexers-modeling")]
 pub(crate) static JAGS: Info = Info {
@@ -2280,7 +2280,7 @@ pub(crate) static JAGS: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static JANET_DATA: Data = Data::new(include_bytes!("janet.bin"));
+pub(crate) static JANET_DATA: Data = Data::new(rubricator_data_3::JANET);
 /// Pygments' `JanetLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static JANET: Info = Info {
@@ -2290,7 +2290,7 @@ pub(crate) static JANET: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static JASMIN_DATA: Data = Data::new(include_bytes!("jasmin.bin"));
+pub(crate) static JASMIN_DATA: Data = Data::new(rubricator_data_2::JASMIN);
 /// Pygments' `JasminLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static JASMIN: Info = Info {
@@ -2411,7 +2411,7 @@ pub(crate) static JAVASCRIPT_RUBY: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static JCL_DATA: Data = Data::new(include_bytes!("jcl.bin"));
+pub(crate) static JCL_DATA: Data = Data::new(rubricator_data_4::JCL);
 /// Pygments' `JclLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static JCL: Info = Info {
@@ -2421,7 +2421,7 @@ pub(crate) static JCL: Info = Info {
 };
 
 #[cfg(feature = "lexers-jmespath")]
-pub(crate) static JMESPATH_DATA: Data = Data::new(include_bytes!("jmespath.bin"));
+pub(crate) static JMESPATH_DATA: Data = Data::new(rubricator_data_2::JMESPATH);
 /// Pygments' `JMESPathLexer`.
 #[cfg(feature = "lexers-jmespath")]
 pub(crate) static JMESPATH: Info = Info {
@@ -2457,7 +2457,7 @@ pub(crate) static JS_UL4: Info = Info {
 };
 
 #[cfg(feature = "lexers-grammar_notation")]
-pub(crate) static JSGF_DATA: Data = Data::new(include_bytes!("jsgf.bin"));
+pub(crate) static JSGF_DATA: Data = Data::new(rubricator_data_2::JSGF);
 /// Pygments' `JsgfLexer`.
 #[cfg(feature = "lexers-grammar_notation")]
 pub(crate) static JSGF: Info = Info {
@@ -2467,7 +2467,7 @@ pub(crate) static JSGF: Info = Info {
 };
 
 #[cfg(feature = "lexers-jslt")]
-pub(crate) static JSLT_DATA: Data = Data::new(include_bytes!("jslt.bin"));
+pub(crate) static JSLT_DATA: Data = Data::new(rubricator_data_2::JSLT);
 /// Pygments' `JSLTLexer`.
 #[cfg(feature = "lexers-jslt")]
 pub(crate) static JSLT: Info = Info {
@@ -2485,7 +2485,7 @@ pub(crate) static JSON: Info = Info {
 };
 
 #[cfg(feature = "lexers-json5")]
-pub(crate) static JSON5_DATA: Data = Data::new(include_bytes!("json5.bin"));
+pub(crate) static JSON5_DATA: Data = Data::new(rubricator_data_2::JSON5);
 /// Pygments' `Json5Lexer`.
 #[cfg(feature = "lexers-json5")]
 pub(crate) static JSON5: Info = Info {
@@ -2495,7 +2495,7 @@ pub(crate) static JSON5: Info = Info {
 };
 
 #[cfg(feature = "lexers-jsonnet")]
-pub(crate) static JSONNET_DATA: Data = Data::new(include_bytes!("jsonnet.bin"));
+pub(crate) static JSONNET_DATA: Data = Data::new(rubricator_data_2::JSONNET);
 /// Pygments' `JsonnetLexer`.
 #[cfg(feature = "lexers-jsonnet")]
 pub(crate) static JSONNET: Info = Info {
@@ -2515,7 +2515,7 @@ pub(crate) static JSX: Info = Info {
 };
 
 #[cfg(feature = "lexers-julia")]
-pub(crate) static JULIA_DATA: Data = Data::new(include_bytes!("julia.bin"));
+pub(crate) static JULIA_DATA: Data = Data::new(rubricator_data_2::JULIA);
 /// Pygments' `JuliaLexer`.
 #[cfg(feature = "lexers-julia")]
 pub(crate) static JULIA: Info = Info {
@@ -2525,7 +2525,7 @@ pub(crate) static JULIA: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static JUTTLE_DATA: Data = Data::new(include_bytes!("juttle.bin"));
+pub(crate) static JUTTLE_DATA: Data = Data::new(rubricator_data_2::JUTTLE);
 /// Pygments' `JuttleLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static JUTTLE: Info = Info {
@@ -2535,7 +2535,7 @@ pub(crate) static JUTTLE: Info = Info {
 };
 
 #[cfg(feature = "lexers-q")]
-pub(crate) static K_DATA: Data = Data::new(include_bytes!("k.bin"));
+pub(crate) static K_DATA: Data = Data::new(rubricator_data_4::K);
 /// Pygments' `KLexer`.
 #[cfg(feature = "lexers-q")]
 pub(crate) static K: Info = Info {
@@ -2545,7 +2545,7 @@ pub(crate) static K: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static KAL_DATA: Data = Data::new(include_bytes!("kal.bin"));
+pub(crate) static KAL_DATA: Data = Data::new(rubricator_data_2::KAL);
 /// Pygments' `KalLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static KAL: Info = Info {
@@ -2555,7 +2555,7 @@ pub(crate) static KAL: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static KCONFIG_DATA: Data = Data::new(include_bytes!("kconfig.bin"));
+pub(crate) static KCONFIG_DATA: Data = Data::new(rubricator_data_1::KCONFIG);
 /// Pygments' `KconfigLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static KCONFIG: Info = Info {
@@ -2565,7 +2565,7 @@ pub(crate) static KCONFIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-textfmts")]
-pub(crate) static KMSG_DATA: Data = Data::new(include_bytes!("kmsg.bin"));
+pub(crate) static KMSG_DATA: Data = Data::new(rubricator_data_4::KMSG);
 /// Pygments' `KernelLogLexer`.
 #[cfg(feature = "lexers-textfmts")]
 pub(crate) static KMSG: Info = Info {
@@ -2575,7 +2575,7 @@ pub(crate) static KMSG: Info = Info {
 };
 
 #[cfg(feature = "lexers-haskell")]
-pub(crate) static KOKA_DATA: Data = Data::new(include_bytes!("koka.bin"));
+pub(crate) static KOKA_DATA: Data = Data::new(rubricator_data_2::KOKA);
 /// Pygments' `KokaLexer`.
 #[cfg(feature = "lexers-haskell")]
 pub(crate) static KOKA: Info = Info {
@@ -2595,7 +2595,7 @@ pub(crate) static KOTLIN: Info = Info {
 };
 
 #[cfg(feature = "lexers-kusto")]
-pub(crate) static KQL_DATA: Data = Data::new(include_bytes!("kql.bin"));
+pub(crate) static KQL_DATA: Data = Data::new(rubricator_data_3::KQL);
 /// Pygments' `KustoLexer`.
 #[cfg(feature = "lexers-kusto")]
 pub(crate) static KQL: Info = Info {
@@ -2605,7 +2605,7 @@ pub(crate) static KQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-kuin")]
-pub(crate) static KUIN_DATA: Data = Data::new(include_bytes!("kuin.bin"));
+pub(crate) static KUIN_DATA: Data = Data::new(rubricator_data_3::KUIN);
 /// Pygments' `KuinLexer`.
 #[cfg(feature = "lexers-kuin")]
 pub(crate) static KUIN: Info = Info {
@@ -2615,7 +2615,7 @@ pub(crate) static KUIN: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static LASSO_DATA: Data = Data::new(include_bytes!("lasso.bin"));
+pub(crate) static LASSO_DATA: Data = Data::new(rubricator_data_2::LASSO);
 /// Pygments' `LassoLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static LASSO: Info = Info {
@@ -2625,7 +2625,7 @@ pub(crate) static LASSO: Info = Info {
 };
 
 #[cfg(feature = "lexers-ldap")]
-pub(crate) static LDAPCONF_DATA: Data = Data::new(include_bytes!("ldapconf.bin"));
+pub(crate) static LDAPCONF_DATA: Data = Data::new(rubricator_data_3::LDAPCONF);
 /// Pygments' `LdaprcLexer`.
 #[cfg(feature = "lexers-ldap")]
 pub(crate) static LDAPCONF: Info = Info {
@@ -2635,7 +2635,7 @@ pub(crate) static LDAPCONF: Info = Info {
 };
 
 #[cfg(feature = "lexers-ldap")]
-pub(crate) static LDIF_DATA: Data = Data::new(include_bytes!("ldif.bin"));
+pub(crate) static LDIF_DATA: Data = Data::new(rubricator_data_3::LDIF);
 /// Pygments' `LdifLexer`.
 #[cfg(feature = "lexers-ldap")]
 pub(crate) static LDIF: Info = Info {
@@ -2645,7 +2645,7 @@ pub(crate) static LDIF: Info = Info {
 };
 
 #[cfg(feature = "lexers-lean")]
-pub(crate) static LEAN_DATA: Data = Data::new(include_bytes!("lean.bin"));
+pub(crate) static LEAN_DATA: Data = Data::new(rubricator_data_3::LEAN);
 /// Pygments' `Lean3Lexer`.
 #[cfg(feature = "lexers-lean")]
 pub(crate) static LEAN: Info = Info {
@@ -2655,7 +2655,7 @@ pub(crate) static LEAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-lean")]
-pub(crate) static LEAN4_DATA: Data = Data::new(include_bytes!("lean4.bin"));
+pub(crate) static LEAN4_DATA: Data = Data::new(rubricator_data_3::LEAN4);
 /// Pygments' `Lean4Lexer`.
 #[cfg(feature = "lexers-lean")]
 pub(crate) static LEAN4: Info = Info {
@@ -2665,7 +2665,7 @@ pub(crate) static LEAN4: Info = Info {
 };
 
 #[cfg(feature = "lexers-css")]
-pub(crate) static LESS_DATA: Data = Data::new(include_bytes!("less.bin"));
+pub(crate) static LESS_DATA: Data = Data::new(rubricator_data_1::LESS);
 /// Pygments' `LessCssLexer`.
 #[cfg(feature = "lexers-css")]
 pub(crate) static LESS: Info = Info {
@@ -2675,7 +2675,7 @@ pub(crate) static LESS: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static LIGHTTPD_DATA: Data = Data::new(include_bytes!("lighttpd.bin"));
+pub(crate) static LIGHTTPD_DATA: Data = Data::new(rubricator_data_1::LIGHTTPD);
 /// Pygments' `LighttpdConfLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static LIGHTTPD: Info = Info {
@@ -2685,7 +2685,7 @@ pub(crate) static LIGHTTPD: Info = Info {
 };
 
 #[cfg(feature = "lexers-lilypond")]
-pub(crate) static LILYPOND_DATA: Data = Data::new(include_bytes!("lilypond.bin"));
+pub(crate) static LILYPOND_DATA: Data = Data::new(rubricator_data_3::LILYPOND);
 /// Pygments' `LilyPondLexer`.
 #[cfg(feature = "lexers-lilypond")]
 pub(crate) static LILYPOND: Info = Info {
@@ -2695,7 +2695,7 @@ pub(crate) static LILYPOND: Info = Info {
 };
 
 #[cfg(feature = "lexers-inferno")]
-pub(crate) static LIMBO_DATA: Data = Data::new(include_bytes!("limbo.bin"));
+pub(crate) static LIMBO_DATA: Data = Data::new(rubricator_data_2::LIMBO);
 /// Pygments' `LimboLexer`.
 #[cfg(feature = "lexers-inferno")]
 pub(crate) static LIMBO: Info = Info {
@@ -2705,7 +2705,7 @@ pub(crate) static LIMBO: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static LIQUID_DATA: Data = Data::new(include_bytes!("liquid.bin"));
+pub(crate) static LIQUID_DATA: Data = Data::new(rubricator_data_4::LIQUID);
 /// Pygments' `LiquidLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static LIQUID: Info = Info {
@@ -2715,7 +2715,7 @@ pub(crate) static LIQUID: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static LIVESCRIPT_DATA: Data = Data::new(include_bytes!("livescript.bin"));
+pub(crate) static LIVESCRIPT_DATA: Data = Data::new(rubricator_data_2::LIVESCRIPT);
 /// Pygments' `LiveScriptLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static LIVESCRIPT: Info = Info {
@@ -2725,7 +2725,7 @@ pub(crate) static LIVESCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static LLVM_DATA: Data = Data::new(include_bytes!("llvm.bin"));
+pub(crate) static LLVM_DATA: Data = Data::new(rubricator_data_1::LLVM);
 /// Pygments' `LlvmLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static LLVM: Info = Info {
@@ -2735,7 +2735,7 @@ pub(crate) static LLVM: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static LLVM_MIR_DATA: Data = Data::new(include_bytes!("llvm_mir.bin"));
+pub(crate) static LLVM_MIR_DATA: Data = Data::new(rubricator_data_1::LLVM_MIR);
 /// Pygments' `LlvmMirLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static LLVM_MIR: Info = Info {
@@ -2745,7 +2745,7 @@ pub(crate) static LLVM_MIR: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static LLVM_MIR_BODY_DATA: Data = Data::new(include_bytes!("llvm_mir_body.bin"));
+pub(crate) static LLVM_MIR_BODY_DATA: Data = Data::new(rubricator_data_1::LLVM_MIR_BODY);
 /// Pygments' `LlvmMirBodyLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static LLVM_MIR_BODY: Info = Info {
@@ -2755,7 +2755,7 @@ pub(crate) static LLVM_MIR_BODY: Info = Info {
 };
 
 #[cfg(feature = "lexers-objective")]
-pub(crate) static LOGOS_DATA: Data = Data::new(include_bytes!("logos.bin"));
+pub(crate) static LOGOS_DATA: Data = Data::new(rubricator_data_3::LOGOS);
 /// Pygments' `LogosLexer`.
 #[cfg(feature = "lexers-objective")]
 pub(crate) static LOGOS: Info = Info {
@@ -2765,7 +2765,7 @@ pub(crate) static LOGOS: Info = Info {
 };
 
 #[cfg(feature = "lexers-prolog")]
-pub(crate) static LOGTALK_DATA: Data = Data::new(include_bytes!("logtalk.bin"));
+pub(crate) static LOGTALK_DATA: Data = Data::new(rubricator_data_4::LOGTALK);
 /// Pygments' `LogtalkLexer`.
 #[cfg(feature = "lexers-prolog")]
 pub(crate) static LOGTALK: Info = Info {
@@ -2775,7 +2775,7 @@ pub(crate) static LOGTALK: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static LSL_DATA: Data = Data::new(include_bytes!("lsl.bin"));
+pub(crate) static LSL_DATA: Data = Data::new(rubricator_data_4::LSL);
 /// Pygments' `LSLLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static LSL: Info = Info {
@@ -2795,7 +2795,7 @@ pub(crate) static LUA: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static LUAU_DATA: Data = Data::new(include_bytes!("luau.bin"));
+pub(crate) static LUAU_DATA: Data = Data::new(rubricator_data_4::LUAU);
 /// Pygments' `LuauLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static LUAU: Info = Info {
@@ -2805,7 +2805,7 @@ pub(crate) static LUAU: Info = Info {
 };
 
 #[cfg(feature = "lexers-macaulay2")]
-pub(crate) static MACAULAY2_DATA: Data = Data::new(include_bytes!("macaulay2.bin"));
+pub(crate) static MACAULAY2_DATA: Data = Data::new(rubricator_data_3::MACAULAY2);
 /// Pygments' `Macaulay2Lexer`.
 #[cfg(feature = "lexers-macaulay2")]
 pub(crate) static MACAULAY2: Info = Info {
@@ -2825,7 +2825,7 @@ pub(crate) static MAKE: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static MAKO_DATA: Data = Data::new(include_bytes!("mako.bin"));
+pub(crate) static MAKO_DATA: Data = Data::new(rubricator_data_4::MAKO);
 /// Pygments' `MakoLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static MAKO: Info = Info {
@@ -2835,7 +2835,7 @@ pub(crate) static MAKO: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static MAQL_DATA: Data = Data::new(include_bytes!("maql.bin"));
+pub(crate) static MAQL_DATA: Data = Data::new(rubricator_data_1::MAQL);
 /// Pygments' `MaqlLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static MAQL: Info = Info {
@@ -2855,7 +2855,7 @@ pub(crate) static MARKDOWN: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static MASK_DATA: Data = Data::new(include_bytes!("mask.bin"));
+pub(crate) static MASK_DATA: Data = Data::new(rubricator_data_2::MASK);
 /// Pygments' `MaskLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static MASK: Info = Info {
@@ -2865,7 +2865,7 @@ pub(crate) static MASK: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static MASON_DATA: Data = Data::new(include_bytes!("mason.bin"));
+pub(crate) static MASON_DATA: Data = Data::new(rubricator_data_4::MASON);
 /// Pygments' `MasonLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static MASON: Info = Info {
@@ -2875,7 +2875,7 @@ pub(crate) static MASON: Info = Info {
 };
 
 #[cfg(feature = "lexers-algebra")]
-pub(crate) static MATHEMATICA_DATA: Data = Data::new(include_bytes!("mathematica.bin"));
+pub(crate) static MATHEMATICA_DATA: Data = Data::new(rubricator_data_1::MATHEMATICA);
 /// Pygments' `MathematicaLexer`.
 #[cfg(feature = "lexers-algebra")]
 pub(crate) static MATHEMATICA: Info = Info {
@@ -2895,7 +2895,7 @@ pub(crate) static MATLAB: Info = Info {
 };
 
 #[cfg(feature = "lexers-maxima")]
-pub(crate) static MAXIMA_DATA: Data = Data::new(include_bytes!("maxima.bin"));
+pub(crate) static MAXIMA_DATA: Data = Data::new(rubricator_data_3::MAXIMA);
 /// Pygments' `MaximaLexer`.
 #[cfg(feature = "lexers-maxima")]
 pub(crate) static MAXIMA: Info = Info {
@@ -2905,7 +2905,7 @@ pub(crate) static MAXIMA: Info = Info {
 };
 
 #[cfg(feature = "lexers-minecraft")]
-pub(crate) static MCFUNCTION_DATA: Data = Data::new(include_bytes!("mcfunction.bin"));
+pub(crate) static MCFUNCTION_DATA: Data = Data::new(rubricator_data_3::MCFUNCTION);
 /// Pygments' `MCFunctionLexer`.
 #[cfg(feature = "lexers-minecraft")]
 pub(crate) static MCFUNCTION: Info = Info {
@@ -2915,7 +2915,7 @@ pub(crate) static MCFUNCTION: Info = Info {
 };
 
 #[cfg(feature = "lexers-minecraft")]
-pub(crate) static MCSCHEMA_DATA: Data = Data::new(include_bytes!("mcschema.bin"));
+pub(crate) static MCSCHEMA_DATA: Data = Data::new(rubricator_data_3::MCSCHEMA);
 /// Pygments' `MCSchemaLexer`.
 #[cfg(feature = "lexers-minecraft")]
 pub(crate) static MCSCHEMA: Info = Info {
@@ -2925,7 +2925,7 @@ pub(crate) static MCSCHEMA: Info = Info {
 };
 
 #[cfg(feature = "lexers-meson")]
-pub(crate) static MESON_DATA: Data = Data::new(include_bytes!("meson.bin"));
+pub(crate) static MESON_DATA: Data = Data::new(rubricator_data_3::MESON);
 /// Pygments' `MesonLexer`.
 #[cfg(feature = "lexers-meson")]
 pub(crate) static MESON: Info = Info {
@@ -2935,7 +2935,7 @@ pub(crate) static MESON: Info = Info {
 };
 
 #[cfg(feature = "lexers-d")]
-pub(crate) static MINID_DATA: Data = Data::new(include_bytes!("minid.bin"));
+pub(crate) static MINID_DATA: Data = Data::new(rubricator_data_2::MINID);
 /// Pygments' `MiniDLexer`.
 #[cfg(feature = "lexers-d")]
 pub(crate) static MINID: Info = Info {
@@ -2945,7 +2945,7 @@ pub(crate) static MINID: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static MINISCRIPT_DATA: Data = Data::new(include_bytes!("miniscript.bin"));
+pub(crate) static MINISCRIPT_DATA: Data = Data::new(rubricator_data_4::MINISCRIPT);
 /// Pygments' `MiniScriptLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static MINISCRIPT: Info = Info {
@@ -2955,7 +2955,7 @@ pub(crate) static MINISCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-mips")]
-pub(crate) static MIPS_DATA: Data = Data::new(include_bytes!("mips.bin"));
+pub(crate) static MIPS_DATA: Data = Data::new(rubricator_data_3::MIPS);
 /// Pygments' `MIPSLexer`.
 #[cfg(feature = "lexers-mips")]
 pub(crate) static MIPS: Info = Info {
@@ -2965,7 +2965,7 @@ pub(crate) static MIPS: Info = Info {
 };
 
 #[cfg(feature = "lexers-modeling")]
-pub(crate) static MODELICA_DATA: Data = Data::new(include_bytes!("modelica.bin"));
+pub(crate) static MODELICA_DATA: Data = Data::new(rubricator_data_3::MODELICA);
 /// Pygments' `ModelicaLexer`.
 #[cfg(feature = "lexers-modeling")]
 pub(crate) static MODELICA: Info = Info {
@@ -2975,7 +2975,7 @@ pub(crate) static MODELICA: Info = Info {
 };
 
 #[cfg(feature = "lexers-modula2")]
-pub(crate) static MODULA2_DATA: Data = Data::new(include_bytes!("modula2.bin"));
+pub(crate) static MODULA2_DATA: Data = Data::new(rubricator_data_3::MODULA2);
 /// Pygments' `Modula2Lexer`.
 #[cfg(feature = "lexers-modula2")]
 pub(crate) static MODULA2: Info = Info {
@@ -2985,7 +2985,7 @@ pub(crate) static MODULA2: Info = Info {
 };
 
 #[cfg(feature = "lexers-mojo")]
-pub(crate) static MOJO_DATA: Data = Data::new(include_bytes!("mojo.bin"));
+pub(crate) static MOJO_DATA: Data = Data::new(rubricator_data_3::MOJO);
 /// Pygments' `MojoLexer`.
 #[cfg(feature = "lexers-mojo")]
 pub(crate) static MOJO: Info = Info {
@@ -2995,7 +2995,7 @@ pub(crate) static MOJO: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static MONKEY_DATA: Data = Data::new(include_bytes!("monkey.bin"));
+pub(crate) static MONKEY_DATA: Data = Data::new(rubricator_data_1::MONKEY);
 /// Pygments' `MonkeyLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static MONKEY: Info = Info {
@@ -3005,7 +3005,7 @@ pub(crate) static MONKEY: Info = Info {
 };
 
 #[cfg(feature = "lexers-monte")]
-pub(crate) static MONTE_DATA: Data = Data::new(include_bytes!("monte.bin"));
+pub(crate) static MONTE_DATA: Data = Data::new(rubricator_data_3::MONTE);
 /// Pygments' `MonteLexer`.
 #[cfg(feature = "lexers-monte")]
 pub(crate) static MONTE: Info = Info {
@@ -3015,7 +3015,7 @@ pub(crate) static MONTE: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static MOOCODE_DATA: Data = Data::new(include_bytes!("moocode.bin"));
+pub(crate) static MOOCODE_DATA: Data = Data::new(rubricator_data_4::MOOCODE);
 /// Pygments' `MOOCodeLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static MOOCODE: Info = Info {
@@ -3025,7 +3025,7 @@ pub(crate) static MOOCODE: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static MOONSCRIPT_DATA: Data = Data::new(include_bytes!("moonscript.bin"));
+pub(crate) static MOONSCRIPT_DATA: Data = Data::new(rubricator_data_4::MOONSCRIPT);
 /// Pygments' `MoonScriptLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static MOONSCRIPT: Info = Info {
@@ -3035,7 +3035,7 @@ pub(crate) static MOONSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-mosel")]
-pub(crate) static MOSEL_DATA: Data = Data::new(include_bytes!("mosel.bin"));
+pub(crate) static MOSEL_DATA: Data = Data::new(rubricator_data_3::MOSEL);
 /// Pygments' `MoselLexer`.
 #[cfg(feature = "lexers-mosel")]
 pub(crate) static MOSEL: Info = Info {
@@ -3045,7 +3045,7 @@ pub(crate) static MOSEL: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static MOZHASHPREPROC_DATA: Data = Data::new(include_bytes!("mozhashpreproc.bin"));
+pub(crate) static MOZHASHPREPROC_DATA: Data = Data::new(rubricator_data_3::MOZHASHPREPROC);
 /// Pygments' `MozPreprocHashLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static MOZHASHPREPROC: Info = Info {
@@ -3055,7 +3055,7 @@ pub(crate) static MOZHASHPREPROC: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static MOZPERCENTPREPROC_DATA: Data = Data::new(include_bytes!("mozpercentpreproc.bin"));
+pub(crate) static MOZPERCENTPREPROC_DATA: Data = Data::new(rubricator_data_3::MOZPERCENTPREPROC);
 /// Pygments' `MozPreprocPercentLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static MOZPERCENTPREPROC: Info = Info {
@@ -3065,7 +3065,7 @@ pub(crate) static MOZPERCENTPREPROC: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static MQL_DATA: Data = Data::new(include_bytes!("mql.bin"));
+pub(crate) static MQL_DATA: Data = Data::new(rubricator_data_1::MQL);
 /// Pygments' `MqlLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static MQL: Info = Info {
@@ -3075,7 +3075,7 @@ pub(crate) static MQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static MSCGEN_DATA: Data = Data::new(include_bytes!("mscgen.bin"));
+pub(crate) static MSCGEN_DATA: Data = Data::new(rubricator_data_2::MSCGEN);
 /// Pygments' `MscgenLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static MSCGEN: Info = Info {
@@ -3085,7 +3085,7 @@ pub(crate) static MSCGEN: Info = Info {
 };
 
 #[cfg(feature = "lexers-algebra")]
-pub(crate) static MUPAD_DATA: Data = Data::new(include_bytes!("mupad.bin"));
+pub(crate) static MUPAD_DATA: Data = Data::new(rubricator_data_1::MUPAD);
 /// Pygments' `MuPADLexer`.
 #[cfg(feature = "lexers-algebra")]
 pub(crate) static MUPAD: Info = Info {
@@ -3095,7 +3095,7 @@ pub(crate) static MUPAD: Info = Info {
 };
 
 #[cfg(feature = "lexers-actionscript")]
-pub(crate) static MXML_DATA: Data = Data::new(include_bytes!("mxml.bin"));
+pub(crate) static MXML_DATA: Data = Data::new(rubricator_data_1::MXML);
 /// Pygments' `MxmlLexer`.
 #[cfg(feature = "lexers-actionscript")]
 pub(crate) static MXML: Info = Info {
@@ -3105,7 +3105,7 @@ pub(crate) static MXML: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static MYGHTY_DATA: Data = Data::new(include_bytes!("myghty.bin"));
+pub(crate) static MYGHTY_DATA: Data = Data::new(rubricator_data_4::MYGHTY);
 /// Pygments' `MyghtyLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static MYGHTY: Info = Info {
@@ -3115,7 +3115,7 @@ pub(crate) static MYGHTY: Info = Info {
 };
 
 #[cfg(feature = "lexers-sql")]
-pub(crate) static MYSQL_DATA: Data = Data::new(include_bytes!("mysql.bin"));
+pub(crate) static MYSQL_DATA: Data = Data::new(rubricator_data_4::MYSQL);
 /// Pygments' `MySqlLexer`.
 #[cfg(feature = "lexers-sql")]
 pub(crate) static MYSQL: Info = Info {
@@ -3125,7 +3125,7 @@ pub(crate) static MYSQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static NASM_DATA: Data = Data::new(include_bytes!("nasm.bin"));
+pub(crate) static NASM_DATA: Data = Data::new(rubricator_data_1::NASM);
 /// Pygments' `NasmLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static NASM: Info = Info {
@@ -3135,7 +3135,7 @@ pub(crate) static NASM: Info = Info {
 };
 
 #[cfg(feature = "lexers-ncl")]
-pub(crate) static NCL_DATA: Data = Data::new(include_bytes!("ncl.bin"));
+pub(crate) static NCL_DATA: Data = Data::new(rubricator_data_3::NCL);
 /// Pygments' `NCLLexer`.
 #[cfg(feature = "lexers-ncl")]
 pub(crate) static NCL: Info = Info {
@@ -3145,7 +3145,7 @@ pub(crate) static NCL: Info = Info {
 };
 
 #[cfg(feature = "lexers-dotnet")]
-pub(crate) static NEMERLE_DATA: Data = Data::new(include_bytes!("nemerle.bin"));
+pub(crate) static NEMERLE_DATA: Data = Data::new(rubricator_data_2::NEMERLE);
 /// Pygments' `NemerleLexer`.
 #[cfg(feature = "lexers-dotnet")]
 pub(crate) static NEMERLE: Info = Info {
@@ -3155,7 +3155,7 @@ pub(crate) static NEMERLE: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static NESC_DATA: Data = Data::new(include_bytes!("nesc.bin"));
+pub(crate) static NESC_DATA: Data = Data::new(rubricator_data_1::NESC);
 /// Pygments' `NesCLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static NESC: Info = Info {
@@ -3165,7 +3165,7 @@ pub(crate) static NESC: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static NESTEDTEXT_DATA: Data = Data::new(include_bytes!("nestedtext.bin"));
+pub(crate) static NESTEDTEXT_DATA: Data = Data::new(rubricator_data_1::NESTEDTEXT);
 /// Pygments' `NestedTextLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static NESTEDTEXT: Info = Info {
@@ -3175,7 +3175,7 @@ pub(crate) static NESTEDTEXT: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static NEWLISP_DATA: Data = Data::new(include_bytes!("newlisp.bin"));
+pub(crate) static NEWLISP_DATA: Data = Data::new(rubricator_data_3::NEWLISP);
 /// Pygments' `NewLispLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static NEWLISP: Info = Info {
@@ -3185,7 +3185,7 @@ pub(crate) static NEWLISP: Info = Info {
 };
 
 #[cfg(feature = "lexers-smalltalk")]
-pub(crate) static NEWSPEAK_DATA: Data = Data::new(include_bytes!("newspeak.bin"));
+pub(crate) static NEWSPEAK_DATA: Data = Data::new(rubricator_data_4::NEWSPEAK);
 /// Pygments' `NewspeakLexer`.
 #[cfg(feature = "lexers-smalltalk")]
 pub(crate) static NEWSPEAK: Info = Info {
@@ -3195,7 +3195,7 @@ pub(crate) static NEWSPEAK: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static NG2_DATA: Data = Data::new(include_bytes!("ng2.bin"));
+pub(crate) static NG2_DATA: Data = Data::new(rubricator_data_4::NG2);
 /// Pygments' `Angular2Lexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static NG2: Info = Info {
@@ -3205,7 +3205,7 @@ pub(crate) static NG2: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static NGINX_DATA: Data = Data::new(include_bytes!("nginx.bin"));
+pub(crate) static NGINX_DATA: Data = Data::new(rubricator_data_1::NGINX);
 /// Pygments' `NginxConfLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static NGINX: Info = Info {
@@ -3215,7 +3215,7 @@ pub(crate) static NGINX: Info = Info {
 };
 
 #[cfg(feature = "lexers-nimrod")]
-pub(crate) static NIMROD_DATA: Data = Data::new(include_bytes!("nimrod.bin"));
+pub(crate) static NIMROD_DATA: Data = Data::new(rubricator_data_3::NIMROD);
 /// Pygments' `NimrodLexer`.
 #[cfg(feature = "lexers-nimrod")]
 pub(crate) static NIMROD: Info = Info {
@@ -3225,7 +3225,7 @@ pub(crate) static NIMROD: Info = Info {
 };
 
 #[cfg(feature = "lexers-nit")]
-pub(crate) static NIT_DATA: Data = Data::new(include_bytes!("nit.bin"));
+pub(crate) static NIT_DATA: Data = Data::new(rubricator_data_3::NIT);
 /// Pygments' `NitLexer`.
 #[cfg(feature = "lexers-nit")]
 pub(crate) static NIT: Info = Info {
@@ -3245,7 +3245,7 @@ pub(crate) static NIXOS: Info = Info {
 };
 
 #[cfg(feature = "lexers-installers")]
-pub(crate) static NSIS_DATA: Data = Data::new(include_bytes!("nsis.bin"));
+pub(crate) static NSIS_DATA: Data = Data::new(rubricator_data_2::NSIS);
 /// Pygments' `NSISLexer`.
 #[cfg(feature = "lexers-installers")]
 pub(crate) static NSIS: Info = Info {
@@ -3255,7 +3255,7 @@ pub(crate) static NSIS: Info = Info {
 };
 
 #[cfg(feature = "lexers-numbair")]
-pub(crate) static NUMBA_IR_DATA: Data = Data::new(include_bytes!("numba_ir.bin"));
+pub(crate) static NUMBA_IR_DATA: Data = Data::new(rubricator_data_3::NUMBA_IR);
 /// Pygments' `NumbaIRLexer`.
 #[cfg(feature = "lexers-numbair")]
 pub(crate) static NUMBA_IR: Info = Info {
@@ -3265,7 +3265,7 @@ pub(crate) static NUMBA_IR: Info = Info {
 };
 
 #[cfg(feature = "lexers-python")]
-pub(crate) static NUMPY_DATA: Data = Data::new(include_bytes!("numpy.bin"));
+pub(crate) static NUMPY_DATA: Data = Data::new(rubricator_data_4::NUMPY);
 /// Pygments' `NumPyLexer`.
 #[cfg(feature = "lexers-python")]
 pub(crate) static NUMPY: Info = Info {
@@ -3275,7 +3275,7 @@ pub(crate) static NUMPY: Info = Info {
 };
 
 #[cfg(feature = "lexers-smv")]
-pub(crate) static NUSMV_DATA: Data = Data::new(include_bytes!("nusmv.bin"));
+pub(crate) static NUSMV_DATA: Data = Data::new(rubricator_data_4::NUSMV);
 /// Pygments' `NuSMVLexer`.
 #[cfg(feature = "lexers-smv")]
 pub(crate) static NUSMV: Info = Info {
@@ -3285,7 +3285,7 @@ pub(crate) static NUSMV: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static OBJDUMP_DATA: Data = Data::new(include_bytes!("objdump.bin"));
+pub(crate) static OBJDUMP_DATA: Data = Data::new(rubricator_data_1::OBJDUMP);
 /// Pygments' `ObjdumpLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static OBJDUMP: Info = Info {
@@ -3295,7 +3295,7 @@ pub(crate) static OBJDUMP: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static OBJDUMP_NASM_DATA: Data = Data::new(include_bytes!("objdump_nasm.bin"));
+pub(crate) static OBJDUMP_NASM_DATA: Data = Data::new(rubricator_data_1::OBJDUMP_NASM);
 /// Pygments' `NasmObjdumpLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static OBJDUMP_NASM: Info = Info {
@@ -3305,7 +3305,7 @@ pub(crate) static OBJDUMP_NASM: Info = Info {
 };
 
 #[cfg(feature = "lexers-objective")]
-pub(crate) static OBJECTIVE_C_DATA: Data = Data::new(include_bytes!("objective_c.bin"));
+pub(crate) static OBJECTIVE_C_DATA: Data = Data::new(rubricator_data_3::OBJECTIVE_C);
 /// Pygments' `ObjectiveCLexer`.
 #[cfg(feature = "lexers-objective")]
 pub(crate) static OBJECTIVE_C: Info = Info {
@@ -3315,7 +3315,7 @@ pub(crate) static OBJECTIVE_C: Info = Info {
 };
 
 #[cfg(feature = "lexers-objective")]
-pub(crate) static OBJECTIVE_C___DATA: Data = Data::new(include_bytes!("objective_c__.bin"));
+pub(crate) static OBJECTIVE_C___DATA: Data = Data::new(rubricator_data_3::OBJECTIVE_C__);
 /// Pygments' `ObjectiveCppLexer`.
 #[cfg(feature = "lexers-objective")]
 pub(crate) static OBJECTIVE_C__: Info = Info {
@@ -3325,7 +3325,7 @@ pub(crate) static OBJECTIVE_C__: Info = Info {
 };
 
 #[cfg(feature = "lexers-javascript")]
-pub(crate) static OBJECTIVE_J_DATA: Data = Data::new(include_bytes!("objective_j.bin"));
+pub(crate) static OBJECTIVE_J_DATA: Data = Data::new(rubricator_data_2::OBJECTIVE_J);
 /// Pygments' `ObjectiveJLexer`.
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static OBJECTIVE_J: Info = Info {
@@ -3335,7 +3335,7 @@ pub(crate) static OBJECTIVE_J: Info = Info {
 };
 
 #[cfg(feature = "lexers-ml")]
-pub(crate) static OCAML_DATA: Data = Data::new(include_bytes!("ocaml.bin"));
+pub(crate) static OCAML_DATA: Data = Data::new(rubricator_data_3::OCAML);
 /// Pygments' `OcamlLexer`.
 #[cfg(feature = "lexers-ml")]
 pub(crate) static OCAML: Info = Info {
@@ -3345,7 +3345,7 @@ pub(crate) static OCAML: Info = Info {
 };
 
 #[cfg(feature = "lexers-matlab")]
-pub(crate) static OCTAVE_DATA: Data = Data::new(include_bytes!("octave.bin"));
+pub(crate) static OCTAVE_DATA: Data = Data::new(rubricator_data_3::OCTAVE);
 /// Pygments' `OctaveLexer`.
 #[cfg(feature = "lexers-matlab")]
 pub(crate) static OCTAVE: Info = Info {
@@ -3355,7 +3355,7 @@ pub(crate) static OCTAVE: Info = Info {
 };
 
 #[cfg(feature = "lexers-archetype")]
-pub(crate) static ODIN_DATA: Data = Data::new(include_bytes!("odin.bin"));
+pub(crate) static ODIN_DATA: Data = Data::new(rubricator_data_1::ODIN);
 /// Pygments' `OdinLexer`.
 #[cfg(feature = "lexers-archetype")]
 pub(crate) static ODIN: Info = Info {
@@ -3365,7 +3365,7 @@ pub(crate) static ODIN: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static OMG_IDL_DATA: Data = Data::new(include_bytes!("omg_idl.bin"));
+pub(crate) static OMG_IDL_DATA: Data = Data::new(rubricator_data_1::OMG_IDL);
 /// Pygments' `OmgIdlLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static OMG_IDL: Info = Info {
@@ -3375,7 +3375,7 @@ pub(crate) static OMG_IDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-ooc")]
-pub(crate) static OOC_DATA: Data = Data::new(include_bytes!("ooc.bin"));
+pub(crate) static OOC_DATA: Data = Data::new(rubricator_data_3::OOC);
 /// Pygments' `OocLexer`.
 #[cfg(feature = "lexers-ooc")]
 pub(crate) static OOC: Info = Info {
@@ -3385,7 +3385,7 @@ pub(crate) static OOC: Info = Info {
 };
 
 #[cfg(feature = "lexers-ml")]
-pub(crate) static OPA_DATA: Data = Data::new(include_bytes!("opa.bin"));
+pub(crate) static OPA_DATA: Data = Data::new(rubricator_data_3::OPA);
 /// Pygments' `OpaLexer`.
 #[cfg(feature = "lexers-ml")]
 pub(crate) static OPA: Info = Info {
@@ -3395,7 +3395,7 @@ pub(crate) static OPA: Info = Info {
 };
 
 #[cfg(feature = "lexers-business")]
-pub(crate) static OPENEDGE_DATA: Data = Data::new(include_bytes!("openedge.bin"));
+pub(crate) static OPENEDGE_DATA: Data = Data::new(rubricator_data_1::OPENEDGE);
 /// Pygments' `OpenEdgeLexer`.
 #[cfg(feature = "lexers-business")]
 pub(crate) static OPENEDGE: Info = Info {
@@ -3405,7 +3405,7 @@ pub(crate) static OPENEDGE: Info = Info {
 };
 
 #[cfg(feature = "lexers-openscad")]
-pub(crate) static OPENSCAD_DATA: Data = Data::new(include_bytes!("openscad.bin"));
+pub(crate) static OPENSCAD_DATA: Data = Data::new(rubricator_data_3::OPENSCAD);
 /// Pygments' `OpenScadLexer`.
 #[cfg(feature = "lexers-openscad")]
 pub(crate) static OPENSCAD: Info = Info {
@@ -3415,7 +3415,7 @@ pub(crate) static OPENSCAD: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static ORG_DATA: Data = Data::new(include_bytes!("org.bin"));
+pub(crate) static ORG_DATA: Data = Data::new(rubricator_data_3::ORG);
 /// Pygments' `OrgLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static ORG: Info = Info {
@@ -3425,7 +3425,7 @@ pub(crate) static ORG: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static PACMANCONF_DATA: Data = Data::new(include_bytes!("pacmanconf.bin"));
+pub(crate) static PACMANCONF_DATA: Data = Data::new(rubricator_data_1::PACMANCONF);
 /// Pygments' `PacmanConfLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static PACMANCONF: Info = Info {
@@ -3435,7 +3435,7 @@ pub(crate) static PACMANCONF: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static PAN_DATA: Data = Data::new(include_bytes!("pan.bin"));
+pub(crate) static PAN_DATA: Data = Data::new(rubricator_data_2::PAN);
 /// Pygments' `PanLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static PAN: Info = Info {
@@ -3445,7 +3445,7 @@ pub(crate) static PAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-parasail")]
-pub(crate) static PARASAIL_DATA: Data = Data::new(include_bytes!("parasail.bin"));
+pub(crate) static PARASAIL_DATA: Data = Data::new(rubricator_data_4::PARASAIL);
 /// Pygments' `ParaSailLexer`.
 #[cfg(feature = "lexers-parasail")]
 pub(crate) static PARASAIL: Info = Info {
@@ -3455,7 +3455,7 @@ pub(crate) static PARASAIL: Info = Info {
 };
 
 #[cfg(feature = "lexers-pawn")]
-pub(crate) static PAWN_DATA: Data = Data::new(include_bytes!("pawn.bin"));
+pub(crate) static PAWN_DATA: Data = Data::new(rubricator_data_4::PAWN);
 /// Pygments' `PawnLexer`.
 #[cfg(feature = "lexers-pawn")]
 pub(crate) static PAWN: Info = Info {
@@ -3465,7 +3465,7 @@ pub(crate) static PAWN: Info = Info {
 };
 
 #[cfg(feature = "lexers-pddl")]
-pub(crate) static PDDL_DATA: Data = Data::new(include_bytes!("pddl.bin"));
+pub(crate) static PDDL_DATA: Data = Data::new(rubricator_data_4::PDDL);
 /// Pygments' `PddlLexer`.
 #[cfg(feature = "lexers-pddl")]
 pub(crate) static PDDL: Info = Info {
@@ -3475,7 +3475,7 @@ pub(crate) static PDDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-grammar_notation")]
-pub(crate) static PEG_DATA: Data = Data::new(include_bytes!("peg.bin"));
+pub(crate) static PEG_DATA: Data = Data::new(rubricator_data_2::PEG);
 /// Pygments' `PegLexer`.
 #[cfg(feature = "lexers-grammar_notation")]
 pub(crate) static PEG: Info = Info {
@@ -3495,7 +3495,7 @@ pub(crate) static PERL: Info = Info {
 };
 
 #[cfg(feature = "lexers-perl")]
-pub(crate) static PERL6_DATA: Data = Data::new(include_bytes!("perl6.bin"));
+pub(crate) static PERL6_DATA: Data = Data::new(rubricator_data_4::PERL6);
 /// Pygments' `Perl6Lexer`.
 #[cfg(feature = "lexers-perl")]
 pub(crate) static PERL6: Info = Info {
@@ -3505,7 +3505,7 @@ pub(crate) static PERL6: Info = Info {
 };
 
 #[cfg(feature = "lexers-phix")]
-pub(crate) static PHIX_DATA: Data = Data::new(include_bytes!("phix.bin"));
+pub(crate) static PHIX_DATA: Data = Data::new(rubricator_data_4::PHIX);
 /// Pygments' `PhixLexer`.
 #[cfg(feature = "lexers-phix")]
 pub(crate) static PHIX: Info = Info {
@@ -3525,7 +3525,7 @@ pub(crate) static PHP: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static PIG_DATA: Data = Data::new(include_bytes!("pig.bin"));
+pub(crate) static PIG_DATA: Data = Data::new(rubricator_data_2::PIG);
 /// Pygments' `PigLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static PIG: Info = Info {
@@ -3535,7 +3535,7 @@ pub(crate) static PIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static PIKE_DATA: Data = Data::new(include_bytes!("pike.bin"));
+pub(crate) static PIKE_DATA: Data = Data::new(rubricator_data_1::PIKE);
 /// Pygments' `PikeLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static PIKE: Info = Info {
@@ -3545,7 +3545,7 @@ pub(crate) static PIKE: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static PKGCONFIG_DATA: Data = Data::new(include_bytes!("pkgconfig.bin"));
+pub(crate) static PKGCONFIG_DATA: Data = Data::new(rubricator_data_1::PKGCONFIG);
 /// Pygments' `PkgConfigLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static PKGCONFIG: Info = Info {
@@ -3555,7 +3555,7 @@ pub(crate) static PKGCONFIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-pointless")]
-pub(crate) static POINTLESS_DATA: Data = Data::new(include_bytes!("pointless.bin"));
+pub(crate) static POINTLESS_DATA: Data = Data::new(rubricator_data_4::POINTLESS);
 /// Pygments' `PointlessLexer`.
 #[cfg(feature = "lexers-pointless")]
 pub(crate) static POINTLESS: Info = Info {
@@ -3565,7 +3565,7 @@ pub(crate) static POINTLESS: Info = Info {
 };
 
 #[cfg(feature = "lexers-pony")]
-pub(crate) static PONY_DATA: Data = Data::new(include_bytes!("pony.bin"));
+pub(crate) static PONY_DATA: Data = Data::new(rubricator_data_4::PONY);
 /// Pygments' `PonyLexer`.
 #[cfg(feature = "lexers-pony")]
 pub(crate) static PONY: Info = Info {
@@ -3575,7 +3575,7 @@ pub(crate) static PONY: Info = Info {
 };
 
 #[cfg(feature = "lexers-sql")]
-pub(crate) static POSTGRES_EXPLAIN_DATA: Data = Data::new(include_bytes!("postgres_explain.bin"));
+pub(crate) static POSTGRES_EXPLAIN_DATA: Data = Data::new(rubricator_data_4::POSTGRES_EXPLAIN);
 /// Pygments' `PostgresExplainLexer`.
 #[cfg(feature = "lexers-sql")]
 pub(crate) static POSTGRES_EXPLAIN: Info = Info {
@@ -3585,7 +3585,7 @@ pub(crate) static POSTGRES_EXPLAIN: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static POSTSCRIPT_DATA: Data = Data::new(include_bytes!("postscript.bin"));
+pub(crate) static POSTSCRIPT_DATA: Data = Data::new(rubricator_data_2::POSTSCRIPT);
 /// Pygments' `PostScriptLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static POSTSCRIPT: Info = Info {
@@ -3605,7 +3605,7 @@ pub(crate) static POT: Info = Info {
 };
 
 #[cfg(feature = "lexers-graphics")]
-pub(crate) static POV_DATA: Data = Data::new(include_bytes!("pov.bin"));
+pub(crate) static POV_DATA: Data = Data::new(rubricator_data_2::POV);
 /// Pygments' `PovrayLexer`.
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static POV: Info = Info {
@@ -3625,7 +3625,7 @@ pub(crate) static POWERSHELL: Info = Info {
 };
 
 #[cfg(feature = "lexers-praat")]
-pub(crate) static PRAAT_DATA: Data = Data::new(include_bytes!("praat.bin"));
+pub(crate) static PRAAT_DATA: Data = Data::new(rubricator_data_4::PRAAT);
 /// Pygments' `PraatLexer`.
 #[cfg(feature = "lexers-praat")]
 pub(crate) static PRAAT: Info = Info {
@@ -3635,7 +3635,7 @@ pub(crate) static PRAAT: Info = Info {
 };
 
 #[cfg(feature = "lexers-procfile")]
-pub(crate) static PROCFILE_DATA: Data = Data::new(include_bytes!("procfile.bin"));
+pub(crate) static PROCFILE_DATA: Data = Data::new(rubricator_data_4::PROCFILE);
 /// Pygments' `ProcfileLexer`.
 #[cfg(feature = "lexers-procfile")]
 pub(crate) static PROCFILE: Info = Info {
@@ -3645,7 +3645,7 @@ pub(crate) static PROCFILE: Info = Info {
 };
 
 #[cfg(feature = "lexers-prolog")]
-pub(crate) static PROLOG_DATA: Data = Data::new(include_bytes!("prolog.bin"));
+pub(crate) static PROLOG_DATA: Data = Data::new(rubricator_data_4::PROLOG);
 /// Pygments' `PrologLexer`.
 #[cfg(feature = "lexers-prolog")]
 pub(crate) static PROLOG: Info = Info {
@@ -3655,7 +3655,7 @@ pub(crate) static PROLOG: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static PROMELA_DATA: Data = Data::new(include_bytes!("promela.bin"));
+pub(crate) static PROMELA_DATA: Data = Data::new(rubricator_data_1::PROMELA);
 /// Pygments' `PromelaLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static PROMELA: Info = Info {
@@ -3665,7 +3665,7 @@ pub(crate) static PROMELA: Info = Info {
 };
 
 #[cfg(feature = "lexers-promql")]
-pub(crate) static PROMQL_DATA: Data = Data::new(include_bytes!("promql.bin"));
+pub(crate) static PROMQL_DATA: Data = Data::new(rubricator_data_4::PROMQL);
 /// Pygments' `PromQLLexer`.
 #[cfg(feature = "lexers-promql")]
 pub(crate) static PROMQL: Info = Info {
@@ -3675,7 +3675,7 @@ pub(crate) static PROMQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static PROPERTIES_DATA: Data = Data::new(include_bytes!("properties.bin"));
+pub(crate) static PROPERTIES_DATA: Data = Data::new(rubricator_data_1::PROPERTIES);
 /// Pygments' `PropertiesLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static PROPERTIES: Info = Info {
@@ -3685,7 +3685,7 @@ pub(crate) static PROPERTIES: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static PROTOBUF_DATA: Data = Data::new(include_bytes!("protobuf.bin"));
+pub(crate) static PROTOBUF_DATA: Data = Data::new(rubricator_data_2::PROTOBUF);
 /// Pygments' `ProtoBufLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static PROTOBUF: Info = Info {
@@ -3695,7 +3695,7 @@ pub(crate) static PROTOBUF: Info = Info {
 };
 
 #[cfg(feature = "lexers-prql")]
-pub(crate) static PRQL_DATA: Data = Data::new(include_bytes!("prql.bin"));
+pub(crate) static PRQL_DATA: Data = Data::new(rubricator_data_4::PRQL);
 /// Pygments' `PrqlLexer`.
 #[cfg(feature = "lexers-prql")]
 pub(crate) static PRQL: Info = Info {
@@ -3705,7 +3705,7 @@ pub(crate) static PRQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-ptx")]
-pub(crate) static PTX_DATA: Data = Data::new(include_bytes!("ptx.bin"));
+pub(crate) static PTX_DATA: Data = Data::new(rubricator_data_4::PTX);
 /// Pygments' `PtxLexer`.
 #[cfg(feature = "lexers-ptx")]
 pub(crate) static PTX: Info = Info {
@@ -3715,7 +3715,7 @@ pub(crate) static PTX: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static PUPPET_DATA: Data = Data::new(include_bytes!("puppet.bin"));
+pub(crate) static PUPPET_DATA: Data = Data::new(rubricator_data_2::PUPPET);
 /// Pygments' `PuppetLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static PUPPET: Info = Info {
@@ -3725,7 +3725,7 @@ pub(crate) static PUPPET: Info = Info {
 };
 
 #[cfg(feature = "lexers-purescript")]
-pub(crate) static PURESCRIPT_DATA: Data = Data::new(include_bytes!("purescript.bin"));
+pub(crate) static PURESCRIPT_DATA: Data = Data::new(rubricator_data_4::PURESCRIPT);
 /// Pygments' `PureScriptLexer`.
 #[cfg(feature = "lexers-purescript")]
 pub(crate) static PURESCRIPT: Info = Info {
@@ -3748,7 +3748,7 @@ pub(crate) static PY_UL4: Info = Info {
 };
 
 #[cfg(feature = "lexers-python")]
-pub(crate) static PY2TB_DATA: Data = Data::new(include_bytes!("py2tb.bin"));
+pub(crate) static PY2TB_DATA: Data = Data::new(rubricator_data_4::PY2TB);
 /// Pygments' `Python2TracebackLexer`.
 #[cfg(feature = "lexers-python")]
 pub(crate) static PY2TB: Info = Info {
@@ -3776,7 +3776,7 @@ pub(crate) static PYCON_BASE: Info = Info {
 };
 
 #[cfg(feature = "lexers-console")]
-pub(crate) static PYPYLOG_DATA: Data = Data::new(include_bytes!("pypylog.bin"));
+pub(crate) static PYPYLOG_DATA: Data = Data::new(rubricator_data_1::PYPYLOG);
 /// Pygments' `PyPyLogLexer`.
 #[cfg(feature = "lexers-console")]
 pub(crate) static PYPYLOG: Info = Info {
@@ -3806,7 +3806,7 @@ pub(crate) static PYTHON: Info = Info {
 };
 
 #[cfg(feature = "lexers-python")]
-pub(crate) static PYTHON2_DATA: Data = Data::new(include_bytes!("python2.bin"));
+pub(crate) static PYTHON2_DATA: Data = Data::new(rubricator_data_4::PYTHON2);
 /// Pygments' `Python2Lexer`.
 #[cfg(feature = "lexers-python")]
 pub(crate) static PYTHON2: Info = Info {
@@ -3816,7 +3816,7 @@ pub(crate) static PYTHON2: Info = Info {
 };
 
 #[cfg(feature = "lexers-q")]
-pub(crate) static Q_DATA: Data = Data::new(include_bytes!("q.bin"));
+pub(crate) static Q_DATA: Data = Data::new(rubricator_data_4::Q);
 /// Pygments' `QLexer`.
 #[cfg(feature = "lexers-q")]
 pub(crate) static Q: Info = Info {
@@ -3826,7 +3826,7 @@ pub(crate) static Q: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static QBASIC_DATA: Data = Data::new(include_bytes!("qbasic.bin"));
+pub(crate) static QBASIC_DATA: Data = Data::new(rubricator_data_1::QBASIC);
 /// Pygments' `QBasicLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static QBASIC: Info = Info {
@@ -3836,7 +3836,7 @@ pub(crate) static QBASIC: Info = Info {
 };
 
 #[cfg(feature = "lexers-qlik")]
-pub(crate) static QLIK_DATA: Data = Data::new(include_bytes!("qlik.bin"));
+pub(crate) static QLIK_DATA: Data = Data::new(rubricator_data_4::QLIK);
 /// Pygments' `QlikLexer`.
 #[cfg(feature = "lexers-qlik")]
 pub(crate) static QLIK: Info = Info {
@@ -3846,7 +3846,7 @@ pub(crate) static QLIK: Info = Info {
 };
 
 #[cfg(feature = "lexers-webmisc")]
-pub(crate) static QML_DATA: Data = Data::new(include_bytes!("qml.bin"));
+pub(crate) static QML_DATA: Data = Data::new(rubricator_data_4::QML);
 /// Pygments' `QmlLexer`.
 #[cfg(feature = "lexers-webmisc")]
 pub(crate) static QML: Info = Info {
@@ -3856,7 +3856,7 @@ pub(crate) static QML: Info = Info {
 };
 
 #[cfg(feature = "lexers-qvt")]
-pub(crate) static QVTO_DATA: Data = Data::new(include_bytes!("qvto.bin"));
+pub(crate) static QVTO_DATA: Data = Data::new(rubricator_data_4::QVTO);
 /// Pygments' `QVToLexer`.
 #[cfg(feature = "lexers-qvt")]
 pub(crate) static QVTO: Info = Info {
@@ -3866,7 +3866,7 @@ pub(crate) static QVTO: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static RACKET_DATA: Data = Data::new(include_bytes!("racket.bin"));
+pub(crate) static RACKET_DATA: Data = Data::new(rubricator_data_3::RACKET);
 /// Pygments' `RacketLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static RACKET: Info = Info {
@@ -3876,7 +3876,7 @@ pub(crate) static RACKET: Info = Info {
 };
 
 #[cfg(feature = "lexers-parsers")]
-pub(crate) static RAGEL_DATA: Data = Data::new(include_bytes!("ragel.bin"));
+pub(crate) static RAGEL_DATA: Data = Data::new(rubricator_data_4::RAGEL);
 /// Pygments' `RagelLexer`.
 #[cfg(feature = "lexers-parsers")]
 pub(crate) static RAGEL: Info = Info {
@@ -3925,7 +3925,7 @@ pub(crate) static RAGEL_D: Info = Info {
 };
 
 #[cfg(feature = "lexers-parsers")]
-pub(crate) static RAGEL_EM_DATA: Data = Data::new(include_bytes!("ragel_em.bin"));
+pub(crate) static RAGEL_EM_DATA: Data = Data::new(rubricator_data_4::RAGEL_EM);
 /// Pygments' `RagelEmbeddedLexer`.
 #[cfg(feature = "lexers-parsers")]
 pub(crate) static RAGEL_EM: Info = Info {
@@ -3974,7 +3974,7 @@ pub(crate) static RAGEL_RUBY: Info = Info {
 };
 
 #[cfg(feature = "lexers-r")]
-pub(crate) static RD_DATA: Data = Data::new(include_bytes!("rd.bin"));
+pub(crate) static RD_DATA: Data = Data::new(rubricator_data_4::RD);
 /// Pygments' `RdLexer`.
 #[cfg(feature = "lexers-r")]
 pub(crate) static RD: Info = Info {
@@ -3984,7 +3984,7 @@ pub(crate) static RD: Info = Info {
 };
 
 #[cfg(feature = "lexers-ml")]
-pub(crate) static REASONML_DATA: Data = Data::new(include_bytes!("reasonml.bin"));
+pub(crate) static REASONML_DATA: Data = Data::new(rubricator_data_3::REASONML);
 /// Pygments' `ReasonLexer`.
 #[cfg(feature = "lexers-ml")]
 pub(crate) static REASONML: Info = Info {
@@ -3994,7 +3994,7 @@ pub(crate) static REASONML: Info = Info {
 };
 
 #[cfg(feature = "lexers-esoteric")]
-pub(crate) static REDCODE_DATA: Data = Data::new(include_bytes!("redcode.bin"));
+pub(crate) static REDCODE_DATA: Data = Data::new(rubricator_data_2::REDCODE);
 /// Pygments' `RedcodeLexer`.
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static REDCODE: Info = Info {
@@ -4004,7 +4004,7 @@ pub(crate) static REDCODE: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static REGISTRY_DATA: Data = Data::new(include_bytes!("registry.bin"));
+pub(crate) static REGISTRY_DATA: Data = Data::new(rubricator_data_1::REGISTRY);
 /// Pygments' `RegeditLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static REGISTRY: Info = Info {
@@ -4014,7 +4014,7 @@ pub(crate) static REGISTRY: Info = Info {
 };
 
 #[cfg(feature = "lexers-rego")]
-pub(crate) static REGO_DATA: Data = Data::new(include_bytes!("rego.bin"));
+pub(crate) static REGO_DATA: Data = Data::new(rubricator_data_4::REGO);
 /// Pygments' `RegoLexer`.
 #[cfg(feature = "lexers-rego")]
 pub(crate) static REGO: Info = Info {
@@ -4024,7 +4024,7 @@ pub(crate) static REGO: Info = Info {
 };
 
 #[cfg(feature = "lexers-rell")]
-pub(crate) static RELL_DATA: Data = Data::new(include_bytes!("rell.bin"));
+pub(crate) static RELL_DATA: Data = Data::new(rubricator_data_4::RELL);
 /// Pygments' `RellLexer`.
 #[cfg(feature = "lexers-rell")]
 pub(crate) static RELL: Info = Info {
@@ -4034,7 +4034,7 @@ pub(crate) static RELL: Info = Info {
 };
 
 #[cfg(feature = "lexers-resource")]
-pub(crate) static RESOURCEBUNDLE_DATA: Data = Data::new(include_bytes!("resourcebundle.bin"));
+pub(crate) static RESOURCEBUNDLE_DATA: Data = Data::new(rubricator_data_4::RESOURCEBUNDLE);
 /// Pygments' `ResourceLexer`.
 #[cfg(feature = "lexers-resource")]
 pub(crate) static RESOURCEBUNDLE: Info = Info {
@@ -4054,7 +4054,7 @@ pub(crate) static RESTRUCTUREDTEXT: Info = Info {
 };
 
 #[cfg(feature = "lexers-scripting")]
-pub(crate) static REXX_DATA: Data = Data::new(include_bytes!("rexx.bin"));
+pub(crate) static REXX_DATA: Data = Data::new(rubricator_data_4::REXX);
 /// Pygments' `RexxLexer`.
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static REXX: Info = Info {
@@ -4077,7 +4077,7 @@ pub(crate) static RHTML: Info = Info {
 };
 
 #[cfg(feature = "lexers-ride")]
-pub(crate) static RIDE_DATA: Data = Data::new(include_bytes!("ride.bin"));
+pub(crate) static RIDE_DATA: Data = Data::new(rubricator_data_4::RIDE);
 /// Pygments' `RideLexer`.
 #[cfg(feature = "lexers-ride")]
 pub(crate) static RIDE: Info = Info {
@@ -4087,7 +4087,7 @@ pub(crate) static RIDE: Info = Info {
 };
 
 #[cfg(feature = "lexers-rita")]
-pub(crate) static RITA_DATA: Data = Data::new(include_bytes!("rita.bin"));
+pub(crate) static RITA_DATA: Data = Data::new(rubricator_data_4::RITA);
 /// Pygments' `RitaLexer`.
 #[cfg(feature = "lexers-rita")]
 pub(crate) static RITA: Info = Info {
@@ -4097,7 +4097,7 @@ pub(crate) static RITA: Info = Info {
 };
 
 #[cfg(feature = "lexers-rnc")]
-pub(crate) static RNG_COMPACT_DATA: Data = Data::new(include_bytes!("rng_compact.bin"));
+pub(crate) static RNG_COMPACT_DATA: Data = Data::new(rubricator_data_4::RNG_COMPACT);
 /// Pygments' `RNCCompactLexer`.
 #[cfg(feature = "lexers-rnc")]
 pub(crate) static RNG_COMPACT: Info = Info {
@@ -4107,7 +4107,7 @@ pub(crate) static RNG_COMPACT: Info = Info {
 };
 
 #[cfg(feature = "lexers-roboconf")]
-pub(crate) static ROBOCONF_GRAPH_DATA: Data = Data::new(include_bytes!("roboconf_graph.bin"));
+pub(crate) static ROBOCONF_GRAPH_DATA: Data = Data::new(rubricator_data_4::ROBOCONF_GRAPH);
 /// Pygments' `RoboconfGraphLexer`.
 #[cfg(feature = "lexers-roboconf")]
 pub(crate) static ROBOCONF_GRAPH: Info = Info {
@@ -4117,7 +4117,7 @@ pub(crate) static ROBOCONF_GRAPH: Info = Info {
 };
 
 #[cfg(feature = "lexers-roboconf")]
-pub(crate) static ROBOCONF_INSTANCES_DATA: Data = Data::new(include_bytes!("roboconf_instances.bin"));
+pub(crate) static ROBOCONF_INSTANCES_DATA: Data = Data::new(rubricator_data_4::ROBOCONF_INSTANCES);
 /// Pygments' `RoboconfInstancesLexer`.
 #[cfg(feature = "lexers-roboconf")]
 pub(crate) static ROBOCONF_INSTANCES: Info = Info {
@@ -4127,7 +4127,7 @@ pub(crate) static ROBOCONF_INSTANCES: Info = Info {
 };
 
 #[cfg(feature = "lexers-sql")]
-pub(crate) static RQL_DATA: Data = Data::new(include_bytes!("rql.bin"));
+pub(crate) static RQL_DATA: Data = Data::new(rubricator_data_4::RQL);
 /// Pygments' `RqlLexer`.
 #[cfg(feature = "lexers-sql")]
 pub(crate) static RQL: Info = Info {
@@ -4137,7 +4137,7 @@ pub(crate) static RQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static RSL_DATA: Data = Data::new(include_bytes!("rsl.bin"));
+pub(crate) static RSL_DATA: Data = Data::new(rubricator_data_2::RSL);
 /// Pygments' `RslLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static RSL: Info = Info {
@@ -4167,7 +4167,7 @@ pub(crate) static RUST: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static SARL_DATA: Data = Data::new(include_bytes!("sarl.bin"));
+pub(crate) static SARL_DATA: Data = Data::new(rubricator_data_2::SARL);
 /// Pygments' `SarlLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static SARL: Info = Info {
@@ -4177,7 +4177,7 @@ pub(crate) static SARL: Info = Info {
 };
 
 #[cfg(feature = "lexers-sas")]
-pub(crate) static SAS_DATA: Data = Data::new(include_bytes!("sas.bin"));
+pub(crate) static SAS_DATA: Data = Data::new(rubricator_data_4::SAS);
 /// Pygments' `SASLexer`.
 #[cfg(feature = "lexers-sas")]
 pub(crate) static SAS: Info = Info {
@@ -4187,7 +4187,7 @@ pub(crate) static SAS: Info = Info {
 };
 
 #[cfg(feature = "lexers-savi")]
-pub(crate) static SAVI_DATA: Data = Data::new(include_bytes!("savi.bin"));
+pub(crate) static SAVI_DATA: Data = Data::new(rubricator_data_4::SAVI);
 /// Pygments' `SaviLexer`.
 #[cfg(feature = "lexers-savi")]
 pub(crate) static SAVI: Info = Info {
@@ -4197,7 +4197,7 @@ pub(crate) static SAVI: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static SCALA_DATA: Data = Data::new(include_bytes!("scala.bin"));
+pub(crate) static SCALA_DATA: Data = Data::new(rubricator_data_2::SCALA);
 /// Pygments' `ScalaLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static SCALA: Info = Info {
@@ -4207,7 +4207,7 @@ pub(crate) static SCALA: Info = Info {
 };
 
 #[cfg(feature = "lexers-scdoc")]
-pub(crate) static SCDOC_DATA: Data = Data::new(include_bytes!("scdoc.bin"));
+pub(crate) static SCDOC_DATA: Data = Data::new(rubricator_data_4::SCDOC);
 /// Pygments' `ScdocLexer`.
 #[cfg(feature = "lexers-scdoc")]
 pub(crate) static SCDOC: Info = Info {
@@ -4217,7 +4217,7 @@ pub(crate) static SCDOC: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static SCHEME_DATA: Data = Data::new(include_bytes!("scheme.bin"));
+pub(crate) static SCHEME_DATA: Data = Data::new(rubricator_data_3::SCHEME);
 /// Pygments' `SchemeLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static SCHEME: Info = Info {
@@ -4227,7 +4227,7 @@ pub(crate) static SCHEME: Info = Info {
 };
 
 #[cfg(feature = "lexers-matlab")]
-pub(crate) static SCILAB_DATA: Data = Data::new(include_bytes!("scilab.bin"));
+pub(crate) static SCILAB_DATA: Data = Data::new(rubricator_data_3::SCILAB);
 /// Pygments' `ScilabLexer`.
 #[cfg(feature = "lexers-matlab")]
 pub(crate) static SCILAB: Info = Info {
@@ -4237,7 +4237,7 @@ pub(crate) static SCILAB: Info = Info {
 };
 
 #[cfg(feature = "lexers-css")]
-pub(crate) static SCSS_DATA: Data = Data::new(include_bytes!("scss.bin"));
+pub(crate) static SCSS_DATA: Data = Data::new(rubricator_data_1::SCSS);
 /// Pygments' `ScssLexer`.
 #[cfg(feature = "lexers-css")]
 pub(crate) static SCSS: Info = Info {
@@ -4247,7 +4247,7 @@ pub(crate) static SCSS: Info = Info {
 };
 
 #[cfg(feature = "lexers-textedit")]
-pub(crate) static SED_DATA: Data = Data::new(include_bytes!("sed.bin"));
+pub(crate) static SED_DATA: Data = Data::new(rubricator_data_4::SED);
 /// Pygments' `SedLexer`.
 #[cfg(feature = "lexers-textedit")]
 pub(crate) static SED: Info = Info {
@@ -4257,7 +4257,7 @@ pub(crate) static SED: Info = Info {
 };
 
 #[cfg(feature = "lexers-sgf")]
-pub(crate) static SGF_DATA: Data = Data::new(include_bytes!("sgf.bin"));
+pub(crate) static SGF_DATA: Data = Data::new(rubricator_data_4::SGF);
 /// Pygments' `SmartGameFormatLexer`.
 #[cfg(feature = "lexers-sgf")]
 pub(crate) static SGF: Info = Info {
@@ -4267,7 +4267,7 @@ pub(crate) static SGF: Info = Info {
 };
 
 #[cfg(feature = "lexers-lisp")]
-pub(crate) static SHEN_DATA: Data = Data::new(include_bytes!("shen.bin"));
+pub(crate) static SHEN_DATA: Data = Data::new(rubricator_data_3::SHEN);
 /// Pygments' `ShenLexer`.
 #[cfg(feature = "lexers-lisp")]
 pub(crate) static SHEN: Info = Info {
@@ -4277,7 +4277,7 @@ pub(crate) static SHEN: Info = Info {
 };
 
 #[cfg(feature = "lexers-rdf")]
-pub(crate) static SHEXC_DATA: Data = Data::new(include_bytes!("shexc.bin"));
+pub(crate) static SHEXC_DATA: Data = Data::new(rubricator_data_4::SHEXC);
 /// Pygments' `ShExCLexer`.
 #[cfg(feature = "lexers-rdf")]
 pub(crate) static SHEXC: Info = Info {
@@ -4287,7 +4287,7 @@ pub(crate) static SHEXC: Info = Info {
 };
 
 #[cfg(feature = "lexers-sieve")]
-pub(crate) static SIEVE_DATA: Data = Data::new(include_bytes!("sieve.bin"));
+pub(crate) static SIEVE_DATA: Data = Data::new(rubricator_data_4::SIEVE);
 /// Pygments' `SieveLexer`.
 #[cfg(feature = "lexers-sieve")]
 pub(crate) static SIEVE: Info = Info {
@@ -4297,7 +4297,7 @@ pub(crate) static SIEVE: Info = Info {
 };
 
 #[cfg(feature = "lexers-verification")]
-pub(crate) static SILVER_DATA: Data = Data::new(include_bytes!("silver.bin"));
+pub(crate) static SILVER_DATA: Data = Data::new(rubricator_data_4::SILVER);
 /// Pygments' `SilverLexer`.
 #[cfg(feature = "lexers-verification")]
 pub(crate) static SILVER: Info = Info {
@@ -4307,7 +4307,7 @@ pub(crate) static SILVER: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static SINGULARITY_DATA: Data = Data::new(include_bytes!("singularity.bin"));
+pub(crate) static SINGULARITY_DATA: Data = Data::new(rubricator_data_1::SINGULARITY);
 /// Pygments' `SingularityLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static SINGULARITY: Info = Info {
@@ -4317,7 +4317,7 @@ pub(crate) static SINGULARITY: Info = Info {
 };
 
 #[cfg(feature = "lexers-shell")]
-pub(crate) static SLURM_DATA: Data = Data::new(include_bytes!("slurm.bin"));
+pub(crate) static SLURM_DATA: Data = Data::new(rubricator_data_4::SLURM);
 /// Pygments' `SlurmBashLexer`.
 #[cfg(feature = "lexers-shell")]
 pub(crate) static SLURM: Info = Info {
@@ -4327,7 +4327,7 @@ pub(crate) static SLURM: Info = Info {
 };
 
 #[cfg(feature = "lexers-dalvik")]
-pub(crate) static SMALI_DATA: Data = Data::new(include_bytes!("smali.bin"));
+pub(crate) static SMALI_DATA: Data = Data::new(rubricator_data_2::SMALI);
 /// Pygments' `SmaliLexer`.
 #[cfg(feature = "lexers-dalvik")]
 pub(crate) static SMALI: Info = Info {
@@ -4337,7 +4337,7 @@ pub(crate) static SMALI: Info = Info {
 };
 
 #[cfg(feature = "lexers-smalltalk")]
-pub(crate) static SMALLTALK_DATA: Data = Data::new(include_bytes!("smalltalk.bin"));
+pub(crate) static SMALLTALK_DATA: Data = Data::new(rubricator_data_4::SMALLTALK);
 /// Pygments' `SmalltalkLexer`.
 #[cfg(feature = "lexers-smalltalk")]
 pub(crate) static SMALLTALK: Info = Info {
@@ -4347,7 +4347,7 @@ pub(crate) static SMALLTALK: Info = Info {
 };
 
 #[cfg(feature = "lexers-smithy")]
-pub(crate) static SMITHY_DATA: Data = Data::new(include_bytes!("smithy.bin"));
+pub(crate) static SMITHY_DATA: Data = Data::new(rubricator_data_4::SMITHY);
 /// Pygments' `SmithyLexer`.
 #[cfg(feature = "lexers-smithy")]
 pub(crate) static SMITHY: Info = Info {
@@ -4357,7 +4357,7 @@ pub(crate) static SMITHY: Info = Info {
 };
 
 #[cfg(feature = "lexers-minecraft")]
-pub(crate) static SNBT_DATA: Data = Data::new(include_bytes!("snbt.bin"));
+pub(crate) static SNBT_DATA: Data = Data::new(rubricator_data_3::SNBT);
 /// Pygments' `SNBTLexer`.
 #[cfg(feature = "lexers-minecraft")]
 pub(crate) static SNBT: Info = Info {
@@ -4367,7 +4367,7 @@ pub(crate) static SNBT: Info = Info {
 };
 
 #[cfg(feature = "lexers-snobol")]
-pub(crate) static SNOBOL_DATA: Data = Data::new(include_bytes!("snobol.bin"));
+pub(crate) static SNOBOL_DATA: Data = Data::new(rubricator_data_4::SNOBOL);
 /// Pygments' `SnobolLexer`.
 #[cfg(feature = "lexers-snobol")]
 pub(crate) static SNOBOL: Info = Info {
@@ -4377,7 +4377,7 @@ pub(crate) static SNOBOL: Info = Info {
 };
 
 #[cfg(feature = "lexers-solidity")]
-pub(crate) static SOLIDITY_DATA: Data = Data::new(include_bytes!("solidity.bin"));
+pub(crate) static SOLIDITY_DATA: Data = Data::new(rubricator_data_4::SOLIDITY);
 /// Pygments' `SolidityLexer`.
 #[cfg(feature = "lexers-solidity")]
 pub(crate) static SOLIDITY: Info = Info {
@@ -4387,7 +4387,7 @@ pub(crate) static SOLIDITY: Info = Info {
 };
 
 #[cfg(feature = "lexers-sophia")]
-pub(crate) static SOPHIA_DATA: Data = Data::new(include_bytes!("sophia.bin"));
+pub(crate) static SOPHIA_DATA: Data = Data::new(rubricator_data_4::SOPHIA);
 /// Pygments' `SophiaLexer`.
 #[cfg(feature = "lexers-sophia")]
 pub(crate) static SOPHIA: Info = Info {
@@ -4397,7 +4397,7 @@ pub(crate) static SOPHIA: Info = Info {
 };
 
 #[cfg(feature = "lexers-pawn")]
-pub(crate) static SP_DATA: Data = Data::new(include_bytes!("sp.bin"));
+pub(crate) static SP_DATA: Data = Data::new(rubricator_data_4::SP);
 /// Pygments' `SourcePawnLexer`.
 #[cfg(feature = "lexers-pawn")]
 pub(crate) static SP: Info = Info {
@@ -4407,7 +4407,7 @@ pub(crate) static SP: Info = Info {
 };
 
 #[cfg(feature = "lexers-rdf")]
-pub(crate) static SPARQL_DATA: Data = Data::new(include_bytes!("sparql.bin"));
+pub(crate) static SPARQL_DATA: Data = Data::new(rubricator_data_4::SPARQL);
 /// Pygments' `SparqlLexer`.
 #[cfg(feature = "lexers-rdf")]
 pub(crate) static SPARQL: Info = Info {
@@ -4417,7 +4417,7 @@ pub(crate) static SPARQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-installers")]
-pub(crate) static SPEC_DATA: Data = Data::new(include_bytes!("spec.bin"));
+pub(crate) static SPEC_DATA: Data = Data::new(rubricator_data_2::SPEC);
 /// Pygments' `RPMSpecLexer`.
 #[cfg(feature = "lexers-installers")]
 pub(crate) static SPEC: Info = Info {
@@ -4427,7 +4427,7 @@ pub(crate) static SPEC: Info = Info {
 };
 
 #[cfg(feature = "lexers-spice")]
-pub(crate) static SPICE_DATA: Data = Data::new(include_bytes!("spice.bin"));
+pub(crate) static SPICE_DATA: Data = Data::new(rubricator_data_4::SPICE);
 /// Pygments' `SpiceLexer`.
 #[cfg(feature = "lexers-spice")]
 pub(crate) static SPICE: Info = Info {
@@ -4470,7 +4470,7 @@ pub(crate) static SQL_JINJA: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static SQUIDCONF_DATA: Data = Data::new(include_bytes!("squidconf.bin"));
+pub(crate) static SQUIDCONF_DATA: Data = Data::new(rubricator_data_1::SQUIDCONF);
 /// Pygments' `SquidConfLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static SQUIDCONF: Info = Info {
@@ -4480,7 +4480,7 @@ pub(crate) static SQUIDCONF: Info = Info {
 };
 
 #[cfg(feature = "lexers-srcinfo")]
-pub(crate) static SRCINFO_DATA: Data = Data::new(include_bytes!("srcinfo.bin"));
+pub(crate) static SRCINFO_DATA: Data = Data::new(rubricator_data_4::SRCINFO);
 /// Pygments' `SrcinfoLexer`.
 #[cfg(feature = "lexers-srcinfo")]
 pub(crate) static SRCINFO: Info = Info {
@@ -4490,7 +4490,7 @@ pub(crate) static SRCINFO: Info = Info {
 };
 
 #[cfg(feature = "lexers-modeling")]
-pub(crate) static STAN_DATA: Data = Data::new(include_bytes!("stan.bin"));
+pub(crate) static STAN_DATA: Data = Data::new(rubricator_data_3::STAN);
 /// Pygments' `StanLexer`.
 #[cfg(feature = "lexers-modeling")]
 pub(crate) static STAN: Info = Info {
@@ -4500,7 +4500,7 @@ pub(crate) static STAN: Info = Info {
 };
 
 #[cfg(feature = "lexers-stata")]
-pub(crate) static STATA_DATA: Data = Data::new(include_bytes!("stata.bin"));
+pub(crate) static STATA_DATA: Data = Data::new(rubricator_data_4::STATA);
 /// Pygments' `StataLexer`.
 #[cfg(feature = "lexers-stata")]
 pub(crate) static STATA: Info = Info {
@@ -4510,7 +4510,7 @@ pub(crate) static STATA: Info = Info {
 };
 
 #[cfg(feature = "lexers-supercollider")]
-pub(crate) static SUPERCOLLIDER_DATA: Data = Data::new(include_bytes!("supercollider.bin"));
+pub(crate) static SUPERCOLLIDER_DATA: Data = Data::new(rubricator_data_4::SUPERCOLLIDER);
 /// Pygments' `SuperColliderLexer`.
 #[cfg(feature = "lexers-supercollider")]
 pub(crate) static SUPERCOLLIDER: Info = Info {
@@ -4530,7 +4530,7 @@ pub(crate) static SWIFT: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static SWIG_DATA: Data = Data::new(include_bytes!("swig.bin"));
+pub(crate) static SWIG_DATA: Data = Data::new(rubricator_data_1::SWIG);
 /// Pygments' `SwigLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static SWIG: Info = Info {
@@ -4540,7 +4540,7 @@ pub(crate) static SWIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static SYSTEMD_DATA: Data = Data::new(include_bytes!("systemd.bin"));
+pub(crate) static SYSTEMD_DATA: Data = Data::new(rubricator_data_1::SYSTEMD);
 /// Pygments' `SystemdLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static SYSTEMD: Info = Info {
@@ -4550,7 +4550,7 @@ pub(crate) static SYSTEMD: Info = Info {
 };
 
 #[cfg(feature = "lexers-hdl")]
-pub(crate) static SYSTEMVERILOG_DATA: Data = Data::new(include_bytes!("systemverilog.bin"));
+pub(crate) static SYSTEMVERILOG_DATA: Data = Data::new(rubricator_data_2::SYSTEMVERILOG);
 /// Pygments' `SystemVerilogLexer`.
 #[cfg(feature = "lexers-hdl")]
 pub(crate) static SYSTEMVERILOG: Info = Info {
@@ -4560,7 +4560,7 @@ pub(crate) static SYSTEMVERILOG: Info = Info {
 };
 
 #[cfg(feature = "lexers-tablegen")]
-pub(crate) static TABLEGEN_DATA: Data = Data::new(include_bytes!("tablegen.bin"));
+pub(crate) static TABLEGEN_DATA: Data = Data::new(rubricator_data_4::TABLEGEN);
 /// Pygments' `TableGenLexer`.
 #[cfg(feature = "lexers-tablegen")]
 pub(crate) static TABLEGEN: Info = Info {
@@ -4570,7 +4570,7 @@ pub(crate) static TABLEGEN: Info = Info {
 };
 
 #[cfg(feature = "lexers-tact")]
-pub(crate) static TACT_DATA: Data = Data::new(include_bytes!("tact.bin"));
+pub(crate) static TACT_DATA: Data = Data::new(rubricator_data_4::TACT);
 /// Pygments' `TactLexer`.
 #[cfg(feature = "lexers-tact")]
 pub(crate) static TACT: Info = Info {
@@ -4580,7 +4580,7 @@ pub(crate) static TACT: Info = Info {
 };
 
 #[cfg(feature = "lexers-int_fiction")]
-pub(crate) static TADS3_DATA: Data = Data::new(include_bytes!("tads3.bin"));
+pub(crate) static TADS3_DATA: Data = Data::new(rubricator_data_2::TADS3);
 /// Pygments' `Tads3Lexer`.
 #[cfg(feature = "lexers-int_fiction")]
 pub(crate) static TADS3: Info = Info {
@@ -4590,7 +4590,7 @@ pub(crate) static TADS3: Info = Info {
 };
 
 #[cfg(feature = "lexers-tal")]
-pub(crate) static TAL_DATA: Data = Data::new(include_bytes!("tal.bin"));
+pub(crate) static TAL_DATA: Data = Data::new(rubricator_data_4::TAL);
 /// Pygments' `TalLexer`.
 #[cfg(feature = "lexers-tal")]
 pub(crate) static TAL: Info = Info {
@@ -4600,7 +4600,7 @@ pub(crate) static TAL: Info = Info {
 };
 
 #[cfg(feature = "lexers-testing")]
-pub(crate) static TAP_DATA: Data = Data::new(include_bytes!("tap.bin"));
+pub(crate) static TAP_DATA: Data = Data::new(rubricator_data_4::TAP);
 /// Pygments' `TAPLexer`.
 #[cfg(feature = "lexers-testing")]
 pub(crate) static TAP: Info = Info {
@@ -4610,7 +4610,7 @@ pub(crate) static TAP: Info = Info {
 };
 
 #[cfg(feature = "lexers-asm")]
-pub(crate) static TASM_DATA: Data = Data::new(include_bytes!("tasm.bin"));
+pub(crate) static TASM_DATA: Data = Data::new(rubricator_data_1::TASM);
 /// Pygments' `TasmLexer`.
 #[cfg(feature = "lexers-asm")]
 pub(crate) static TASM: Info = Info {
@@ -4620,7 +4620,7 @@ pub(crate) static TASM: Info = Info {
 };
 
 #[cfg(feature = "lexers-tcl")]
-pub(crate) static TCL_DATA: Data = Data::new(include_bytes!("tcl.bin"));
+pub(crate) static TCL_DATA: Data = Data::new(rubricator_data_4::TCL);
 /// Pygments' `TclLexer`.
 #[cfg(feature = "lexers-tcl")]
 pub(crate) static TCL: Info = Info {
@@ -4630,7 +4630,7 @@ pub(crate) static TCL: Info = Info {
 };
 
 #[cfg(feature = "lexers-shell")]
-pub(crate) static TCSH_DATA: Data = Data::new(include_bytes!("tcsh.bin"));
+pub(crate) static TCSH_DATA: Data = Data::new(rubricator_data_4::TCSH);
 /// Pygments' `TcshLexer`.
 #[cfg(feature = "lexers-shell")]
 pub(crate) static TCSH: Info = Info {
@@ -4640,7 +4640,7 @@ pub(crate) static TCSH: Info = Info {
 };
 
 #[cfg(feature = "lexers-teal")]
-pub(crate) static TEAL_DATA: Data = Data::new(include_bytes!("teal.bin"));
+pub(crate) static TEAL_DATA: Data = Data::new(rubricator_data_4::TEAL);
 /// Pygments' `TealLexer`.
 #[cfg(feature = "lexers-teal")]
 pub(crate) static TEAL: Info = Info {
@@ -4650,7 +4650,7 @@ pub(crate) static TEAL: Info = Info {
 };
 
 #[cfg(feature = "lexers-teraterm")]
-pub(crate) static TERATERMMACRO_DATA: Data = Data::new(include_bytes!("teratermmacro.bin"));
+pub(crate) static TERATERMMACRO_DATA: Data = Data::new(rubricator_data_4::TERATERMMACRO);
 /// Pygments' `TeraTermLexer`.
 #[cfg(feature = "lexers-teraterm")]
 pub(crate) static TERATERMMACRO: Info = Info {
@@ -4660,7 +4660,7 @@ pub(crate) static TERATERMMACRO: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static TERMCAP_DATA: Data = Data::new(include_bytes!("termcap.bin"));
+pub(crate) static TERMCAP_DATA: Data = Data::new(rubricator_data_1::TERMCAP);
 /// Pygments' `TermcapLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static TERMCAP: Info = Info {
@@ -4670,7 +4670,7 @@ pub(crate) static TERMCAP: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static TERMINFO_DATA: Data = Data::new(include_bytes!("terminfo.bin"));
+pub(crate) static TERMINFO_DATA: Data = Data::new(rubricator_data_1::TERMINFO);
 /// Pygments' `TerminfoLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static TERMINFO: Info = Info {
@@ -4690,7 +4690,7 @@ pub(crate) static TEX: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static THRIFT_DATA: Data = Data::new(include_bytes!("thrift.bin"));
+pub(crate) static THRIFT_DATA: Data = Data::new(rubricator_data_2::THRIFT);
 /// Pygments' `ThriftLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static THRIFT: Info = Info {
@@ -4700,7 +4700,7 @@ pub(crate) static THRIFT: Info = Info {
 };
 
 #[cfg(feature = "lexers-thingsdb")]
-pub(crate) static TI_DATA: Data = Data::new(include_bytes!("ti.bin"));
+pub(crate) static TI_DATA: Data = Data::new(rubricator_data_4::TI);
 /// Pygments' `ThingsDBLexer`.
 #[cfg(feature = "lexers-thingsdb")]
 pub(crate) static TI: Info = Info {
@@ -4710,7 +4710,7 @@ pub(crate) static TI: Info = Info {
 };
 
 #[cfg(feature = "lexers-tlb")]
-pub(crate) static TLB_DATA: Data = Data::new(include_bytes!("tlb.bin"));
+pub(crate) static TLB_DATA: Data = Data::new(rubricator_data_4::TLB);
 /// Pygments' `TlbLexer`.
 #[cfg(feature = "lexers-tlb")]
 pub(crate) static TLB: Info = Info {
@@ -4720,7 +4720,7 @@ pub(crate) static TLB: Info = Info {
 };
 
 #[cfg(feature = "lexers-tls")]
-pub(crate) static TLS_DATA: Data = Data::new(include_bytes!("tls.bin"));
+pub(crate) static TLS_DATA: Data = Data::new(rubricator_data_4::TLS);
 /// Pygments' `TlsLexer`.
 #[cfg(feature = "lexers-tls")]
 pub(crate) static TLS: Info = Info {
@@ -4730,7 +4730,7 @@ pub(crate) static TLS: Info = Info {
 };
 
 #[cfg(feature = "lexers-textfmts")]
-pub(crate) static TODOTXT_DATA: Data = Data::new(include_bytes!("todotxt.bin"));
+pub(crate) static TODOTXT_DATA: Data = Data::new(rubricator_data_4::TODOTXT);
 /// Pygments' `TodotxtLexer`.
 #[cfg(feature = "lexers-textfmts")]
 pub(crate) static TODOTXT: Info = Info {
@@ -4750,7 +4750,7 @@ pub(crate) static TOML: Info = Info {
 };
 
 #[cfg(feature = "lexers-markup")]
-pub(crate) static TRAC_WIKI_DATA: Data = Data::new(include_bytes!("trac_wiki.bin"));
+pub(crate) static TRAC_WIKI_DATA: Data = Data::new(rubricator_data_3::TRAC_WIKI);
 /// Pygments' `MoinWikiLexer`.
 #[cfg(feature = "lexers-markup")]
 pub(crate) static TRAC_WIKI: Info = Info {
@@ -4760,7 +4760,7 @@ pub(crate) static TRAC_WIKI: Info = Info {
 };
 
 #[cfg(feature = "lexers-trafficscript")]
-pub(crate) static TRAFFICSCRIPT_DATA: Data = Data::new(include_bytes!("trafficscript.bin"));
+pub(crate) static TRAFFICSCRIPT_DATA: Data = Data::new(rubricator_data_4::TRAFFICSCRIPT);
 /// Pygments' `RtsLexer`.
 #[cfg(feature = "lexers-trafficscript")]
 pub(crate) static TRAFFICSCRIPT: Info = Info {
@@ -4770,7 +4770,7 @@ pub(crate) static TRAFFICSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-sql")]
-pub(crate) static TSQL_DATA: Data = Data::new(include_bytes!("tsql.bin"));
+pub(crate) static TSQL_DATA: Data = Data::new(rubricator_data_4::TSQL);
 /// Pygments' `TransactSqlLexer`.
 #[cfg(feature = "lexers-sql")]
 pub(crate) static TSQL: Info = Info {
@@ -4780,7 +4780,7 @@ pub(crate) static TSQL: Info = Info {
 };
 
 #[cfg(feature = "lexers-jsx")]
-pub(crate) static TSX_DATA: Data = Data::new(include_bytes!("tsx.bin"));
+pub(crate) static TSX_DATA: Data = Data::new(rubricator_data_2::TSX);
 /// Pygments' `TsxLexer`.
 #[cfg(feature = "lexers-jsx")]
 pub(crate) static TSX: Info = Info {
@@ -4790,7 +4790,7 @@ pub(crate) static TSX: Info = Info {
 };
 
 #[cfg(feature = "lexers-rdf")]
-pub(crate) static TURTLE_DATA: Data = Data::new(include_bytes!("turtle.bin"));
+pub(crate) static TURTLE_DATA: Data = Data::new(rubricator_data_4::TURTLE);
 /// Pygments' `TurtleLexer`.
 #[cfg(feature = "lexers-rdf")]
 pub(crate) static TURTLE: Info = Info {
@@ -4800,7 +4800,7 @@ pub(crate) static TURTLE: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static TWIG_DATA: Data = Data::new(include_bytes!("twig.bin"));
+pub(crate) static TWIG_DATA: Data = Data::new(rubricator_data_4::TWIG);
 /// Pygments' `TwigLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static TWIG: Info = Info {
@@ -4820,7 +4820,7 @@ pub(crate) static TYPESCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-typoscript")]
-pub(crate) static TYPOSCRIPT_DATA: Data = Data::new(include_bytes!("typoscript.bin"));
+pub(crate) static TYPOSCRIPT_DATA: Data = Data::new(rubricator_data_4::TYPOSCRIPT);
 /// Pygments' `TypoScriptLexer`.
 #[cfg(feature = "lexers-typoscript")]
 pub(crate) static TYPOSCRIPT: Info = Info {
@@ -4830,7 +4830,7 @@ pub(crate) static TYPOSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-typoscript")]
-pub(crate) static TYPOSCRIPTCSSDATA_DATA: Data = Data::new(include_bytes!("typoscriptcssdata.bin"));
+pub(crate) static TYPOSCRIPTCSSDATA_DATA: Data = Data::new(rubricator_data_4::TYPOSCRIPTCSSDATA);
 /// Pygments' `TypoScriptCssDataLexer`.
 #[cfg(feature = "lexers-typoscript")]
 pub(crate) static TYPOSCRIPTCSSDATA: Info = Info {
@@ -4840,7 +4840,7 @@ pub(crate) static TYPOSCRIPTCSSDATA: Info = Info {
 };
 
 #[cfg(feature = "lexers-typoscript")]
-pub(crate) static TYPOSCRIPTHTMLDATA_DATA: Data = Data::new(include_bytes!("typoscripthtmldata.bin"));
+pub(crate) static TYPOSCRIPTHTMLDATA_DATA: Data = Data::new(rubricator_data_4::TYPOSCRIPTHTMLDATA);
 /// Pygments' `TypoScriptHtmlDataLexer`.
 #[cfg(feature = "lexers-typoscript")]
 pub(crate) static TYPOSCRIPTHTMLDATA: Info = Info {
@@ -4850,7 +4850,7 @@ pub(crate) static TYPOSCRIPTHTMLDATA: Info = Info {
 };
 
 #[cfg(feature = "lexers-typst")]
-pub(crate) static TYPST_DATA: Data = Data::new(include_bytes!("typst.bin"));
+pub(crate) static TYPST_DATA: Data = Data::new(rubricator_data_4::TYPST);
 /// Pygments' `TypstLexer`.
 #[cfg(feature = "lexers-typst")]
 pub(crate) static TYPST: Info = Info {
@@ -4860,7 +4860,7 @@ pub(crate) static TYPST: Info = Info {
 };
 
 #[cfg(feature = "lexers-unicon")]
-pub(crate) static UCODE_DATA: Data = Data::new(include_bytes!("ucode.bin"));
+pub(crate) static UCODE_DATA: Data = Data::new(rubricator_data_4::UCODE);
 /// Pygments' `UcodeLexer`.
 #[cfg(feature = "lexers-unicon")]
 pub(crate) static UCODE: Info = Info {
@@ -4870,7 +4870,7 @@ pub(crate) static UCODE: Info = Info {
 };
 
 #[cfg(feature = "lexers-ul4")]
-pub(crate) static UL4_DATA: Data = Data::new(include_bytes!("ul4.bin"));
+pub(crate) static UL4_DATA: Data = Data::new(rubricator_data_4::UL4);
 /// Pygments' `UL4Lexer`.
 #[cfg(feature = "lexers-ul4")]
 pub(crate) static UL4: Info = Info {
@@ -4880,7 +4880,7 @@ pub(crate) static UL4: Info = Info {
 };
 
 #[cfg(feature = "lexers-unicon")]
-pub(crate) static UNICON_DATA: Data = Data::new(include_bytes!("unicon.bin"));
+pub(crate) static UNICON_DATA: Data = Data::new(rubricator_data_4::UNICON);
 /// Pygments' `UniconLexer`.
 #[cfg(feature = "lexers-unicon")]
 pub(crate) static UNICON: Info = Info {
@@ -4890,7 +4890,7 @@ pub(crate) static UNICON: Info = Info {
 };
 
 #[cfg(feature = "lexers-configs")]
-pub(crate) static UNIXCONFIG_DATA: Data = Data::new(include_bytes!("unixconfig.bin"));
+pub(crate) static UNIXCONFIG_DATA: Data = Data::new(rubricator_data_1::UNIXCONFIG);
 /// Pygments' `UnixConfigLexer`.
 #[cfg(feature = "lexers-configs")]
 pub(crate) static UNIXCONFIG: Info = Info {
@@ -4900,7 +4900,7 @@ pub(crate) static UNIXCONFIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-html")]
-pub(crate) static URLENCODED_DATA: Data = Data::new(include_bytes!("urlencoded.bin"));
+pub(crate) static URLENCODED_DATA: Data = Data::new(rubricator_data_2::URLENCODED);
 /// Pygments' `UrlEncodedLexer`.
 #[cfg(feature = "lexers-html")]
 pub(crate) static URLENCODED: Info = Info {
@@ -4910,7 +4910,7 @@ pub(crate) static URLENCODED: Info = Info {
 };
 
 #[cfg(feature = "lexers-usd")]
-pub(crate) static USD_DATA: Data = Data::new(include_bytes!("usd.bin"));
+pub(crate) static USD_DATA: Data = Data::new(rubricator_data_4::USD);
 /// Pygments' `UsdLexer`.
 #[cfg(feature = "lexers-usd")]
 pub(crate) static USD: Info = Info {
@@ -4920,7 +4920,7 @@ pub(crate) static USD: Info = Info {
 };
 
 #[cfg(feature = "lexers-c_like")]
-pub(crate) static VALA_DATA: Data = Data::new(include_bytes!("vala.bin"));
+pub(crate) static VALA_DATA: Data = Data::new(rubricator_data_1::VALA);
 /// Pygments' `ValaLexer`.
 #[cfg(feature = "lexers-c_like")]
 pub(crate) static VALA: Info = Info {
@@ -4940,7 +4940,7 @@ pub(crate) static VB_NET: Info = Info {
 };
 
 #[cfg(feature = "lexers-basic")]
-pub(crate) static VBSCRIPT_DATA: Data = Data::new(include_bytes!("vbscript.bin"));
+pub(crate) static VBSCRIPT_DATA: Data = Data::new(rubricator_data_1::VBSCRIPT);
 /// Pygments' `VBScriptLexer`.
 #[cfg(feature = "lexers-basic")]
 pub(crate) static VBSCRIPT: Info = Info {
@@ -4950,7 +4950,7 @@ pub(crate) static VBSCRIPT: Info = Info {
 };
 
 #[cfg(feature = "lexers-varnish")]
-pub(crate) static VCL_DATA: Data = Data::new(include_bytes!("vcl.bin"));
+pub(crate) static VCL_DATA: Data = Data::new(rubricator_data_4::VCL);
 /// Pygments' `VCLLexer`.
 #[cfg(feature = "lexers-varnish")]
 pub(crate) static VCL: Info = Info {
@@ -4960,7 +4960,7 @@ pub(crate) static VCL: Info = Info {
 };
 
 #[cfg(feature = "lexers-varnish")]
-pub(crate) static VCLSNIPPETS_DATA: Data = Data::new(include_bytes!("vclsnippets.bin"));
+pub(crate) static VCLSNIPPETS_DATA: Data = Data::new(rubricator_data_4::VCLSNIPPETS);
 /// Pygments' `VCLSnippetLexer`.
 #[cfg(feature = "lexers-varnish")]
 pub(crate) static VCLSNIPPETS: Info = Info {
@@ -4970,7 +4970,7 @@ pub(crate) static VCLSNIPPETS: Info = Info {
 };
 
 #[cfg(feature = "lexers-console")]
-pub(crate) static VCTREESTATUS_DATA: Data = Data::new(include_bytes!("vctreestatus.bin"));
+pub(crate) static VCTREESTATUS_DATA: Data = Data::new(rubricator_data_1::VCTREESTATUS);
 /// Pygments' `VCTreeStatusLexer`.
 #[cfg(feature = "lexers-console")]
 pub(crate) static VCTREESTATUS: Info = Info {
@@ -4980,7 +4980,7 @@ pub(crate) static VCTREESTATUS: Info = Info {
 };
 
 #[cfg(feature = "lexers-templates")]
-pub(crate) static VELOCITY_DATA: Data = Data::new(include_bytes!("velocity.bin"));
+pub(crate) static VELOCITY_DATA: Data = Data::new(rubricator_data_4::VELOCITY);
 /// Pygments' `VelocityLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static VELOCITY: Info = Info {
@@ -4990,7 +4990,7 @@ pub(crate) static VELOCITY: Info = Info {
 };
 
 #[cfg(feature = "lexers-verifpal")]
-pub(crate) static VERIFPAL_DATA: Data = Data::new(include_bytes!("verifpal.bin"));
+pub(crate) static VERIFPAL_DATA: Data = Data::new(rubricator_data_4::VERIFPAL);
 /// Pygments' `VerifpalLexer`.
 #[cfg(feature = "lexers-verifpal")]
 pub(crate) static VERIFPAL: Info = Info {
@@ -5000,7 +5000,7 @@ pub(crate) static VERIFPAL: Info = Info {
 };
 
 #[cfg(feature = "lexers-hdl")]
-pub(crate) static VERILOG_DATA: Data = Data::new(include_bytes!("verilog.bin"));
+pub(crate) static VERILOG_DATA: Data = Data::new(rubricator_data_2::VERILOG);
 /// Pygments' `VerilogLexer`.
 #[cfg(feature = "lexers-hdl")]
 pub(crate) static VERILOG: Info = Info {
@@ -5010,7 +5010,7 @@ pub(crate) static VERILOG: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static VGL_DATA: Data = Data::new(include_bytes!("vgl.bin"));
+pub(crate) static VGL_DATA: Data = Data::new(rubricator_data_2::VGL);
 /// Pygments' `VGLLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static VGL: Info = Info {
@@ -5020,7 +5020,7 @@ pub(crate) static VGL: Info = Info {
 };
 
 #[cfg(feature = "lexers-hdl")]
-pub(crate) static VHDL_DATA: Data = Data::new(include_bytes!("vhdl.bin"));
+pub(crate) static VHDL_DATA: Data = Data::new(rubricator_data_2::VHDL);
 /// Pygments' `VhdlLexer`.
 #[cfg(feature = "lexers-hdl")]
 pub(crate) static VHDL: Info = Info {
@@ -5030,7 +5030,7 @@ pub(crate) static VHDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-textedit")]
-pub(crate) static VIM_DATA: Data = Data::new(include_bytes!("vim.bin"));
+pub(crate) static VIM_DATA: Data = Data::new(rubricator_data_4::VIM);
 /// Pygments' `VimLexer`.
 #[cfg(feature = "lexers-textedit")]
 pub(crate) static VIM: Info = Info {
@@ -5040,7 +5040,7 @@ pub(crate) static VIM: Info = Info {
 };
 
 #[cfg(feature = "lexers-vip")]
-pub(crate) static VISUALPROLOG_DATA: Data = Data::new(include_bytes!("visualprolog.bin"));
+pub(crate) static VISUALPROLOG_DATA: Data = Data::new(rubricator_data_4::VISUALPROLOG);
 /// Pygments' `VisualPrologLexer`.
 #[cfg(feature = "lexers-vip")]
 pub(crate) static VISUALPROLOG: Info = Info {
@@ -5050,7 +5050,7 @@ pub(crate) static VISUALPROLOG: Info = Info {
 };
 
 #[cfg(feature = "lexers-vip")]
-pub(crate) static VISUALPROLOGGRAMMAR_DATA: Data = Data::new(include_bytes!("visualprologgrammar.bin"));
+pub(crate) static VISUALPROLOGGRAMMAR_DATA: Data = Data::new(rubricator_data_4::VISUALPROLOGGRAMMAR);
 /// Pygments' `VisualPrologGrammarLexer`.
 #[cfg(feature = "lexers-vip")]
 pub(crate) static VISUALPROLOGGRAMMAR: Info = Info {
@@ -5060,7 +5060,7 @@ pub(crate) static VISUALPROLOGGRAMMAR: Info = Info {
 };
 
 #[cfg(feature = "lexers-html")]
-pub(crate) static VUE_DATA: Data = Data::new(include_bytes!("vue.bin"));
+pub(crate) static VUE_DATA: Data = Data::new(rubricator_data_2::VUE);
 /// Pygments' `VueLexer`.
 #[cfg(feature = "lexers-html")]
 pub(crate) static VUE: Info = Info {
@@ -5070,7 +5070,7 @@ pub(crate) static VUE: Info = Info {
 };
 
 #[cfg(feature = "lexers-vyper")]
-pub(crate) static VYPER_DATA: Data = Data::new(include_bytes!("vyper.bin"));
+pub(crate) static VYPER_DATA: Data = Data::new(rubricator_data_4::VYPER);
 /// Pygments' `VyperLexer`.
 #[cfg(feature = "lexers-vyper")]
 pub(crate) static VYPER: Info = Info {
@@ -5080,7 +5080,7 @@ pub(crate) static VYPER: Info = Info {
 };
 
 #[cfg(feature = "lexers-webassembly")]
-pub(crate) static WAST_DATA: Data = Data::new(include_bytes!("wast.bin"));
+pub(crate) static WAST_DATA: Data = Data::new(rubricator_data_4::WAST);
 /// Pygments' `WatLexer`.
 #[cfg(feature = "lexers-webassembly")]
 pub(crate) static WAST: Info = Info {
@@ -5090,7 +5090,7 @@ pub(crate) static WAST: Info = Info {
 };
 
 #[cfg(feature = "lexers-diff")]
-pub(crate) static WDIFF_DATA: Data = Data::new(include_bytes!("wdiff.bin"));
+pub(crate) static WDIFF_DATA: Data = Data::new(rubricator_data_2::WDIFF);
 /// Pygments' `WDiffLexer`.
 #[cfg(feature = "lexers-diff")]
 pub(crate) static WDIFF: Info = Info {
@@ -5100,7 +5100,7 @@ pub(crate) static WDIFF: Info = Info {
 };
 
 #[cfg(feature = "lexers-webidl")]
-pub(crate) static WEBIDL_DATA: Data = Data::new(include_bytes!("webidl.bin"));
+pub(crate) static WEBIDL_DATA: Data = Data::new(rubricator_data_4::WEBIDL);
 /// Pygments' `WebIDLLexer`.
 #[cfg(feature = "lexers-webidl")]
 pub(crate) static WEBIDL: Info = Info {
@@ -5110,7 +5110,7 @@ pub(crate) static WEBIDL: Info = Info {
 };
 
 #[cfg(feature = "lexers-wgsl")]
-pub(crate) static WGSL_DATA: Data = Data::new(include_bytes!("wgsl.bin"));
+pub(crate) static WGSL_DATA: Data = Data::new(rubricator_data_4::WGSL);
 /// Pygments' `WgslLexer`.
 #[cfg(feature = "lexers-wgsl")]
 pub(crate) static WGSL: Info = Info {
@@ -5120,7 +5120,7 @@ pub(crate) static WGSL: Info = Info {
 };
 
 #[cfg(feature = "lexers-whiley")]
-pub(crate) static WHILEY_DATA: Data = Data::new(include_bytes!("whiley.bin"));
+pub(crate) static WHILEY_DATA: Data = Data::new(rubricator_data_4::WHILEY);
 /// Pygments' `WhileyLexer`.
 #[cfg(feature = "lexers-whiley")]
 pub(crate) static WHILEY: Info = Info {
@@ -5130,7 +5130,7 @@ pub(crate) static WHILEY: Info = Info {
 };
 
 #[cfg(feature = "lexers-wowtoc")]
-pub(crate) static WOWTOC_DATA: Data = Data::new(include_bytes!("wowtoc.bin"));
+pub(crate) static WOWTOC_DATA: Data = Data::new(rubricator_data_4::WOWTOC);
 /// Pygments' `WoWTocLexer`.
 #[cfg(feature = "lexers-wowtoc")]
 pub(crate) static WOWTOC: Info = Info {
@@ -5140,7 +5140,7 @@ pub(crate) static WOWTOC: Info = Info {
 };
 
 #[cfg(feature = "lexers-wren")]
-pub(crate) static WREN_DATA: Data = Data::new(include_bytes!("wren.bin"));
+pub(crate) static WREN_DATA: Data = Data::new(rubricator_data_4::WREN);
 /// Pygments' `WrenLexer`.
 #[cfg(feature = "lexers-wren")]
 pub(crate) static WREN: Info = Info {
@@ -5150,7 +5150,7 @@ pub(crate) static WREN: Info = Info {
 };
 
 #[cfg(feature = "lexers-x10")]
-pub(crate) static X10_DATA: Data = Data::new(include_bytes!("x10.bin"));
+pub(crate) static X10_DATA: Data = Data::new(rubricator_data_4::X10);
 /// Pygments' `X10Lexer`.
 #[cfg(feature = "lexers-x10")]
 pub(crate) static X10: Info = Info {
@@ -5287,7 +5287,7 @@ pub(crate) static XML_VELOCITY: Info = Info {
 };
 
 #[cfg(feature = "lexers-xorg")]
-pub(crate) static XORG_CONF_DATA: Data = Data::new(include_bytes!("xorg_conf.bin"));
+pub(crate) static XORG_CONF_DATA: Data = Data::new(rubricator_data_4::XORG_CONF);
 /// Pygments' `XorgLexer`.
 #[cfg(feature = "lexers-xorg")]
 pub(crate) static XORG_CONF: Info = Info {
@@ -5297,7 +5297,7 @@ pub(crate) static XORG_CONF: Info = Info {
 };
 
 #[cfg(feature = "lexers-html")]
-pub(crate) static XSLT_DATA: Data = Data::new(include_bytes!("xslt.bin"));
+pub(crate) static XSLT_DATA: Data = Data::new(rubricator_data_2::XSLT);
 /// Pygments' `XsltLexer`.
 #[cfg(feature = "lexers-html")]
 pub(crate) static XSLT: Info = Info {
@@ -5307,7 +5307,7 @@ pub(crate) static XSLT: Info = Info {
 };
 
 #[cfg(feature = "lexers-jvm")]
-pub(crate) static XTEND_DATA: Data = Data::new(include_bytes!("xtend.bin"));
+pub(crate) static XTEND_DATA: Data = Data::new(rubricator_data_2::XTEND);
 /// Pygments' `XtendLexer`.
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static XTEND: Info = Info {
@@ -5353,7 +5353,7 @@ pub(crate) static YAML_JINJA: Info = Info {
 };
 
 #[cfg(feature = "lexers-yang")]
-pub(crate) static YANG_DATA: Data = Data::new(include_bytes!("yang.bin"));
+pub(crate) static YANG_DATA: Data = Data::new(rubricator_data_4::YANG);
 /// Pygments' `YangLexer`.
 #[cfg(feature = "lexers-yang")]
 pub(crate) static YANG: Info = Info {
@@ -5363,7 +5363,7 @@ pub(crate) static YANG: Info = Info {
 };
 
 #[cfg(feature = "lexers-yara")]
-pub(crate) static YARA_DATA: Data = Data::new(include_bytes!("yara.bin"));
+pub(crate) static YARA_DATA: Data = Data::new(rubricator_data_4::YARA);
 /// Pygments' `YaraLexer`.
 #[cfg(feature = "lexers-yara")]
 pub(crate) static YARA: Info = Info {
@@ -5373,7 +5373,7 @@ pub(crate) static YARA: Info = Info {
 };
 
 #[cfg(feature = "lexers-dsls")]
-pub(crate) static ZEEK_DATA: Data = Data::new(include_bytes!("zeek.bin"));
+pub(crate) static ZEEK_DATA: Data = Data::new(rubricator_data_2::ZEEK);
 /// Pygments' `ZeekLexer`.
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static ZEEK: Info = Info {
@@ -5383,7 +5383,7 @@ pub(crate) static ZEEK: Info = Info {
 };
 
 #[cfg(feature = "lexers-php")]
-pub(crate) static ZEPHIR_DATA: Data = Data::new(include_bytes!("zephir.bin"));
+pub(crate) static ZEPHIR_DATA: Data = Data::new(rubricator_data_4::ZEPHIR);
 /// Pygments' `ZephirLexer`.
 #[cfg(feature = "lexers-php")]
 pub(crate) static ZEPHIR: Info = Info {
@@ -5403,7 +5403,7 @@ pub(crate) static ZIG: Info = Info {
 };
 
 #[cfg(feature = "lexers-dns")]
-pub(crate) static ZONE_DATA: Data = Data::new(include_bytes!("zone.bin"));
+pub(crate) static ZONE_DATA: Data = Data::new(rubricator_data_2::ZONE);
 /// Pygments' `DnsZoneLexer`.
 #[cfg(feature = "lexers-dns")]
 pub(crate) static ZONE: Info = Info {

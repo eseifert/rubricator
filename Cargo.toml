@@ -18,6 +18,14 @@ authors = ["Erich Seifert <dev@erichseifert.de>"]
 keywords = ["syntax-highlighting", "lexer", "pygments", "tokenizer", "highlight"]
 categories = ["parser-implementations", "text-processing"]
 
+# The crates of the data of the lexers not on by default, released with the
+# library in lockstep (the data's format changes with it).
+[workspace.dependencies]
+rubricator-data-1 = { version = "=0.4.0", path = "crates/rubricator-data-1" }
+rubricator-data-2 = { version = "=0.4.0", path = "crates/rubricator-data-2" }
+rubricator-data-3 = { version = "=0.4.0", path = "crates/rubricator-data-3" }
+rubricator-data-4 = { version = "=0.4.0", path = "crates/rubricator-data-4" }
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"
