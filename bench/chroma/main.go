@@ -13,8 +13,11 @@
 // whole: "tokens" goes through the tokens of its lexer (adjacent tokens of
 // the same type joined, as Chroma's formatters get them and as rubricator
 // joins them), "highlight" also looks up each token's style (the style
-// "github"). Prints a line per mode: its name, MiB/s and the pieces of
-// output, separated by tabs.
+// "github"). Prints a line per mode: its name, MiB/s, the pieces of output
+// and the peak memory of the process beyond the files read (KiB: Linux's
+// VmHWM less VmRSS after reading them and a garbage collection), separated
+// by tabs. With BENCH_ONLY set to a name, only
+// that mode runs, which the peak memory needs: it only grows.
 package main
 
 import (
@@ -22,6 +25,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -60,6 +65,22 @@ func files(dir string, extensions []string) []string {
 		panic(err)
 	}
 	return codes
+}
+
+// statusKiB is a figure of Linux's /proc/self/status (VmRSS: the memory of
+// the process now, VmHWM: its peak so far), in KiB.
+func statusKiB(key string) int {
+	status, err := os.ReadFile("/proc/self/status")
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(status), "\n") {
+		if rest, ok := strings.CutPrefix(line, key); ok {
+			n, _ := strconv.Atoi(strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(rest), "kB")))
+			return n
+		}
+	}
+	return 0
 }
 
 // measure returns the fastest of rounds runs of f over all codes, and the
@@ -103,9 +124,15 @@ func main() {
 	}
 	mib := float64(bytes) / (1 << 20)
 	fmt.Fprintf(os.Stderr, "%s: %d files, %d bytes (%.1f MiB), best of %d rounds\n", language, len(codes), bytes, mib, rounds)
+	// What reading the files left goes back to the system.
+	runtime.GC()
+	debug.FreeOSMemory()
+	base := statusKiB("VmRSS:")
 	report := func(name string, d time.Duration, n int) {
-		fmt.Printf("%s\t%.2f\t%d\n", name, mib/d.Seconds(), n)
+		fmt.Printf("%s\t%.2f\t%d\t%d\n", name, mib/d.Seconds(), n, statusKiB("VmHWM:")-base)
 	}
+	only := os.Getenv("BENCH_ONLY")
+	wanted := func(name string) bool { return only == "" || only == name }
 	tokens := func(code string, each func(chroma.Token)) int {
 		it, err := lexer.Tokenise(nil, code)
 		if err != nil {
@@ -118,13 +145,17 @@ func main() {
 		}
 		return n
 	}
-	d, n := measure(rounds, codes, func(code string) int { return tokens(code, func(chroma.Token) {}) })
-	report("chroma tokens", d, n)
-	style := styles.Get("github")
-	var sink chroma.StyleEntry
-	d, n = measure(rounds, codes, func(code string) int {
-		return tokens(code, func(t chroma.Token) { sink = style.Get(t.Type) })
-	})
-	_ = sink
-	report("chroma highlight", d, n)
+	if wanted("chroma tokens") {
+		d, n := measure(rounds, codes, func(code string) int { return tokens(code, func(chroma.Token) {}) })
+		report("chroma tokens", d, n)
+	}
+	if wanted("chroma highlight") {
+		style := styles.Get("github")
+		var sink chroma.StyleEntry
+		d, n := measure(rounds, codes, func(code string) int {
+			return tokens(code, func(t chroma.Token) { sink = style.Get(t.Type) })
+		})
+		_ = sink
+		report("chroma highlight", d, n)
+	}
 }

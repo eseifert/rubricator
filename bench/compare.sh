@@ -4,8 +4,9 @@
 #
 # Usage: bench/compare.sh CORPORA [ROUNDS]   (from the repository)
 #
-# Compares rubricator's speed with other highlighters' and prints a Markdown
-# table of MiB/s: a row per highlighter, a column per language. CORPORA is
+# Compares rubricator's speed and memory with other highlighters' and prints
+# two Markdown tables, of MiB/s and of the peak memory beyond the files read
+# (MiB): a row per highlighter, a column per language. CORPORA is
 # the corpora.tsv that bench/corpora.sh writes (see bench/by_language.sh);
 # the languages compared are python, latex, c, go and javascript, others are
 # left out. Each highlighter reads the same files (all under the corpus'
@@ -15,7 +16,11 @@
 # - rubricator, syntect and tree-sitter: bench/src/main.rs (cargo);
 # - Chroma: bench/chroma (Go);
 # - Skylighting: bench/skylighting (Haskell, built and run with Podman);
-# - Pygments: bench/pygments_speed.py, on the first 4 MiB, once.
+# - Pygments: bench/pygments_bench.py (Python).
+#
+# The memory: each highlighter alone in a process (BENCH_ONLY), one round:
+# its peak memory (Linux's VmHWM) less the memory after reading the files
+# (VmRSS, after a garbage collection where there is one).
 set -eu
 rounds=${2:-3}
 tab=$(printf '\t')
@@ -39,40 +44,49 @@ while IFS="$tab" read -r language corpus dir patterns; do
 	"$tmp/chroma-bench" "$language" "$dir" "$extensions" "$rounds" < /dev/null >> "$out.tsv" 2>> "$out.corpus"
 	bench/skylighting/run.sh "$language" "$dir" "$extensions" "$rounds" < /dev/null >> "$out.tsv" 2> "$tmp/skylighting.log"
 	grep 'files,' "$tmp/skylighting.log" >> "$out.corpus" || true
+	python3 -I bench/pygments_bench.py "$language" "$dir" "$extensions" "$rounds" < /dev/null >> "$out.tsv" 2>> "$out.corpus"
 	# Every highlighter must have read the same files.
 	if [ "$(sed -E 's/ \(.*//' "$out.corpus" | sort -u | wc -l)" -ne 1 ]; then
 		echo "the highlighters read different files for $language:" >&2
 		cat "$out.corpus" >&2
 		exit 1
 	fi
-	set -f
-	expr=""
-	for p in $(printf '%s' "$patterns" | tr ',' ' '); do
-		expr="$expr${expr:+ -o} -name $p"
-	done
-	# shellcheck disable=SC2086
-	find "$dir" -type f \( $expr \) | LC_ALL=C sort > "$tmp/$language.list"
-	set +f
-	pygments=$(python3 -I bench/pygments_speed.py "$language" 4 < "$tmp/$language.list" | sed -E 's/.*, ([0-9.]+) MiB\/s.*/\1/')
-	printf 'Pygments 2.21\t%s\t-\n' "$pygments" >> "$out.tsv"
+	# The memory of each highlighter alone.
+	cut -f1 "$out.tsv" | while IFS= read -r name; do
+		case $name in
+		chroma*) line=$(BENCH_ONLY="$name" "$tmp/chroma-bench" "$language" "$dir" "$extensions" 1 2> /dev/null < /dev/null) ;;
+		skylighting*) line=$(bench/skylighting/run.sh "$language" "$dir" "$extensions" 1 2> /dev/null < /dev/null) ;;
+		pygments*) line=$(python3 -I bench/pygments_bench.py "$language" "$dir" "$extensions" 1 2> /dev/null < /dev/null) ;;
+		*) line=$(BENCH_ONLY="$name" bench/target/release/rubricator-bench "$language" "$dir" "$extensions" 1 2> /dev/null < /dev/null) ;;
+		esac
+		printf '%s\t%s\n' "$name" "$(printf '%s' "$line" | cut -f4)"
+	done > "$out.memory"
 	echo "- $language: $corpus, $(sed -E 's/^[a-z]+: //; s/, best.*//' "$out.corpus" | head -n 1)" >> "$tmp/corpora.md"
 done < "$1"
 
-# The table: the highlighters in the order of the first language's lines.
+# The tables: the highlighters in the order of the first language's lines.
 first=${languages# }
 first=${first%% *}
-printf '|'
-for language in $languages; do printf ' | %s' "$language"; done
-printf ' |\n|---'
-for language in $languages; do printf '|---:'; done
-printf '|\n'
-cut -f1 "$tmp/$first.tsv" | while IFS= read -r name; do
-	printf '| %s' "$name"
-	for language in $languages; do
-		value=$(awk -F "$tab" -v n="$name" '$1 == n { print $2 }' "$tmp/$language.tsv")
-		printf ' | %s' "${value:-}"
+# table SUFFIX AWK: a table of the files $tmp/LANGUAGE.SUFFIX, each value
+# the second field as AWK prints it.
+table() {
+	printf '|'
+	for language in $languages; do printf ' | %s' "$language"; done
+	printf ' |\n|---'
+	for language in $languages; do printf '|---:'; done
+	printf '|\n'
+	cut -f1 "$tmp/$first.tsv" | while IFS= read -r name; do
+		printf '| %s' "$name"
+		for language in $languages; do
+			value=$(awk -F "$tab" -v n="$name" "\$1 == n { $2 }" "$tmp/$language.$1")
+			printf ' | %s' "${value:-}"
+		done
+		printf ' |\n'
 	done
-	printf ' |\n'
-done
+}
+printf 'MiB/s:\n\n'
+table tsv 'print $2'
+printf '\nPeak memory beyond the files read, MiB:\n\n'
+table memory 'printf "%.1f", $2 / 1024'
 printf '\nCorpora:\n\n'
 cat "$tmp/corpora.md"

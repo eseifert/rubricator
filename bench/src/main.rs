@@ -25,8 +25,12 @@
 //!   its parsing is measured.
 //!
 //! Prints the corpus on standard error, and a line per highlighter on
-//! standard output: its name, MiB/s and the pieces of output, separated by
-//! tabs (`bench/compare.sh` joins them with Chroma's and Skylighting's).
+//! standard output: its name, MiB/s, the pieces of output and the peak
+//! memory of the process beyond the files read (KiB: Linux's `VmHWM` less
+//! `VmRSS` after reading them), separated by tabs (`bench/compare.sh` joins them with Chroma's,
+//! Skylighting's and Pygments'). With `BENCH_ONLY` set to a name, only that
+//! highlighter runs (with what it loads), which the peak memory needs: it
+//! only grows.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -59,6 +63,20 @@ fn files(dir: &Path, extensions: &[&str], out: &mut Vec<String>) {
 
 /// The fastest of `rounds` runs of `f` over all files, and the number of
 /// pieces of output of the last.
+/// A figure of Linux's `/proc/self/status` (`VmRSS:`, the memory of the
+/// process now, or `VmHWM:`, its peak so far), in KiB.
+fn status_kib(key: &str) -> u64 {
+    std::fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| {
+            status
+                .lines()
+                .find_map(|line| line.strip_prefix(key))
+                .and_then(|kib| kib.trim().trim_end_matches("kB").trim().parse().ok())
+        })
+        .unwrap_or(0)
+}
+
 fn measure(rounds: usize, codes: &[String], mut f: impl FnMut(&str) -> usize) -> (Duration, usize) {
     let mut best = Duration::MAX;
     let mut pieces = 0;
@@ -118,57 +136,73 @@ fn main() {
         "{language}: {} files, {bytes} bytes ({mib:.1} MiB), best of {rounds} rounds",
         codes.len()
     );
+    let base = status_kib("VmRSS:");
     let report = |name: &str, (time, n): (Duration, usize)| {
-        println!("{name}\t{:.2}\t{n}", mib / time.as_secs_f64());
+        let peak = status_kib("VmHWM:").saturating_sub(base);
+        println!("{name}\t{:.2}\t{n}\t{peak}", mib / time.as_secs_f64());
     };
+    let only = std::env::var("BENCH_ONLY").ok();
+    let wanted = |name: &str| only.as_deref().is_none_or(|o| o == name);
 
-    let lexer = rubricator::Lexer::by_name(language).expect("no rubricator lexer");
-    report(
-        "rubricator",
-        measure(rounds, &codes, |code| lexer.highlight(code).iter().count()),
-    );
+    if wanted("rubricator") {
+        let lexer = rubricator::Lexer::by_name(language).expect("no rubricator lexer");
+        report(
+            "rubricator",
+            measure(rounds, &codes, |code| lexer.highlight(code).iter().count()),
+        );
+    }
 
     let (syntax_name, grammar, query) = grammars(language);
-    let syntaxes = SyntaxSet::load_defaults_newlines();
-    let syntax = syntaxes
-        .find_syntax_by_name(syntax_name)
-        .expect("no syntect syntax");
-    report(
-        "syntect parse",
-        measure(rounds, &codes, |code| {
-            let mut state = ParseState::new(syntax);
-            LinesWithEndings::from(code)
-                .map(|line| state.parse_line(line, &syntaxes).map_or(0, |ops| ops.len()))
-                .sum()
-        }),
-    );
-    let themes = ThemeSet::load_defaults();
-    let theme = &themes.themes["InspiredGitHub"];
-    report(
-        "syntect highlight",
-        measure(rounds, &codes, |code| {
-            let mut lines = HighlightLines::new(syntax, theme);
-            LinesWithEndings::from(code)
-                .map(|line| {
-                    lines
-                        .highlight_line(line, &syntaxes)
-                        .map_or(0, |pieces| pieces.len())
-                })
-                .sum()
-        }),
-    );
+    if wanted("syntect parse") || wanted("syntect highlight") {
+        let syntaxes = SyntaxSet::load_defaults_newlines();
+        let syntax = syntaxes
+            .find_syntax_by_name(syntax_name)
+            .expect("no syntect syntax");
+        if wanted("syntect parse") {
+            report(
+                "syntect parse",
+                measure(rounds, &codes, |code| {
+                    let mut state = ParseState::new(syntax);
+                    LinesWithEndings::from(code)
+                        .map(|line| state.parse_line(line, &syntaxes).map_or(0, |ops| ops.len()))
+                        .sum()
+                }),
+            );
+        }
+        if wanted("syntect highlight") {
+            let themes = ThemeSet::load_defaults();
+            let theme = &themes.themes["InspiredGitHub"];
+            report(
+                "syntect highlight",
+                measure(rounds, &codes, |code| {
+                    let mut lines = HighlightLines::new(syntax, theme);
+                    LinesWithEndings::from(code)
+                        .map(|line| {
+                            lines
+                                .highlight_line(line, &syntaxes)
+                                .map_or(0, |pieces| pieces.len())
+                        })
+                        .sum()
+                }),
+            );
+        }
+    }
 
-    let mut parser = tree_sitter::Parser::new();
-    parser.set_language(&grammar).expect("tree-sitter grammar");
-    report(
-        "tree-sitter parse",
-        measure(rounds, &codes, |code| {
-            parser
-                .parse(code, None)
-                .map_or(0, |tree| tree.root_node().descendant_count())
-        }),
-    );
-    if let Some(query) = query {
+    if wanted("tree-sitter parse") {
+        let mut parser = tree_sitter::Parser::new();
+        parser.set_language(&grammar).expect("tree-sitter grammar");
+        report(
+            "tree-sitter parse",
+            measure(rounds, &codes, |code| {
+                parser
+                    .parse(code, None)
+                    .map_or(0, |tree| tree.root_node().descendant_count())
+            }),
+        );
+    }
+    if let Some(query) = query
+        && wanted("tree-sitter highlight")
+    {
         let mut config = HighlightConfiguration::new(grammar, language, query, "", "")
             .expect("tree-sitter query");
         let names: Vec<String> = config.names().iter().map(|s| (*s).to_owned()).collect();
