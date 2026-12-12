@@ -124,12 +124,44 @@ fn lookups_match_pygments() {
     assert!(found > 50);
 }
 
-/// Lexing time for `unit` repeated `n` times.
+/// Lexing time for `unit` repeated `n` times. The tokens, put together,
+/// must be the code as the lexers prepare it, also where the budget of
+/// steps runs out (as the fuzz target `highlight` checks).
 fn time(lexer: Lexer, unit: &str, n: usize) -> Duration {
     let code = unit.repeat(n);
     let start = Instant::now();
-    std::hint::black_box(lexer.highlight(&code).iter().count());
-    start.elapsed()
+    let highlighted = lexer.highlight(&code);
+    std::hint::black_box(highlighted.iter().count());
+    let elapsed = start.elapsed();
+    let joined: String = highlighted.iter().map(|(_, text)| text).collect();
+    let prepared = code.replace("\r\n", "\n").replace('\r', "\n");
+    let trimmed = prepared.trim_matches('\n');
+    assert!(
+        joined == trimmed || joined.strip_suffix('\n') == Some(trimmed),
+        "{}: tokens of {unit:?} repeated {n} times are not the code",
+        lexer.name()
+    );
+    elapsed
+}
+
+/// Where the budget runs out while the groups of a rule's match are found,
+/// the match is plain text, as the rest of the code (found by fuzzing).
+#[test]
+fn tokens_cover_the_code_when_the_budget_runs_out() {
+    let lexer = Lexer::by_name("earl-grey").unwrap();
+    let code = format!(
+        "\u{1}\0\0VVV\0\0\0t%\0\0{}m{}{}eeeeeu{}dt%=d",
+        "e".repeat(16),
+        "e".repeat(63),
+        "W".repeat(122),
+        "e".repeat(114)
+    );
+    let joined: String = lexer
+        .highlight(&code)
+        .iter()
+        .map(|(_, text)| text)
+        .collect();
+    assert_eq!(joined, code);
 }
 
 /// Input that makes regular expressions look far ahead without finding what

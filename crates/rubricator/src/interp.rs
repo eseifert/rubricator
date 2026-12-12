@@ -195,6 +195,7 @@ impl Here<'_, '_> {
                 let mut heap = Vec::new();
                 let s = slots(&mut store, &mut heap, groups.slots);
                 if !self.groups(groups, pos, *end, s) {
+                    self.plain(pos, *end);
                     return;
                 }
                 for (i, group) in list.iter().enumerate() {
@@ -206,6 +207,7 @@ impl Here<'_, '_> {
                 let mut heap = Vec::new();
                 let s = slots(&mut store, &mut heap, groups.slots);
                 if !self.groups(groups, pos, *end, s) {
+                    self.plain(pos, *end);
                     return;
                 }
                 if let [s0, s1, ..] = s {
@@ -230,6 +232,16 @@ impl Here<'_, '_> {
                 }
             }
         }
+    }
+
+    /// The match as plain text, where its groups are not found: the
+    /// automaton found the match, so only a budget used up stops the
+    /// matcher of the groups, and the rest of the text is plain then too.
+    /// Without it, the text of the match would be missing from the tokens.
+    fn plain(&mut self, pos: usize, end: usize) {
+        self.cx
+            .out
+            .push(Token::Text, self.base + pos, self.base + end);
     }
 
     /// The groups of a match into `s`, false if the program finds none.

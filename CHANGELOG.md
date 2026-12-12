@@ -19,6 +19,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Fixed
 
 - Lookaheads tested at each character of a token no longer take quadratic time: they stop once the budget of steps is used up.
+- Where the budget of steps runs out while a match's groups are found, the match is plain text, as is the rest; its text was missing from the tokens.
 
 ## [0.2.0] - 2026-12-11
 
