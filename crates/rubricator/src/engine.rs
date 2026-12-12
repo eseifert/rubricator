@@ -1172,6 +1172,12 @@ fn descend(
                     pc = next;
                 }
                 Some(&Inst::SubLook(negate, body, next)) => {
+                    // The groups of the lookahead keep what it matched (if it
+                    // is a positive one); going back before it, they are as
+                    // they were.
+                    for (slot, &m) in (0u16..).zip(marks.iter()) {
+                        frames.push(Back::Restore(slot, m));
+                    }
                     let holds = descend(g, prog, b, body, p, marks, frames, fuel).is_some();
                     if holds == negate {
                         break;

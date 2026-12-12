@@ -147,9 +147,6 @@ impl Builder<'_> {
                 if !self.captures || !*ahead {
                     return Err("backreference in a lookbehind or an automaton".into());
                 }
-                if has_capture(node) {
-                    return Err("group in a lookahead with a backreference".into());
-                }
                 let matched = self.push(Inst::Match(u32::MAX))?;
                 let body = self.compile(node, matched)?;
                 self.push(Inst::SubLook(*negate, body, next))
@@ -251,16 +248,6 @@ pub(crate) fn build(patterns: &[&Node], looks: &mut Looks, captures: bool) -> Re
     builder.nfa.rules.resize(n, u32::MAX);
     builder.nfa.unordered = vec![false; patterns.len()];
     Ok(builder.nfa)
-}
-
-/// Whether `node` has a capturing group.
-fn has_capture(node: &Node) -> bool {
-    match node {
-        Node::Group(..) => true,
-        Node::Concat(items) | Node::Alt(items) => items.iter().any(has_capture),
-        Node::Repeat { node, .. } | Node::Look { node, .. } => has_capture(node),
-        _ => false,
-    }
 }
 
 /// The number of characters every match of `node` has, if it is fixed (as

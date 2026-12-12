@@ -160,7 +160,7 @@ Such a rule becomes a *gate*:
 2. If the automaton finds the gate, a backtracking matcher checks the whole rule, as `re` would.
 3. If that fails, an automaton of the rules after it goes on.
 
-The backtracking matcher takes its steps from the same budget as everything else (see *Linear time*), so it cannot run away, and it skips ways that would fail at their first character, which keeps it cheap where it is called.
+The backtracking matcher takes its steps from the same budget as everything else (see *Linear time*), so it cannot run away, and it skips ways that would fail at their first character, which keeps it cheap where it is called. It also runs lookaheads with backreferences, whose groups keep what the lookahead matched (Luau's `type` before a long comment `--[==[ ... ]==]`), and are as they were again when it goes back before the lookahead.
 
 ### Groups
 
