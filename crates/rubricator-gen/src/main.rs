@@ -338,18 +338,32 @@ fn registry(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String>
     lexer_table(rows)
 }
 
-/// `docs/lexers.md`: the lexers, with their aliases and features.
+/// `docs/lexers.md`: the lexers on by default, then all, with their aliases
+/// and features.
 fn lexer_table(mut rows: Vec<(String, String, String)>) -> Result<(), String> {
     rows.sort_by_key(|row| row.0.to_lowercase());
+    // The features of the lexers that are not on by default are those of
+    // Pygments' modules.
+    let default: Vec<_> = rows
+        .iter()
+        .filter(|(_, _, feature)| !feature.starts_with("`lexers-"))
+        .collect();
     let mut text = format!(
         "# Lexers\n\n\
          rubricator has {} of Pygments' lexers. Each is known by Pygments' name and \
-         aliases (`Lexer::by_name`), and is built with the Cargo feature named here; \
-         the features in `default` are on by default, and `all` enables every lexer. \
-         Written by `rubricator-gen`; do not edit.\n\n\
+         aliases (`Lexer::by_name`), and is built with the Cargo feature named here: \
+         the {} lexers on by default each with a feature of its own (the features in \
+         `default`), the others with a feature per module of Pygments (`lexers-*`); \
+         `all` enables every lexer. Written by `rubricator-gen`; do not edit.\n\n\
+         ## On by default\n\n\
          | Lexer | Aliases | Feature |\n|---|---|---|\n",
-        rows.len()
+        rows.len(),
+        default.len()
     );
+    for (name, aliases, feature) in &default {
+        writeln!(text, "| {name} | {aliases} | {feature} |").ok();
+    }
+    text.push_str("\n## All lexers\n\n| Lexer | Aliases | Feature |\n|---|---|---|\n");
     for (name, aliases, feature) in &rows {
         writeln!(text, "| {name} | {aliases} | {feature} |").ok();
     }
