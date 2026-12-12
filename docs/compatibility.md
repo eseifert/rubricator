@@ -14,52 +14,60 @@ rubricator's lexers give the tokens that Pygments' lexers give: the same token t
 - **Fixtures in CI**: for the languages on by default, a sample file and 200 snippets made of each language's corner cases; for the other lexers, 40 snippets made from their grammars (strings that their patterns match, and the literal strings in them); each with the tokens that the pinned Pygments gives for them. CI generates them again with Pygments and fails if anything changes, and so for the snapshots of Pygments' grammars and the generated lexers.
 - **Corpora outside CI**: whole projects of real code, each file compared token for token with Pygments' output.
 
+For 0.3, on the corpora that [performance.md](performance.md#corpora) measures speed on: public projects at pinned versions, which `bench/corpora.sh` fetches (the directories and patterns of their files are listed there), each file that is valid UTF-8:
+
 | Language | Corpus | Files identical to Pygments |
 |---|---|---:|
-| Python | CPython 3.14 standard library | 1,870 of 1,870 |
+| Python | CPython 3.14.11 standard library | 1,872 of 1,872 |
+| Go | Go 1.27.5 standard library (net, crypto, go) | 1,297 of 1,297 |
+| Rust | Rust 1.100.1 standard library (core, alloc, std) | 1,082 of 1,082 |
+| C | Linux 7.3 (kernel, mm, lib, fs/ext4) | 1,654 of 1,654 |
+| C++ | Boost 1.93 (JSON, Filesystem, Regex; headers and sources) | 210 of 210 |
+| JavaScript | npm 11.21.3 and its dependencies | 1,136 of 1,136 |
+| TypeScript | Vue 3.5.47 (core packages) | 455 of 455 |
+| Java | JDK 25.0.5 (java.base, java.sql, java.awt) | 3,540 of 3,540 |
+| C# | ASP.NET Core 10.0.16 (Mvc, Http, Servers) | 4,611 of 4,611 |
+| Kotlin | kotlinx.coroutines 1.11.0 | 1,039 of 1,039 |
+| Swift | SwiftNIO 2.106.0 | 483 of 483 |
+| PHP | Laravel framework 12.77.0 | 1,562 of 1,562 |
+| Ruby | Ruby 3.4.13 standard library | 869 of 869 |
+| Perl | Perl 5.44.0 modules (cpan, dist, lib) | 886 of 886 |
+| Lua | Neovim 0.13.0 Lua runtime | 167 of 167 |
+| Zig | Zig 0.15.2 standard library | 540 of 540 |
+| Groovy | Spock 2.5 | 609 of 609 |
+| Fortran | GCC 16.2.0 Fortran tests (`gfortran.dg`) | 7,202 of 7,202 |
+| R | R 4.6.2 base packages | 844 of 844 |
+| TeX/LaTeX | PGF/TikZ 3.1.12 | 221 of 221 |
+| reStructuredText | CMake 4.5.1 documentation | 2,493 of 2,493 |
+| YAML | MLT 7.42.0 module descriptions | 200 of 200 |
+| Makefile | Linux 7.3 Makefiles | 3,214 of 3,214 |
+| All lexers that Pygments has example files for (361, among them 321 of those not on by default) | Pygments 2.21.0's own example files (`tests/examplefiles` of its source) | 542 of 543 |
+
+For 0.1 and 0.2, on files at hand, which were not pinned: projects (rules_python, Jinja and Django templates, the documentation of CPython and docutils) and files of the developer's Linux system (Gentoo, under `/usr`: configuration, data and markup files, scripts, ebuilds, patches); the shell sessions are Pygments' examples and those in CPython's and docutils' documentation:
+
+| Language | Corpus | Files identical to Pygments |
+|---|---|---:|
 | Bazel's Starlark (Python lexer) | rules_python | 879 of 879 |
-| Go | Go 1.27 standard library | 8,081 of 8,081 |
-| Rust | files of crates from crates.io | 4,000 of 4,000 |
-| Java | JDK 25 sources (java.base, java.sql, java.awt) | 3,889 of 3,889 |
-| Kotlin | kotlinx.coroutines and others | 1,087 of 1,087 |
-| Groovy | Spock and Gradle scripts | 730 of 730 |
-| JavaScript | Node.js 26 (lib, tests, undici) | 5,047 of 5,047 |
-| TypeScript | Vue 3 and other TypeScript code | 3,300 of 3,300 |
 | JSX | JSX files | 362 of 362 |
-| C | Linux 6.19 (kernel, lib, ext4, include) | 3,000 of 3,000 |
-| C++ | Boost 1.91 (json, filesystem, regex, asio; headers and sources) | 1,144 of 1,144 |
-| C# | ASP.NET Core | 3,000 of 3,000 |
-| Swift | SwiftNIO | 559 of 559 |
-| Ruby | RuboCop | 1,808 of 1,808 |
-| PHP | Laravel framework | 1,766 of 1,766 |
-| Lua | Lua files of TeX Live | 484 of 484 |
-| Zig | Zig standard library | 551 of 551 |
 | bash | shell scripts and ebuilds | 1,432 of 1,432 |
 | SQL | SQL files | 1,305 of 1,305 |
 | HTML | HTML files | 2,989 of 2,989 |
 | CSS | CSS files | 2,995 of 2,995 |
 | XML | XML files | 3,000 of 3,000 |
 | JSON | JSON files | 2,992 of 2,992 |
-| YAML | YAML files | 3,001 of 3,001 |
 | TOML | Cargo manifests and pyproject files | 1,162 of 1,162 |
 | INI | INI files | 2,500 of 2,500 |
 | CMake | CMake files | 3,000 of 3,000 |
-| Makefile | Makefiles | 2,500 of 2,500 |
 | Dockerfile | Dockerfiles | 138 of 138 |
 | gettext | `.po` and `.pot` catalogs | 1,977 of 1,977 |
 | diff | patches | 3,015 of 3,015 |
-| TeX/LaTeX | TeX Live and docutils `.tex` files | 417 of 417 |
 | Django/Jinja, and in HTML, CSS, JavaScript, XML, YAML and SQL | Jinja and Django templates | 964 of 964, with each lexer |
 | Handlebars, and in HTML | Handlebars templates | 18 of 18 |
 | reStructuredText | CPython and docutils documentation | 720 of 726 |
 | Markdown | Markdown files | 2,939 of 2,994 |
 | Shell and Python console sessions, Python tracebacks | Pygments' examples, and the sessions in CPython's and docutils' documentation | all |
-| Perl | Perl 5 modules of the system | 1,249 of 1,249 |
-| Fortran | Fortran 90 files of GCC and others | 131 of 131 |
-| R | R files of R's own packages | 95 of 95 |
-| All lexers that Pygments has example files for (361, among them 321 of those not on by default) | Pygments' own example files (`tests/examplefiles` of its source) | 542 of 543 |
 
-The reStructuredText and Markdown files that differ have code blocks in languages that rubricator has no lexer for yet, and the example file that differs is Myghty's, which exhausts the budget of steps (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+The reStructuredText and Markdown files that differ have code blocks in languages that rubricator had no lexer for then, and the example file that differs is Myghty's, which exhausts the budget of steps (see below). The tools to compare a corpus with Pygments are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Where rubricator differs
 

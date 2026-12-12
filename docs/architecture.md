@@ -416,7 +416,7 @@ flowchart LR
 | Check | Where | What |
 |---|---|---|
 | Fixtures | CI | samples, real files and snippets of each grammar's corner cases, with Pygments' tokens; regenerating them changes nothing, and rubricator's tokens are identical |
-| Corpora | outside CI | more than 84,000 files (CPython, Go, Linux, the JDK, Node.js, Boost, crates, ...), token for token |
+| Corpora | outside CI | public projects at pinned versions for 23 languages, about 36,000 files (CPython, Go, Linux, the JDK, ASP.NET Core, ...), and files at hand for other languages, token for token ([compatibility.md](compatibility.md)) |
 | Hostile input | CI | linear time for every lexer |
 | Fuzzing | CI (briefly), locally (longer) | highlighting, lookups, hand-written parts, loading data |
 
