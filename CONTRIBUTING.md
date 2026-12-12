@@ -34,7 +34,7 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 | `tests/corpus` | A directory per language, named as Pygments names it: source files with Pygments' tokens for them (`NAME.tokens`) and snippets of the language's corner cases (`random.json`) |
 | `scripts` | `snapshot.py` writes the snapshots of `grammars`; `gen_tables.py` generates the character and name tables from Pygments and Python's `unicodedata`, and the token types from Pygments and the snapshots; `gen_cases.py` the expected tokens of `tests/corpus` and the lexers Pygments picks for file names and MIME types (`tests/lookups.json`) |
 | `fuzz` | cargo-fuzz targets: `highlight` (all lexers), `hand_written`, `lookup`, and `data` (loading data, the repository's with bytes changed or any) |
-| `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace), and with Pygments' per language (`bench/by_language.sh CORPORA`; see the script); the README's figures come from them and are measured again before each release |
+| `bench` | Compares rubricator's speed with syntect's and tree-sitter's on a corpus (`cargo run --release -- python DIR py` in `bench`; a crate of its own, outside the workspace), and with Pygments' per language (`bench/by_language.sh CORPORA`; see the script); the README's figures come from them and are measured again before each release; `bench/memory_and_size.sh` prints the sizes of the data, the crate and binaries, and the memory each lexer takes (`cargo run --release --bin memory` in `bench`), measured again before each release too |
 | `docs/architecture.md` | The architecture: concepts, challenges and trade-offs |
 | `docs/design.md` | The design in short |
 
@@ -108,7 +108,7 @@ flowchart LR
     P --> GH["GitHub release<br/>(changelog section as notes)"]
 ```
 
-1. Measure the speed again and update the figures in the README (`bench/by_language.sh`, and `cargo run --release` in `bench` for the comparison with other highlighters).
+1. Measure the speed, sizes and memory again and update the figures in the README and `docs/performance.md` (`bench/by_language.sh`, `cargo run --release` in `bench` for the comparison with other highlighters, and `bench/memory_and_size.sh`).
 2. Move the entries of "Unreleased" in `CHANGELOG.md` to a section `## [X.Y.Z] - YYYY-MM-DD`, and set the version in `Cargo.toml` (`workspace.package` and `workspace.dependencies`, if any).
 3. Commit, push, wait for CI, then tag and push the tag: `git tag -s vX.Y.Z -m "rubricator X.Y.Z"` and `git push origin vX.Y.Z`.
 

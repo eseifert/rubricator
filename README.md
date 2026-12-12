@@ -66,6 +66,8 @@ let highlighted = lexer.highlight("print('Hello')");
 
 One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory. [docs/performance.md](docs/performance.md) has the figures for 15 languages, the comparison with tree-sitter and syntect, and how to measure them again.
 
+Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.8 MiB stripped with the 48 lexers on by default, 8.2 MiB with all 471), and decodes it when first used (99 KiB in the median, at most 3.2 MiB); lexing takes about 6 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
+
 ## Compatibility with Pygments
 
 rubricator gives what docutils' `code_analyzer` makes of `pygments.lex`: the input prepared as Pygments prepares it, Pygments' tokens with adjacent tokens of the same type joined, and the final line end removed. Each token has Pygments' type, its short class name and its long one. The lexers are generated from the pinned Pygments 2.21.0, and CI checks that the grammars, the generated lexers and the expected tokens are up to date with it.

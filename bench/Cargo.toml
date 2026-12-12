@@ -3,19 +3,21 @@
 
 [package]
 name = "rubricator-bench"
-description = "Compares rubricator's speed with other highlighters (not published)"
+description = "Measures rubricator: its speed against other highlighters, its memory and size (not published)"
 version = "0.0.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-rubricator = { path = "../crates/rubricator" }
+rubricator = { path = "../crates/rubricator", features = ["all"] }
 syntect = { version = "5.3", default-features = false, features = ["default-syntaxes", "default-themes", "parsing", "regex-onig"] }
 tree-sitter = "0.25"
 tree-sitter-highlight = "0.25"
 tree-sitter-python = "0.25"
 codebook-tree-sitter-latex = "0.6"
+dhat = "0.3"
+serde_json = "1"
 
 [profile.release]
 codegen-units = 1
