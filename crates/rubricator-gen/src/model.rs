@@ -162,13 +162,21 @@ pub(crate) enum Find {
 }
 
 /// A rule of a state that its automaton has as a gate: if the automaton
-/// finds it, the backtracking matcher checks it (with the program); if
-/// that fails, the automaton of the rules after it (if any) goes on.
+/// finds it, its check decides; if that fails, the automaton of the rules
+/// after it (if any) goes on.
 #[derive(Debug)]
 pub(crate) struct Gate {
     pub(crate) rule: u16,
-    pub(crate) prog: u16,
+    pub(crate) check: Check,
     pub(crate) fallback: Option<u16>,
+}
+
+/// How a gate is checked: by the backtracking matcher with a program, or by
+/// a lookup of the match in a list of words.
+#[derive(Debug)]
+pub(crate) enum Check {
+    Prog(u16),
+    Words(u16),
 }
 
 /// A state: how it finds its rule, the rule that wins where the character
@@ -575,7 +583,16 @@ fn encode_find(o: &mut Out, find: &Find) {
             o.len(gates.len());
             for gate in gates {
                 o.id(gate.rule);
-                o.id(gate.prog);
+                match gate.check {
+                    Check::Prog(prog) => {
+                        o.0.push(0);
+                        o.id(prog);
+                    }
+                    Check::Words(list) => {
+                        o.0.push(1);
+                        o.id(list);
+                    }
+                }
                 o.opt(gate.fallback);
             }
         }

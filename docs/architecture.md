@@ -162,6 +162,8 @@ Such a rule becomes a *gate*:
 
 The backtracking matcher takes its steps from the same budget as everything else (see *Linear time*), so it cannot run away, and it skips ways that would fail at their first character, which keeps it cheap where it is called. It also runs lookaheads with backreferences, whose groups keep what the lookahead matched (Luau's `type` before a long comment `--[==[ ... ]==]`), and are as they were again when it goes back before the lookahead.
 
+Where gates do not make a state's automata small enough, long lists of words become gates too: Pygments' `words(...)` turns a list of thousands of names into one alternation, whose automaton is a tree of all their letters, and multiplied with the other rules of the state, that grows past any limit (MATLAB's 2,500 builtins, LilyPond's lists of properties and commands). The automaton has a run of the characters of the words in place of the list, which matches wherever the rule does. Where the rule is the list and a word boundary after it, a word of the list that matches is the whole run of word characters there, so a lookup in a hash table of the words checks the run; other rules with lists the backtracking matcher checks. States that fit without these gates keep their automata.
+
 ### Groups
 
 The automaton finds the rule and the end of its match, but `bygroups` needs the position of each group. Groups are found afterwards, from the match alone, by the cheapest method that is exact:

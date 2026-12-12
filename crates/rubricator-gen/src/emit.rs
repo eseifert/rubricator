@@ -255,48 +255,78 @@ impl<'o> Emitter<'o> {
     }
 
     /// The automata of the rules of state `id` (`name`), and how the state
-    /// finds its rule: by the automaton, or by it with the rules with
-    /// backreferences (gates in the automata, see [`gate`]) checked by the
-    /// backtracking matcher, going on with the rules after a rule that does
-    /// not match.
+    /// finds its rule: by the automaton, or by it with gates (see
+    /// [`Emitter::gates`]) checked by the backtracking matcher or by a list
+    /// of words, going on with the rules after a rule that does not match.
     fn state(
         &mut self,
         id: usize,
         name: &str,
         regexes: &[parse::Regex],
     ) -> Result<model::Find, String> {
-        let (gated, unordered, modes, table) = self.gates(name, regexes)?;
-        let checked: Vec<usize> = (0..regexes.len())
-            .filter(|&r| modes.get(r).is_some_and(|m| *m != Gate::No))
-            .collect();
-        for &r in &checked {
-            self.checked.push((id, r));
-        }
-        if checked.is_empty() {
+        // Word gates only where the automata are too large without them.
+        let (modes, root, fallbacks) = match self.automata(name, regexes, false) {
+            Err(e) if e.starts_with(dfa::TOO_LARGE) => self.automata(name, regexes, true)?,
+            other => other?,
+        };
+        let table = self.dfa(&root)?;
+        if fallbacks.is_empty() {
             return Ok(model::Find::Dfa(table));
         }
         let mut list = Vec::new();
-        for &k in &checked {
+        for (k, fallback) in fallbacks {
             let rule = regexes.get(k).ok_or("no rule")?;
-            check_backtracking(&rule.node).map_err(|e| format!("pattern {k}: {e}"))?;
-            let nfa = nfa::build(&[&rule.node], &mut self.looks, true)?;
-            let prog = self.prog(&nfa, rule.groups)?;
+            let check = if let Some(Gate::Words(_, Some(words))) = modes.get(k) {
+                let list = self::id(self.model.words.len())?;
+                self.model.words.push(words.clone());
+                model::Check::Words(list)
+            } else {
+                self.checked.push((id, k));
+                check_backtracking(&rule.node).map_err(|e| format!("pattern {k}: {e}"))?;
+                let nfa = nfa::build(&[&rule.node], &mut self.looks, true)?;
+                model::Check::Prog(self.prog(&nfa, rule.groups)?)
+            };
+            let fallback = match fallback {
+                Some(dfa) => Some(self.dfa(&dfa)?),
+                None => None,
+            };
+            list.push(model::Gate {
+                rule: self::id(k)?,
+                check,
+                fallback,
+            });
+        }
+        Ok(model::Find::Gated(table, list))
+    }
+
+    /// How the rules of a state are in its automaton (with word gates if
+    /// `words`), the automaton, and for each gate the automaton of the rules
+    /// after it (if any).
+    #[allow(clippy::type_complexity)]
+    fn automata(
+        &mut self,
+        name: &str,
+        regexes: &[parse::Regex],
+        words: bool,
+    ) -> Result<(Vec<Gate>, Dfa, Vec<(usize, Option<Dfa>)>), String> {
+        let (gated, unordered, modes, root) = self.gates(name, regexes, words)?;
+        let mut fallbacks = Vec::new();
+        for (k, mode) in modes.iter().enumerate() {
+            if *mode == Gate::No {
+                continue;
+            }
             let next = k + 1;
             let fallback = if next < gated.len() {
-                Some(self.state_dfa(
+                Some(self.build_dfa(
                     gated.get(next..).unwrap_or_default(),
                     unordered.get(next..).unwrap_or_default(),
                 )?)
             } else {
                 None
             };
-            list.push(model::Gate {
-                rule: self::id(k)?,
-                prog,
-                fallback,
-            });
+            fallbacks.push((k, fallback));
         }
-        Ok(model::Find::Gated(table, list))
+        Ok((modes, root, fallbacks))
     }
 
     /// The patterns of the lexer's Python code.
@@ -350,29 +380,53 @@ impl<'o> Emitter<'o> {
         &mut self,
         name: &str,
         regexes: &[parse::Regex],
-    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>, u16), String> {
-        // Rules with backreferences are gates in the automata (see `gate`),
-        // checked by the backtracking matcher; so are the largest rules of
-        // a state whose automaton would be too large otherwise: first whole
-        // (their threads without order among them, which keeps the automaton
-        // small), then, if that does not do, their start.
-        let mut modes: Vec<Gate> = regexes
+        words: bool,
+    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>, Dfa), String> {
+        let mut found = false;
+        let modes: Vec<Gate> = regexes
             .iter()
             .map(|r| {
                 if has_backref(&r.node) {
                     Gate::Prefix(0)
+                } else if let Some((node, list)) = word_gate(&r.node).filter(|_| words) {
+                    found = true;
+                    Gate::Words(Box::new(node), list)
                 } else {
                     Gate::No
                 }
             })
             .collect();
+        if words && !found {
+            return Err(format!(
+                "{} {} states (and no word gates)",
+                dfa::TOO_LARGE,
+                GATED_KERNELS
+            ));
+        }
+        self.gated(name, regexes, modes)
+    }
+
+    /// [`Emitter::gates`] from these modes of the rules on.
+    #[allow(clippy::type_complexity)]
+    fn gated(
+        &mut self,
+        name: &str,
+        regexes: &[parse::Regex],
+        mut modes: Vec<Gate>,
+    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>, Dfa), String> {
+        // Rules with backreferences are gates in the automata (see `gate`),
+        // checked by the backtracking matcher; so are the largest rules of
+        // a state whose automaton would be too large otherwise: first whole
+        // (their threads without order among them, which keeps the automaton
+        // small), then, if that does not do, their start.
         loop {
             let gated: Vec<Node> = regexes
                 .iter()
                 .zip(&modes)
-                .map(|(r, mode)| match *mode {
+                .map(|(r, mode)| match mode {
                     Gate::Prefix(0) => gate(&r.node),
-                    Gate::Prefix(n) => prefix(&r.node, n),
+                    Gate::Prefix(n) => prefix(&r.node, *n),
+                    Gate::Words(node, _) => (**node).clone(),
                     Gate::No => guard(&r.node),
                 })
                 .collect();
@@ -382,7 +436,7 @@ impl<'o> Emitter<'o> {
                 .map(|(m, r)| matches!(m, Gate::Prefix(n) if *n > 0 || !has_backref(&r.node)))
                 .collect();
             let started = std::time::Instant::now();
-            let built = self.state_dfa(&gated, &unordered);
+            let built = self.build_dfa(&gated, &unordered);
             if std::env::var_os("RUBRICATOR_GEN_DEBUG").is_some() {
                 eprintln!(
                     "state {name}: {:?} {:?} {:?}",
@@ -483,6 +537,12 @@ impl<'o> Emitter<'o> {
 
     /// The automaton of the rules of a state (or of those from one on).
     fn state_dfa(&mut self, rules: &[Node], unordered: &[bool]) -> Result<u16, String> {
+        let dfa = self.build_dfa(rules, unordered)?;
+        self.dfa(&dfa)
+    }
+
+    /// [`Emitter::state_dfa`], not yet in the model.
+    fn build_dfa(&mut self, rules: &[Node], unordered: &[bool]) -> Result<Dfa, String> {
         // Gates keep the automaton smaller.
         let limit = if unordered.contains(&true) {
             GATED_KERNELS
@@ -494,8 +554,7 @@ impl<'o> Emitter<'o> {
         for (slot, &u) in nfa.unordered.iter_mut().zip(unordered) {
             *slot = u;
         }
-        let dfa = dfa::build(&nfa, &self.looks, limit)?;
-        self.dfa(&dfa)
+        dfa::build(&nfa, &self.looks, limit)
     }
 
     /// The tables of the automaton (see `engine::Dfa` in the library).
@@ -990,7 +1049,7 @@ pub(crate) fn has_backref(node: &Node) -> bool {
 }
 
 /// How a rule is in the automaton of its state.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum Gate {
     /// As it is.
     No,
@@ -998,6 +1057,10 @@ enum Gate {
     /// (see [`prefix`]), whose threads need no order among them, or with
     /// none, its start (see [`gate`]).
     Prefix(usize),
+    /// As a gate for a list of words (see [`word_gate`]): the pattern with
+    /// a run of their characters in place of the list, and the words if a
+    /// lookup in them checks it (else the backtracking matcher does).
+    Words(Box<Node>, Option<Vec<String>>),
 }
 
 /// The most kernels of the automaton of a state with gates.
@@ -1082,6 +1145,155 @@ fn gate(node: &Node) -> Node {
         Node::Repeat { node, min, .. } if *min > 0 => gate(node),
         _ => Node::Empty,
     }
+}
+
+/// The most words of a word gate.
+const MAX_WORDS: usize = 60_000;
+
+/// The fewest characters of the words of a list that a word gate is for.
+const MIN_LIST_CHARS: usize = 200;
+
+/// A rule with a long list of words in it (Pygments' `words(...)`): the
+/// pattern with a run of the characters of the words in place of the list
+/// (which matches wherever the rule does, so the automaton finds the rule
+/// where it may match), and the words if a lookup in them checks the
+/// match, else the backtracking matcher does. A lookup does where the rule
+/// is the list of words of word characters and a word boundary after it
+/// (`words(..., suffix=r'\b')`), with only assertions besides: where a
+/// word of such a list matches, it is the whole run of word characters.
+fn word_gate(node: &Node) -> Option<(Node, Option<Vec<String>>)> {
+    let items = match node {
+        Node::Concat(items) => items.clone(),
+        node => vec![node.clone()],
+    };
+    // The piece with the longest list.
+    let (i, mut words) = items
+        .iter()
+        .enumerate()
+        .filter(|(_, n)| nfa::fixed_width(n) != Some(0))
+        .filter_map(|(j, n)| Some((j, finite(n)?)))
+        .filter(|(_, w)| w.len() >= 2 && w.iter().map(String::len).sum::<usize>() >= MIN_LIST_CHARS)
+        .max_by_key(|(_, w)| w.iter().map(String::len).sum::<usize>())?;
+    if words.iter().any(String::is_empty) {
+        return None;
+    }
+    words.sort();
+    words.dedup();
+    let alone = items
+        .iter()
+        .enumerate()
+        .all(|(j, n)| j == i || nfa::fixed_width(n) == Some(0));
+    let lookup = match items.get(i + 1) {
+        Some(Node::Assert(Assert::Boundary { ascii })) if alone => {
+            let flags = Flags {
+                ascii: *ascii,
+                ..Flags::default()
+            };
+            let word = match parse::parse(r"\w", flags).ok()?.node {
+                Node::Set(set) => Some(set),
+                Node::Concat(items) => match items.as_slice() {
+                    [Node::Set(set)] => Some(set.clone()),
+                    _ => None,
+                },
+                _ => None,
+            };
+            word.filter(|word| {
+                words
+                    .iter()
+                    .all(|w| w.chars().all(|c| word.contains(u32::from(c))))
+            })
+        }
+        _ => None,
+    };
+    let chars = lookup.clone().unwrap_or_else(|| {
+        CharSet::from_ranges(
+            words
+                .iter()
+                .flat_map(|w| w.chars())
+                .map(|c| (u32::from(c), u32::from(c))),
+        )
+    });
+    let mut gated = items;
+    if let Some(item) = gated.get_mut(i) {
+        *item = Node::Repeat {
+            node: Box::new(Node::Set(chars)),
+            min: 1,
+            max: None,
+            greedy: true,
+        };
+    }
+    Some((Node::Concat(gated), lookup.map(|_| words)))
+}
+
+/// The strings that `node` matches, if they are few ([`MAX_WORDS`] at most)
+/// and it has no assertions.
+fn finite(node: &Node) -> Option<Vec<String>> {
+    let out = match node {
+        Node::Empty => vec![String::new()],
+        Node::Set(set) => {
+            let n: u32 = set.ranges().iter().map(|&(lo, hi)| hi - lo + 1).sum();
+            if n > 64 {
+                return None;
+            }
+            let mut chars = Vec::new();
+            for &(lo, hi) in set.ranges() {
+                for c in lo..=hi {
+                    chars.push(char::from_u32(c)?.to_string());
+                }
+            }
+            chars
+        }
+        Node::Group(_, inner) => finite(inner)?,
+        Node::Alt(items) => {
+            let mut all = Vec::new();
+            for item in items {
+                all.extend(finite(item)?);
+                if all.len() > MAX_WORDS {
+                    return None;
+                }
+            }
+            all
+        }
+        Node::Concat(items) => {
+            let mut all = vec![String::new()];
+            for item in items {
+                let next = finite(item)?;
+                if all.len().saturating_mul(next.len()) > MAX_WORDS {
+                    return None;
+                }
+                all = all
+                    .iter()
+                    .flat_map(|a| next.iter().map(move |b| format!("{a}{b}")))
+                    .collect();
+            }
+            all
+        }
+        Node::Repeat {
+            node,
+            min,
+            max: Some(max),
+            ..
+        } if *max <= 4 => {
+            let one = finite(node)?;
+            let mut all = Vec::new();
+            let mut times = vec![String::new()];
+            for k in 0..=*max {
+                if k >= *min {
+                    all.extend(times.iter().cloned());
+                }
+                if times.len().saturating_mul(one.len()) > MAX_WORDS {
+                    return None;
+                }
+                times = times
+                    .iter()
+                    .flat_map(|a| one.iter().map(move |b| format!("{a}{b}")))
+                    .collect();
+            }
+            all
+        }
+        _ => return None,
+    };
+    (out.len() <= MAX_WORDS).then_some(out)
 }
 
 /// The rule that matches nothing and gives nothing (Pygments' `default`),
@@ -1783,5 +1995,60 @@ fn has_kernel(tree: &Tree) -> bool {
         Tree::Kernel(_) => true,
         Tree::Look(_, yes, no) | Tree::LookBefore(_, yes, no) => has_kernel(yes) || has_kernel(no),
         Tree::Leaf(_) | Tree::Dead => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Node, finite, word_gate};
+    use crate::parse::{Flags, parse};
+
+    /// A pattern of `words` as Pygments makes them (an alternation), between
+    /// `before` and `after`.
+    fn rule(before: &str, words: &[String], after: &str) -> Node {
+        let list = words.join("|").replace('.', r"\.");
+        parse(&format!("{before}({list}){after}"), Flags::default()).map_or(Node::Fail, |r| r.node)
+    }
+
+    fn words(prefix: &str) -> Vec<String> {
+        (0..60).map(|i| format!("{prefix}{i}")).collect()
+    }
+
+    #[test]
+    fn a_list_before_a_word_boundary_is_looked_up() {
+        let list = words("word_");
+        let gate = word_gate(&rule(r"(?<!\.)", &list, r"\b"));
+        let mut sorted = list.clone();
+        sorted.sort();
+        assert_eq!(gate.and_then(|(_, w)| w), Some(sorted));
+    }
+
+    #[test]
+    fn other_lists_are_checked_by_backtracking() {
+        // Words with dots, other pieces of width, another assertion after.
+        for node in [
+            rule("", &words("H5.f"), r"\b"),
+            rule(r"(\s*)", &words("word_"), r"\b"),
+            rule(r"\\", &words("word_"), r"(?=\d|[^\w\-])"),
+        ] {
+            let gate = word_gate(&node);
+            assert!(matches!(gate, Some((_, None))), "{gate:?}");
+        }
+    }
+
+    #[test]
+    fn short_lists_are_no_gates() {
+        let short = ["if".to_owned(), "else".to_owned()];
+        assert!(word_gate(&rule("", &short, r"\b")).is_none());
+    }
+
+    #[test]
+    fn finite_languages() {
+        let node = |p: &str| parse(p, Flags::default()).map_or(Node::Fail, |r| r.node);
+        let mut found = finite(&node("a(?:b|cd)?[xy]")).unwrap_or_default();
+        found.sort();
+        assert_eq!(found, ["abx", "aby", "acdx", "acdy", "ax", "ay"]);
+        assert!(finite(&node("a+")).is_none());
+        assert!(finite(&node(r"a\b")).is_none());
     }
 }

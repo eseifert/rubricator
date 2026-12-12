@@ -162,12 +162,20 @@ pub(crate) struct State {
 }
 
 /// A rule of a state that its automaton has as a gate: if the automaton
-/// finds it, the backtracking matcher checks it (with the program); if
-/// that fails, the automaton of the rules after it (if any) goes on.
+/// finds it, its check decides; if that fails, the automaton of the rules
+/// after it (if any) goes on.
 pub(crate) struct Gate {
     pub(crate) rule: u16,
-    pub(crate) prog: u16,
+    pub(crate) check: Check,
     pub(crate) fallback: Option<u16>,
+}
+
+/// How a gate is checked: by the backtracking matcher with a program, or by
+/// a lookup of the match in a list of words (where the automaton has a run
+/// of word characters in place of the list).
+pub(crate) enum Check {
+    Prog(u16),
+    Words(u16),
 }
 
 /// What a rule does: its tokens, then pops and pushes.
@@ -778,9 +786,15 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<(State
         1 => {
             let dfa = r.id()?;
             let gates = r.list(|r| {
+                let rule = r.id()?;
+                let check = match r.byte()? {
+                    0 => Check::Prog(r.id()?),
+                    1 => Check::Words(r.id()?),
+                    _ => return Err(Invalid("no such check of a gate")),
+                };
                 Ok(Gate {
-                    rule: r.id()?,
-                    prog: r.id()?,
+                    rule,
+                    check,
                     fallback: r.opt()?,
                 })
             })?;

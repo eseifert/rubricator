@@ -9,7 +9,9 @@ use std::sync::Arc;
 
 use crate::Token;
 use crate::custom::{Call, Context, Filter};
-use crate::data::{Action, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using};
+use crate::data::{
+    Action, Check, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using,
+};
 use crate::engine::{self, Cx, NONE, Stage, span};
 
 /// The most slots of groups a rule has without allocating.
@@ -133,8 +135,9 @@ pub(crate) fn run(
 
 /// The rule of a state with gates that matches at `pos`, and the end of
 /// its match, from what its automaton found: a gate (a rule) that it found
-/// matches if the backtracking matcher says so, else the automaton of the
-/// rules after it goes on.
+/// matches if the backtracking matcher says so (or, for a list of words,
+/// the match is one of them), else the automaton of the rules after it goes
+/// on.
 fn gate(
     g: &Grammar,
     gates: &[Gate],
@@ -147,9 +150,18 @@ fn gate(
         if found.0 != gate.rule {
             continue;
         }
-        if let Some(prog) = g.progs.get(usize::from(gate.prog))
-            && let Some(end) = engine::backtrack(g, prog, b, pos, cx)
-        {
+        let end = match gate.check {
+            Check::Prog(p) => g
+                .progs
+                .get(usize::from(p))
+                .and_then(|prog| engine::backtrack(g, prog, b, pos, cx)),
+            Check::Words(w) => g
+                .words
+                .get(usize::from(w))
+                .filter(|words| words.contains(b.get(pos..found.1).unwrap_or_default()))
+                .map(|_| found.1),
+        };
+        if let Some(end) = end {
             return (gate.rule, end);
         }
         found = match gate.fallback {
