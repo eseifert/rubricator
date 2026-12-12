@@ -54,10 +54,13 @@ fn loaded_lexers_give_the_tokens_of_those_built_in() {
         let bytes = fs::read(&path).unwrap();
         let loaded = match LoadedLexer::from_bytes(&bytes) {
             Ok(loaded) => loaded,
-            // Hand-written lexers' data has their patterns only.
+            // Hand-written lexers' data has their patterns only; without
+            // all features, data may name lexers and hand-written parts that
+            // are not built in.
             Err(e) => {
                 assert!(
-                    ["console", "make"].contains(&stem.as_str()),
+                    ["console", "make"].contains(&stem.as_str())
+                        || !cfg!(feature = "all") && e.to_string().contains("no such"),
                     "{}: {e}",
                     path.display()
                 );
