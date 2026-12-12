@@ -11,6 +11,7 @@
 //! hand-written parts and other lexers the data names exist. Data that
 //! fails is not used (the lexer gives the text as plain text).
 
+use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use crate::Token;
@@ -61,6 +62,11 @@ pub(crate) struct Grammar {
     pub(crate) dfas: Vec<Dfa>,
     pub(crate) progs: Vec<Prog>,
     pub(crate) looks: Vec<Look>,
+    /// Per byte, whether it is (part of) a character that leads a leaf back
+    /// to itself (which `run` skips in a tight loop; see [`stay`]): ASCII
+    /// characters, and bytes from 0x80 on if every other character does;
+    /// a table per mask of the leaves of its automata.
+    pub(crate) stays: Vec<[bool; 256]>,
     pub(crate) states: Vec<State>,
     /// The patterns of its Python code that hand-written parts use.
     pub(crate) patterns: Vec<Pattern>,
@@ -476,7 +482,9 @@ impl Grammar {
             atoms,
             ..Grammar::default()
         };
-        g.dfas = r.list(|r| dfa(r, &g.atoms))?;
+        let mut stays = Stays::default();
+        g.dfas = r.list(|r| dfa(r, &g.atoms, &mut stays))?;
+        g.stays = stays.tables;
         g.progs = r.list(prog)?;
         g.looks = r.list(|r| look(r, &g.sets))?;
         let token = |t: u16| {
@@ -664,17 +672,52 @@ fn atoms(r: &mut In<'_>) -> Result<Atoms> {
     })
 }
 
-fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
+/// The tables of the characters that lead leaves back to themselves (see
+/// [`stay`]), each once in a grammar (the first leads nowhere).
+struct Stays {
+    tables: Vec<[bool; 256]>,
+    index: HashMap<(u128, bool), u16>,
+}
+
+impl Default for Stays {
+    fn default() -> Stays {
+        Stays {
+            tables: vec![[false; 256]],
+            index: HashMap::new(),
+        }
+    }
+}
+
+impl Stays {
+    /// The number of the table of this mask (and of characters from 0x80
+    /// on, if `other`).
+    fn intern(&mut self, r: &mut In<'_>, mask: u128, other: bool) -> Result<u16> {
+        if let Some(&i) = self.index.get(&(mask, other)) {
+            return Ok(i);
+        }
+        let i = u16::try_from(self.tables.len()).map_err(|_| Invalid("too many masks"))?;
+        r.charge(256)?;
+        self.tables.push(stay(mask, other));
+        self.index.insert((mask, other), i);
+        Ok(i)
+    }
+}
+
+fn dfa(r: &mut In<'_>, atoms: &[Atoms], all: &mut Stays) -> Result<Dfa> {
     let atoms_id = r.id()?;
     let starts = r.ids()?;
     let terminals = r.id()?;
-    let leaves = r.list(|r| Ok((r.id()?, r.id()?, r.id()?, r.id()?, r.u32()?, r.id()?)))?;
+    let mut leaves = r.list(|r| Ok((r.id()?, r.id()?, r.id()?, r.id()?, r.u32()?, r.id()?)))?;
     let trees = r.list(|r| Ok((r.id()?, r.id()?, r.id()?)))?;
-    let mut stays = vec![[false; 256]];
+    // The automaton's masks, as numbers of the grammar's tables.
+    let mut stays = vec![0u16];
     for _ in 0..r.len()? {
         let mask = r.u128()?;
-        r.charge(256)?;
-        stays.push(stay(mask, r.flag()?));
+        let other = r.flag()?;
+        stays.push(all.intern(r, mask, other)?);
+    }
+    for leaf in &mut leaves {
+        leaf.5 = stays.get(usize::from(leaf.5)).copied().unwrap_or(0);
     }
     let table = r.ids()?;
     let dense = r.ids()?;
@@ -710,7 +753,6 @@ fn dfa(r: &mut In<'_>, atoms: &[Atoms]) -> Result<Dfa> {
         ascii_starts,
         terminals,
         leaves,
-        stays,
         trees,
         table,
         dense,

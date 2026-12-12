@@ -197,12 +197,8 @@ pub(crate) struct Dfa {
     /// Per leaf: the rule that matched before the last character and the
     /// rule that matches at the end of the text (`NONE` if none), the atom
     /// of the exception (`NONE` if none), its next state, where its row
-    /// starts in `table`, and its mask in `stays` (0: none).
+    /// starts in `table`, and its table in `Grammar::stays` (0: none).
     pub(crate) leaves: Vec<(u16, u16, u16, u16, u32, u16)>,
-    /// Per byte, whether it is (part of) a character that leads a leaf back
-    /// to itself (which `run` skips in a tight loop; see [`stay`]): ASCII
-    /// characters, and bytes from 0x80 on if every other character does.
-    pub(crate) stays: Vec<[bool; 256]>,
     /// Per tree node: the look, the next state if it holds and if not.
     pub(crate) trees: Vec<(u16, u16, u16)>,
     /// Rows of next states (`DEAD`: none), one entry per atom.
@@ -230,7 +226,6 @@ impl Default for Dfa {
             ascii_starts: Vec::new(),
             terminals: 0,
             leaves: Vec::new(),
-            stays: Vec::new(),
             trees: Vec::new(),
             table: Vec::new(),
             dense: Vec::new(),
@@ -351,7 +346,7 @@ pub(crate) fn run_dfa(
                 break DEAD;
             };
             if stay != 0 {
-                p = skip(dfa, stay, b, p, &mut q);
+                p = skip(g, stay, b, p, &mut q);
             }
             if delayed != NONE {
                 (rule, end) = (delayed, q);
@@ -408,10 +403,11 @@ pub(crate) fn run_dfa(
 }
 
 /// Past the characters from `p` on that lead the leaf back to itself (its
-/// mask `stay` in `Dfa::stays`); `q` gets where the last of them starts.
+/// table `stay` in `Grammar::stays`); `q` gets where the last of them
+/// starts.
 #[inline]
-fn skip(dfa: &Dfa, stay: u16, b: &[u8], p: usize, last: &mut usize) -> usize {
-    let Some(table) = dfa.stays.get(usize::from(stay)) else {
+fn skip(g: &Grammar, stay: u16, b: &[u8], p: usize, last: &mut usize) -> usize {
+    let Some(table) = g.stays.get(usize::from(stay)) else {
         return p;
     };
     let rest = b.get(p..).unwrap_or_default();
