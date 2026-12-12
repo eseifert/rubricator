@@ -1,15 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Compares rubricator's speed with syntect's and tree-sitter's on a corpus.
+//! Measures rubricator's, syntect's and tree-sitter's speed on a corpus.
 //!
-//! Usage: `cargo run --release -- LANGUAGE DIR EXTENSION [ROUNDS]`, e.g.
+//! Usage: `cargo run --release -- LANGUAGE DIR EXTENSIONS [ROUNDS]`, e.g.
 //! `cargo run --release -- python Python-3.14.10/Lib py`.
 //!
-//! LANGUAGE is `python` or `latex`. All files under DIR with the extension
-//! (and valid UTF-8) are read into memory first; each highlighter then
-//! processes all of them per round, and the fastest round counts. Each
-//! highlighter gets each file whole and goes through all of its output:
+//! LANGUAGE is `python`, `latex`, `c`, `go` or `javascript`; EXTENSIONS
+//! are separated by commas (`c,h`). All files under DIR with one of the
+//! extensions (and valid UTF-8) are read into memory first, in the order of
+//! their paths; each highlighter then processes all of them per round, and
+//! the fastest round counts. Each highlighter gets each file whole and goes
+//! through all of its output:
 //!
 //! - rubricator: `Lexer::highlight`, iterating over the tokens;
 //! - syntect (Oniguruma, its fastest regex engine) with its default
@@ -21,6 +23,10 @@
 //!   `tree-sitter-highlight` with the grammar's highlight query and goes
 //!   through its events. The LaTeX grammar comes without a query, so only
 //!   its parsing is measured.
+//!
+//! Prints the corpus on standard error, and a line per highlighter on
+//! standard output: its name, MiB/s and the pieces of output, separated by
+//! tabs (`bench/compare.sh` joins them with Chroma's and Skylighting's).
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -31,7 +37,7 @@ use syntect::parsing::{ParseState, SyntaxSet};
 use syntect::util::LinesWithEndings;
 use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent, Highlighter};
 
-fn files(dir: &Path, extension: &str, out: &mut Vec<String>) {
+fn files(dir: &Path, extensions: &[&str], out: &mut Vec<String>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
@@ -39,8 +45,11 @@ fn files(dir: &Path, extension: &str, out: &mut Vec<String>) {
     paths.sort();
     for path in paths {
         if path.is_dir() {
-            files(&path, extension, out);
-        } else if path.extension().is_some_and(|e| e == extension)
+            files(&path, extensions, out);
+        } else if path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| extensions.contains(&e))
             && let Ok(text) = std::fs::read_to_string(&path)
         {
             out.push(text);
@@ -61,105 +70,121 @@ fn measure(rounds: usize, codes: &[String], mut f: impl FnMut(&str) -> usize) ->
     (best, pieces)
 }
 
+/// syntect's syntax and tree-sitter's grammar and highlight query (if it
+/// has one) for a language.
+fn grammars(language: &str) -> (&'static str, tree_sitter::Language, Option<&'static str>) {
+    match language {
+        "python" => (
+            "Python",
+            tree_sitter_python::LANGUAGE.into(),
+            Some(tree_sitter_python::HIGHLIGHTS_QUERY),
+        ),
+        "latex" => ("LaTeX", codebook_tree_sitter_latex::LANGUAGE.into(), None),
+        "c" => (
+            "C",
+            tree_sitter_c::LANGUAGE.into(),
+            Some(tree_sitter_c::HIGHLIGHT_QUERY),
+        ),
+        "go" => (
+            "Go",
+            tree_sitter_go::LANGUAGE.into(),
+            Some(tree_sitter_go::HIGHLIGHTS_QUERY),
+        ),
+        "javascript" => (
+            "JavaScript",
+            tree_sitter_javascript::LANGUAGE.into(),
+            Some(tree_sitter_javascript::HIGHLIGHT_QUERY),
+        ),
+        _ => {
+            eprintln!("unknown language {language}");
+            std::process::exit(2);
+        }
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let [_, language, dir, extension, rest @ ..] = args.as_slice() else {
-        eprintln!("usage: rubricator-bench LANGUAGE DIR EXTENSION [ROUNDS]");
+    let [_, language, dir, extensions, rest @ ..] = args.as_slice() else {
+        eprintln!("usage: rubricator-bench LANGUAGE DIR EXTENSIONS [ROUNDS]");
         std::process::exit(2);
     };
     let rounds = rest.first().and_then(|r| r.parse().ok()).unwrap_or(3);
+    let extensions: Vec<&str> = extensions.split(',').collect();
     let mut codes = Vec::new();
-    files(Path::new(dir), extension, &mut codes);
+    files(Path::new(dir), &extensions, &mut codes);
     let bytes: usize = codes.iter().map(String::len).sum();
     let mib = bytes as f64 / f64::from(1 << 20);
-    println!(
-        "{language}: {} files, {mib:.1} MiB, best of {rounds} rounds",
+    eprintln!(
+        "{language}: {} files, {bytes} bytes ({mib:.1} MiB), best of {rounds} rounds",
         codes.len()
     );
-
-    let mut results: Vec<(&str, Duration, usize)> = Vec::new();
+    let report = |name: &str, (time, n): (Duration, usize)| {
+        println!("{name}\t{:.2}\t{n}", mib / time.as_secs_f64());
+    };
 
     let lexer = rubricator::Lexer::by_name(language).expect("no rubricator lexer");
-    let (time, n) = measure(rounds, &codes, |code| lexer.highlight(code).iter().count());
-    results.push(("rubricator", time, n));
+    report(
+        "rubricator",
+        measure(rounds, &codes, |code| lexer.highlight(code).iter().count()),
+    );
 
+    let (syntax_name, grammar, query) = grammars(language);
     let syntaxes = SyntaxSet::load_defaults_newlines();
-    let syntax_name = if language == "latex" {
-        "LaTeX"
-    } else {
-        "Python"
-    };
     let syntax = syntaxes
         .find_syntax_by_name(syntax_name)
         .expect("no syntect syntax");
-    let (time, n) = measure(rounds, &codes, |code| {
-        let mut state = ParseState::new(syntax);
-        LinesWithEndings::from(code)
-            .map(|line| state.parse_line(line, &syntaxes).map_or(0, |ops| ops.len()))
-            .sum()
-    });
-    results.push(("syntect parse", time, n));
+    report(
+        "syntect parse",
+        measure(rounds, &codes, |code| {
+            let mut state = ParseState::new(syntax);
+            LinesWithEndings::from(code)
+                .map(|line| state.parse_line(line, &syntaxes).map_or(0, |ops| ops.len()))
+                .sum()
+        }),
+    );
     let themes = ThemeSet::load_defaults();
     let theme = &themes.themes["InspiredGitHub"];
-    let (time, n) = measure(rounds, &codes, |code| {
-        let mut lines = HighlightLines::new(syntax, theme);
-        LinesWithEndings::from(code)
-            .map(|line| {
-                lines
-                    .highlight_line(line, &syntaxes)
-                    .map_or(0, |pieces| pieces.len())
-            })
-            .sum()
-    });
-    results.push(("syntect highlight", time, n));
+    report(
+        "syntect highlight",
+        measure(rounds, &codes, |code| {
+            let mut lines = HighlightLines::new(syntax, theme);
+            LinesWithEndings::from(code)
+                .map(|line| {
+                    lines
+                        .highlight_line(line, &syntaxes)
+                        .map_or(0, |pieces| pieces.len())
+                })
+                .sum()
+        }),
+    );
 
-    let grammar: tree_sitter::Language = if language == "latex" {
-        codebook_tree_sitter_latex::LANGUAGE.into()
-    } else {
-        tree_sitter_python::LANGUAGE.into()
-    };
     let mut parser = tree_sitter::Parser::new();
     parser.set_language(&grammar).expect("tree-sitter grammar");
-    let (time, n) = measure(rounds, &codes, |code| {
-        parser
-            .parse(code, None)
-            .map_or(0, |tree| tree.root_node().descendant_count())
-    });
-    results.push(("tree-sitter parse", time, n));
-    if language == "python" {
-        let mut config = HighlightConfiguration::new(
-            grammar,
-            "python",
-            tree_sitter_python::HIGHLIGHTS_QUERY,
-            "",
-            "",
-        )
-        .expect("tree-sitter query");
+    report(
+        "tree-sitter parse",
+        measure(rounds, &codes, |code| {
+            parser
+                .parse(code, None)
+                .map_or(0, |tree| tree.root_node().descendant_count())
+        }),
+    );
+    if let Some(query) = query {
+        let mut config = HighlightConfiguration::new(grammar, language, query, "", "")
+            .expect("tree-sitter query");
         let names: Vec<String> = config.names().iter().map(|s| (*s).to_owned()).collect();
         config.configure(&names);
         let mut highlighter = Highlighter::new();
-        let (time, n) = measure(rounds, &codes, |code| {
-            highlighter
-                .highlight(&config, code.as_bytes(), None, |_| None)
-                .map_or(0, |events| {
-                    events
-                        .filter(|e| matches!(e, Ok(HighlightEvent::Source { .. })))
-                        .count()
-                })
-        });
-        results.push(("tree-sitter highlight", time, n));
-    }
-
-    let base = results.first().map_or(Duration::ZERO, |r| r.1);
-    println!(
-        "{:<22} {:>10} {:>10} {:>12}",
-        "", "MiB/s", "rubricator is", "output pieces"
-    );
-    for (name, time, n) in &results {
-        println!(
-            "{name:<22} {:>10.1} {:>12.1}x faster {n:>12}",
-            mib / time.as_secs_f64(),
-            time.as_secs_f64() / base.as_secs_f64(),
+        report(
+            "tree-sitter highlight",
+            measure(rounds, &codes, |code| {
+                highlighter
+                    .highlight(&config, code.as_bytes(), None, |_| None)
+                    .map_or(0, |events| {
+                        events
+                            .filter(|e| matches!(e, Ok(HighlightEvent::Source { .. })))
+                            .count()
+                    })
+            }),
         );
     }
 }

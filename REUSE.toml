@@ -8,6 +8,8 @@ version = 1
 [[annotations]]
 path = [
     "**/Cargo.lock",
+    "bench/chroma/go.sum",
+    "bench/skylighting/cabal.project.freeze",
     "LICENSE-MIT",
     "LICENSE-APACHE",
     "**.md",

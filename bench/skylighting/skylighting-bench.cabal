@@ -1,0 +1,14 @@
+cabal-version: 2.4
+-- SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+-- SPDX-License-Identifier: MIT OR Apache-2.0
+name:          skylighting-bench
+version:       0
+synopsis:      Measures Skylighting's speed for rubricator's comparison
+license:       MIT OR Apache-2.0
+build-type:    Simple
+
+executable skylighting-bench
+  main-is:          Main.hs
+  build-depends:    base, bytestring, text, directory, filepath, skylighting
+  default-language: Haskell2010
+  ghc-options:      -O2 -fno-full-laziness
