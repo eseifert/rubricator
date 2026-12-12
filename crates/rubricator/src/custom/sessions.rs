@@ -83,8 +83,11 @@ pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         cx.push(Token::Text, base, base + t.len());
         return;
     };
-    let code = super::delegated(cx, t, session, Token::OtherCode, &PYTHON);
-    for (token, range) in super::delegated(cx, t, code, Token::OtherTraceback, &PYTB) {
+    let code = super::delegated(cx, t, &session, Token::OtherCode, &PYTHON);
+    drop(session);
+    let tokens = super::delegated(cx, t, &code, Token::OtherTraceback, &PYTB);
+    drop(code);
+    for (token, range) in tokens.ranges() {
         cx.push(token, base + range.start, base + range.end);
     }
 }

@@ -668,6 +668,7 @@ impl<'o> Cx<'o> {
 
     /// Adds a token (`start..end` in the text), as the stages of the lexers
     /// running change it, innermost first.
+    #[inline]
     pub(crate) fn push(&mut self, token: Token, start: usize, end: usize) {
         if self.watched.contains(token) {
             self.push_below(self.stages.len(), token, start, end);
@@ -789,7 +790,7 @@ impl<'o> Cx<'o> {
         lexer: &'static Info,
         text: &str,
         stack: &[u16],
-    ) -> Option<Vec<(Token, Range<usize>)>> {
+    ) -> Option<Out> {
         if self.depth >= MAX_DEPTH {
             return None;
         }
@@ -800,9 +801,11 @@ impl<'o> Cx<'o> {
         let mut cx = Cx::new(&mut out, text);
         cx.fuel = self.fuel;
         cx.depth = self.depth + 1;
+        cx.swap_scratch(self);
         lexer.lex(text, 0, stack, &mut cx);
         self.fuel = cx.fuel;
-        Some(out.tokens)
+        cx.swap_scratch(self);
+        Some(out)
     }
 
     /// The text that the tokens' ranges are in.
@@ -826,7 +829,7 @@ impl<'o> Cx<'o> {
         lex(&mut cx);
         self.fuel = cx.fuel;
         cx.swap_scratch(self);
-        out.tokens
+        out.ranges().collect()
     }
 
     /// Swaps the buffers of the matchers with those of `other`.
@@ -1134,7 +1137,11 @@ impl Spliced {
     /// insertions, put together as `do_insertions` does, in the text: an
     /// insertion goes before the token that ends after its place (splitting
     /// it), and the empty tokens go, if there are insertions.
-    pub(crate) fn splice(&self, found: Vec<(Token, Range<usize>)>) -> Vec<(Token, Range<usize>)> {
+    pub(crate) fn splice(
+        &self,
+        found: impl IntoIterator<Item = (Token, Range<usize>)>,
+        mut add: impl FnMut(Token, Range<usize>),
+    ) {
         // Where in the text a place in the code is: the pieces between
         // insertions are runs of the text.
         let at = |p: usize| {
@@ -1149,12 +1156,12 @@ impl Spliced {
             (token, start..start + (to - from))
         };
         if self.insertions.is_empty() {
-            return found
-                .into_iter()
-                .map(|(token, range)| piece(token, range.start, range.end))
-                .collect();
+            for (token, range) in found {
+                let (token, range) = piece(token, range.start, range.end);
+                add(token, range);
+            }
+            return;
         }
-        let mut out = Vec::with_capacity(found.len() + self.insertions.len());
         let mut pending = self.insertions.iter().peekable();
         for (token, range) in found {
             let mut from = range.start;
@@ -1163,18 +1170,21 @@ impl Spliced {
                     break;
                 }
                 if *index > from {
-                    out.push(piece(token, from, *index));
+                    let (token, range) = piece(token, from, *index);
+                    add(token, range);
                 }
-                out.push((*inserted, text.clone()));
+                add(*inserted, text.clone());
                 from = from.max(*index);
                 pending.next();
             }
             if from < range.end {
-                out.push(piece(token, from, range.end));
+                let (token, range) = piece(token, from, range.end);
+                add(token, range);
             }
         }
-        out.extend(pending.map(|(_, token, text)| (*token, text.clone())));
-        out
+        for (_, token, text) in pending {
+            add(*token, text.clone());
+        }
     }
 }
 

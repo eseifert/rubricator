@@ -129,15 +129,34 @@ impl Token {
 #[derive(Debug, Clone)]
 pub struct Highlighted<'a> {
     text: Cow<'a, str>,
-    tokens: Vec<(Token, Range<usize>)>,
+    /// The tokens: their types and lengths, one after the other from the
+    /// start of the text.
+    tokens: Vec<(Token, u32)>,
+    /// Whether a token longer than `u32::MAX` bytes has several entries of
+    /// its type (which go together again: adjacent tokens are of other
+    /// types).
+    split: bool,
 }
 
 impl Highlighted<'_> {
     /// The tokens and their text, in order.
     pub fn iter(&self) -> impl Iterator<Item = (Token, &str)> {
-        self.tokens
-            .iter()
-            .map(|(token, range)| (*token, self.text.get(range.clone()).unwrap_or_default()))
+        let (mut i, mut at) = (0, 0usize);
+        std::iter::from_fn(move || {
+            let &(token, len) = self.tokens.get(i)?;
+            i += 1;
+            let start = at;
+            at += len as usize;
+            while self.split
+                && let Some(&(next, more)) = self.tokens.get(i)
+                && next == token
+                && more > 0
+            {
+                at += more as usize;
+                i += 1;
+            }
+            Some((token, self.text.get(start..at).unwrap_or_default()))
+        })
     }
 }
 
@@ -246,24 +265,31 @@ impl Lexer {
 /// [`Lexer::highlight`] says.
 fn highlight(code: &str, lex: impl FnOnce(&str, &mut engine::Cx<'_>)) -> Highlighted<'_> {
     let text = prepare(code);
-    // About one token per four bytes of code.
+    // Code has about one token per ten bytes (less often more than one per
+    // five), each of 8 bytes; the list grows where it needs to.
     let mut out = Out {
-        tokens: Vec::with_capacity(text.len() / 4 + 16),
-        join: true,
+        tokens: Vec::with_capacity(text.len() / 16 + 16),
+        ..Out::default()
     };
     lex(&text, &mut engine::Cx::new(&mut out, &text));
+    let (end, split) = (if out.end == usize::MAX { 0 } else { out.end }, out.split);
     let mut tokens = out.tokens;
     // docutils removes the line end Pygments adds (`removesuffix`), and the
     // last token if that leaves it empty.
-    if let Some((_, range)) = tokens.last_mut() {
-        if text.get(range.clone()).is_some_and(|t| t.ends_with('\n')) {
-            range.end -= 1;
+    if let Some((_, len)) = tokens.last_mut() {
+        if end > 0 && text.as_bytes().get(end - 1) == Some(&b'\n') && *len > 0 {
+            *len -= 1;
         }
-        if range.start == range.end {
+        if *len == 0 {
             tokens.pop();
         }
     }
-    Highlighted { text, tokens }
+    tokens.shrink_to_fit();
+    Highlighted {
+        text,
+        tokens,
+        split,
+    }
 }
 
 /// A lexer loaded at run time from data in rubricator's format, such as the
@@ -352,7 +378,10 @@ impl Default for Out {
     fn default() -> Out {
         Out {
             tokens: Vec::new(),
+            start: 0,
+            end: usize::MAX,
             join: true,
+            split: false,
         }
     }
 }
@@ -446,31 +475,162 @@ fn prepare(code: &str) -> Cow<'_, str> {
 }
 
 /// The tokens a lexer makes, adjacent ones of the same type joined (as
-/// docutils' `Lexer.merge` joins them).
+/// docutils' `Lexer.merge` joins them), each where the one before ends.
 #[derive(Debug)]
 struct Out {
-    tokens: Vec<(Token, Range<usize>)>,
+    /// Their types and lengths (a token longer than `u32::MAX` bytes in
+    /// several entries of its type, see `split`).
+    tokens: Vec<(Token, u32)>,
+    /// Where the first starts and the last ends (`usize::MAX` before the
+    /// first).
+    start: usize,
+    end: usize,
     /// Whether adjacent tokens of the same type are joined (as docutils
     /// does with all of them in the end).
     join: bool,
+    /// Whether a token takes several entries.
+    split: bool,
 }
 
 impl Out {
     /// Adds a token. An empty one (Pygments yields the empty match of a
     /// rule as a token) is kept unless it joins the token before, as
     /// docutils keeps it: it stays between the tokens around it.
+    #[inline]
     fn push(&mut self, token: Token, start: usize, end: usize) {
+        if start == self.end
+            && let Some(len) = end.checked_sub(start)
+            && let Ok(len) = u32::try_from(len)
+        {
+            self.end = end;
+            if self.join
+                && let Some((last, last_len)) = self.tokens.last_mut()
+                && *last == token
+                && let Some(sum) = last_len.checked_add(len)
+            {
+                *last_len = sum;
+            } else {
+                self.tokens.push((token, len));
+            }
+            return;
+        }
+        self.push_other(token, start, end);
+    }
+
+    /// [`Out::push`] of the first token, or of one that is not where the
+    /// one before ends, or is too long for an entry. (The lexers add each
+    /// token where the one before ends; text between them would be plain
+    /// text, and text that comes again is left out.)
+    #[cold]
+    fn push_other(&mut self, token: Token, start: usize, end: usize) {
         if start > end {
             return;
         }
-        if let Some((last, range)) = self.tokens.last_mut()
-            && self.join
-            && *last == token
-            && range.end == start
-        {
-            range.end = end;
+        if self.end == usize::MAX {
+            self.start = start;
+            self.end = start;
+        }
+        if start > self.end {
+            self.add(Token::Text, start - self.end);
+        } else if start < self.end && end <= self.end && start < end {
             return;
         }
-        self.tokens.push((token, start..end));
+        let len = end.saturating_sub(self.end.max(start));
+        self.add(token, len);
+    }
+
+    /// Adds `len` bytes of a token after the last (joined to it as
+    /// [`Out::push`] joins), in as many entries as it takes.
+    fn add(&mut self, token: Token, len: usize) {
+        self.end += len;
+        let mut len = len;
+        if self.join
+            && let Some((last, last_len)) = self.tokens.last_mut()
+            && *last == token
+        {
+            let more = len.min((u32::MAX - *last_len) as usize);
+            *last_len += more as u32;
+            len -= more;
+            if len == 0 {
+                return;
+            }
+            self.split = true;
+        }
+        loop {
+            let part = len.min(u32::MAX as usize);
+            self.tokens.push((token, part as u32));
+            len -= part;
+            if len == 0 {
+                return;
+            }
+            self.split = true;
+        }
+    }
+
+    /// The tokens and their ranges.
+    fn ranges(&self) -> impl Iterator<Item = (Token, Range<usize>)> + '_ {
+        let mut at = if self.end == usize::MAX {
+            0
+        } else {
+            self.start
+        };
+        self.tokens.iter().map(move |&(token, len)| {
+            let start = at;
+            at += len as usize;
+            (token, start..at)
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Out, Token};
+
+    fn ranges(out: &Out) -> Vec<(Token, usize, usize)> {
+        out.ranges().map(|(t, r)| (t, r.start, r.end)).collect()
+    }
+
+    #[test]
+    fn tokens_join_and_keep_empty_ones() {
+        let mut out = Out::default();
+        out.push(Token::Name, 0, 2);
+        out.push(Token::Name, 2, 3);
+        out.push(Token::Text, 3, 3);
+        out.push(Token::Name, 3, 5);
+        out.push(Token::Name, 5, 5);
+        assert_eq!(
+            ranges(&out),
+            [
+                (Token::Name, 0, 3),
+                (Token::Text, 3, 3),
+                (Token::Name, 3, 5)
+            ]
+        );
+        let mut raw = Out {
+            join: false,
+            ..Out::default()
+        };
+        raw.push(Token::Name, 4, 6);
+        raw.push(Token::Name, 6, 7);
+        assert_eq!(ranges(&raw), [(Token::Name, 4, 6), (Token::Name, 6, 7)]);
+    }
+
+    #[test]
+    fn gaps_are_text_and_overlaps_are_cut() {
+        let mut out = Out::default();
+        out.push(Token::Name, 0, 2);
+        out.push(Token::Keyword, 4, 5);
+        out.push(Token::Number, 3, 7);
+        out.push(Token::Comment, 6, 7);
+        out.push(Token::Comment, 5, 4);
+        assert_eq!(
+            ranges(&out),
+            [
+                (Token::Name, 0, 2),
+                (Token::Text, 2, 4),
+                (Token::Keyword, 4, 5),
+                (Token::Number, 5, 7),
+            ]
+        );
     }
 }

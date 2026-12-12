@@ -13,9 +13,9 @@
 
 use std::ops::Range;
 
-use crate::Token;
 use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
+use crate::{Out, Token};
 
 #[cfg(feature = "lexers-html")]
 pub(crate) mod html;
@@ -314,31 +314,37 @@ fn line_ends(text: &str) -> Vec<usize> {
 /// `do_insertions` puts them together); if that nests too deep, the code is
 /// plain text.
 fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info) {
-    for (token, range) in splice(cx, code, lex) {
-        cx.push(token, base + range.start, base + range.end);
+    let found = cx.tokens_of(lex, &code.code, &[0]);
+    let whole = [(Token::Text, 0..code.code.len())];
+    let add = |token, range: Range<usize>| cx.push(token, base + range.start, base + range.end);
+    match &found {
+        Some(found) => code.splice(found.ranges(), add),
+        None => code.splice(whole, add),
     }
 }
 
-/// The tokens of the spliced code (by `lex`) and its insertions, in the text.
-fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Vec<(Token, Range<usize>)> {
-    let found = cx
-        .tokens_of(lex, &code.code, &[0])
-        .unwrap_or_else(|| vec![(Token::Text, 0..code.code.len())]);
-    code.splice(found)
+/// The tokens of the spliced code (by `lex`) and its insertions, in the
+/// text, not joined.
+fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Out {
+    let found = cx.tokens_of(lex, &code.code, &[0]);
+    let mut out = Out {
+        join: false,
+        ..Out::default()
+    };
+    let add = |token, range: Range<usize>| out.push(token, range.start, range.end);
+    match &found {
+        Some(found) => code.splice(found.ranges(), add),
+        None => code.splice([(Token::Text, 0..code.code.len())], add),
+    }
+    out
 }
 
 /// `DelegatingLexer.get_tokens_unprocessed` on the tokens (in `t`) of the
 /// language lexer: those of type `needle` go together to `root`, the
 /// others in between, as they are.
-fn delegated(
-    cx: &mut Cx<'_>,
-    t: &str,
-    tokens: Vec<(Token, Range<usize>)>,
-    needle: Token,
-    root: &'static Info,
-) -> Vec<(Token, Range<usize>)> {
+fn delegated(cx: &mut Cx<'_>, t: &str, tokens: &Out, needle: Token, root: &'static Info) -> Out {
     let mut code = Spliced::default();
-    for (token, range) in tokens {
+    for (token, range) in tokens.ranges() {
         if token == needle {
             code.push(t, range.start, range.end);
         } else {
@@ -363,7 +369,9 @@ pub(crate) fn delegate(
         cx.push(Token::Text, base, base + t.len());
         return;
     };
-    for (token, range) in delegated(cx, t, tokens, needle, root) {
+    let spliced = delegated(cx, t, &tokens, needle, root);
+    drop(tokens);
+    for (token, range) in spliced.ranges() {
         cx.push(token, base + range.start, base + range.end);
     }
 }

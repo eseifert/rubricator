@@ -73,11 +73,9 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
         from = to;
     }
     match cx.tokens_of(lexer, &code.code, &[0]) {
-        Some(found) => {
-            for (token, range) in code.splice(found) {
-                cx.push(token, base + range.start, base + range.end);
-            }
-        }
+        Some(found) => code.splice(found.ranges(), |token, range| {
+            cx.push(token, base + range.start, base + range.end);
+        }),
         None => cx.push(Token::Text, base + start, base + end),
     }
 }
