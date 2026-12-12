@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' ShenLexer does in Python: the symbol after `(` is a
+# keyword, a builtin or a function, some symbols are builtins anywhere, and
+# the names after declarations (`define`, `datatype`, `package`, ...) get
+# their types.
+filter = "lisp::shen"
+
+[words]
+keywords = ["DECLARATIONS", "SPECIAL_FORMS"]
+builtins = ["BUILTINS"]
+anywhere = ["BUILTINS_ANYWHERE"]
+declarations = ["DECLARATIONS"]

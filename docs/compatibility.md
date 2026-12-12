@@ -41,7 +41,7 @@ For 0.3, on the corpora that [performance.md](performance.md#corpora) measures s
 | reStructuredText | CMake 4.5.1 documentation | 2,493 of 2,493 |
 | YAML | MLT 7.42.0 module descriptions | 200 of 200 |
 | Makefile | Linux 7.3 Makefiles | 3,214 of 3,214 |
-| All lexers that Pygments has example files for (361, among them 321 of those not on by default) | Pygments 2.21.0's own example files (`tests/examplefiles` of its source) | 542 of 543 |
+| All lexers that Pygments has example files for (368, among them 328 of those not on by default) | Pygments 2.21.0's own example files (`tests/examplefiles` of its source) | 554 of 555 |
 
 For 0.1 and 0.2, on files at hand, which were not pinned: projects (rules_python, Jinja and Django templates, the documentation of CPython and docutils) and files of the developer's Linux system (Gentoo, under `/usr`: configuration, data and markup files, scripts, ebuilds, patches); the shell sessions are Pygments' examples and those in CPython's and docutils' documentation:
 
@@ -73,6 +73,7 @@ The reStructuredText and Markdown files that differ have code blocks in language
 
 - **Languages.** rubricator has the lexers listed in [lexers.md](lexers.md), not all of Pygments' (about 600). Code blocks in Markdown and reStructuredText are highlighted only in the languages rubricator has; Pygments highlights them in all of its own, so such blocks differ.
 - **Hostile input.** On input that would make Pygments' regular expressions look far ahead again and again (where Pygments slows down to quadratic time or worse), rubricator stops after a budget of steps proportional to the length of the code and gives the rest as plain text. Real code stays far within the budget, except Myghty templates: a rule of Pygments' Myghty lexer takes cubic time on every `<%name>` block (its backreference refers to the wrong group, so it never matches), and a template of a few kilobytes exhausts the budget.
+- **Text that Pygments loses or repeats.** Two of Pygments' lexers lose or repeat text in rare cases; rubricator keeps the text as it is there. Inform 6 drops the tokens it holds back after `in` when another `in` follows a variable (`[ f x in in;` loses ` in`), and Shen yields the last token again when the code ends in a declaration (`(define` ends in three line ends).
 - **Options.** The lexers run with Pygments' default options (`stripnl`, `ensurenl`, no tab expansion, and the defaults of the lexers' own options, such as the builtin names of PHP and Lua).
 - **The stream.** Only the stream as docutils gives it (joined tokens, the final line end removed); Pygments' raw stream (`get_tokens`) is to follow.
 - **Guessing.** No guessing of the language from the code (`guess_lexer`, `analyse_text`) yet.

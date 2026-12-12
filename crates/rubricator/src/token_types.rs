@@ -136,6 +136,7 @@ tokens! {
     Operator, "Operator", "operator", "o";
     OperatorDBS, "Operator.DBS", "operator.dbs", "o-DBS";
     OperatorNamespace, "Operator.Namespace", "operator.namespace", "o-Namespace";
+    OperatorReserved, "Operator.Reserved", "operator.reserved", "o-Reserved";
     OperatorWord, "Operator.Word", "operator.word", "ow";
     Other, "Other", "other", "x";
     OtherCode, "Other.Code", "other.code", "x-Code";

@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' Inform6Lexer does in Python: `in` after a variable is a
+# keyword if the second token after it (not counting comments and space)
+# is `)`, as in `objectloop(a in b)`.
+filter = "int_fiction::inform6"

@@ -1673,6 +1673,7 @@ pub(crate) const TOKENS: &[(&str, &str)] = &[
     ("Operator", "Operator"),
     ("Operator.DBS", "OperatorDBS"),
     ("Operator.Namespace", "OperatorNamespace"),
+    ("Operator.Reserved", "OperatorReserved"),
     ("Operator.Word", "OperatorWord"),
     ("Other", "Other"),
     ("Other.Code", "OtherCode"),

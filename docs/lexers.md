@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 511 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -89,6 +89,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | Arrow | `arrow` | `lexers-arrow` |
 | ASCII armored | `asc`, `pem` | `lexers-asc` |
 | ASN.1 | `asn1` | `lexers-asn1` |
+| AspectJ | `aspectj` | `lexers-jvm` |
 | Asymptote | `asymptote`, `asy` | `lexers-graphics` |
 | Augeas | `augeas` | `lexers-configs` |
 | autohotkey | `autohotkey`, `ahk` | `lexers-automation` |
@@ -263,6 +264,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | IDL | `idl` | `lexers-idl` |
 | Idris | `idris`, `idr` | `lexers-haskell` |
 | Igor | `igor`, `igorpro` | `lexers-igor` |
+| Inform 6 | `inform6`, `i6` | `lexers-int_fiction` |
 | INI | `ini`, `cfg`, `dosini` | `ini` |
 | Io | `io` | `lexers-iolang` |
 | Ioke | `ioke`, `ik` | `lexers-jvm` |
@@ -317,6 +319,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | Logtalk | `logtalk` | `lexers-prolog` |
 | LSL | `lsl` | `lexers-scripting` |
 | Lua | `lua` | `lua` |
+| Luau | `luau` | `lexers-scripting` |
 | Macaulay2 | `macaulay2` | `lexers-macaulay2` |
 | Makefile | `make`, `makefile`, `mf`, `bsdmake` | `make` |
 | Mako | `mako` | `lexers-templates` |
@@ -333,6 +336,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | MiniScript | `miniscript`, `ms` | `lexers-scripting` |
 | MIPS | `mips` | `lexers-mips` |
 | Modelica | `modelica` | `lexers-modeling` |
+| Modula-2 | `modula2`, `m2` | `lexers-modula2` |
 | MoinMoin/Trac Wiki markup | `trac-wiki`, `moin` | `lexers-markup` |
 | Mojo | `mojo`, `🔥` | `lexers-mojo` |
 | Monkey | `monkey` | `lexers-basic` |
@@ -456,6 +460,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | Scilab | `scilab` | `lexers-matlab` |
 | SCSS | `scss` | `lexers-css` |
 | Sed | `sed`, `gsed`, `ssed` | `lexers-textedit` |
+| Shen | `shen` | `lexers-lisp` |
 | ShExC | `shexc`, `shex` | `lexers-rdf` |
 | Sieve | `sieve` | `lexers-sieve` |
 | Silver | `silver` | `lexers-verification` |
@@ -486,6 +491,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | systemverilog | `systemverilog`, `sv` | `lexers-hdl` |
 | TableGen | `tablegen`, `td` | `lexers-tablegen` |
 | Tact | `tact` | `lexers-tact` |
+| TADS 3 | `tads3` | `lexers-int_fiction` |
 | Tal | `tal`, `uxntal` | `lexers-tal` |
 | TAP | `tap` | `lexers-testing` |
 | TASM | `tasm` | `lexers-asm` |
@@ -530,6 +536,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | verilog | `verilog`, `v` | `lexers-hdl` |
 | VGL | `vgl` | `lexers-dsls` |
 | vhdl | `vhdl` | `lexers-hdl` |
+| VimL | `vim` | `lexers-textedit` |
 | Visual Prolog | `visualprolog` | `lexers-vip` |
 | Visual Prolog Grammar | `visualprologgrammar` | `lexers-vip` |
 | Vue | `vue` | `lexers-html` |
@@ -551,6 +558,7 @@ rubricator has 503 of Pygments' lexers. Each is known by Pygments' name and alia
 | XML+UL4 | `xml+ul4` | `lexers-ul4` |
 | XML+Velocity | `xml+velocity` | `lexers-templates` |
 | Xorg | `xorg.conf` | `lexers-xorg` |
+| XSLT | `xslt` | `lexers-html` |
 | Xtend | `xtend` | `lexers-jvm` |
 | xtlang | `extempore` | `lexers-lisp` |
 | XUL+mozpreproc | `xul+mozpreproc` | `lexers-markup` |

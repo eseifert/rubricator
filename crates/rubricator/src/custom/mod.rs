@@ -17,8 +17,14 @@ use crate::Token;
 use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
 
+#[cfg(feature = "lexers-html")]
+pub(crate) mod html;
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) mod int_fiction;
 #[cfg(feature = "json")]
 pub(crate) mod json;
+#[cfg(feature = "lexers-jvm")]
+pub(crate) mod jvm;
 #[cfg(feature = "lexers-lisp")]
 pub(crate) mod lisp;
 #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
@@ -27,10 +33,14 @@ pub(crate) mod lua;
 pub(crate) mod make;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
+#[cfg(feature = "lexers-modula2")]
+pub(crate) mod modula2;
 #[cfg(feature = "ruby")]
 pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
 pub(crate) mod sessions;
+#[cfg(feature = "lexers-textedit")]
+pub(crate) mod textedit;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
@@ -89,6 +99,22 @@ pub(crate) fn filter(name: &str) -> Option<Filter> {
     match name {
         #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
         "lua::functions" => Some(lua::functions),
+        #[cfg(feature = "lexers-html")]
+        "html::xslt" => Some(html::xslt),
+        #[cfg(feature = "lexers-int_fiction")]
+        "int_fiction::inform6" => Some(int_fiction::inform6),
+        #[cfg(feature = "lexers-int_fiction")]
+        "int_fiction::tads3" => Some(int_fiction::tads3),
+        #[cfg(feature = "lexers-jvm")]
+        "jvm::aspectj" => Some(jvm::aspectj),
+        #[cfg(feature = "lexers-lisp")]
+        "lisp::shen" => Some(lisp::shen),
+        #[cfg(feature = "lexers-modula2")]
+        "modula2::modula2" => Some(modula2::modula2),
+        #[cfg(feature = "lexers-scripting")]
+        "lua::luau" => Some(lua::luau),
+        #[cfg(feature = "lexers-textedit")]
+        "textedit::vim" => Some(textedit::vim),
         _ => None,
     }
 }
@@ -208,6 +234,14 @@ fn pattern(
 ) -> Option<usize> {
     let g = data.grammar()?;
     crate::interp::pattern(g, g.pattern(name)?, b, pos, cx, out)
+}
+
+/// Whether pattern `name` of the grammar matches at the start of `text`
+/// (as `re.match` does).
+#[cfg(feature = "lexers-int_fiction")]
+fn matches(cx: &mut Cx<'_>, g: &Grammar, name: &str, text: &str) -> bool {
+    g.pattern(name)
+        .is_some_and(|p| crate::interp::pattern(g, p, text.as_bytes(), 0, cx, &mut []).is_some())
 }
 
 /// Python's `str.isspace()`.
@@ -338,6 +372,11 @@ impl Words {
         Words { list, slots }
     }
 
+    /// The words, in the order of the data.
+    pub(crate) fn list(&self) -> &[String] {
+        &self.list
+    }
+
     /// Whether the text is one of the words.
     pub(crate) fn contains(&self, text: &[u8]) -> bool {
         let mask = self.slots.len().wrapping_sub(1);
@@ -363,7 +402,14 @@ impl Words {
 }
 
 /// Whether the text is one of `words`.
-#[cfg(any(feature = "lua", feature = "lexers-scripting"))]
+#[cfg(any(
+    feature = "lua",
+    feature = "lexers-html",
+    feature = "lexers-jvm",
+    feature = "lexers-lisp",
+    feature = "lexers-modula2",
+    feature = "lexers-scripting"
+))]
 fn is_word(words: Option<&Words>, text: &str) -> bool {
     words.is_some_and(|w| w.contains(text.as_bytes()))
 }

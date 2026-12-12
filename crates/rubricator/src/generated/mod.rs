@@ -342,6 +342,16 @@ pub(crate) static ASN1: Info = Info {
     kind: Kind::Data(&ASN1_DATA),
 };
 
+#[cfg(feature = "lexers-jvm")]
+pub(crate) static ASPECTJ_DATA: Data = Data::new(include_bytes!("aspectj.bin"));
+/// Pygments' `AspectJLexer`.
+#[cfg(feature = "lexers-jvm")]
+pub(crate) static ASPECTJ: Info = Info {
+    name: "AspectJ",
+    aliases: &["aspectj"],
+    kind: Kind::Data(&ASPECTJ_DATA),
+};
+
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static ASYMPTOTE_DATA: Data = Data::new(include_bytes!("asymptote.bin"));
 /// Pygments' `AsymptoteLexer`.
@@ -2145,6 +2155,16 @@ pub(crate) static IGOR: Info = Info {
     kind: Kind::Data(&IGOR_DATA),
 };
 
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM6_DATA: Data = Data::new(include_bytes!("inform6.bin"));
+/// Pygments' `Inform6Lexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM6: Info = Info {
+    name: "Inform 6",
+    aliases: &["inform6", "i6"],
+    kind: Kind::Data(&INFORM6_DATA),
+};
+
 #[cfg(feature = "ini")]
 pub(crate) static INI_DATA: Data = Data::new(include_bytes!("ini.bin"));
 /// Pygments' `IniLexer`.
@@ -2707,6 +2727,16 @@ pub(crate) static LUA: Info = Info {
     kind: Kind::Data(&LUA_DATA),
 };
 
+#[cfg(feature = "lexers-scripting")]
+pub(crate) static LUAU_DATA: Data = Data::new(include_bytes!("luau.bin"));
+/// Pygments' `LuauLexer`.
+#[cfg(feature = "lexers-scripting")]
+pub(crate) static LUAU: Info = Info {
+    name: "Luau",
+    aliases: &["luau"],
+    kind: Kind::Data(&LUAU_DATA),
+};
+
 #[cfg(feature = "lexers-macaulay2")]
 pub(crate) static MACAULAY2_DATA: Data = Data::new(include_bytes!("macaulay2.bin"));
 /// Pygments' `Macaulay2Lexer`.
@@ -2865,6 +2895,16 @@ pub(crate) static MODELICA: Info = Info {
     name: "Modelica",
     aliases: &["modelica"],
     kind: Kind::Data(&MODELICA_DATA),
+};
+
+#[cfg(feature = "lexers-modula2")]
+pub(crate) static MODULA2_DATA: Data = Data::new(include_bytes!("modula2.bin"));
+/// Pygments' `Modula2Lexer`.
+#[cfg(feature = "lexers-modula2")]
+pub(crate) static MODULA2: Info = Info {
+    name: "Modula-2",
+    aliases: &["modula2", "m2"],
+    kind: Kind::Data(&MODULA2_DATA),
 };
 
 #[cfg(feature = "lexers-mojo")]
@@ -4126,6 +4166,16 @@ pub(crate) static SGF: Info = Info {
     kind: Kind::Data(&SGF_DATA),
 };
 
+#[cfg(feature = "lexers-lisp")]
+pub(crate) static SHEN_DATA: Data = Data::new(include_bytes!("shen.bin"));
+/// Pygments' `ShenLexer`.
+#[cfg(feature = "lexers-lisp")]
+pub(crate) static SHEN: Info = Info {
+    name: "Shen",
+    aliases: &["shen"],
+    kind: Kind::Data(&SHEN_DATA),
+};
+
 #[cfg(feature = "lexers-rdf")]
 pub(crate) static SHEXC_DATA: Data = Data::new(include_bytes!("shexc.bin"));
 /// Pygments' `ShExCLexer`.
@@ -4427,6 +4477,16 @@ pub(crate) static TACT: Info = Info {
     name: "Tact",
     aliases: &["tact"],
     kind: Kind::Data(&TACT_DATA),
+};
+
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static TADS3_DATA: Data = Data::new(include_bytes!("tads3.bin"));
+/// Pygments' `Tads3Lexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static TADS3: Info = Info {
+    name: "TADS 3",
+    aliases: &["tads3"],
+    kind: Kind::Data(&TADS3_DATA),
 };
 
 #[cfg(feature = "lexers-tal")]
@@ -4869,6 +4929,16 @@ pub(crate) static VHDL: Info = Info {
     kind: Kind::Data(&VHDL_DATA),
 };
 
+#[cfg(feature = "lexers-textedit")]
+pub(crate) static VIM_DATA: Data = Data::new(include_bytes!("vim.bin"));
+/// Pygments' `VimLexer`.
+#[cfg(feature = "lexers-textedit")]
+pub(crate) static VIM: Info = Info {
+    name: "VimL",
+    aliases: &["vim"],
+    kind: Kind::Data(&VIM_DATA),
+};
+
 #[cfg(feature = "lexers-vip")]
 pub(crate) static VISUALPROLOG_DATA: Data = Data::new(include_bytes!("visualprolog.bin"));
 /// Pygments' `VisualPrologLexer`.
@@ -5100,6 +5170,16 @@ pub(crate) static XORG_CONF: Info = Info {
     kind: Kind::Data(&XORG_CONF_DATA),
 };
 
+#[cfg(feature = "lexers-html")]
+pub(crate) static XSLT_DATA: Data = Data::new(include_bytes!("xslt.bin"));
+/// Pygments' `XsltLexer`.
+#[cfg(feature = "lexers-html")]
+pub(crate) static XSLT: Info = Info {
+    name: "XSLT",
+    aliases: &["xslt"],
+    kind: Kind::Data(&XSLT_DATA),
+};
+
 #[cfg(feature = "lexers-jvm")]
 pub(crate) static XTEND_DATA: Data = Data::new(include_bytes!("xtend.bin"));
 /// Pygments' `XtendLexer`.
@@ -5269,6 +5349,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ASC,
     #[cfg(feature = "lexers-asn1")]
     &ASN1,
+    #[cfg(feature = "lexers-jvm")]
+    &ASPECTJ,
     #[cfg(feature = "lexers-graphics")]
     &ASYMPTOTE,
     #[cfg(feature = "lexers-configs")]
@@ -5617,6 +5699,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &IDRIS,
     #[cfg(feature = "lexers-igor")]
     &IGOR,
+    #[cfg(feature = "lexers-int_fiction")]
+    &INFORM6,
     #[cfg(feature = "ini")]
     &INI,
     #[cfg(feature = "lexers-iolang")]
@@ -5725,6 +5809,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &LSL,
     #[cfg(feature = "lua")]
     &LUA,
+    #[cfg(feature = "lexers-scripting")]
+    &LUAU,
     #[cfg(feature = "lexers-macaulay2")]
     &MACAULAY2,
     #[cfg(feature = "make")]
@@ -5757,6 +5843,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MIPS,
     #[cfg(feature = "lexers-modeling")]
     &MODELICA,
+    #[cfg(feature = "lexers-modula2")]
+    &MODULA2,
     #[cfg(feature = "lexers-mojo")]
     &MOJO,
     #[cfg(feature = "lexers-basic")]
@@ -6003,6 +6091,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SED,
     #[cfg(feature = "lexers-sgf")]
     &SGF,
+    #[cfg(feature = "lexers-lisp")]
+    &SHEN,
     #[cfg(feature = "lexers-rdf")]
     &SHEXC,
     #[cfg(feature = "lexers-sieve")]
@@ -6063,6 +6153,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TABLEGEN,
     #[cfg(feature = "lexers-tact")]
     &TACT,
+    #[cfg(feature = "lexers-int_fiction")]
+    &TADS3,
     #[cfg(feature = "lexers-tal")]
     &TAL,
     #[cfg(feature = "lexers-testing")]
@@ -6151,6 +6243,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &VGL,
     #[cfg(feature = "lexers-hdl")]
     &VHDL,
+    #[cfg(feature = "lexers-textedit")]
+    &VIM,
     #[cfg(feature = "lexers-vip")]
     &VISUALPROLOG,
     #[cfg(feature = "lexers-vip")]
@@ -6193,6 +6287,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &XML_VELOCITY,
     #[cfg(feature = "lexers-xorg")]
     &XORG_CONF,
+    #[cfg(feature = "lexers-html")]
+    &XSLT,
     #[cfg(feature = "lexers-jvm")]
     &XTEND,
     #[cfg(feature = "lexers-markup")]
@@ -6262,6 +6358,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("asc", &ASC_DATA),
     #[cfg(feature = "lexers-asn1")]
     ("asn1", &ASN1_DATA),
+    #[cfg(feature = "lexers-jvm")]
+    ("aspectj", &ASPECTJ_DATA),
     #[cfg(feature = "lexers-graphics")]
     ("asymptote", &ASYMPTOTE_DATA),
     #[cfg(feature = "lexers-configs")]
@@ -6568,6 +6666,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("idris", &IDRIS_DATA),
     #[cfg(feature = "lexers-igor")]
     ("igor", &IGOR_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("inform6", &INFORM6_DATA),
     #[cfg(feature = "ini")]
     ("ini", &INI_DATA),
     #[cfg(feature = "lexers-iolang")]
@@ -6658,6 +6758,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("lsl", &LSL_DATA),
     #[cfg(feature = "lua")]
     ("lua", &LUA_DATA),
+    #[cfg(feature = "lexers-scripting")]
+    ("luau", &LUAU_DATA),
     #[cfg(feature = "lexers-macaulay2")]
     ("macaulay2", &MACAULAY2_DATA),
     #[cfg(feature = "make")]
@@ -6690,6 +6792,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("mips", &MIPS_DATA),
     #[cfg(feature = "lexers-modeling")]
     ("modelica", &MODELICA_DATA),
+    #[cfg(feature = "lexers-modula2")]
+    ("modula2", &MODULA2_DATA),
     #[cfg(feature = "lexers-mojo")]
     ("mojo", &MOJO_DATA),
     #[cfg(feature = "lexers-basic")]
@@ -6922,6 +7026,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("sed", &SED_DATA),
     #[cfg(feature = "lexers-sgf")]
     ("sgf", &SGF_DATA),
+    #[cfg(feature = "lexers-lisp")]
+    ("shen", &SHEN_DATA),
     #[cfg(feature = "lexers-rdf")]
     ("shexc", &SHEXC_DATA),
     #[cfg(feature = "lexers-sieve")]
@@ -6980,6 +7086,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("tablegen", &TABLEGEN_DATA),
     #[cfg(feature = "lexers-tact")]
     ("tact", &TACT_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("tads3", &TADS3_DATA),
     #[cfg(feature = "lexers-tal")]
     ("tal", &TAL_DATA),
     #[cfg(feature = "lexers-testing")]
@@ -7068,6 +7176,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("vgl", &VGL_DATA),
     #[cfg(feature = "lexers-hdl")]
     ("vhdl", &VHDL_DATA),
+    #[cfg(feature = "lexers-textedit")]
+    ("vim", &VIM_DATA),
     #[cfg(feature = "lexers-vip")]
     ("visualprolog", &VISUALPROLOG_DATA),
     #[cfg(feature = "lexers-vip")]
@@ -7096,6 +7206,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("xml", &XML_DATA),
     #[cfg(feature = "lexers-xorg")]
     ("xorg.conf", &XORG_CONF_DATA),
+    #[cfg(feature = "lexers-html")]
+    ("xslt", &XSLT_DATA),
     #[cfg(feature = "lexers-jvm")]
     ("xtend", &XTEND_DATA),
     #[cfg(feature = "yaml")]
@@ -7178,6 +7290,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "asc" | "pem" => Some(&ASC),
         #[cfg(feature = "lexers-asn1")]
         "asn1" => Some(&ASN1),
+        #[cfg(feature = "lexers-jvm")]
+        "aspectj" => Some(&ASPECTJ),
         #[cfg(feature = "lexers-graphics")]
         "asymptote" | "asy" => Some(&ASYMPTOTE),
         #[cfg(feature = "lexers-configs")]
@@ -7526,6 +7640,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "idris" | "idr" => Some(&IDRIS),
         #[cfg(feature = "lexers-igor")]
         "igor" | "igorpro" => Some(&IGOR),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform6" | "i6" => Some(&INFORM6),
         #[cfg(feature = "ini")]
         "ini" | "cfg" | "dosini" => Some(&INI),
         #[cfg(feature = "lexers-iolang")]
@@ -7634,6 +7750,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "lsl" => Some(&LSL),
         #[cfg(feature = "lua")]
         "lua" => Some(&LUA),
+        #[cfg(feature = "lexers-scripting")]
+        "luau" => Some(&LUAU),
         #[cfg(feature = "lexers-macaulay2")]
         "macaulay2" => Some(&MACAULAY2),
         #[cfg(feature = "make")]
@@ -7666,6 +7784,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "mips" => Some(&MIPS),
         #[cfg(feature = "lexers-modeling")]
         "modelica" => Some(&MODELICA),
+        #[cfg(feature = "lexers-modula2")]
+        "modula2" | "m2" => Some(&MODULA2),
         #[cfg(feature = "lexers-mojo")]
         "mojo" | "🔥" => Some(&MOJO),
         #[cfg(feature = "lexers-basic")]
@@ -7912,6 +8032,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "sed" | "gsed" | "ssed" => Some(&SED),
         #[cfg(feature = "lexers-sgf")]
         "sgf" => Some(&SGF),
+        #[cfg(feature = "lexers-lisp")]
+        "shen" => Some(&SHEN),
         #[cfg(feature = "lexers-rdf")]
         "shexc" | "shex" => Some(&SHEXC),
         #[cfg(feature = "lexers-sieve")]
@@ -7972,6 +8094,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "tablegen" | "td" => Some(&TABLEGEN),
         #[cfg(feature = "lexers-tact")]
         "tact" => Some(&TACT),
+        #[cfg(feature = "lexers-int_fiction")]
+        "tads3" => Some(&TADS3),
         #[cfg(feature = "lexers-tal")]
         "tal" | "uxntal" => Some(&TAL),
         #[cfg(feature = "lexers-testing")]
@@ -8060,6 +8184,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "vgl" => Some(&VGL),
         #[cfg(feature = "lexers-hdl")]
         "vhdl" => Some(&VHDL),
+        #[cfg(feature = "lexers-textedit")]
+        "vim" => Some(&VIM),
         #[cfg(feature = "lexers-vip")]
         "visualprolog" => Some(&VISUALPROLOG),
         #[cfg(feature = "lexers-vip")]
@@ -8102,6 +8228,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "xml+velocity" => Some(&XML_VELOCITY),
         #[cfg(feature = "lexers-xorg")]
         "xorg.conf" => Some(&XORG_CONF),
+        #[cfg(feature = "lexers-html")]
+        "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]
         "xtend" => Some(&XTEND),
         #[cfg(feature = "lexers-markup")]
@@ -8190,6 +8318,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "asc" => Some(&ASC),
         #[cfg(feature = "lexers-asn1")]
         "asn1" => Some(&ASN1),
+        #[cfg(feature = "lexers-jvm")]
+        "aspectj" => Some(&ASPECTJ),
         #[cfg(feature = "lexers-graphics")]
         "asymptote" => Some(&ASYMPTOTE),
         #[cfg(feature = "lexers-configs")]
@@ -8538,6 +8668,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "idris" => Some(&IDRIS),
         #[cfg(feature = "lexers-igor")]
         "igor" => Some(&IGOR),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform6" => Some(&INFORM6),
         #[cfg(feature = "ini")]
         "ini" => Some(&INI),
         #[cfg(feature = "lexers-iolang")]
@@ -8646,6 +8778,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "lsl" => Some(&LSL),
         #[cfg(feature = "lua")]
         "lua" => Some(&LUA),
+        #[cfg(feature = "lexers-scripting")]
+        "luau" => Some(&LUAU),
         #[cfg(feature = "lexers-macaulay2")]
         "macaulay2" => Some(&MACAULAY2),
         #[cfg(feature = "make")]
@@ -8678,6 +8812,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "mips" => Some(&MIPS),
         #[cfg(feature = "lexers-modeling")]
         "modelica" => Some(&MODELICA),
+        #[cfg(feature = "lexers-modula2")]
+        "modula2" => Some(&MODULA2),
         #[cfg(feature = "lexers-mojo")]
         "mojo" => Some(&MOJO),
         #[cfg(feature = "lexers-basic")]
@@ -8926,6 +9062,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "sed" => Some(&SED),
         #[cfg(feature = "lexers-sgf")]
         "sgf" => Some(&SGF),
+        #[cfg(feature = "lexers-lisp")]
+        "shen" => Some(&SHEN),
         #[cfg(feature = "lexers-rdf")]
         "shexc" => Some(&SHEXC),
         #[cfg(feature = "lexers-sieve")]
@@ -8986,6 +9124,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "tablegen" => Some(&TABLEGEN),
         #[cfg(feature = "lexers-tact")]
         "tact" => Some(&TACT),
+        #[cfg(feature = "lexers-int_fiction")]
+        "tads3" => Some(&TADS3),
         #[cfg(feature = "lexers-tal")]
         "tal" => Some(&TAL),
         #[cfg(feature = "lexers-testing")]
@@ -9074,6 +9214,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "vgl" => Some(&VGL),
         #[cfg(feature = "lexers-hdl")]
         "vhdl" => Some(&VHDL),
+        #[cfg(feature = "lexers-textedit")]
+        "vim" => Some(&VIM),
         #[cfg(feature = "lexers-vip")]
         "visualprolog" => Some(&VISUALPROLOG),
         #[cfg(feature = "lexers-vip")]
@@ -9116,6 +9258,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xml+velocity" => Some(&XML_VELOCITY),
         #[cfg(feature = "lexers-xorg")]
         "xorg.conf" => Some(&XORG_CONF),
+        #[cfg(feature = "lexers-html")]
+        "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]
         "xtend" => Some(&XTEND),
         #[cfg(feature = "lexers-markup")]

@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' LuauLexer does in Python: a dotted name is split at its
+# dots, its longest start that is a builtin (with the default options,
+# Luau's) a builtin name, the rest variables (and the last part a function
+# if a call follows).
+filter = "lua::luau"
+
+[words]
+builtins = ["_builtins"]

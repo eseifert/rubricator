@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' VimLexer does in Python: a word that abbreviates a
+# command is a keyword, one of an option or an autocommand event a builtin
+# name, any other word plain text. Each list has the shortest abbreviation
+# and the whole word, with a space between them.
+filter = "textedit::vim"
+
+[words]
+commands = ["_cmd"]
+options = ["_opt"]
+autocommands = ["_aut"]

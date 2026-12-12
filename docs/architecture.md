@@ -72,7 +72,7 @@ Where a lexer does more in Python than its rules say, an *override* (`grammars/N
 | Override | Example |
 |---|---|
 | changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords |
-| a filter of the tokens (Rust) | Lua splits dotted names that are not builtins |
+| a filter of the tokens (Rust) | Lua splits dotted names that are not builtins, Vim takes abbreviations of its commands, Modula-2 follows the dialect a comment names |
 | callbacks, with the context they share | Ruby's here-documents, YAML's indentation |
 | a whole lexer | JSON, Makefile, sessions |
 | words and patterns that this code uses | C's type names, the Makefile's patterns |
@@ -339,7 +339,7 @@ What remains, compared with the tables as statics, is a fixed amount of work per
 
 ### Hand-written parts
 
-Callbacks, filters and contexts are Rust functions, found by name when the data is decoded. Where a lexer's Python code only changes the types of tokens by lists of words (as most do that have a `get_tokens_unprocessed` of their own), the changes are data instead: a list of rules (token types, a list of words, the new type), of which the first that applies gives a token its type, after the filter if there is one, as a subclass's method comes after its base class's. Such lexers need no Rust of their own, and can be loaded at run time. A callback gets one value with everything it may need: the match and its groups, the text, the position and the stack (which an `ExtendedRegexLexer`'s callbacks change), the context, and the values its Python closure had. Ruby's here-document callback, for example, runs the interpreter again on the rest of the line with the same context, as Pygments' does.
+Callbacks, filters and contexts are Rust functions, found by name when the data is decoded. A filter gets all the tokens of its lexer at once (those of its rules and of the lexers they use, not joined), as a lexer's own `get_tokens_unprocessed` sees them, and adds the tokens it makes of them; so it can keep state from token to token (TADS 3's `#if 0` blocks, Modula-2's dialect) and look ahead (Inform 6 decides what `in` is from the tokens after it). Where a lexer's Python code only changes the types of tokens by lists of words (as most do that have a `get_tokens_unprocessed` of their own), the changes are data instead: a list of rules (token types, a list of words, the new type), of which the first that applies gives a token its type, after the filter if there is one, as a subclass's method comes after its base class's. Such lexers need no Rust of their own, and can be loaded at run time. A callback gets one value with everything it may need: the match and its groups, the text, the position and the stack (which an `ExtendedRegexLexer`'s callbacks change), the context, and the values its Python closure had. Ruby's here-document callback, for example, runs the interpreter again on the rest of the line with the same context, as Pygments' does.
 
 ```mermaid
 sequenceDiagram

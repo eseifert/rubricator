@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' Tads3Lexer does in Python: the code between `#if 0` (or
+# `#if nil`) and its `#else`, `#elif` or `#endif` is a comment, apart from
+# the directives in it.
+filter = "int_fiction::tads3"
+
+[patterns]
+if_false = { format = '^{_ws_pp}*#{_ws_pp}*if{_ws_pp}+(0|nil){_ws_pp}*$\n?' }
+else = { format = '^{_ws_pp}*#{_ws_pp}*el(if|se)\b' }
+if = { format = '^{_ws_pp}*#{_ws_pp}*if' }
+endif = { format = '^{_ws_pp}*#{_ws_pp}*endif\b' }

@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' AspectJLexer does in Python: a label of AspectJ's
+# inter-type declarations (`parents:`) is a keyword and an operator (the
+# colon); AspectJ's keywords and annotations of Java's names are keywords.
+filter = "jvm::aspectj"
+
+[[remap]]
+tokens = ["Name"]
+words = "keywords"
+to = "Keyword"
+
+[[remap]]
+tokens = ["Name.Decorator"]
+words = "annotations"
+to = "Keyword"
+
+[words]
+inter_type = ["aj_inter_type"]
+keywords = ["aj_keywords"]
+annotations = ["aj_inter_type_annotation"]

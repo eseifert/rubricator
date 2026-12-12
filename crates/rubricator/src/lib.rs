@@ -114,6 +114,17 @@ impl Token {
     }
 }
 
+#[cfg(any(feature = "lexers-int_fiction", feature = "lexers-modula2"))]
+impl Token {
+    /// Whether the type is `parent` (Pygments' name in lowercase, without
+    /// `token.`) or one of its subtypes, as Python's `token in parent`.
+    pub(crate) fn is_in(self, parent: &str) -> bool {
+        let long = self.long();
+        long.strip_prefix(parent)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with('.'))
+    }
+}
+
 /// Code split into tokens (see [`Lexer::highlight`]).
 #[derive(Debug, Clone)]
 pub struct Highlighted<'a> {

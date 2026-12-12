@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' XsltLexer does in Python: a tag of XSLT's elements
+# (`<xsl:template`, `</xsl:if>`) is a keyword.
+filter = "html::xslt"
+
+[words]
+keywords = ["EXTRA_KEYWORDS"]

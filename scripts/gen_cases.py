@@ -162,12 +162,65 @@ FRAGMENTS = {
         ".", "?.", "??", "?", ":", "=", "+", "-", "/", "1", "1m", "1L", "0x1F", "1.5e3", "'a'", "'\\n'",
         "'", '"', '@"', '$"', '$"{x}"', '"\\""', "\\", "//", "// c\n", "///", "/*", "*/", "#region", "é",
     ],
+    "aspectj": [
+        "aspect", "pointcut", "before", "after", "around", "declare", "parents:", "warning:", "error:",
+        "soft:", "precedence:", "@type", "@method", "@field", "@constructor", "@Override", "execution",
+        "call", "within", "proceed", "thisJoinPoint", "class", "public", "void", "x", "A", "_x", " ",
+        "\n", "(", ")", "{", "}", ":", ";", ".", "*", "..", "+", "&&", "||", "!", "\"s\"", "1", "//c\n",
+        "/*", "*/", "é",
+    ],
+    "vim": [
+        "a", "ab", "abb", "abbreviate", "abbreviatex", "se", "set", "setl", "setlocal", "fu", "func",
+        "function", "endf", "endfunction", "let", "if", "en", "endif", "au", "autocmd", "BufRead",
+        "BufReadPost", "BufNewFile", "ts", "tabstop", "sw", "shiftwidth", "nocompatible", "hi",
+        "highlight", "x", "foo", "zz", "NONE", "bold", " ", "\n", ":", "=", "\"", "\" c\n", "'s'",
+        "g:", "s:", "&", "<CR>", "(", ")", "1", ".", ",", "é",
+    ],
+    "xslt": [
+        "<xsl:template", "</xsl:template>", "<xsl:if", "</xsl:if>", "<xsl:foo", "</xsl:foo>", "<xsl:value-of",
+        "<xsl:stylesheet", "</xsl:stylesheet>", "<xsl:apply-templates/>", "<a", "</a>", "<xsl:", "</xsl:>",
+        " match=", "'/'", '"x"', ">", "/>", " ", "\n", "text", "<!-- c -->", "<?xml ", "?>", "&amp;",
+        "é",
+    ],
+    "inform6": [
+        "[ f a b; ", "objectloop(a in b)", "objectloop(a", "];", "objectloop", "(", ")", "a", "b", " in ",
+        "in", " ", "\n", "&&", "||", "~~", "x", "obj", "has",
+        "for", "if", "else", "while", ";", ",", "!c\n", "[", "]", "Object", "->", "with", "name", "'w'",
+        '"s"', "1", "$FF", "#Ifdef", "Endif", "print", "return", "true", "é",
+    ],
+    "modula2": [
+        "(*!m2pim*)", "(*!m2iso*)", "(*!m2r10*)", "(*!objm2*)", "(*!m2iso+xds*)", "(*!m2pim+gm2*)",
+        "(*!unknown*)", "(*!x*)", "MODULE", "BEGIN", "END", "PROCEDURE", "VAR", "CONST", "TYPE", "INTEGER",
+        "CARDINAL", "BOOLEAN", "NIL", "TRUE", "ABS", "INC", "NEW", "WriteString", "InOut", "Storage",
+        "ARGLIST", "Foo", "x", " ", "\n", ";", ":=", "#", "<>", "<=", ">=", "&", "~", "|", "*.", "::",
+        "1", "0FFH", "077B", "1.5E3", "0x1F", "0b101", "0u41", "'c'", '"s"', "(*", "*)", "(* c *)",
+        "! c\n", "<* p *>", "(*$S+*)", "@", "é",
+    ],
+    "shen": [
+        "(", ")", "define", "datatype", "package", "defmacro", "defprolog", "declare", "set", "value",
+        "f", "X", "Abc", "aB", "hd", "tl", "cons", "where", "skip", "_", "!", "<e>", " ", "\n", "{", "}",
+        "-->", "->", "<-", ":", ";", "=", "==", "[", "]", "|", "1", "1.5", "\"s\"", "true", "\\* c *\\",
+        "\\\\ c\n", "é", "Ǆ", "ǅx",
+    ],
+    "tads3": [
+        "#if 0\n", "#if nil\n", "#if 1\n", "#ifdef X\n", "#else\n", "#elif X\n", "#endif\n",
+        "# if 0 // c\n", "#if /* c */ 0\n", "#define X 1\n", "x", "y = 1;", "class", "object", "local",
+        "if", "return", " ", "\n", "(", ")", "{", "}", ";", "'s'", '"s"', "<<x>>", "// c\n", "/* c */",
+        "\\\n", "é",
+    ],
     "lua": [
         "local", "function", "end", "if", "then", "else", "for", "in", "do", "while", "repeat", "until",
         "return", "nil", "true", "and", "not", "print", "string.format", "table.insert", "io.write",
         "a.b", "x", "_x", " ", "\t", "\n", "(", ")", "{", "}", "[", "]", ",", ";", ".", "..", "...", ":",
         "::", "=", "==", "~=", "+", "-", "/", "//", "#", "1", "0x1F", "1.5e3", "'", '"', '"\\""', "[[",
         "]]", "[==[", "]==]", "\\", "--", "-- c\n", "--[[", "é",
+    ],
+    "luau": [
+        "local", "function", "end", "type", "export", "typeof(", "x", "x.y", "x.y.z", "math", "math.abs",
+        "math.abs.x", "string.format", "table", "table.insert.y", "game", "workspace", "a.b(", "a.b.c(",
+        "a.b.c'", "a.b.c{", "math.abs(", "vector.create", "buffer", "bit32.band", " ", "\n", "(", ")",
+        "{", "}", ":", ".", ",", "=", "->", "?", "|", "1", "'s'", '"s"', "--[[c]]", "--[==[c]==]",
+        "-- c\n", "<", ">", "é",
     ],
     "php": [
         "<?php ", "?>", "<?=", "<p>", "echo", "function", "class", "public", "return", "if", "foreach",
@@ -432,6 +485,13 @@ def lines(items):
     return "[\n" + ",\n".join(json.dumps(item, ensure_ascii=False) for item in items) + "\n]\n"
 
 
+def keeps_text(code, language):
+    """Whether Pygments' tokens of the code are the text it lexes: line
+    ends as \\n, none at the start and one at the end."""
+    text = code.replace("\r\n", "\n").replace("\r", "\n").strip("\n") + "\n"
+    return "".join(value for _, value in pygments.lex(code, get_lexer_by_name(language))) == text
+
+
 def tokens(code, language):
     merged = []
     for ttype, value in pygments.lex(code, get_lexer_by_name(language)):
@@ -520,9 +580,13 @@ def main() -> None:
         if fragments:
             rng = random.Random(language)
             cases = []
-            for _ in range(snippets):
+            while len(cases) < snippets:
                 code = "".join(rng.choice(fragments) for _ in range(rng.randint(1, longest)))
-                cases.append({"code": code, "tokens": tokens(code, language)})
+                # Where Pygments loses or repeats text (Shen and Inform 6
+                # can), rubricator keeps the text as it is: such snippets
+                # are left out.
+                if keeps_text(code, language):
+                    cases.append({"code": code, "tokens": tokens(code, language)})
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")
 
 

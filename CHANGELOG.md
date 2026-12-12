@@ -6,7 +6,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
-- 32 more of Pygments' lexers (Objective-C, CUDA, Arduino, Elixir, Common Lisp, Emacs Lisp, Scheme, NumPy, Dylan, Lasso, ...): 503 in all.
+- 40 more of Pygments' lexers (Objective-C, CUDA, Arduino, Elixir, Common Lisp, Scheme, Lasso, Vim script, XSLT, Luau, Modula-2, ...): 511 in all.
 
 ### Changed
 
