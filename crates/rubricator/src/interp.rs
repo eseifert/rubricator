@@ -23,7 +23,17 @@ pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<
     // The grammar's changes of token types apply to all its tokens, also
     // those of the lexers it uses.
     let remaps = g.remaps.as_ref().map(|r| cx.remaps.push(Arc::clone(r)));
-    run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx);
+    match g.filter {
+        // The filter gets all the tokens of the rules (and of the lexers
+        // they use), as the lexer's own `get_tokens_unprocessed` does, and
+        // adds its own.
+        Some(filter) => {
+            let tokens =
+                cx.collect(|cx| run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx));
+            filter(cx, g, tokens);
+        }
+        None => run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx),
+    }
     if remaps.is_some() {
         cx.remaps.pop();
     }
@@ -79,7 +89,7 @@ pub(crate) fn run(
             }
             let (rule, end) = found;
             if let Some(&Some(token)) = state.tokens.get(usize::from(rule)) {
-                emit(g, cx, b, base, token, pos, end);
+                cx.push(token, base + pos, base + end);
                 pos = end;
                 continue;
             }
@@ -141,22 +151,6 @@ fn gate(
     found
 }
 
-/// A token of a rule (through the lexer's filter, if it has one).
-fn emit(
-    g: &Grammar,
-    cx: &mut Cx<'_>,
-    b: &[u8],
-    base: usize,
-    token: Token,
-    start: usize,
-    end: usize,
-) {
-    match g.filter {
-        Some(filter) => filter(cx, g, b, base, token, start, end),
-        None => cx.push(token, base + start, base + end),
-    }
-}
-
 /// Pops and pushes of a rule whose match ends at `end`.
 fn change_stack(action: &Action, b: &[u8], end: usize, stack: &mut Vec<u16>, cx: &mut Cx<'_>) {
     if let Some(n) = action.pop {
@@ -196,7 +190,7 @@ impl Here<'_, '_> {
     fn act(&mut self, action: &Action, pos: usize, end: &mut usize) {
         match &action.kind {
             Kind::Nothing => {}
-            Kind::Token(token) => emit(self.g, self.cx, self.b, self.base, *token, pos, *end),
+            Kind::Token(token) => self.cx.push(*token, self.base + pos, self.base + *end),
             Kind::Using(using) => self.using(using, pos, *end),
             Kind::Groups(groups, list) => {
                 let mut store = [usize::MAX; SLOTS];
@@ -279,7 +273,7 @@ impl Here<'_, '_> {
                 if let Some((a, e)) = span(s, i)
                     && a < e
                 {
-                    emit(self.g, self.cx, self.b, self.base, *token, a, e);
+                    self.cx.push(*token, self.base + a, self.base + e);
                 }
             }
             Group::Using(using) => {

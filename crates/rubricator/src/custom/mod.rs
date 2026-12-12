@@ -34,10 +34,11 @@ pub(crate) mod sessions;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
-/// A filter of the tokens of a lexer's rules: the token (at `base` in the
-/// code), as the lexer's `get_tokens_unprocessed` changes it, with the
-/// lexer's lists of words.
-pub(crate) type Filter = fn(&mut Cx<'_>, &Grammar, &[u8], usize, Token, usize, usize);
+/// A filter of the tokens of a lexer's rules (and of the lexers they use),
+/// as the lexer's own `get_tokens_unprocessed` changes them, with the
+/// lexer's lists of words and patterns: it gets them all (their ranges in
+/// [`Cx::source`]) and adds those it makes of them.
+pub(crate) type Filter = fn(&mut Cx<'_>, &Grammar, Vec<(Token, Range<usize>)>);
 
 /// A callback of a rule (or of a group of its match).
 pub(crate) type Callback = fn(&mut Call<'_, '_>);
@@ -361,18 +362,10 @@ impl Words {
     }
 }
 
-/// Whether the text of `b` from `start` to `end` is one of `words`.
+/// Whether the text is one of `words`.
 #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
-fn is_word(words: Option<&Words>, b: &[u8], start: usize, end: usize) -> bool {
-    words.is_some_and(|w| w.contains(b.get(start..end).unwrap_or_default()))
-}
-
-/// Adds a token of a filter (which gets the changes of token types of the
-/// lexers running, as a subclass's `get_tokens_unprocessed` comes after its
-/// base class's).
-#[cfg(any(feature = "lua", feature = "lexers-scripting"))]
-fn keep(cx: &mut Cx<'_>, base: usize, token: Token, start: usize, end: usize) {
-    cx.push(token, base + start, base + end);
+fn is_word(words: Option<&Words>, text: &str) -> bool {
+    words.is_some_and(|w| w.contains(text.as_bytes()))
 }
 
 #[cfg(test)]

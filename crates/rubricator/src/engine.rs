@@ -738,6 +738,38 @@ impl<'o> Cx<'o> {
         Some(out.tokens)
     }
 
+    /// The text that the tokens' ranges are in.
+    pub(crate) fn source(&self) -> &'o str {
+        self.text
+    }
+
+    /// The tokens `lex` adds, not joined and without the changes of types
+    /// of the lexers running (all that a lexer's own
+    /// `get_tokens_unprocessed` gets from its rules), on this lexer's
+    /// budget.
+    pub(crate) fn collect(&mut self, lex: impl FnOnce(&mut Cx<'_>)) -> Vec<(Token, Range<usize>)> {
+        let mut out = Out {
+            join: false,
+            ..Out::default()
+        };
+        let mut cx = Cx::new(&mut out, self.text);
+        cx.fuel = self.fuel;
+        cx.depth = self.depth;
+        cx.swap_scratch(self);
+        lex(&mut cx);
+        self.fuel = cx.fuel;
+        cx.swap_scratch(self);
+        out.tokens
+    }
+
+    /// Swaps the buffers of the matchers with those of `other`.
+    fn swap_scratch(&mut self, other: &mut Cx<'_>) {
+        std::mem::swap(&mut self.threads, &mut other.threads);
+        std::mem::swap(&mut self.marks, &mut other.marks);
+        std::mem::swap(&mut self.frames, &mut other.frames);
+        std::mem::swap(&mut self.visited, &mut other.visited);
+    }
+
     /// The slots of the last match of [`backtrack`].
     pub(crate) fn marks(&self, slots: &mut [usize]) {
         for (slot, &mark) in slots.iter_mut().zip(&self.marks) {
