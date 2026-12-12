@@ -204,6 +204,12 @@ FRAGMENTS = {
         "\\header", "\\paper", "indent", "1", "1.5", "3/4", "\\breve", "\\cm", '"s"', "% c\n",
         "%{ c %}", " ", "\n", "é",
     ],
+    "evoque": [
+        "$begin{x}", "$end{x}", "$begin{%x%}", "$end{%x%}", "$evoque{x}", "$evoque{%x, y%}",
+        "$overlay{name=x}", "$if{x}", "$else", "$fi", "$for{x in y}", "$rof", "${x}", "${%x%}", "${x!y}",
+        "${%x!y%}", "$prefer{x}", "$test{x}", "#[ c ]#", "$$", "$", "{", "}", "%", "%}", "!", "x", "y",
+        " ", "\n", "<p>", "</p>", "text", "é",
+    ],
     "modula2": [
         "(*!m2pim*)", "(*!m2iso*)", "(*!m2r10*)", "(*!objm2*)", "(*!m2iso+xds*)", "(*!m2pim+gm2*)",
         "(*!unknown*)", "(*!x*)", "MODULE", "BEGIN", "END", "PROCEDURE", "VAR", "CONST", "TYPE", "INTEGER",

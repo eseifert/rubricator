@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 518 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
+rubricator has 521 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 48 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`); `all` enables every lexer. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -202,6 +202,7 @@ rubricator has 518 of Pygments' lexers. Each is known by Pygments' name and alia
 | Embedded Ragel | `ragel-em` | `lexers-parsers` |
 | ERB | `erb` | `lexers-templates` |
 | Erlang | `erlang` | `lexers-erlang` |
+| Evoque | `evoque` | `lexers-templates` |
 | execline | `execline` | `lexers-shell` |
 | Ezhil | `ezhil` | `lexers-ezhil` |
 | F# | `fsharp`, `f#` | `lexers-dotnet` |
@@ -251,6 +252,7 @@ rubricator has 518 of Pygments' lexers. Each is known by Pygments' name and alia
 | HTML | `html` | `html` |
 | HTML + Angular2 | `html+ng2` | `lexers-templates` |
 | HTML+Django/Jinja | `html+django`, `html+jinja`, `htmldjango` | `html+django` |
+| HTML+Evoque | `html+evoque` | `lexers-templates` |
 | HTML+Handlebars | `html+handlebars` | `html+handlebars` |
 | HTML+Lasso | `html+lasso` | `lexers-templates` |
 | HTML+Mako | `html+mako` | `lexers-templates` |
@@ -557,6 +559,7 @@ rubricator has 518 of Pygments' lexers. Each is known by Pygments' name and alia
 | X10 | `x10`, `xten` | `lexers-x10` |
 | XML | `xml` | `xml` |
 | XML+Django/Jinja | `xml+django`, `xml+jinja` | `xml+django` |
+| XML+Evoque | `xml+evoque` | `lexers-templates` |
 | XML+Lasso | `xml+lasso` | `lexers-templates` |
 | XML+Mako | `xml+mako` | `lexers-templates` |
 | XML+Myghty | `xml+myghty` | `lexers-templates` |

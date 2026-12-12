@@ -1506,6 +1506,16 @@ pub(crate) static ERLANG: Info = Info {
     kind: Kind::Data(&ERLANG_DATA),
 };
 
+#[cfg(feature = "lexers-templates")]
+pub(crate) static EVOQUE_DATA: Data = Data::new(include_bytes!("evoque.bin"));
+/// Pygments' `EvoqueLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static EVOQUE: Info = Info {
+    name: "Evoque",
+    aliases: &["evoque"],
+    kind: Kind::Data(&EVOQUE_DATA),
+};
+
 #[cfg(feature = "lexers-shell")]
 pub(crate) static EXECLINE_DATA: Data = Data::new(include_bytes!("execline.bin"));
 /// Pygments' `ExeclineLexer`.
@@ -1994,6 +2004,19 @@ pub(crate) static HTML_DJANGO: Info = Info {
     kind: Kind::Delegate {
         root: &HTML,
         language: &DJANGO,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+/// Pygments' `EvoqueHtmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static HTML_EVOQUE: Info = Info {
+    name: "HTML+Evoque",
+    aliases: &["html+evoque"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &EVOQUE,
         needle: crate::Token::Other,
         stack: &["root"],
     },
@@ -5149,6 +5172,19 @@ pub(crate) static XML_DJANGO: Info = Info {
     },
 };
 
+/// Pygments' `EvoqueXmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static XML_EVOQUE: Info = Info {
+    name: "XML+Evoque",
+    aliases: &["xml+evoque"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &EVOQUE,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `LassoXmlLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static XML_LASSO: Info = Info {
@@ -5655,6 +5691,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ERB,
     #[cfg(feature = "lexers-erlang")]
     &ERLANG,
+    #[cfg(feature = "lexers-templates")]
+    &EVOQUE,
     #[cfg(feature = "lexers-shell")]
     &EXECLINE,
     #[cfg(feature = "lexers-lisp")]
@@ -5753,6 +5791,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HTML,
     #[cfg(feature = "html+django")]
     &HTML_DJANGO,
+    #[cfg(feature = "lexers-templates")]
+    &HTML_EVOQUE,
     #[cfg(feature = "html+handlebars")]
     &HTML_HANDLEBARS,
     #[cfg(feature = "lexers-templates")]
@@ -6366,6 +6406,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     #[cfg(feature = "xml+django")]
     &XML_DJANGO,
     #[cfg(feature = "lexers-templates")]
+    &XML_EVOQUE,
+    #[cfg(feature = "lexers-templates")]
     &XML_LASSO,
     #[cfg(feature = "lexers-templates")]
     &XML_MAKO,
@@ -6652,6 +6694,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("emacs-lisp", &EMACS_LISP_DATA),
     #[cfg(feature = "lexers-erlang")]
     ("erlang", &ERLANG_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("evoque", &EVOQUE_DATA),
     #[cfg(feature = "lexers-shell")]
     ("execline", &EXECLINE_DATA),
     #[cfg(feature = "lexers-lisp")]
@@ -7614,6 +7658,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
+        #[cfg(feature = "lexers-templates")]
+        "evoque" => Some(&EVOQUE),
         #[cfg(feature = "lexers-shell")]
         "execline" => Some(&EXECLINE),
         #[cfg(feature = "lexers-lisp")]
@@ -7712,6 +7758,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "html" => Some(&HTML),
         #[cfg(feature = "html+django")]
         "html+django" | "html+jinja" | "htmldjango" => Some(&HTML_DJANGO),
+        #[cfg(feature = "lexers-templates")]
+        "html+evoque" => Some(&HTML_EVOQUE),
         #[cfg(feature = "html+handlebars")]
         "html+handlebars" => Some(&HTML_HANDLEBARS),
         #[cfg(feature = "lexers-templates")]
@@ -8325,6 +8373,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         #[cfg(feature = "xml+django")]
         "xml+django" | "xml+jinja" => Some(&XML_DJANGO),
         #[cfg(feature = "lexers-templates")]
+        "xml+evoque" => Some(&XML_EVOQUE),
+        #[cfg(feature = "lexers-templates")]
         "xml+lasso" => Some(&XML_LASSO),
         #[cfg(feature = "lexers-templates")]
         "xml+mako" => Some(&XML_MAKO),
@@ -8656,6 +8706,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
+        #[cfg(feature = "lexers-templates")]
+        "evoque" => Some(&EVOQUE),
         #[cfg(feature = "lexers-shell")]
         "execline" => Some(&EXECLINE),
         #[cfg(feature = "lexers-lisp")]
@@ -8754,6 +8806,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "html" => Some(&HTML),
         #[cfg(feature = "html+django")]
         "html+django" => Some(&HTML_DJANGO),
+        #[cfg(feature = "lexers-templates")]
+        "html+evoque" => Some(&HTML_EVOQUE),
         #[cfg(feature = "html+handlebars")]
         "html+handlebars" => Some(&HTML_HANDLEBARS),
         #[cfg(feature = "lexers-templates")]
@@ -9368,6 +9422,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xml" => Some(&XML),
         #[cfg(feature = "xml+django")]
         "xml+django" => Some(&XML_DJANGO),
+        #[cfg(feature = "lexers-templates")]
+        "xml+evoque" => Some(&XML_EVOQUE),
         #[cfg(feature = "lexers-templates")]
         "xml+lasso" => Some(&XML_LASSO),
         #[cfg(feature = "lexers-templates")]
