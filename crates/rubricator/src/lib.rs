@@ -498,9 +498,10 @@ impl Out {
     /// docutils keeps it: it stays between the tokens around it.
     #[inline]
     fn push(&mut self, token: Token, start: usize, end: usize) {
+        // A token where the last ends, of at most `u32::MAX` bytes (one that
+        // ends before it starts wraps around to more).
         if start == self.end
-            && let Some(len) = end.checked_sub(start)
-            && let Ok(len) = u32::try_from(len)
+            && let Ok(len) = u32::try_from(end.wrapping_sub(start))
         {
             self.end = end;
             if self.join
