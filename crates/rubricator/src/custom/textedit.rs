@@ -4,35 +4,31 @@
 
 //! Pygments' `VimLexer.get_tokens_unprocessed`.
 
-use std::ops::Range;
-
 use crate::Token;
 use crate::custom::Words;
-use crate::data::Grammar;
-use crate::engine::Cx;
 
 /// A word (`Name.Other`) that abbreviates one of Vim's commands
 /// (`words[0]`) is a keyword, one that abbreviates an option or an
 /// autocommand event (`words[1]`, `words[2]`) a builtin name, any other
 /// plain text.
-pub(crate) fn vim(cx: &mut Cx<'_>, g: &Grammar, tokens: Vec<(Token, Range<usize>)>) {
-    let source = cx.source();
-    let list = |i: usize| g.words.get(i);
-    for (token, Range { start, end }) in tokens {
-        let token = if token == Token::NameOther {
-            let text = source.get(start..end).unwrap_or_default();
-            if abbreviates(list(0), text) {
-                Token::Keyword
-            } else if abbreviates(list(1), text) || abbreviates(list(2), text) {
-                Token::NameBuiltin
-            } else {
-                Token::Text
-            }
-        } else {
-            token
-        };
-        cx.push(token, start, end);
+#[allow(clippy::unnecessary_wraps)] // The signature of a filter.
+pub(crate) fn vim(
+    words: &[Words],
+    _: &mut u32,
+    token: Token,
+    text: &str,
+    _: &mut Vec<(Token, usize)>,
+) -> Option<Token> {
+    if token != Token::NameOther {
+        return Some(token);
     }
+    Some(if abbreviates(words.first(), text) {
+        Token::Keyword
+    } else if abbreviates(words.get(1), text) || abbreviates(words.get(2), text) {
+        Token::NameBuiltin
+    } else {
+        Token::Text
+    })
 }
 
 /// Pygments' `VimLexer.is_in`: whether `w` abbreviates one of the words of

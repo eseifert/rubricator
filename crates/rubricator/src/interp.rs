@@ -8,9 +8,9 @@
 use std::sync::Arc;
 
 use crate::Token;
-use crate::custom::{Call, Context};
+use crate::custom::{Call, Context, Filter};
 use crate::data::{Action, Gate, Grammar, Group, Groups, Kind, Lexer, Pattern, Push, Slots, Using};
-use crate::engine::{self, Cx, NONE, span};
+use crate::engine::{self, Cx, NONE, Stage, span};
 
 /// The most slots of groups a rule has without allocating.
 const SLOTS: usize = 16;
@@ -20,22 +20,34 @@ const SLOTS: usize = 16;
 pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
     let mut stack = stack.to_vec();
     let mut ctx = g.context.map_or(Context::None, |new| new());
-    // The grammar's changes of token types apply to all its tokens, also
-    // those of the lexers it uses.
-    let remaps = g.remaps.as_ref().map(|r| cx.remaps.push(Arc::clone(r)));
+    // The grammar's filter of single tokens and changes of token types
+    // apply to all its tokens, also those of the lexers it uses.
+    let each = match g.filter {
+        Some(Filter::Each(each, types)) => Some((each, types)),
+        _ => None,
+    };
+    let staged = each.is_some() || g.remaps.is_some();
+    if staged {
+        cx.enter(Stage {
+            filter: each,
+            words: Arc::clone(&g.words),
+            state: 0,
+            remaps: g.remaps.clone(),
+        });
+    }
     match g.filter {
-        // The filter gets all the tokens of the rules (and of the lexers
-        // they use), as the lexer's own `get_tokens_unprocessed` does, and
-        // adds its own.
-        Some(filter) => {
+        // This filter gets all the tokens of the rules (and of the lexers
+        // they use) at once, as the lexer's own `get_tokens_unprocessed`
+        // does, and adds its own.
+        Some(Filter::All(filter)) => {
             let tokens =
                 cx.collect(|cx| run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx));
             filter(cx, g, tokens);
         }
-        None => run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx),
+        _ => run(g, t, base, &mut 0, t.len(), &mut stack, &mut ctx, cx),
     }
-    if remaps.is_some() {
-        cx.remaps.pop();
+    if staged {
+        cx.leave();
     }
 }
 

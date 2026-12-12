@@ -46,11 +46,29 @@ pub(crate) mod textedit;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
-/// A filter of the tokens of a lexer's rules (and of the lexers they use),
-/// as the lexer's own `get_tokens_unprocessed` changes them, with the
-/// lexer's lists of words and patterns: it gets them all (their ranges in
-/// [`Cx::source`]) and adds those it makes of them.
-pub(crate) type Filter = fn(&mut Cx<'_>, &Grammar, Vec<(Token, Range<usize>)>);
+/// What a lexer's own `get_tokens_unprocessed` does to the tokens of its
+/// rules (and of the lexers they use), by hand.
+#[derive(Clone, Copy)]
+pub(crate) enum Filter {
+    /// Changes each token of these types (all if none) as it comes, maybe
+    /// with some state.
+    Each(Each, &'static [Token]),
+    /// Gets all the tokens at once (for filters that look ahead or match
+    /// the lexer's patterns).
+    All(All),
+}
+
+/// A filter of single tokens: with the lexer's lists of words and the
+/// state it keeps from token to token, the new type of a token (its type
+/// and text given), or None if it splits it into parts (their types and
+/// lengths in `parts`, in order).
+pub(crate) type Each =
+    fn(&[Words], &mut u32, Token, &str, &mut Vec<(Token, usize)>) -> Option<Token>;
+
+/// A filter of all the tokens of a lexer at once (their ranges in
+/// [`Cx::source`]), with the lexer's lists of words and patterns: it adds
+/// the tokens it makes of them.
+pub(crate) type All = fn(&mut Cx<'_>, &Grammar, Vec<(Token, Range<usize>)>);
 
 /// A callback of a rule (or of a group of its match).
 pub(crate) type Callback = fn(&mut Call<'_, '_>);
@@ -100,23 +118,23 @@ pub(crate) enum Context {
 pub(crate) fn filter(name: &str) -> Option<Filter> {
     match name {
         #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
-        "lua::functions" => Some(lua::functions),
+        "lua::functions" => Some(Filter::Each(lua::functions, &[Token::NameBuiltin])),
         #[cfg(feature = "lexers-html")]
-        "html::xslt" => Some(html::xslt),
+        "html::xslt" => Some(Filter::Each(html::xslt, &[Token::NameTag])),
         #[cfg(feature = "lexers-int_fiction")]
-        "int_fiction::inform6" => Some(int_fiction::inform6),
+        "int_fiction::inform6" => Some(Filter::All(int_fiction::inform6)),
         #[cfg(feature = "lexers-int_fiction")]
-        "int_fiction::tads3" => Some(int_fiction::tads3),
+        "int_fiction::tads3" => Some(Filter::All(int_fiction::tads3)),
         #[cfg(feature = "lexers-jvm")]
-        "jvm::aspectj" => Some(jvm::aspectj),
+        "jvm::aspectj" => Some(Filter::Each(jvm::aspectj, &[Token::NameLabel])),
         #[cfg(feature = "lexers-lisp")]
-        "lisp::shen" => Some(lisp::shen),
+        "lisp::shen" => Some(Filter::All(lisp::shen)),
         #[cfg(feature = "lexers-modula2")]
-        "modula2::modula2" => Some(modula2::modula2),
+        "modula2::modula2" => Some(Filter::Each(modula2::modula2, &[])),
         #[cfg(feature = "lexers-scripting")]
-        "lua::luau" => Some(lua::luau),
+        "lua::luau" => Some(Filter::Each(lua::luau, &[Token::Name, Token::NameOther])),
         #[cfg(feature = "lexers-textedit")]
-        "textedit::vim" => Some(textedit::vim),
+        "textedit::vim" => Some(Filter::Each(textedit::vim, &[Token::NameOther])),
         _ => None,
     }
 }
@@ -377,6 +395,12 @@ impl Words {
     /// The words, in the order of the data.
     pub(crate) fn list(&self) -> &[String] {
         &self.list
+    }
+
+    /// The length of the longest word.
+    #[cfg(feature = "lexers-scripting")]
+    pub(crate) fn longest(&self) -> usize {
+        self.list.iter().map(String::len).max().unwrap_or(0)
     }
 
     /// Whether the text is one of the words.

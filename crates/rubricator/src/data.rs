@@ -97,6 +97,15 @@ impl Remaps {
     }
 }
 
+impl Remaps {
+    /// Adds the token types the changes apply to.
+    pub(crate) fn watch(&self, set: &mut crate::engine::TokenSet) {
+        for rule in &self.rules {
+            set.add(&rule.tokens);
+        }
+    }
+}
+
 impl Remap {
     /// Whether it applies to a token of this type and text.
     fn applies(&self, words: &[Words], token: Token, text: &str) -> bool {

@@ -11,6 +11,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Changed
 
 - Lexers that only change token types by lists of words (C, C++, PHP, Swift) do so as data, not Rust; data format 5, so data of 0.3 is not read.
+- Tokens of types that no filter or change of types of the lexers running touches skip them: Lua, Python, Ruby and C++ lex 5 to 12% faster.
 
 ## [0.3.0] - 2026-12-12
 

@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use crate::Out;
 use crate::Token;
+use crate::custom::{Each, Words};
 use crate::data::{Data, Grammar, Remaps};
 use crate::tables::ALNUM;
 
@@ -620,10 +621,14 @@ pub(crate) struct Cx<'o> {
     pub(crate) out: &'o mut Out,
     /// The text that the tokens' ranges are in.
     text: &'o str,
-    /// The changes of token types of the lexers running (outermost first):
-    /// each applies to the tokens of the lexers it runs, as a subclass's
+    /// What the lexers running do to their tokens (outermost first): each
+    /// stage applies to the tokens of the lexers it runs, as a subclass's
     /// `get_tokens_unprocessed` sees all that its base class yields.
-    pub(crate) remaps: Vec<Arc<Remaps>>,
+    stages: Vec<Stage>,
+    /// The token types that a stage may change, and those before each
+    /// stage.
+    watched: TokenSet,
+    saved: Vec<TokenSet>,
     /// Steps of the automata left: on input that makes the rules look far
     /// ahead again and again, the rest of the text is plain once it runs
     /// out, which keeps the time linear.
@@ -643,7 +648,9 @@ impl<'o> Cx<'o> {
         Cx {
             out,
             text,
-            remaps: Vec::new(),
+            stages: Vec::new(),
+            watched: TokenSet::default(),
+            saved: Vec::new(),
             fuel: text.len().saturating_mul(64).saturating_add(16384),
             depth: 0,
             threads: Threads::default(),
@@ -653,14 +660,68 @@ impl<'o> Cx<'o> {
         }
     }
 
-    /// Adds a token (`start..end` in the text), of the type that the changes
-    /// of types of the lexers running give it, innermost first.
+    /// Adds a token (`start..end` in the text), as the stages of the lexers
+    /// running change it, innermost first.
     pub(crate) fn push(&mut self, token: Token, start: usize, end: usize) {
+        if self.watched.contains(token) {
+            self.push_below(self.stages.len(), token, start, end);
+        } else {
+            self.out.push(token, start, end);
+        }
+    }
+
+    /// Runs a stage for the tokens from now on (until [`Cx::leave`]).
+    pub(crate) fn enter(&mut self, stage: Stage) {
+        self.saved.push(self.watched);
+        if let Some((_, types)) = stage.filter {
+            self.watched.add(types);
+        }
+        if let Some(remaps) = &stage.remaps {
+            remaps.watch(&mut self.watched);
+        }
+        self.stages.push(stage);
+    }
+
+    /// Ends the innermost stage.
+    pub(crate) fn leave(&mut self) {
+        self.stages.pop();
+        self.watched = self.saved.pop().unwrap_or_default();
+    }
+
+    /// Adds a token through the stages below `level`: the filter of each
+    /// (which may split it; its parts go on from there), then its remaps.
+    fn push_below(&mut self, level: usize, token: Token, start: usize, end: usize) {
+        let text = || self.text.get(start..end).unwrap_or_default();
         let mut token = token;
-        if !self.remaps.is_empty() {
-            let text = self.text.get(start..end).unwrap_or_default();
-            for remaps in self.remaps.iter().rev() {
-                token = remaps.remap(token, text);
+        let mut level = level;
+        while let Some(below) = level.checked_sub(1) {
+            level = below;
+            let Some(stage) = self.stages.get_mut(level) else {
+                break;
+            };
+            if let Some((filter, types)) = stage.filter
+                && (types.is_empty() || types.contains(&token))
+            {
+                let mut parts = Vec::new();
+                let Some(t) = filter(&stage.words, &mut stage.state, token, text(), &mut parts)
+                else {
+                    let mut at = start;
+                    for (part, len) in parts {
+                        let piece = self.text.get(at..at + len).unwrap_or_default();
+                        let part = self
+                            .stages
+                            .get(level)
+                            .and_then(|s| s.remaps.as_ref())
+                            .map_or(part, |r| r.remap(part, piece));
+                        self.push_below(level, part, at, at + len);
+                        at += len;
+                    }
+                    return;
+                };
+                token = t;
+            }
+            if let Some(remaps) = self.stages.get(level).and_then(|s| s.remaps.as_ref()) {
+                token = remaps.remap(token, text());
             }
         }
         self.out.push(token, start, end);
@@ -787,6 +848,50 @@ impl<'o> Cx<'o> {
             self.push(token, base + start, base + end);
         }
     }
+}
+
+/// A set of token types.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct TokenSet([u64; 4]);
+
+impl TokenSet {
+    /// Adds these types (all if none).
+    pub(crate) fn add(&mut self, types: &[Token]) {
+        if types.is_empty() {
+            self.0 = [u64::MAX; 4];
+        }
+        for &t in types {
+            let i = t as usize;
+            if let Some(word) = self.0.get_mut(i / 64) {
+                *word |= 1 << (i % 64);
+            } else {
+                // More types than the set holds: all of them, to be safe.
+                self.0 = [u64::MAX; 4];
+            }
+        }
+    }
+
+    /// Whether the type is in the set (a type past its end always is).
+    #[inline]
+    pub(crate) fn contains(&self, t: Token) -> bool {
+        let i = t as usize;
+        self.0
+            .get(i / 64)
+            .is_none_or(|word| word >> (i % 64) & 1 == 1)
+    }
+}
+
+/// What a lexer does to all the tokens while it runs (also to those of the
+/// lexers it uses): its filter of single tokens, then its changes of token
+/// types.
+pub(crate) struct Stage {
+    /// The filter and the token types it changes (all if none).
+    pub(crate) filter: Option<(Each, &'static [Token])>,
+    /// The lexer's lists of words (for the filter).
+    pub(crate) words: Arc<[Words]>,
+    /// The filter's state, from token to token.
+    pub(crate) state: u32,
+    pub(crate) remaps: Option<Arc<Remaps>>,
 }
 
 /// A piece of a rule that is a sequence of pieces whose bounds follow from
@@ -1172,14 +1277,7 @@ fn descend(
                     pc = next;
                 }
                 Some(&Inst::SubLook(negate, body, next)) => {
-                    // The groups of the lookahead keep what it matched (if it
-                    // is a positive one); going back before it, they are as
-                    // they were.
-                    for (slot, &m) in (0u16..).zip(marks.iter()) {
-                        frames.push(Back::Restore(slot, m));
-                    }
-                    let holds = descend(g, prog, b, body, p, marks, frames, fuel).is_some();
-                    if holds == negate {
+                    if sub_look(g, prog, b, body, p, marks, frames, fuel) == negate {
                         break;
                     }
                     pc = next;
@@ -1208,6 +1306,28 @@ fn descend(
     }
     frames.truncate(floor);
     found
+}
+
+/// Whether the lookahead from step `body` matches at `p`. Its groups keep
+/// what it matched (if it is a positive one); going back before it, they
+/// are as they were. (Apart from [`descend`]'s loop, which stays faster
+/// without it.)
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+fn sub_look(
+    g: &Grammar,
+    prog: &Prog,
+    b: &[u8],
+    body: u16,
+    p: usize,
+    marks: &mut [usize],
+    frames: &mut Vec<Back>,
+    fuel: &mut usize,
+) -> bool {
+    for (slot, &m) in (0u16..).zip(marks.iter()) {
+        frames.push(Back::Restore(slot, m));
+    }
+    descend(g, prog, b, body, p, marks, frames, fuel).is_some()
 }
 
 /// Whether step `pc` consumes a character of a set that `c` (the character
@@ -1613,9 +1733,20 @@ fn add(
 
 #[cfg(test)]
 mod tests {
-    use super::{Cx, Inst, Prog, Set, bounded, pike};
-    use crate::Out;
+    use super::{Cx, Inst, Prog, Set, TokenSet, bounded, pike};
     use crate::data::Grammar;
+    use crate::{Out, Token};
+
+    #[test]
+    fn token_sets_hold_what_was_added() {
+        let mut set = TokenSet::default();
+        assert!(!set.contains(Token::Name));
+        set.add(&[Token::Name, Token::Whitespace]);
+        assert!(set.contains(Token::Name) && set.contains(Token::Whitespace));
+        assert!(!set.contains(Token::NameBuiltin) && !set.contains(Token::Comment));
+        set.add(&[]);
+        assert!(set.contains(Token::Comment));
+    }
 
     fn set(c: u8) -> Set {
         Set {
