@@ -163,7 +163,8 @@ fn uses_of(grammar: &grammar::Grammar, extra: &grammar::Override) -> BTreeSet<St
 
 /// The `[features]` of the library's manifest, written again: a feature per
 /// lexer built by default (the `default` list), a feature per module of
-/// Pygments for the others, each enabling the features of the lexers it
+/// Pygments for the others (which also enables the features of the module's
+/// lexers built by default), each enabling the features of the lexers it
 /// uses, and `all`.
 fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), String> {
     let mut features: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -177,6 +178,16 @@ fn write_features(grammars: &[String], named: &BTreeSet<String>) -> Result<(), S
             if used_feature != feature {
                 deps.insert(used_feature);
             }
+        }
+        // The feature of the module of a lexer built by default enables it
+        // too: a module's feature has all of its lexers (and it stays when
+        // they all become defaults).
+        if extra.feature.is_none() && named.contains(name) {
+            let module = grammar.class.rsplit('.').nth(1).unwrap_or("other");
+            features
+                .entry(format!("lexers-{module}"))
+                .or_default()
+                .insert(feature.clone());
         }
         features.entry(feature).or_default().extend(deps);
     }
@@ -357,8 +368,10 @@ fn lexer_table(mut rows: Vec<(String, String, String)>) -> Result<(), String> {
          rubricator has {} of Pygments' lexers. Each is known by Pygments' name and \
          aliases (`Lexer::by_name`), and is built with the Cargo feature named here: \
          the {} lexers on by default each with a feature of its own (the features in \
-         `default`), the others with a feature per module of Pygments (`lexers-*`); \
-         `all` enables every lexer. Written by `rubricator-gen`; do not edit.\n\n\
+         `default`), the others with a feature per module of Pygments (`lexers-*`, \
+         which also enables the module's lexers on by default); `all` enables every \
+         lexer. [design.md](design.md#lexers-on-by-default) says why these are on by \
+         default. Written by `rubricator-gen`; do not edit.\n\n\
          ## On by default\n\n\
          | Lexer | Aliases | Feature |\n|---|---|---|\n",
         rows.len(),

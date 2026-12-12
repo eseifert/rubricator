@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed
+
+- On by default also: PowerShell, Dart, R, Nix, Perl, VB.NET, GDScript and MATLAB (docs/design.md says why); a module's feature also enables its lexers on by default.
+
 ## [0.4.0] - 2026-12-12
 
 522 lexers: 51 more of Pygments' lexers, among them those whose Python code changes their tokens or matches by hand, and a third of the memory while lexing.

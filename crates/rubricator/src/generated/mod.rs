@@ -1228,10 +1228,10 @@ pub(crate) static D_OBJDUMP: Info = Info {
     },
 };
 
-#[cfg(feature = "lexers-javascript")]
+#[cfg(feature = "dart")]
 pub(crate) static DART_DATA: Data = Data::new(include_bytes!("dart.bin"));
 /// Pygments' `DartLexer`.
-#[cfg(feature = "lexers-javascript")]
+#[cfg(feature = "dart")]
 pub(crate) static DART: Info = Info {
     name: "Dart",
     aliases: &["dart"],
@@ -1746,10 +1746,10 @@ pub(crate) static GCODE: Info = Info {
     kind: Kind::Data(&GCODE_DATA),
 };
 
-#[cfg(feature = "lexers-gdscript")]
+#[cfg(feature = "gdscript")]
 pub(crate) static GDSCRIPT_DATA: Data = Data::new(include_bytes!("gdscript.bin"));
 /// Pygments' `GDScriptLexer`.
-#[cfg(feature = "lexers-gdscript")]
+#[cfg(feature = "gdscript")]
 pub(crate) static GDSCRIPT: Info = Info {
     name: "GDScript",
     aliases: &["gdscript", "gd"],
@@ -2884,10 +2884,10 @@ pub(crate) static MATHEMATICA: Info = Info {
     kind: Kind::Data(&MATHEMATICA_DATA),
 };
 
-#[cfg(feature = "lexers-matlab")]
+#[cfg(feature = "matlab")]
 pub(crate) static MATLAB_DATA: Data = Data::new(include_bytes!("matlab.bin"));
 /// Pygments' `MatlabLexer`.
-#[cfg(feature = "lexers-matlab")]
+#[cfg(feature = "matlab")]
 pub(crate) static MATLAB: Info = Info {
     name: "Matlab",
     aliases: &["matlab"],
@@ -3234,10 +3234,10 @@ pub(crate) static NIT: Info = Info {
     kind: Kind::Data(&NIT_DATA),
 };
 
-#[cfg(feature = "lexers-nix")]
+#[cfg(feature = "nixos")]
 pub(crate) static NIXOS_DATA: Data = Data::new(include_bytes!("nixos.bin"));
 /// Pygments' `NixLexer`.
-#[cfg(feature = "lexers-nix")]
+#[cfg(feature = "nixos")]
 pub(crate) static NIXOS: Info = Info {
     name: "Nix",
     aliases: &["nixos", "nix"],
@@ -3484,10 +3484,10 @@ pub(crate) static PEG: Info = Info {
     kind: Kind::Data(&PEG_DATA),
 };
 
-#[cfg(feature = "lexers-perl")]
+#[cfg(feature = "perl")]
 pub(crate) static PERL_DATA: Data = Data::new(include_bytes!("perl.bin"));
 /// Pygments' `PerlLexer`.
-#[cfg(feature = "lexers-perl")]
+#[cfg(feature = "perl")]
 pub(crate) static PERL: Info = Info {
     name: "Perl",
     aliases: &["perl", "pl"],
@@ -3614,10 +3614,10 @@ pub(crate) static POV: Info = Info {
     kind: Kind::Data(&POV_DATA),
 };
 
-#[cfg(feature = "lexers-shell")]
+#[cfg(feature = "powershell")]
 pub(crate) static POWERSHELL_DATA: Data = Data::new(include_bytes!("powershell.bin"));
 /// Pygments' `PowerShellLexer`.
-#[cfg(feature = "lexers-shell")]
+#[cfg(feature = "powershell")]
 pub(crate) static POWERSHELL: Info = Info {
     name: "PowerShell",
     aliases: &["powershell", "pwsh", "posh", "ps1", "psm1"],
@@ -4436,10 +4436,10 @@ pub(crate) static SPICE: Info = Info {
     kind: Kind::Data(&SPICE_DATA),
 };
 
-#[cfg(feature = "lexers-r")]
+#[cfg(feature = "splus")]
 pub(crate) static SPLUS_DATA: Data = Data::new(include_bytes!("splus.bin"));
 /// Pygments' `SLexer`.
-#[cfg(feature = "lexers-r")]
+#[cfg(feature = "splus")]
 pub(crate) static SPLUS: Info = Info {
     name: "S",
     aliases: &["splus", "s", "r"],
@@ -4929,10 +4929,10 @@ pub(crate) static VALA: Info = Info {
     kind: Kind::Data(&VALA_DATA),
 };
 
-#[cfg(feature = "lexers-dotnet")]
+#[cfg(feature = "vb.net")]
 pub(crate) static VB_NET_DATA: Data = Data::new(include_bytes!("vb_net.bin"));
 /// Pygments' `VbNetLexer`.
-#[cfg(feature = "lexers-dotnet")]
+#[cfg(feature = "vb.net")]
 pub(crate) static VB_NET: Info = Info {
     name: "VB.net",
     aliases: &["vb.net", "vbnet", "lobas", "oobas", "sobas", "visual-basic", "visualbasic"],
@@ -5645,7 +5645,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &D,
     #[cfg(feature = "lexers-asm")]
     &D_OBJDUMP,
-    #[cfg(feature = "lexers-javascript")]
+    #[cfg(feature = "dart")]
     &DART,
     #[cfg(feature = "lexers-dax")]
     &DAX,
@@ -5749,7 +5749,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &GAS,
     #[cfg(feature = "lexers-gcodelexer")]
     &GCODE,
-    #[cfg(feature = "lexers-gdscript")]
+    #[cfg(feature = "gdscript")]
     &GDSCRIPT,
     #[cfg(feature = "lexers-templates")]
     &GENSHITEXT,
@@ -5965,7 +5965,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MASON,
     #[cfg(feature = "lexers-algebra")]
     &MATHEMATICA,
-    #[cfg(feature = "lexers-matlab")]
+    #[cfg(feature = "matlab")]
     &MATLAB,
     #[cfg(feature = "lexers-maxima")]
     &MAXIMA,
@@ -6035,7 +6035,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &NIMROD,
     #[cfg(feature = "lexers-nit")]
     &NIT,
-    #[cfg(feature = "lexers-nix")]
+    #[cfg(feature = "nixos")]
     &NIXOS,
     #[cfg(feature = "lexers-installers")]
     &NSIS,
@@ -6085,7 +6085,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PDDL,
     #[cfg(feature = "lexers-grammar_notation")]
     &PEG,
-    #[cfg(feature = "lexers-perl")]
+    #[cfg(feature = "perl")]
     &PERL,
     #[cfg(feature = "lexers-perl")]
     &PERL6,
@@ -6111,7 +6111,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &POT,
     #[cfg(feature = "lexers-graphics")]
     &POV,
-    #[cfg(feature = "lexers-shell")]
+    #[cfg(feature = "powershell")]
     &POWERSHELL,
     #[cfg(feature = "lexers-praat")]
     &PRAAT,
@@ -6269,7 +6269,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SPEC,
     #[cfg(feature = "lexers-spice")]
     &SPICE,
-    #[cfg(feature = "lexers-r")]
+    #[cfg(feature = "splus")]
     &SPLUS,
     #[cfg(feature = "sql")]
     &SQL,
@@ -6367,7 +6367,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &USD,
     #[cfg(feature = "lexers-c_like")]
     &VALA,
-    #[cfg(feature = "lexers-dotnet")]
+    #[cfg(feature = "vb.net")]
     &VB_NET,
     #[cfg(feature = "lexers-basic")]
     &VBSCRIPT,
@@ -6652,7 +6652,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("cython", &CYTHON_DATA),
     #[cfg(feature = "lexers-d")]
     ("d", &D_DATA),
-    #[cfg(feature = "lexers-javascript")]
+    #[cfg(feature = "dart")]
     ("dart", &DART_DATA),
     #[cfg(feature = "lexers-dax")]
     ("dax", &DAX_DATA),
@@ -6754,7 +6754,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("gas", &GAS_DATA),
     #[cfg(feature = "lexers-gcodelexer")]
     ("gcode", &GCODE_DATA),
-    #[cfg(feature = "lexers-gdscript")]
+    #[cfg(feature = "gdscript")]
     ("gdscript", &GDSCRIPT_DATA),
     #[cfg(feature = "lexers-templates")]
     ("genshitext", &GENSHITEXT_DATA),
@@ -6928,7 +6928,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("mason", &MASON_DATA),
     #[cfg(feature = "lexers-algebra")]
     ("mathematica", &MATHEMATICA_DATA),
-    #[cfg(feature = "lexers-matlab")]
+    #[cfg(feature = "matlab")]
     ("matlab", &MATLAB_DATA),
     #[cfg(feature = "lexers-maxima")]
     ("maxima", &MAXIMA_DATA),
@@ -6998,7 +6998,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("nimrod", &NIMROD_DATA),
     #[cfg(feature = "lexers-nit")]
     ("nit", &NIT_DATA),
-    #[cfg(feature = "lexers-nix")]
+    #[cfg(feature = "nixos")]
     ("nixos", &NIXOS_DATA),
     #[cfg(feature = "lexers-installers")]
     ("nsis", &NSIS_DATA),
@@ -7048,7 +7048,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("pddl", &PDDL_DATA),
     #[cfg(feature = "lexers-grammar_notation")]
     ("peg", &PEG_DATA),
-    #[cfg(feature = "lexers-perl")]
+    #[cfg(feature = "perl")]
     ("perl", &PERL_DATA),
     #[cfg(feature = "lexers-perl")]
     ("perl6", &PERL6_DATA),
@@ -7074,7 +7074,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("pot", &POT_DATA),
     #[cfg(feature = "lexers-graphics")]
     ("pov", &POV_DATA),
-    #[cfg(feature = "lexers-shell")]
+    #[cfg(feature = "powershell")]
     ("powershell", &POWERSHELL_DATA),
     #[cfg(feature = "lexers-praat")]
     ("praat", &PRAAT_DATA),
@@ -7216,7 +7216,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("spec", &SPEC_DATA),
     #[cfg(feature = "lexers-spice")]
     ("spice", &SPICE_DATA),
-    #[cfg(feature = "lexers-r")]
+    #[cfg(feature = "splus")]
     ("splus", &SPLUS_DATA),
     #[cfg(feature = "sql")]
     ("sql", &SQL_DATA),
@@ -7312,7 +7312,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("usd", &USD_DATA),
     #[cfg(feature = "lexers-c_like")]
     ("vala", &VALA_DATA),
-    #[cfg(feature = "lexers-dotnet")]
+    #[cfg(feature = "vb.net")]
     ("vb.net", &VB_NET_DATA),
     #[cfg(feature = "lexers-basic")]
     ("vbscript", &VBSCRIPT_DATA),
@@ -7616,7 +7616,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "d" => Some(&D),
         #[cfg(feature = "lexers-asm")]
         "d-objdump" => Some(&D_OBJDUMP),
-        #[cfg(feature = "lexers-javascript")]
+        #[cfg(feature = "dart")]
         "dart" => Some(&DART),
         #[cfg(feature = "lexers-dax")]
         "dax" => Some(&DAX),
@@ -7720,7 +7720,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "gas" | "asm" => Some(&GAS),
         #[cfg(feature = "lexers-gcodelexer")]
         "gcode" => Some(&GCODE),
-        #[cfg(feature = "lexers-gdscript")]
+        #[cfg(feature = "gdscript")]
         "gdscript" | "gd" => Some(&GDSCRIPT),
         #[cfg(feature = "lexers-templates")]
         "genshitext" => Some(&GENSHITEXT),
@@ -7936,7 +7936,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "mason" => Some(&MASON),
         #[cfg(feature = "lexers-algebra")]
         "mathematica" | "mma" | "nb" | "wl" | "wolfram" => Some(&MATHEMATICA),
-        #[cfg(feature = "lexers-matlab")]
+        #[cfg(feature = "matlab")]
         "matlab" => Some(&MATLAB),
         #[cfg(feature = "lexers-maxima")]
         "maxima" | "macsyma" => Some(&MAXIMA),
@@ -8006,7 +8006,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "nimrod" | "nim" => Some(&NIMROD),
         #[cfg(feature = "lexers-nit")]
         "nit" => Some(&NIT),
-        #[cfg(feature = "lexers-nix")]
+        #[cfg(feature = "nixos")]
         "nixos" | "nix" => Some(&NIXOS),
         #[cfg(feature = "lexers-installers")]
         "nsis" | "nsi" | "nsh" => Some(&NSIS),
@@ -8056,7 +8056,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "pddl" => Some(&PDDL),
         #[cfg(feature = "lexers-grammar_notation")]
         "peg" => Some(&PEG),
-        #[cfg(feature = "lexers-perl")]
+        #[cfg(feature = "perl")]
         "perl" | "pl" => Some(&PERL),
         #[cfg(feature = "lexers-perl")]
         "perl6" | "pl6" | "raku" => Some(&PERL6),
@@ -8082,7 +8082,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "pot" | "po" => Some(&POT),
         #[cfg(feature = "lexers-graphics")]
         "pov" => Some(&POV),
-        #[cfg(feature = "lexers-shell")]
+        #[cfg(feature = "powershell")]
         "powershell" | "pwsh" | "posh" | "ps1" | "psm1" => Some(&POWERSHELL),
         #[cfg(feature = "lexers-praat")]
         "praat" => Some(&PRAAT),
@@ -8240,7 +8240,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "spec" => Some(&SPEC),
         #[cfg(feature = "lexers-spice")]
         "spice" | "spicelang" => Some(&SPICE),
-        #[cfg(feature = "lexers-r")]
+        #[cfg(feature = "splus")]
         "splus" | "s" | "r" => Some(&SPLUS),
         #[cfg(feature = "sql")]
         "sql" => Some(&SQL),
@@ -8338,7 +8338,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "usd" | "usda" => Some(&USD),
         #[cfg(feature = "lexers-c_like")]
         "vala" | "vapi" => Some(&VALA),
-        #[cfg(feature = "lexers-dotnet")]
+        #[cfg(feature = "vb.net")]
         "vb.net" | "vbnet" | "lobas" | "oobas" | "sobas" | "visual-basic" | "visualbasic" => Some(&VB_NET),
         #[cfg(feature = "lexers-basic")]
         "vbscript" => Some(&VBSCRIPT),
@@ -8666,7 +8666,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "d" => Some(&D),
         #[cfg(feature = "lexers-asm")]
         "d-objdump" => Some(&D_OBJDUMP),
-        #[cfg(feature = "lexers-javascript")]
+        #[cfg(feature = "dart")]
         "dart" => Some(&DART),
         #[cfg(feature = "lexers-dax")]
         "dax" => Some(&DAX),
@@ -8770,7 +8770,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "gas" => Some(&GAS),
         #[cfg(feature = "lexers-gcodelexer")]
         "gcode" => Some(&GCODE),
-        #[cfg(feature = "lexers-gdscript")]
+        #[cfg(feature = "gdscript")]
         "gdscript" => Some(&GDSCRIPT),
         #[cfg(feature = "lexers-templates")]
         "genshitext" => Some(&GENSHITEXT),
@@ -8986,7 +8986,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "mason" => Some(&MASON),
         #[cfg(feature = "lexers-algebra")]
         "mathematica" => Some(&MATHEMATICA),
-        #[cfg(feature = "lexers-matlab")]
+        #[cfg(feature = "matlab")]
         "matlab" => Some(&MATLAB),
         #[cfg(feature = "lexers-maxima")]
         "maxima" => Some(&MAXIMA),
@@ -9056,7 +9056,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "nimrod" => Some(&NIMROD),
         #[cfg(feature = "lexers-nit")]
         "nit" => Some(&NIT),
-        #[cfg(feature = "lexers-nix")]
+        #[cfg(feature = "nixos")]
         "nixos" => Some(&NIXOS),
         #[cfg(feature = "lexers-installers")]
         "nsis" => Some(&NSIS),
@@ -9106,7 +9106,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "pddl" => Some(&PDDL),
         #[cfg(feature = "lexers-grammar_notation")]
         "peg" => Some(&PEG),
-        #[cfg(feature = "lexers-perl")]
+        #[cfg(feature = "perl")]
         "perl" => Some(&PERL),
         #[cfg(feature = "lexers-perl")]
         "perl6" => Some(&PERL6),
@@ -9132,7 +9132,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "pot" => Some(&POT),
         #[cfg(feature = "lexers-graphics")]
         "pov" => Some(&POV),
-        #[cfg(feature = "lexers-shell")]
+        #[cfg(feature = "powershell")]
         "powershell" => Some(&POWERSHELL),
         #[cfg(feature = "lexers-praat")]
         "praat" => Some(&PRAAT),
@@ -9292,7 +9292,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "spec" => Some(&SPEC),
         #[cfg(feature = "lexers-spice")]
         "spice" => Some(&SPICE),
-        #[cfg(feature = "lexers-r")]
+        #[cfg(feature = "splus")]
         "splus" => Some(&SPLUS),
         #[cfg(feature = "sql")]
         "sql" => Some(&SQL),
@@ -9390,7 +9390,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "usd" => Some(&USD),
         #[cfg(feature = "lexers-c_like")]
         "vala" => Some(&VALA),
-        #[cfg(feature = "lexers-dotnet")]
+        #[cfg(feature = "vb.net")]
         "vb.net" => Some(&VB_NET),
         #[cfg(feature = "lexers-basic")]
         "vbscript" => Some(&VBSCRIPT),

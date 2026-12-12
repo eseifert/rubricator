@@ -98,6 +98,28 @@ Safety comes from a few rules that hold everywhere:
 - **Untrusted data:** decoding checks the format, the names and the absence of loops, and limits memory.
 - **Memory:** no allocation per token beyond the token list (and the token lists of lexers that delegate): linear in the length of the code ([performance.md](performance.md#under-hostile-input) has the bounds).
 
+## Lexers on by default
+
+The lexers on by default are those most users need, so that they need no feature: the languages developers use most, and the formats that documentation shows most. Each costs its data in every build that keeps the defaults (most 10 to 40 KiB; C and C++ about 240 KiB each), so the set stays within about 2.5 MiB of data. Four criteria, reviewed for 0.5 (the 48 of 0.1 were picked by what rstx and a forge need):
+
+1. Use: the languages that developers used for extensive work in the past year ([Stack Overflow developer survey 2026](https://survey.stackoverflow.co/2026/technology/data/languages), 14,099 respondents), down to about 3.5%; GitHub's Octoverse 2026 ranks TypeScript, Python and JavaScript first.
+2. Documentation: the languages of code blocks in a sample of 16 documentation sets (CPython, Django, NumPy, scikit-learn, Sphinx, Linux, Ansible, CMake, Kubernetes, MDN, the Rust book, Docker, VS Code, FastAPI, Material for MkDocs, HashiCorp) and the READMEs of the 300 most-starred repositories on GitHub (`bench/code_blocks.sh`).
+3. What rstx and a forge highlight.
+4. A lexer stays a default once it is one: removing it would break builds that rely on it.
+
+| Lexers | Why |
+|---|---|
+| JavaScript, SQL, HTML, CSS, Python, Bash, TypeScript, Java, C#, PowerShell, C++, C, Rust, PHP, Go, Kotlin, Lua | the most used languages: 62% (JavaScript) to 9% (Lua) of developers |
+| Swift, Ruby, Dart, S (R), Nix, GDScript, VB.net, Groovy, Perl, Matlab | used by 6% (Swift) to 3.6% (MATLAB) of developers |
+| Bash Session, Python console session, Python Traceback, Text only | sessions and output: shell sessions in 12 of the 16 documentation sets, plain text in 10 |
+| YAML, JSON, TOML, INI, XML, Docker, Diff | configuration and data formats: YAML in 10 of the 16 documentation sets, JSON in 8, TOML and INI in 6 |
+| reStructuredText, Markdown, TeX | the formats documentation is written in (Markdown in 7 of the 16 sets), and the math in it |
+| CMake, Makefile, Base Makefile | build files: CMake's documentation, and Makefiles in a forge's repositories |
+| Django/Jinja and with HTML, CSS, JavaScript, XML, YAML and SQL; Handlebars and with HTML; JSX | templates and components in web projects and configuration (Jinja in Ansible's and Django's documentation) |
+| Zig, Gettext Catalog | what rstx and its forge highlight (Zig is used by 2.8% of developers) |
+
+Some languages of the documentation sample are not in rubricator yet and would be defaults: HCL (Terraform), BibTeX (citations in 16 of the 300 READMEs) and HTTP. Assembly (7.2% of developers) is several languages (NASM, GAS, ...), none of them a clear default.
+
 ## Decisions
 
 | Decision | Choice |
@@ -108,6 +130,6 @@ Safety comes from a few rules that hold everywhere:
 | Source of the lexers | Pygments' grammars, through committed snapshots and override files (TOML, patterns as literal strings) |
 | Lexers in a build | embedded, decoded when first used; mainstream languages on by default, each behind a feature of its own, the others behind a feature per module of Pygments (crates.io allows 300 features); others can be loaded at run time from data of the same version, which may name only hand-written parts and lexers built in |
 | Scope | tokens first; 1.0 is to replace Pygments: formatters, a `pygmentize`-like tool, a C API and bindings |
-| First languages | those rstx needs and a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with sessions), SQL, reStructuredText, Markdown, TeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, Django/Jinja and Handlebars templates |
+| First languages | those rstx needs and a forge sees constantly: C, C++, C#, Go, Java, Kotlin, Groovy, JavaScript, TypeScript, JSX, Lua, PHP, Python (with sessions and tracebacks), Ruby, Rust, Swift, Zig, shell (with sessions), SQL, reStructuredText, Markdown, TeX, HTML, CSS, XML, INI, TOML, YAML, JSON, Dockerfile, Makefile, CMake, diff, gettext, Django/Jinja and Handlebars templates; since 0.5 the lexers on by default follow [criteria](#lexers-on-by-default) |
 | License | `MIT OR Apache-2.0`; `BSD-2-Clause` for what is generated from Pygments |
 | Toolchain | edition 2024, MSRV 1.94, `unsafe` forbidden |
