@@ -384,7 +384,8 @@ impl Builder<'_> {
                 },
                 Some(Inst::Match(rule)) => return Closure::Done(Some(*rule), sets),
                 // The automata of states have no backreferences.
-                Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..)) | None => {}
+                Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..) | Inst::Cond(..))
+                | None => {}
             }
         }
         Closure::Done(None, sets)

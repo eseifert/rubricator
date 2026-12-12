@@ -1088,6 +1088,9 @@ pub(crate) enum Inst {
     /// here, or if they do not if the first is true: a lookahead with a
     /// backreference (for [`backtrack`] only).
     SubLook(bool, u16, u16),
+    /// The first step if the group has matched, else the second: a
+    /// conditional group (for [`backtrack`] only).
+    Cond(u16, u16, u16),
     Match,
     Fail,
 }
@@ -1281,6 +1284,12 @@ fn descend(
                         break;
                     }
                     pc = next;
+                }
+                Some(&Inst::Cond(group, yes, no)) => {
+                    let group = usize::from(group);
+                    let matched = marks.get(2 * group).is_some_and(|&s| s != usize::MAX)
+                        && marks.get(2 * group + 1).is_some_and(|&e| e != usize::MAX);
+                    pc = if matched { yes } else { no };
                 }
                 Some(&Inst::Backref(group, ignore_case, next)) => {
                     let group = usize::from(group);
@@ -1725,7 +1734,7 @@ fn add(
             }
             // The slots as they are now are the match's.
             Some(Inst::Match) => return true,
-            Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..)) | None => {}
+            Some(Inst::Fail | Inst::Backref(..) | Inst::SubLook(..) | Inst::Cond(..)) | None => {}
         }
     }
     false

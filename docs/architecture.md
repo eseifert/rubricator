@@ -91,7 +91,7 @@ A deterministic finite automaton (DFA) matches in one pass over the text, a cons
 - **Ordered rules:** the first rule of a state that matches wins, even if a later one matches more.
 - **Greedy and lazy repeats:** `/\*.*?\*/` ends at the first `*/`.
 - **Lookarounds** test text before or after the position without consuming it: `(?<=\.)`, `(?!\w)`, `(?=\s*\()`.
-- **Backreferences** match what a group matched earlier, as in Rust's raw strings `r#"..."#` and here-documents; no regular language has them.
+- **Backreferences** match what a group matched earlier, as in Rust's raw strings `r#"..."#` and here-documents; no regular language has them. Conditional groups, as Evoque's `(?(4)%)`, match one thing if a group matched and another if not.
 - **Groups** must have the positions that backtracking gives them, for `bygroups`.
 
 The generator therefore parses each pattern exactly as `re` does (its syntax, flags and Unicode classes, Python's case folding, its `\w` and `\s`) and builds one automaton per state, over all the rules of the state, that finds exactly the rule and the match end that Python's backtracking would find.
@@ -152,7 +152,7 @@ The generator also rewrites a rule where that saves tests. A rule that starts wi
 
 ### Gates: where automata cannot go
 
-Two kinds of rules do not fit into a DFA. Rules with backreferences match languages that are not regular (Rust's raw strings, here-documents). And some rules make the automaton too large: C's rule for a function definition (a type, a name, a parameter list, comments anywhere, then `{`) has so many ways to interleave with the other rules of its state that the automaton would grow past any reasonable size; even alone, it has more than twenty thousand states.
+Two kinds of rules do not fit into a DFA. Rules with backreferences or conditional groups match languages that are not regular (Rust's raw strings, here-documents, Evoque's tags). And some rules make the automaton too large: C's rule for a function definition (a type, a name, a parameter list, comments anywhere, then `{`) has so many ways to interleave with the other rules of its state that the automaton would grow past any reasonable size; even alone, it has more than twenty thousand states.
 
 Such a rule becomes a *gate*:
 

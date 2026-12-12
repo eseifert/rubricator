@@ -733,6 +733,7 @@ fn prog(r: &mut In<'_>) -> Result<Prog> {
             5 => Inst::SubLook(r.flag()?, r.id()?, r.id()?),
             6 => Inst::Match,
             7 => Inst::Fail,
+            8 => Inst::Cond(r.id()?, r.id()?, r.id()?),
             _ => return Err(Invalid("no such step")),
         })
     })?;

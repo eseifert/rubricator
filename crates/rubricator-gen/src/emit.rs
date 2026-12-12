@@ -748,6 +748,7 @@ impl<'o> Emitter<'o> {
                     Step::Backref(*group as usize, *ignore_case, *next)
                 }
                 Inst::SubLook(negate, body, next) => Step::SubLook(*negate, *body, *next),
+                Inst::Cond(group, yes, no) => Step::Cond(*group as usize, *yes, *no),
                 Inst::Match(_) => Step::Match,
                 Inst::Fail => Step::Fail,
                 Inst::Split(targets) => match targets.as_slice() {
@@ -785,6 +786,7 @@ impl<'o> Emitter<'o> {
                 Step::SubLook(negate, body, next) => {
                     model::Inst::SubLook(negate, id(body)?, id(next)?)
                 }
+                Step::Cond(group, yes, no) => model::Inst::Cond(id(group)?, id(yes)?, id(no)?),
                 Step::Match => model::Inst::Match,
                 Step::Fail => model::Inst::Fail,
             });
@@ -1016,6 +1018,11 @@ pub(crate) fn first_of(node: &Node) -> (CharSet, bool) {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => (CharSet::empty(), true),
         Node::Fail => (CharSet::empty(), false),
         Node::Backref(..) => (CharSet::full(), true),
+        Node::Cond { yes, no, .. } => {
+            let (a, m) = first_of(yes);
+            let (b, n) = first_of(no);
+            (a.union(&b), m || n)
+        }
         Node::Set(set) => (set.clone(), false),
         Node::Group(_, inner) => first_of(inner),
         Node::Concat(items) => {
@@ -1037,9 +1044,11 @@ pub(crate) fn first_of(node: &Node) -> (CharSet, bool) {
     }
 }
 
+/// Whether the pattern has a backreference or a conditional group (which
+/// only the backtracking matcher matches).
 pub(crate) fn has_backref(node: &Node) -> bool {
     match node {
-        Node::Backref(..) => true,
+        Node::Backref(..) | Node::Cond { .. } => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_backref),
         Node::Repeat { node, .. } | Node::Look { node, .. } | Node::Group(_, node) => {
             has_backref(node)
@@ -1505,6 +1514,7 @@ fn has_look(node: &Node) -> bool {
         Node::Look { .. } | Node::Assert(_) => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_look),
         Node::Repeat { node, .. } | Node::Group(_, node) => has_look(node),
+        Node::Cond { yes, no, .. } => has_look(yes) || has_look(no),
         Node::Empty | Node::Set(_) | Node::Fail | Node::Backref(..) => false,
     }
 }
@@ -1557,7 +1567,7 @@ fn check_backtracking(node: &Node) -> Result<(), String> {
 
 fn has_group(node: &Node) -> bool {
     match node {
-        Node::Group(..) | Node::Backref(..) => true,
+        Node::Group(..) | Node::Backref(..) | Node::Cond { .. } => true,
         Node::Concat(items) | Node::Alt(items) => items.iter().any(has_group),
         Node::Repeat { node, .. } | Node::Look { node, .. } => has_group(node),
         Node::Empty | Node::Set(_) | Node::Assert(_) | Node::Fail => false,
@@ -1573,6 +1583,8 @@ enum Step {
     Look(usize, usize),
     Backref(usize, bool, usize),
     SubLook(bool, usize, usize),
+    /// Goes on with `.1` if group `.0` has matched, else with `.2`.
+    Cond(usize, usize, usize),
     Match,
     Fail,
 }
@@ -1606,13 +1618,13 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     // Whether a character may be consumed further on (1) or not (0).
     let consumes = fix(vec![0; n], &|v, inst| match inst {
         Step::Set(..) | Step::Backref(..) => 1,
-        Step::Split(a, b) => at(v, a) | at(v, b),
+        Step::Split(a, b) | Step::Cond(_, a, b) => at(v, a) | at(v, b),
         Step::Save(_, next) | Step::Look(_, next) | Step::SubLook(.., next) => at(v, next),
         Step::Match | Step::Fail => 0,
     });
     let any = fix(vec![0; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
-        Step::Split(a, b) => at(v, a) | at(v, b),
+        Step::Split(a, b) | Step::Cond(_, a, b) => at(v, a) | at(v, b),
         Step::Set(_, next)
         | Step::Look(_, next)
         | Step::Backref(.., next)
@@ -1621,7 +1633,7 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     });
     let must = fix(vec![u64::MAX; n], &|v, inst| match inst {
         Step::Save(slot, next) => 1 << slot | at(v, next),
-        Step::Split(a, b) => at(v, a) & at(v, b),
+        Step::Split(a, b) | Step::Cond(_, a, b) => at(v, a) & at(v, b),
         Step::Set(_, next)
         | Step::Look(_, next)
         | Step::Backref(.., next)
@@ -1633,7 +1645,7 @@ fn settled(insts: &[Step], slots: usize) -> Vec<u64> {
     // character (1).
     let late = fix(vec![1; n], &|v, inst| match inst {
         Step::Save(_, next) => u64::from(at(&consumes, next) == 0) & at(v, next),
-        Step::Split(a, b) => at(v, a) & at(v, b),
+        Step::Split(a, b) | Step::Cond(_, a, b) => at(v, a) & at(v, b),
         Step::Set(_, next)
         | Step::Look(_, next)
         | Step::Backref(.., next)

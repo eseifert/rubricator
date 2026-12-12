@@ -5,10 +5,11 @@
 //! (`CPython` 3.14), into a syntax tree whose character sets already apply
 //! the flags (ignoring case, `.` matching line ends, ASCII classes).
 //!
-//! Backreferences (`\\1`, `(?P=name)`) are parsed, for rules that a
-//! backtracking matcher checks (no finite automaton can match them). Not
-//! supported: conditional groups, atomic groups and possessive repeats. `\N{...}` is
-//! not supported either (it needs Unicode's names).
+//! Backreferences (`\\1`, `(?P=name)`) and conditional groups
+//! (`(?(1)yes|no)`) are parsed, for rules that a backtracking matcher checks
+//! (no finite automaton can match them). Not supported: atomic groups and
+//! possessive repeats. `\N{...}` is not supported either (it needs
+//! Unicode's names).
 
 use crate::charset::{Category, CharSet};
 
@@ -99,6 +100,12 @@ pub(crate) enum Node {
     /// What group `.0` matched (`\\1`, `(?P=name)`), ignoring case if
     /// `.1` (as Python compares the lowercase of each character).
     Backref(u32, bool),
+    /// `yes` if the group has matched, else `no` (`(?(1)yes|no)`).
+    Cond {
+        group: u32,
+        yes: Box<Node>,
+        no: Box<Node>,
+    },
 }
 
 /// A parsed regular expression.
@@ -376,7 +383,7 @@ impl Parser {
                     Some('!') => look = Some((false, true)),
                     _ => return self.error("unknown extension"),
                 },
-                Some('(') => return self.error("conditional groups are not supported"),
+                Some('(') => return self.conditional(inner, depth).map(Some),
                 Some('>') => return self.error("atomic groups are not supported"),
                 Some(c) if "aiLmsux-".contains(c) => {
                     capture = false;
@@ -422,6 +429,40 @@ impl Parser {
             (None, Some(index)) => Node::Group(index, Box::new(node)),
             (None, None) => node,
         }))
+    }
+
+    /// A conditional group after `(?(`: its group (by number or name), the
+    /// pattern if the group matched and the pattern if not (empty if none).
+    fn conditional(&mut self, flags: Flags, depth: usize) -> Result<Node, String> {
+        let name = self.name(')')?;
+        let group = if !name.is_empty() && name.chars().all(|c| c.is_ascii_digit()) {
+            name.parse().unwrap_or(u32::MAX)
+        } else {
+            match self.names.iter().find(|(n, _)| *n == name) {
+                Some(&(_, group)) => group,
+                None => return self.error("unknown group name"),
+            }
+        };
+        if group == 0 || group > self.groups {
+            return self.error("invalid group reference");
+        }
+        let yes = self.concatenation(flags, depth + 1)?;
+        let no = if self.eat('|') {
+            self.concatenation(flags, depth + 1)?
+        } else {
+            Node::Empty
+        };
+        if self.peek() == Some('|') {
+            return self.error("conditional backref with more than two branches");
+        }
+        if !self.eat(')') {
+            return self.error("missing )");
+        }
+        Ok(Node::Cond {
+            group,
+            yes: Box::new(yes),
+            no: Box::new(no),
+        })
     }
 
     /// The name of a group, up to `end`.
@@ -691,6 +732,33 @@ mod tests {
         assert!(parse("\\1(a)", Flags::default()).is_err());
         assert!(parse("(a)(?P=m)", Flags::default()).is_err());
         assert!(parse("^*", Flags::default()).is_err());
+    }
+
+    #[test]
+    fn conditional_groups() {
+        let cond = |yes: Node, no: Node| Node::Cond {
+            group: 1,
+            yes: Box::new(yes),
+            no: Box::new(no),
+        };
+        let group = || Node::Group(1, Box::new(set("a")));
+        assert_eq!(
+            p("(a)(?(1)b|c)"),
+            Node::Concat(vec![group(), cond(set("b"), set("c"))])
+        );
+        assert_eq!(
+            p("(?P<n>a)(?(n)b)"),
+            Node::Concat(vec![group(), cond(set("b"), Node::Empty)])
+        );
+        for bad in [
+            "(?(1)a)",
+            "(a)(?(2)b)",
+            "(a)(?(1)b|c|d)",
+            "(a)(?(m)b)",
+            "(a)(?(1)b",
+        ] {
+            assert!(parse(bad, Flags::default()).is_err(), "{bad}");
+        }
     }
 
     #[test]

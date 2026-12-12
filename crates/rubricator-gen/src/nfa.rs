@@ -32,6 +32,9 @@ pub(crate) enum Inst {
     SubLook(bool, usize, usize),
     /// Matches what group `.0` matched (for the backtracking matcher only).
     Backref(u32, bool, usize),
+    /// Goes on with `.1` if group `.0` has matched, else with `.2` (for the
+    /// backtracking matcher only).
+    Cond(u32, usize, usize),
     /// A match of the rule.
     Match(u32),
     Fail,
@@ -175,6 +178,14 @@ impl Builder<'_> {
                 }
                 self.push(Inst::Backref(*group, *ignore_case, next))
             }
+            Node::Cond { group, yes, no } => {
+                if !self.captures {
+                    return Err("conditional group in an automaton".into());
+                }
+                let yes = self.compile(yes, next)?;
+                let no = self.compile(no, next)?;
+                self.push(Inst::Cond(*group, yes, no))
+            }
         }
     }
 
@@ -256,6 +267,7 @@ pub(crate) fn fixed_width(node: &Node) -> Option<u32> {
     match node {
         Node::Empty | Node::Assert(_) | Node::Look { .. } => Some(0),
         Node::Fail | Node::Backref(..) => None,
+        Node::Cond { yes, no, .. } => fixed_width(yes).filter(|&w| fixed_width(no) == Some(w)),
         Node::Set(_) => Some(1),
         Node::Group(_, inner) => fixed_width(inner),
         Node::Concat(items) => items

@@ -114,6 +114,8 @@ pub(crate) enum Inst {
     Backref(u16, bool, u16),
     /// A lookahead (negated or not) with a backreference: its first step.
     SubLook(bool, u16, u16),
+    /// The first step if the group has matched, else the second.
+    Cond(u16, u16, u16),
     Match,
     Fail,
 }
@@ -504,6 +506,12 @@ fn encode_prog(o: &mut Out, prog: &Prog) {
             }
             Inst::Match => o.0.push(6),
             Inst::Fail => o.0.push(7),
+            Inst::Cond(group, yes, no) => {
+                o.0.push(8);
+                o.id(group);
+                o.id(yes);
+                o.id(no);
+            }
         }
     }
     o.len(prog.settled.len());
