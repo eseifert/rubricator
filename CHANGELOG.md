@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
+Smaller downloads and binaries: the data of the lexers not on by default in data crates, near-copies compressed after their base, Huffman codes; and Pygments' choice by file name and code.
+
 ### Added
 
 - `Lexer::for_filename_and_code` and `Lexer::guess_for_filename`: Pygments' choice of lexer by file name and code, with its analysers (`analyse_text`) of all lexers.
@@ -83,7 +87,8 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/eseifert/rubricator/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/eseifert/rubricator/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eseifert/rubricator/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/eseifert/rubricator/compare/v0.1.0...v0.2.0
