@@ -13,7 +13,7 @@ rubricator splits source code into tokens of [Pygments](https://pygments.org)' t
 - **Fast.** 25 to 155 MiB/s on one core, about 30 to 220 times as fast as Pygments and 70 times or more as fast as syntect, Chroma and Skylighting, with less memory than any of them in most languages ([Performance](#performance)).
 - **Safe for untrusted code.** Time linear in the length of the code on any input, no panics, no `unsafe` code, fuzzed and checked with hostile input for every lexer.
 - **Small to embed.** No dependencies and no regular expression engine at run time; Cargo features to build only the lexers needed.
-- **Pygments' names.** Lexers by Pygments' names and aliases, and by file name and MIME type as Pygments picks them.
+- **Pygments' names.** Lexers by Pygments' names and aliases, and by file name (with the code, by Pygments' analysers) and MIME type as Pygments picks them.
 
 > **Status:** version 0.4. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,6 +33,9 @@ for (token, text) in lexer.highlight("print('Hello')").iter() {
     println!("{:?} {} {text:?}", token, token.short_name());
 }
 assert_eq!(Lexer::for_filename("src/main.rs").map(Lexer::name), Some("Rust"));
+// `*.m` is Objective-C, MATLAB, Mason, ...: Pygments' analysers tell them apart.
+let matlab = "function y = f(x)\n  y = x;\nend\n";
+assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
 ```
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.2 MiB. To build only some:

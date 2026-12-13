@@ -41,8 +41,6 @@ use std::ops::Range;
 
 // Each lexer uses the parts its grammar needs: with lexers left out (or
 // none needing a part), parts go unused.
-// Pygments' analysers, for the choice of a lexer by file name and code.
-#[allow(dead_code)]
 mod analyse;
 #[allow(dead_code)]
 mod codec;
@@ -224,6 +222,48 @@ impl Lexer {
                 fnmatch(&pattern, &name)
             })
             .and_then(|&(_, alias)| generated::by_alias(alias))
+            .map(Lexer)
+    }
+
+    /// The lexer Pygments picks for a file of this name with this code
+    /// (`get_lexer_for_filename(name, code)`), if rubricator has it.
+    ///
+    /// As [`Lexer::for_filename`], but the lexers whose file name patterns
+    /// match are rated by the score of their analyser for the code
+    /// (`analyse_text`: how much it looks like their language, 0 to 1) plus
+    /// a half for a pattern without `*`, then by class name; with no code,
+    /// by their priority as [`Lexer::for_filename`]. The analysers are those
+    /// of all of Pygments' lexers, whatever rubricator is built with, so the
+    /// choice is Pygments' (and none if rubricator lacks the lexer chosen).
+    ///
+    /// ```
+    /// use rubricator::Lexer;
+    ///
+    /// let matlab = "function y = f(x)\n  y = x;\nend\n";
+    /// assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
+    /// // Without code, Pygments takes Prolog for `x.pl`.
+    /// let perl = "my $x = 1;\n";
+    /// assert_eq!(Lexer::for_filename_and_code("x.pl", perl).map(Lexer::name), Some("Perl"));
+    /// ```
+    pub fn for_filename_and_code(path: &str, code: &str) -> Option<Lexer> {
+        analyse::for_filename(path, code)
+            .and_then(generated::by_alias)
+            .map(Lexer)
+    }
+
+    /// The lexer Pygments guesses for a file of this name with this code
+    /// (`guess_lexer_for_filename`), if rubricator has it.
+    ///
+    /// Of the lexers whose file name patterns or alias patterns
+    /// (`alias_filenames`, as `*.txt` for some) match, the only one, or the
+    /// one whose analyser scores the code highest, then by whether the
+    /// pattern is one of its file name patterns, by priority and by class
+    /// name. Where several lexers score 1, Pygments takes the first of a set,
+    /// which depends on the hashes of the classes; this takes the best of
+    /// them by the same order.
+    pub fn guess_for_filename(path: &str, code: &str) -> Option<Lexer> {
+        analyse::guess_for_filename(path, code)
+            .and_then(generated::by_alias)
             .map(Lexer)
     }
 

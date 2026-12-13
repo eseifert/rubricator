@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- `Lexer::for_filename_and_code` and `Lexer::guess_for_filename`: Pygments' choice of lexer by file name and code, with its analysers (`analyse_text`) of all lexers.
+
 ### Changed
 
 - On by default also: PowerShell, Dart, R, Nix, Perl, VB.NET, GDScript and MATLAB (docs/design.md says why); a module's feature also enables its lexers on by default.

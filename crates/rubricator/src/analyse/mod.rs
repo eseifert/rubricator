@@ -4,7 +4,7 @@
 //! Pygments' choice of a lexer by file name and code: its analysers
 //! (`analyse_text`, in `lexers.rs`), which score how much a text looks like
 //! their language, on a text as Python sees it, and the choices made with
-//! them.
+//! them (`get_lexer_for_filename(name, code)`, `guess_lexer_for_filename`).
 //!
 //! The analysers' regular expressions are data (`generated::ANALYSERS`,
 //! from `grammars/analysers.toml`), named `CLASS.N`: the `N`th of the
@@ -252,13 +252,87 @@ fn classes() -> impl Iterator<Item = (&'static str, &'static str, f64, &'static 
     })
 }
 
+/// The patterns of a list of `tables::CLASSES`.
+fn patterns(list: &str) -> impl Iterator<Item = &str> {
+    list.split('\x1f').filter(|p| !p.is_empty())
+}
+
+/// Whether one of the patterns matches the name.
+fn any_match(patterns: impl IntoIterator<Item = &'static str>, name: &[char]) -> bool {
+    patterns.into_iter().any(|p| {
+        let p: Vec<char> = p.chars().collect();
+        crate::fnmatch(&p, name)
+    })
+}
+
+/// The first alias of the lexer class Pygments picks for a file name and
+/// code (`get_lexer_for_filename(name, code)`): of the lexers with a file
+/// name pattern that matches, the best by the score of its analyser for the
+/// code (its priority if there is no code), plus a half for a pattern
+/// without `*`, then by class name.
+pub(crate) fn for_filename(path: &str, code: &str) -> Option<&'static str> {
+    let name = base_name(path);
+    let mut best: Option<(f64, &str, &str)> = None;
+    for (class, alias, priority, filenames, _) in classes() {
+        for pattern in patterns(filenames) {
+            if !any_match([pattern], &name) {
+                continue;
+            }
+            let bonus = if pattern.contains('*') { 0.0 } else { 0.5 };
+            let rating = if code.is_empty() {
+                priority + bonus
+            } else {
+                score(class, code) + bonus
+            };
+            if best.is_none_or(|(r, c, _)| (rating, class) >= (r, c)) {
+                best = Some((rating, class, alias));
+            }
+        }
+    }
+    best.map(|(_, _, alias)| alias)
+}
+
+/// How `guess_lexer_for_filename` ranks a lexer class.
+type Rank<'a> = (f64, bool, f64, &'a str);
+
+/// The first alias of the lexer class Pygments guesses for a file name and
+/// code (`guess_lexer_for_filename`): of the lexers with a file name
+/// pattern (or alias pattern) that matches, the only one, else the best by
+/// the score of its analyser, whether the pattern is a file name pattern
+/// (not if the lexer also has a matching alias pattern), its priority and
+/// class name. Pygments takes a lexer that scores 1 at once, the first of
+/// a set: of several, which one depends on the hashes of the classes; this
+/// takes the best of them.
+pub(crate) fn guess_for_filename(path: &str, code: &str) -> Option<&'static str> {
+    let name = base_name(path);
+    let matching: Vec<_> = classes()
+        .filter_map(|(class, alias, priority, filenames, alias_filenames)| {
+            let primary = any_match(patterns(filenames), &name);
+            let secondary = any_match(patterns(alias_filenames), &name);
+            (primary || secondary).then_some((class, alias, priority, primary && !secondary))
+        })
+        .collect();
+    if let [(_, alias, _, _)] = matching.as_slice() {
+        return Some(alias);
+    }
+    // The score, whether the pattern is primary, the priority, the class.
+    let mut best: Option<(Rank<'_>, &str)> = None;
+    for (class, alias, priority, primary) in matching {
+        let rank = (score(class, code), primary, priority, class);
+        if best.as_ref().is_none_or(|(r, _)| rank >= *r) {
+            best = Some((rank, alias));
+        }
+    }
+    best.map(|(_, alias)| alias)
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing, clippy::float_cmp)]
 mod tests {
     use std::collections::HashMap;
     use std::path::Path;
 
-    use super::{classes, score};
+    use super::{classes, for_filename, guess_for_filename, score};
 
     /// Pygments' fixtures (`scripts/gen_cases.py`): texts (corpus files and
     /// strings), the analysers' scores above 0, and the lexer classes it
@@ -382,5 +456,40 @@ mod tests {
             }
         }
         assert!(slow.is_empty(), "not linear:\n{}", slow.join("\n"));
+    }
+
+    #[test]
+    fn choices_are_pygments() {
+        let (texts, json) = fixtures();
+        let alias = |class: &serde_json::Value| {
+            class.as_str().and_then(|c| {
+                classes()
+                    .find(|&(name, ..)| name == c)
+                    .map(|(_, alias, ..)| alias)
+            })
+        };
+        let mut wrong = Vec::new();
+        for c in json["choices"].as_array().unwrap() {
+            let (name, text) = (
+                c[0].as_str().unwrap(),
+                &texts[c[1].as_u64().unwrap() as usize],
+            );
+            let found = for_filename(name, text);
+            if found != alias(&c[2]) {
+                wrong.push(format!("for {name}: {found:?}, Pygments {}", c[2]));
+            }
+            if c[3] != "?" {
+                let guessed = guess_for_filename(name, text);
+                if guessed != alias(&c[3]) {
+                    wrong.push(format!("guess {name}: {guessed:?}, Pygments {}", c[3]));
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
     }
 }

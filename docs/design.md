@@ -120,6 +120,10 @@ The lexers on by default are those most users need, so that they need no feature
 
 Some languages of the documentation sample are not in rubricator yet and would be defaults: HCL (Terraform), BibTeX (citations in 16 of the 300 READMEs) and HTTP. Assembly (7.2% of developers) is several languages (NASM, GAS, ...), none of them a clear default.
 
+## Choosing by file name and code
+
+Pygments chooses among the lexers whose file name patterns match a name (C, C++, Objective-C, ... for `*.h`) by their analysers (`analyse_text`): small Python functions that score how much a text looks like their language, mostly by regular expressions and substrings. rubricator has them by hand (`src/analyse`), on a text as Python sees it (code points, Python's whitespace and `isalnum`), with Python's arithmetic in Python's order, so that the scores are the same floats and ties go the same way. Their regular expressions are data like the lexers' (`grammars/analysers.toml`, taken from the source of the analysers by `scripts/snapshot_analysers.py`), compiled to searches that take one pass over the text. The analysers of all of Pygments' lexers are always built (61 KB of data): a choice must not change with the features, and it gives none where Pygments' choice is a lexer the build lacks.
+
 ## Data crates
 
 Cargo downloads and unpacks a whole crate, whatever its features build, and crates.io takes crates of at most 10 MB. With all lexers in one crate, every user downloaded 8.1 MiB (0.4.0) for the 1.5 MiB of data that the lexers on by default use, and the crate neared the limit. So the library keeps the data of the lexers on by default, and the data of the others is in data crates, `rubricator-data-1` to `rubricator-data-4`; the features of the modules (`lexers-*`) enable them as optional dependencies.
