@@ -14,15 +14,17 @@
 
 ```mermaid
 flowchart LR
-    H["RBLX + version (6)<br/>5 bytes, as they are"] --> B["Base lexer: its grammar's name<br/>(empty if none), the checksum<br/>of its body"]
-    B --> C["The rest: LZ77"]
-    C --> LEN["Length of what it stands for"]
-    LEN --> PC["Pieces, each a number t"]
-    PC -->|"t even"| LIT["t / 2 + 1 bytes<br/>as they are"]
-    PC -->|"t odd"| REP["A distance d:<br/>t / 2 + 4 bytes from d back<br/>(may overlap the piece,<br/>may reach into the base's body)"]
+    H["RBLX + version (7)<br/>5 bytes, as they are"] --> B["Base lexer: its grammar's name<br/>(empty if none), the checksum<br/>of its body"]
+    B --> N["Length of what it stands for,<br/>number of sequences"]
+    N --> T["Four codes: the length of each<br/>symbol's, 4 bits"]
+    T --> S["Sequences, in bits"]
+    S --> R["Run: its length,<br/>then its bytes"]
+    S --> P["Repeat: its length (4 or more),<br/>its distance (or one of<br/>the last three)"]
 ```
 
-The rows of the automata repeat much of each other, so the compressed data of all lexers takes about a quarter of the space it would take otherwise; decoding a lexer takes a few milliseconds, once.
+The body (everything after the header) is compressed as LZ77 does, into sequences: a run of bytes as they are, then a repeat of bytes before, from a distance back (it may overlap what it makes, and reach into the base's body), or none at the end. Each part is a symbol of a Huffman code of its own, written in the data: bytes (256 symbols), lengths of runs and of repeats (numbers 0 to 3 as they are, then four symbols per power of two, by the two bits after the highest, followed by the bits below them), and distances (the last three distances used, which start as 1, 4 and 8 and move to the front when used, then numbers as for lengths). The codes are canonical (by length, then by symbol), at most 11 bits long, so that a table of 2048 entries decodes each symbol; their bits are read the lowest first, and the last byte is padded with zeros.
+
+The rows of the automata repeat much of each other, so the compressed data of all lexers takes about a sixth of the space it would take otherwise (7.1 of 44.7 MB, with bases); decoding a lexer takes a few milliseconds, once.
 
 Many lexers are near-copies of another (CUDA, Arduino and SWIG of C++; NumPy of Python), whose lists of words differ, which changes their automata throughout. So a lexer's data may name a *base* lexer, and is compressed as if it followed the base's body (everything after the header, decompressed): its repeats reach back into the base, and CUDA's data takes 0.5 KB instead of 240 KB. The checksum (FxHash's mixing over eight bytes at a time, after the length) makes sure that the base has the body the data was compressed after. A base may have a base, three deep at most. The generator chooses bases so that no build carries data it does not use but for near-copies: a base comes with the lexer anyway (the lexer's feature enables the base's, as for the lexers of one module), or the lexer is a near-copy of it, saving at least three quarters of what a build would carry besides, from the library or its own data crate; the data of a base is built with the features of the lexers it is the base of.
 
@@ -30,7 +32,7 @@ Many lexers are near-copies of another (CUDA, Arduino and SWIG of C++; NumPy of 
 
 | Part | Content |
 |---|---|
-| Header | `RBLX`, the version (6), the base lexer's grammar and the checksum of its body (if it has a base), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
+| Header | `RBLX`, the version (7), the base lexer's grammar and the checksum of its body (if it has a base), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
 | Tokens | The token types it gives, by the names of the variants of `Token` |
 | Words | Lists of words of the lexer's Python code (for its filter and its changes of token types) |
 | Remaps | Changes of token types, in order (the first that applies to a token gives its type): the token types they apply to (none: any), the list of words (none: any text), whether the text is lowercased (flag), the characters stripped from its end, the text it must contain, the new type |
@@ -54,7 +56,7 @@ An action:
 
 Decoding rejects data that:
 
-- does not follow the format;
+- does not follow the format (as codes longer than 11 bits, more codes than their lengths allow, a symbol without a code, bits beyond its end or left after the sequences);
 - stands for more than 16 MiB, or more than 4096 bytes per byte of it and of its base's body;
 - would make decoded tables of more than 32 MiB;
 - names a token type, filter, callback, context, list of words or lexer that the library or the data does not have;

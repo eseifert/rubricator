@@ -1776,7 +1776,7 @@ pub(crate) static GHERKIN: Info = Info {
     kind: Kind::Data(&GHERKIN_DATA),
 };
 
-#[cfg(any(feature = "lexers-gleam", feature = "lexers-gsql"))]
+#[cfg(feature = "lexers-gleam")]
 pub(crate) static GLEAM_DATA: Data = Data::new(rubricator_data_2::GLEAM);
 /// Pygments' `GleamLexer`.
 #[cfg(feature = "lexers-gleam")]
@@ -2754,7 +2754,7 @@ pub(crate) static LLVM_MIR_BODY: Info = Info {
     kind: Kind::Data(&LLVM_MIR_BODY_DATA),
 };
 
-#[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
+#[cfg(feature = "lexers-objective")]
 pub(crate) static LOGOS_DATA: Data = Data::new(rubricator_data_3::LOGOS);
 /// Pygments' `LogosLexer`.
 #[cfg(feature = "lexers-objective")]
@@ -3304,7 +3304,7 @@ pub(crate) static OBJDUMP_NASM: Info = Info {
     kind: Kind::Data(&OBJDUMP_NASM_DATA),
 };
 
-#[cfg(feature = "lexers-objective")]
+#[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
 pub(crate) static OBJECTIVE_C_DATA: Data = Data::new(rubricator_data_3::OBJECTIVE_C);
 /// Pygments' `ObjectiveCLexer`.
 #[cfg(feature = "lexers-objective")]
@@ -6760,7 +6760,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("genshitext", &GENSHITEXT_DATA),
     #[cfg(feature = "lexers-testing")]
     ("gherkin", &GHERKIN_DATA),
-    #[cfg(any(feature = "lexers-gleam", feature = "lexers-gsql"))]
+    #[cfg(feature = "lexers-gleam")]
     ("gleam", &GLEAM_DATA),
     #[cfg(feature = "lexers-graphics")]
     ("glsl", &GLSL_DATA),
@@ -6902,7 +6902,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("llvm-mir", &LLVM_MIR_DATA),
     #[cfg(feature = "lexers-asm")]
     ("llvm-mir-body", &LLVM_MIR_BODY_DATA),
-    #[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
+    #[cfg(feature = "lexers-objective")]
     ("logos", &LOGOS_DATA),
     #[cfg(feature = "lexers-prolog")]
     ("logtalk", &LOGTALK_DATA),
@@ -7012,7 +7012,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("objdump", &OBJDUMP_DATA),
     #[cfg(feature = "lexers-asm")]
     ("objdump-nasm", &OBJDUMP_NASM_DATA),
-    #[cfg(feature = "lexers-objective")]
+    #[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
     ("objective-c", &OBJECTIVE_C_DATA),
     #[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
     ("objective-c++", &OBJECTIVE_C___DATA),

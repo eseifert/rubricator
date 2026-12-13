@@ -19,7 +19,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::model;
+use crate::codec;
 
 /// A lexer with data.
 pub(crate) struct Lexer {
@@ -85,7 +85,7 @@ fn common(mine: &[u64], other: &[u64]) -> usize {
 pub(crate) fn choose(lexers: &BTreeMap<String, Lexer>) -> BTreeMap<String, String> {
     let all: Vec<(&String, &Lexer)> = lexers.iter().collect();
     let sketches: Vec<Vec<u64>> = in_parallel(&all, |(_, l)| sketch(&l.body));
-    let alone: Vec<usize> = in_parallel(&all, |(_, l)| model::compress(&[], &l.body).len());
+    let alone: Vec<usize> = in_parallel(&all, |(_, l)| codec::compress(&[], &l.body).len());
     let size = |i: usize| alone.get(i).copied().unwrap_or(0);
     let lexer = |i: usize| all.get(i).map(|(_, l)| *l);
     // Whether the data of `j` comes with that of `i` anyway.
@@ -112,7 +112,7 @@ pub(crate) fn choose(lexers: &BTreeMap<String, Lexer>) -> BTreeMap<String, Strin
         })
         .collect();
     let with: Vec<usize> = in_parallel(&pairs, |&(i, j)| match (all.get(i), all.get(j)) {
-        (Some((_, l)), Some((name, b))) => model::compress(&b.body, &l.body).len() + name.len() + 6,
+        (Some((_, l)), Some((name, b))) => codec::compress(&b.body, &l.body).len() + name.len() + 6,
         _ => usize::MAX,
     });
     let mut gains: Vec<(usize, usize, usize)> = pairs

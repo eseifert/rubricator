@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use crate::Token;
+use crate::codec;
 use crate::custom::{self, Callback, Context, Filter, Words};
 use crate::engine::{Atoms, Dfa, Info, Inst, Look, Piece, Prog, Set, Step, starts_by_byte, stay};
 
@@ -275,7 +276,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 6;
+const VERSION: u8 = 7;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -616,7 +617,7 @@ fn body_at(bytes: &[u8], depth: usize) -> Result<(Vec<u8>, usize)> {
     let base = r.str()?;
     if base.is_empty() {
         let mut out = Vec::new();
-        decompress(bytes.get(r.at..).unwrap_or_default(), &mut out, 0)?;
+        codec::decompress(bytes.get(r.at..).unwrap_or_default(), &mut out, 0, MAX_DATA)?;
         return Ok((out, 0));
     }
     let sum = r.uint()?;
@@ -634,7 +635,12 @@ fn body_at(bytes: &[u8], depth: usize) -> Result<(Vec<u8>, usize)> {
         return Err(Invalid("base lexer of other data"));
     }
     let end = out.len();
-    decompress(bytes.get(r.at..).unwrap_or_default(), &mut out, start)?;
+    codec::decompress(
+        bytes.get(r.at..).unwrap_or_default(),
+        &mut out,
+        start,
+        MAX_DATA,
+    )?;
     Ok((out, end))
 }
 
@@ -651,65 +657,6 @@ fn checksum(body: &[u8]) -> u64 {
         .iter()
         .fold(body.len() as u64, |h, w| mix(h, u64::from_le_bytes(*w)));
     mix(h, u64::from_le_bytes(last))
-}
-
-/// The shortest repeat that compressed data refers back to.
-const MIN_MATCH: usize = 4;
-
-/// Appends the data that `compressed` stands for (LZ77; see `compress` of
-/// the generator's `model.rs`) to `out`: its length, then pieces of bytes as
-/// they are and of repeats of bytes before, which may reach back into `out`
-/// as far as `window` (the body of the base lexer, as if it came first).
-fn decompress(compressed: &[u8], out: &mut Vec<u8>, window: usize) -> Result<()> {
-    let mut r = In {
-        bytes: compressed,
-        at: 0,
-        budget: 0,
-    };
-    let n = r.usize()?;
-    let prefix = out.len().saturating_sub(window);
-    // Repeats make at most a few thousand bytes of one.
-    if n > MAX_DATA || n > (compressed.len() + prefix).saturating_mul(4096) {
-        return Err(Invalid("data too large"));
-    }
-    out.reserve_exact(n);
-    let end = out.len() + n;
-    while out.len() < end {
-        let t = r.usize()?;
-        let len = (t >> 1)
-            .checked_add(if t & 1 == 0 { 1 } else { MIN_MATCH })
-            .ok_or(Invalid("piece too long"))?;
-        if len > end - out.len() {
-            return Err(Invalid("piece beyond the data"));
-        }
-        if t & 1 == 0 {
-            let bytes = compressed
-                .get(r.at..r.at + len)
-                .ok_or(Invalid("data ends early"))?;
-            out.extend_from_slice(bytes);
-            r.at += len;
-        } else {
-            let distance = r.usize()?;
-            let from = out
-                .len()
-                .checked_sub(distance)
-                .filter(|&from| distance > 0 && from >= window)
-                .ok_or(Invalid("repeat before the start"))?;
-            // A repeat may overlap what it makes: copied in pieces of what
-            // is there already, each up to the end.
-            let mut copied = 0;
-            while copied < len {
-                let at = from + copied;
-                let n = (len - copied).min(out.len() - at);
-                out.extend_from_within(at..at + n);
-                copied += n;
-            }
-        }
-    }
-    if r.at != compressed.len() {
-        return Err(Invalid("data after the end"));
-    }
-    Ok(())
 }
 
 fn set(r: &mut In<'_>) -> Result<Set> {

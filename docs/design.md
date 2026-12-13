@@ -133,7 +133,7 @@ flowchart LR
     CORE -.->|"lexers-perl, ..."| D4["rubricator-data-4<br/>modules p to z"]
 ```
 
-- A data crate holds the modules of Pygments by the first letter of their name, so that a module is never split; each is about 1.2 to 1.7 MiB compressed, which leaves room for the lexers still to come. Its items are statics of the bytes (`pub static ABAP: &[u8]`), which the library's `generated/mod.rs` names; the linker drops those a build does not use, so binaries are as large as with one crate.
+- A data crate holds the modules of Pygments by the first letter of their name, so that a module is never split; each is about 1.2 to 1.8 MiB compressed, which leaves room for the lexers still to come. Its items are statics of the bytes (`pub static ABAP: &[u8]`), which the library's `generated/mod.rs` names; the linker drops those a build does not use, so binaries are as large as with one crate.
 - Cargo leaves an optional dependency that no feature enables out of `Cargo.lock` and does not download it, as long as only `dep:` names it: a feature of the dependency (`rubricator-data-1?/...`) would put it into every user's `Cargo.lock` and download it. The library has no such features.
 - The data's format changes with the library, so the library requires exactly its own version of the data crates (`=X.Y.Z`), and they are released together (`release.yml` publishes the data crates first). They have no API to speak of: their items change with every version.
 - The data that lexers in different modules have in common (the near-copies of C++: CUDA, Arduino, ...) comes from lexers on by default, so splitting by module keeps it within one crate or the library.

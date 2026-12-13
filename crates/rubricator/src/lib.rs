@@ -42,6 +42,8 @@ use std::ops::Range;
 // Each lexer uses the parts its grammar needs: with lexers left out (or
 // none needing a part), parts go unused.
 #[allow(dead_code)]
+mod codec;
+#[allow(dead_code)]
 mod custom;
 #[allow(dead_code)]
 mod data;

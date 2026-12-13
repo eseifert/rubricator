@@ -88,11 +88,11 @@ Measured for 0.4 on Linux (x86-64, release builds) with `bench/memory_and_size.s
 | Size | |
 |---|---:|
 | Data of the lexers (459 files: one per grammar; lexers that only delegate to others have none) | 11.8 MiB (median 12 KiB, largest 440 KiB) |
-| Crate `rubricator`, packaged | 2.1 MiB (1.1 MiB compressed) |
-| Crate `rubricator-data-1`, packaged | 1.6 MiB (1.2 MiB compressed) |
-| Crate `rubricator-data-2`, packaged | 2.0 MiB (1.3 MiB compressed) |
-| Crate `rubricator-data-3`, packaged | 1.8 MiB (1.3 MiB compressed) |
-| Crate `rubricator-data-4`, packaged | 2.5 MiB (1.7 MiB compressed) |
+| Crate `rubricator`, packaged | 1.7 MiB (1.2 MiB compressed) |
+| Crate `rubricator-data-1`, packaged | 1.2 MiB (1.2 MiB compressed) |
+| Crate `rubricator-data-2`, packaged | 1.5 MiB (1.4 MiB compressed) |
+| Crate `rubricator-data-3`, packaged | 1.3 MiB (1.3 MiB compressed) |
+| Crate `rubricator-data-4`, packaged | 1.8 MiB (1.8 MiB compressed) |
 | Stripped binary, lexers on by default | 1.8 MiB |
 | Stripped binary, all lexers | 12.8 MiB |
 

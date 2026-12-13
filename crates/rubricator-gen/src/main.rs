@@ -23,6 +23,7 @@ use std::process::ExitCode;
 
 mod bases;
 mod charset;
+mod codec;
 mod dfa;
 mod emit;
 mod grammar;
@@ -219,6 +220,11 @@ fn write_data(
             .get(name)
             .and_then(|b| Some((b.as_str(), lexers.get(b)?.body.as_slice())));
         let data = model::encode(&lexer.body, base);
+        // What the library will read.
+        let decoded = model::decode(&data, |b| Some(lexers.get(b)?.body.as_slice()));
+        if decoded.is_none_or(|(_, body)| body != lexer.body) {
+            return Err(format!("{name}: its data does not decode to it"));
+        }
         let file = data_file(name, lexer.krate);
         if std::fs::read(&file).ok().as_deref() != Some(data.as_slice()) {
             std::fs::write(&file, data).map_err(|e| format!("{}: {e}", file.display()))?;
