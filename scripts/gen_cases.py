@@ -730,6 +730,9 @@ def main() -> None:
     covered = {type(get_lexer_by_name(d.name)) for d in CORPUS.iterdir() if d.is_dir()}
     for path in sorted(GRAMMARS.glob("*.toml")):
         name = path.stem
+        if name == "analysers":
+            # The analysers' patterns, not a lexer's.
+            continue
         helper = (GRAMMARS / f"{name}.override.toml").exists() and "feature" in tomllib.loads(
             (GRAMMARS / f"{name}.override.toml").read_text(encoding="utf-8")
         )
