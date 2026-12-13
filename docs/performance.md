@@ -4,7 +4,7 @@ rubricator's lexers run as automata over tables: per state of a lexer, one pass 
 
 ## By language, compared with Pygments
 
-On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.4, on the corpora listed [below](#corpora), which `bench/corpora.sh` fetches at these versions.
+On one core of an AMD Ryzen 7 4800H (Linux; it runs at about 2.1 GHz under this load), with whole files in memory. rubricator: the fastest of five rounds over the whole corpus, going through all tokens; Pygments 2.21 (Python 3.14): the first 4 MiB of the corpus, once, through `pygments.lex`. Measured in December 2026 for version 0.4, on the corpora listed [below](#corpora), which `bench/corpora.sh` fetches at these versions; they hold for 0.5, whose engine and lexers (their decoded data, byte for byte) are those of 0.4.
 
 | Language | Corpus | rubricator | Pygments 2.21 | Ratio |
 |---|---|---:|---:|---:|
@@ -81,22 +81,22 @@ The memory each takes beyond the files it reads, at its peak, in MiB: each highl
 
 ## Memory and size
 
-Measured for 0.4 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
+Measured for 0.5 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
 
 ### Size
 
 | Size | |
 |---|---:|
-| Data of the lexers (459 files: one per grammar; lexers that only delegate to others have none) | 11.8 MiB (median 12 KiB, largest 440 KiB) |
-| Crate `rubricator`, packaged | 1.7 MiB (1.2 MiB compressed) |
+| Data of the lexers (460 files: one per grammar, and the analysers' patterns; lexers that only delegate to others have none) | 6.8 MiB (median 7 KiB, largest 329 KiB) |
+| Crate `rubricator`, packaged | 1.9 MiB (1.3 MiB compressed) |
 | Crate `rubricator-data-1`, packaged | 1.2 MiB (1.2 MiB compressed) |
 | Crate `rubricator-data-2`, packaged | 1.5 MiB (1.4 MiB compressed) |
 | Crate `rubricator-data-3`, packaged | 1.3 MiB (1.3 MiB compressed) |
 | Crate `rubricator-data-4`, packaged | 1.8 MiB (1.8 MiB compressed) |
-| Stripped binary, lexers on by default | 1.8 MiB |
-| Stripped binary, all lexers | 12.8 MiB |
+| Stripped binary, lexers on by default | 1.7 MiB |
+| Stripped binary, all lexers | 7.7 MiB |
 
-The crates are measured since the data of the lexers not on by default moved to data crates (before, in 0.4, one crate of 12.5 MiB, 8.1 MiB compressed); a build downloads the library and the data crates its features need ([why](design.md#data-crates)). The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 23 KiB on average; the lexers with thousands of names, as Objective-C's, MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
+In 0.4 the data took 11.8 MiB, in one crate of 8.1 MiB compressed, and binaries were 2.1 MiB with the lexers on by default and 12.8 MiB with all. Since 0.5 a build downloads the library and the data crates its features need ([why](design.md#data-crates)), near-copies of other lexers are compressed after their data, and the compressed data is coded with Huffman codes ([format](format.md#compression)). The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 15 KiB on average; the lexers with thousands of names, as Logos', MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing; a lexer compressed after another's data brings that along (C++'s for CUDA's). Choosing a lexer by file name and code adds 88 KiB (the analysers, their patterns and the table of Pygments' lexers), to binaries that use it. The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
 
 ### Memory at run time
 
@@ -104,13 +104,13 @@ A lexer built in decodes its data when it is first used and keeps it for the res
 
 | Memory | Median | Largest |
 |---|---:|---:|
-| Decoded data of a lexer | 107 KiB | 4.2 MiB (logos) |
-| Time to decode it, once | 0.84 ms | 22.1 ms (mql) |
+| Decoded data of a lexer | 91 KiB | 3.3 MiB (logos) |
+| Time to decode it, once | 1.28 ms | 28.7 ms (logos) |
 | While lexing its fixtures, per byte of code | 2 bytes | 35 bytes (xml+evoque) |
 | Tokens per byte of its fixtures | 0.10 | 0.64 (befunge) |
-| While lexing hostile input, per byte of code | 10 bytes | 109 bytes (xml+myghty) |
+| While lexing hostile input, per byte of code | 10 bytes | 108 bytes (xml+myghty) |
 
-All 522 lexers decoded take 107.3 MiB; the 48 on by default, 11.1 MiB. The lexers that came with 0.4, as Objective-C, MATLAB and LilyPond with their thousands of names, have the largest data. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
+All 522 lexers decoded take 86.2 MiB; the 56 on by default, 10.3 MiB (0.4: 107.3 MiB, and 11.1 MiB for its 48; the lists of decoded data now take the room they need, not more). Decoding a lexer that is compressed after another's data decompresses that first: HTML took 0.3 ms in 0.4 and 1.3 ms now (CSS's data first), Logos 18 and 26 ms (Objective-C's and Objective-C++'s); the others take as long as in 0.4 or less (Python 2.8 and 2.4 ms, C++ 9.9 and 8.9 ms). All lexers decode in 0.89 s instead of 0.73 s. The lexers that came with 0.4, as Objective-C, MATLAB and LilyPond with their thousands of names, have the largest data. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
 ## Corpora
 

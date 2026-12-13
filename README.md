@@ -38,7 +38,7 @@ let matlab = "function y = f(x)\n  y = x;\nend\n";
 assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
 ```
 
-The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.2 MiB. To build only some:
+The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:
 
 ```toml
 [dependencies]
@@ -70,7 +70,7 @@ let highlighted = lexer.highlight("print('Hello')");
 
 One core of an AMD Ryzen 7 4800H at about 2.1 GHz, whole files in memory, on public corpora at pinned versions that `bench/corpora.sh` fetches. [docs/performance.md](docs/performance.md) has the figures for 23 languages, the comparison of speed and memory with tree-sitter, syntect, Chroma, Skylighting and Pygments, the corpora, and how to measure them again.
 
-Memory and size: a lexer adds about 23 KiB of compressed data to a binary (2.1 MiB stripped with the 56 lexers on by default, 12.8 MiB with all 522), and decodes it when first used (107 KiB in the median, at most 4.2 MiB); lexing takes about 2 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
+Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.7 MiB stripped with the 56 lexers on by default, 7.7 MiB with all 522), and decodes it when first used (91 KiB in the median, at most 3.3 MiB); lexing takes about 2 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
 
 ## Compatibility with Pygments
 
