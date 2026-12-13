@@ -41,6 +41,9 @@ use std::ops::Range;
 
 // Each lexer uses the parts its grammar needs: with lexers left out (or
 // none needing a part), parts go unused.
+// Pygments' analysers, for the choice of a lexer by file name and code.
+#[allow(dead_code)]
+mod analyse;
 #[allow(dead_code)]
 mod codec;
 #[allow(dead_code)]

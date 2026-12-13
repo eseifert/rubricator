@@ -21,6 +21,7 @@ use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod analysers;
 mod bases;
 mod charset;
 mod codec;
@@ -46,6 +47,7 @@ fn grammars() -> Result<Vec<String>, String> {
         if let Some(name) = path.file_name().and_then(|n| n.to_str())
             && let Some(stem) = name.strip_suffix(".toml")
             && !stem.ends_with(".override")
+            && stem != "analysers"
         {
             names.push(stem.to_owned());
         }
@@ -131,6 +133,23 @@ fn generate(name: &str) -> Result<Vec<u8>, String> {
     let (model, _) =
         emit::lexer(&grammar, &extra, name, &other).map_err(|e| format!("{file}: {e}"))?;
     Ok(model.body())
+}
+
+/// Writes the data of the analysers' patterns (see `analysers`), if it
+/// changed.
+fn write_analysers() -> Result<(), String> {
+    let file = "grammars/analysers.toml";
+    let text = std::fs::read_to_string(root().join(file)).map_err(|e| format!("{file}: {e}"))?;
+    let grammar = analysers::grammar(&text).map_err(|e| format!("{file}: {e}"))?;
+    let other = |name: &str| Err(format!("the analysers use no lexer ({name})"));
+    let (model, _) = emit::lexer(&grammar, &grammar::Override::default(), "analysers", &other)
+        .map_err(|e| format!("{file}: {e}"))?;
+    let data = model::encode(&model.body(), None);
+    let out = root().join("crates/rubricator/src/generated/analysers.bin");
+    if std::fs::read(&out).ok().as_deref() != Some(data.as_slice()) {
+        std::fs::write(&out, data).map_err(|e| format!("{}: {e}", out.display()))?;
+    }
+    Ok(())
 }
 
 /// The file of a lexer's data in its crate.
@@ -564,6 +583,9 @@ fn registry(
          use crate::engine::{{Info, Kind}};\n\n\
          /// Pygments' `TextLexer`.\n\
          pub(crate) static TEXT: Info = Info {{\n    name: \"Text only\",\n    aliases: &[\"text\"],\n    kind: Kind::Text,\n}};\n\n\
+         /// The patterns of Pygments' analysers, which choose among lexers\n\
+         /// (always built).\n\
+         pub(crate) static ANALYSERS: Data = Data::new(include_bytes!(\"analysers.bin\"));\n\n\
          {statics}\
          /// The lexers, by grammar.\n\
          pub(crate) static LEXERS: &[&Info] = &[\n    &TEXT,\n{list}];\n\n\
@@ -667,6 +689,9 @@ fn run(args: &[String]) -> Result<(), String> {
     let lexers = lexers(&all, &names, &own, &features)?;
     let bases = bases::choose(&lexers);
     if let Err(e) = write_data(&lexers, &bases) {
+        errors.push(e);
+    }
+    if let Err(e) = write_analysers() {
         errors.push(e);
     }
     if let Err(e) = write_features(&features, &own) {

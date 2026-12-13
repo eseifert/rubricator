@@ -333,8 +333,22 @@ impl<'o> Emitter<'o> {
     fn patterns(&mut self, grammar: &Grammar) -> Result<(), String> {
         for (name, pattern) in &grammar.patterns {
             let flags = Flags::from_letters(&pattern.flags)?;
-            let regex = parse::parse(&pattern.pattern, flags)
+            let mut regex = parse::parse(&pattern.pattern, flags)
                 .map_err(|e| format!("pattern {name} ({:?}): {e}", pattern.pattern))?;
+            if pattern.search {
+                // Any characters first, as few as may be: the first match
+                // from the position on, found in one pass.
+                let node = std::mem::replace(&mut regex.node, parse::Node::Empty);
+                regex.node = parse::Node::Concat(vec![
+                    parse::Node::Repeat {
+                        node: Box::new(parse::Node::Set(crate::charset::CharSet::full())),
+                        min: 0,
+                        max: None,
+                        greedy: false,
+                    },
+                    node,
+                ]);
+            }
             let p = self
                 .pattern(name, &regex)
                 .map_err(|e| format!("pattern {name}: {e}"))?;

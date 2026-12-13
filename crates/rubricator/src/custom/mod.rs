@@ -279,7 +279,7 @@ fn matches(cx: &mut Cx<'_>, g: &Grammar, name: &str, text: &str) -> bool {
 }
 
 /// Python's `str.isspace()`.
-fn is_space(c: char) -> bool {
+pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
 }
 

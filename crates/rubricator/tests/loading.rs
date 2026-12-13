@@ -58,8 +58,9 @@ fn loaded_lexers_give_the_tokens_of_those_built_in() {
             // all features, data may name lexers and hand-written parts that
             // are not built in.
             Err(e) => {
+                // The analysers' data has patterns only too.
                 assert!(
-                    ["console", "make"].contains(&stem.as_str())
+                    ["analysers", "console", "make"].contains(&stem.as_str())
                         || !cfg!(feature = "all") && e.to_string().contains("no such"),
                     "{}: {e}",
                     path.display()

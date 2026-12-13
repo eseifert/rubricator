@@ -1,0 +1,386 @@
+// SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! Pygments' choice of a lexer by file name and code: its analysers
+//! (`analyse_text`, in `lexers.rs`), which score how much a text looks like
+//! their language, on a text as Python sees it, and the choices made with
+//! them.
+//!
+//! The analysers' regular expressions are data (`generated::ANALYSERS`,
+//! from `grammars/analysers.toml`), named `CLASS.N`: the `N`th of the
+//! analyser of lexer class `CLASS`. Searching for one is one pass over the
+//! text, bounded by the budget of steps as lexing is.
+
+mod lexers;
+
+use crate::Out;
+use crate::custom::is_space;
+use crate::engine::Cx;
+use crate::tables;
+
+/// The score of an analyser as `make_analysator` makes it: 0 for nothing,
+/// else the value within 0 and 1.
+fn clamp(v: f64) -> f64 {
+    if v == 0.0 || v.is_nan() {
+        0.0
+    } else {
+        v.clamp(0.0, 1.0)
+    }
+}
+
+/// The score of the analyser of a lexer class for a text (0 if it has
+/// none, as Pygments' default).
+pub(crate) fn score(class: &str, text: &str) -> f64 {
+    lexers::analyser(class).map_or(0.0, |f| clamp(f(Text(text))))
+}
+
+/// A text as analysers see it.
+#[derive(Clone, Copy)]
+struct Text<'a>(&'a str);
+
+impl<'a> Text<'a> {
+    /// Whether pattern `name` matches: those that analysers search for
+    /// anywhere, the others at the start.
+    fn search(self, name: &str) -> bool {
+        find(self.0, name, &mut [])
+    }
+
+    /// Whether the text contains `s` (`s in text`).
+    fn has(self, s: &str) -> bool {
+        self.0.contains(s)
+    }
+
+    /// `text.startswith(s)`.
+    fn starts(self, s: &str) -> bool {
+        self.0.starts_with(s)
+    }
+
+    /// The first `n` characters (`text[:n]`).
+    fn prefix(self, n: usize) -> Text<'a> {
+        Text(prefix(self.0, n))
+    }
+
+    /// The number of matches of pattern `name`, one after the other
+    /// (`len(re.findall(...))`).
+    fn count(self, name: &str) -> usize {
+        count(self.0, name)
+    }
+}
+
+/// The first `n` characters of `s` (`s[:n]`).
+fn prefix(s: &str, n: usize) -> &str {
+    s.char_indices()
+        .nth(n)
+        .map_or(s, |(i, _)| s.get(..i).unwrap_or(s))
+}
+
+/// `s.strip()`: without Python's whitespace at both ends.
+fn strip(s: &str) -> &str {
+    s.trim_matches(is_space)
+}
+
+/// `s.splitlines()`: the lines without their ends (`\n`, `\r`, `\r\n`,
+/// `\v`, `\f`, `\x1c` to `\x1e`, `\x85`, `\u2028`, `\u2029`).
+fn lines(s: &str) -> impl Iterator<Item = &str> {
+    let mut rest = s;
+    std::iter::from_fn(move || {
+        if rest.is_empty() {
+            return None;
+        }
+        let end = rest
+            .find([
+                '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\u{85}', '\u{2028}',
+                '\u{2029}',
+            ])
+            .unwrap_or(rest.len());
+        let line = rest.get(..end).unwrap_or_default();
+        let after = rest.get(end..).unwrap_or_default();
+        let skip = match after.chars().next() {
+            None => 0,
+            Some('\r') if after.starts_with("\r\n") => 2,
+            Some(c) => c.len_utf8(),
+        };
+        rest = after.get(skip..).unwrap_or_default();
+        Some(line)
+    })
+}
+
+/// `c.isalnum()`.
+fn is_alnum(c: char) -> bool {
+    c != '_' && crate::engine::word(Some(u32::from(c)), false)
+}
+
+/// `s.split()`: the words between Python's whitespace.
+fn words(s: &str) -> impl Iterator<Item = &str> {
+    s.split(is_space).filter(|w| !w.is_empty())
+}
+
+/// Whether pattern `name` of the analysers matches `s` (from its start, or
+/// anywhere for a pattern searched for), with the bounds of its groups in
+/// `groups` (start and end of each, from group 0).
+fn find(s: &str, name: &str, groups: &mut [usize]) -> bool {
+    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+        return false;
+    };
+    let Some(p) = g.pattern(name) else {
+        return false;
+    };
+    let mut out = Out::default();
+    let mut cx = Cx::new(&mut out, s);
+    crate::interp::pattern(g, p, s.as_bytes(), 0, &mut cx, groups).is_some()
+}
+
+/// The text of group 1 of each match of pattern `name` (searched for) in
+/// `s`, each after the last (as `re.findall` gives them for a pattern with
+/// one group).
+fn found_groups<'s>(s: &'s str, name: &str) -> Vec<&'s str> {
+    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+        return Vec::new();
+    };
+    let Some(p) = g.pattern(name) else {
+        return Vec::new();
+    };
+    let mut out = Out::default();
+    let mut cx = Cx::new(&mut out, s);
+    let (mut found, mut at) = (Vec::new(), 0);
+    let mut groups = [usize::MAX; 4];
+    while at <= s.len()
+        && let Some(end) = crate::interp::pattern(g, p, s.as_bytes(), at, &mut cx, &mut groups)
+    {
+        let [_, _, start, stop] = groups;
+        found.push(s.get(start..stop).unwrap_or_default());
+        at = if end > at {
+            end
+        } else {
+            at + s
+                .get(at..)
+                .and_then(|r| r.chars().next())
+                .map_or(1, char::len_utf8)
+        };
+    }
+    found
+}
+
+/// The number of matches of pattern `name` (searched for) in `s`, each after
+/// the last (as `re.findall` finds them).
+fn count(s: &str, name: &str) -> usize {
+    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+        return 0;
+    };
+    let Some(p) = g.pattern(name) else {
+        return 0;
+    };
+    let mut out = Out::default();
+    let mut cx = Cx::new(&mut out, s);
+    let (mut n, mut at) = (0, 0);
+    while at <= s.len()
+        && let Some(end) = crate::interp::pattern(g, p, s.as_bytes(), at, &mut cx, &mut [])
+    {
+        n += 1;
+        // An empty match moves on by a character.
+        at = if end > at {
+            end
+        } else {
+            at + s
+                .get(at..)
+                .and_then(|r| r.chars().next())
+                .map_or(1, char::len_utf8)
+        };
+    }
+    n
+}
+
+/// `shebang_matches(text, regex)` of `pygments.util`, with pattern `name`
+/// made of the regex: whether the first line is `#!` and the name of its
+/// interpreter (the last part of it that does not start with `-`) matches.
+fn shebang(t: Text<'_>, name: &str) -> bool {
+    let first = t.0.split('\n').next().unwrap_or_default().to_lowercase();
+    let Some(rest) = first.strip_prefix("#!") else {
+        return false;
+    };
+    strip(rest)
+        .split(['/', '\\', ' '])
+        .rfind(|x| !x.is_empty() && !x.starts_with('-'))
+        .is_some_and(|found| find(found, name, &mut []))
+}
+
+/// The name of the document type (`<!DOCTYPE name`), stripped, as
+/// `doctype_matches` of `pygments.util` takes it.
+fn doctype(t: Text<'_>) -> Option<&str> {
+    let mut groups = [usize::MAX; 4];
+    if !find(t.0, "util.doctype_lookup", &mut groups) {
+        return None;
+    }
+    let [_, _, start, end] = groups;
+    t.0.get(start..end).map(strip)
+}
+
+/// `html_doctype_matches(text)`.
+fn html_doctype(t: Text<'_>) -> bool {
+    doctype(t).is_some_and(|d| d.get(..4).is_some_and(|h| h.eq_ignore_ascii_case("html")))
+}
+
+/// `looks_like_xml(text)`: an XML declaration first, a document type, or a
+/// tag closed again in the first 1000 characters.
+fn looks_like_xml(t: Text<'_>) -> bool {
+    t.search("util.xml_decl") || doctype(t).is_some() || t.prefix(1000).search("util.tag")
+}
+
+/// The base name of a path (the last part after `/` or `\`), as
+/// `Lexer::for_filename` takes it.
+fn base_name(path: &str) -> Vec<char> {
+    path.rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(path)
+        .chars()
+        .collect()
+}
+
+/// Pygments' lexer classes (`tables::CLASSES`): the name, the first alias,
+/// the priority, the file name patterns and the alias patterns.
+fn classes() -> impl Iterator<Item = (&'static str, &'static str, f64, &'static str, &'static str)>
+{
+    tables::CLASSES.split('\n').filter_map(|line| {
+        let mut f = line.split('\t');
+        Some((
+            f.next()?,
+            f.next()?,
+            f.next()?.parse().ok()?,
+            f.next()?,
+            f.next()?,
+        ))
+    })
+}
+
+#[cfg(test)]
+#[allow(clippy::indexing_slicing, clippy::float_cmp)]
+mod tests {
+    use std::collections::HashMap;
+    use std::path::Path;
+
+    use super::{classes, score};
+
+    /// Pygments' fixtures (`scripts/gen_cases.py`): texts (corpus files and
+    /// strings), the analysers' scores above 0, and the lexer classes it
+    /// picks for file names with them.
+    fn fixtures() -> (Vec<String>, serde_json::Value) {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let json: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(root.join("tests/analysers.json")).unwrap(),
+        )
+        .unwrap();
+        let mut texts: Vec<String> = json["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| std::fs::read_to_string(root.join(f.as_str().unwrap())).unwrap())
+            .collect();
+        texts.extend(
+            json["texts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| t.as_str().unwrap().to_owned()),
+        );
+        (texts, json)
+    }
+
+    #[test]
+    fn scores_are_pygments() {
+        let (texts, json) = fixtures();
+        let mut want: HashMap<(usize, &str), f64> = HashMap::new();
+        for s in json["scores"].as_array().unwrap() {
+            want.insert(
+                (s[0].as_u64().unwrap() as usize, s[1].as_str().unwrap()),
+                s[2].as_f64().unwrap(),
+            );
+        }
+        let mut wrong = Vec::new();
+        for (i, text) in texts.iter().enumerate() {
+            for (class, ..) in classes() {
+                let expected = want.get(&(i, class)).copied().unwrap_or(0.0);
+                let got = score(class, text);
+                if got != expected {
+                    wrong.push(format!(
+                        "{class} {got} (Pygments: {expected}) for {:?}",
+                        text.chars().take(60).collect::<String>()
+                    ));
+                }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+
+    /// Every analyser takes time linear in the length of the text, also on
+    /// units of hostile input repeated (openers never closed, and the
+    /// starts of what analysers look for). Slow in a debug build: `cargo
+    /// test --release -- --ignored`.
+    #[test]
+    #[ignore = "slow in debug builds; CI runs it in release"]
+    fn analysers_are_linear() {
+        const UNITS: &[&str] = &[
+            "\"",
+            "'",
+            "`",
+            "`a",
+            "[a",
+            "/*",
+            "<!--",
+            "(",
+            "[",
+            "{",
+            "<",
+            "<a ",
+            "\\",
+            "#",
+            "$",
+            "${",
+            "{%",
+            "{{",
+            "{if ",
+            "{foreach ",
+            "#{if}(",
+            "#{macro}(",
+            "<!DOCTYPE ",
+            "<a>",
+            "<?xml ",
+            "my ",
+            "\n",
+            " \t",
+            "é",
+            "\u{b85}",
+            "#!/usr/bin/env ",
+            "PROC ",
+            "%a",
+            ":-",
+            "import ",
+            "model {",
+            "## Interface: ",
+        ];
+        let mut slow = Vec::new();
+        for (class, ..) in classes() {
+            if super::lexers::analyser(class).is_none() {
+                continue;
+            }
+            for unit in UNITS {
+                let time = |n: usize| {
+                    let text = unit.repeat(n);
+                    let start = std::time::Instant::now();
+                    std::hint::black_box(score(class, &text));
+                    start.elapsed()
+                };
+                let (small, large) = (time(1_000), time(8_000));
+                // Eight times the text; quadratic time would take 64 times as long.
+                if large > small * 24 + std::time::Duration::from_millis(30) {
+                    slow.push(format!("{class} {unit:?}: {small:?}, then {large:?}"));
+                }
+            }
+        }
+        assert!(slow.is_empty(), "not linear:\n{}", slow.join("\n"));
+    }
+}

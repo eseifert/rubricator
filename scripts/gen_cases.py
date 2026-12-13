@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Regenerate the expected tokens of tests/corpus with Pygments.
 
-Usage: python3 -I scripts/gen_cases.py
+Usage: python3 -I scripts/gen_cases.py [--analysers]
 
 Each directory of tests/corpus is named after a language (a name Pygments
 knows it by). For each source file NAME in it, NAME.tokens gets Pygments'
@@ -17,24 +17,40 @@ the lexers' corner cases. A lexer without FRAGMENTS gets fragments made from
 its grammar (grammars/NAME.toml): strings that its patterns match (made by
 walking Python's own parse of each pattern), the literal strings in them, and
 common punctuation and space; and a directory of its own for them. rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
-lexers Pygments picks for file names and MIME types.
+lexers Pygments picks for file names and MIME types. tests/analysers.json gets
+the scores of Pygments' analysers (``analyse_text``) for texts of the corpus
+and texts made for them, and the lexers Pygments picks for file names with
+such texts (``get_lexer_for_filename(name, code)``,
+``guess_lexer_for_filename``); with ``--analysers``, only that is written.
 """
 
+import ast
+import importlib
+import inspect
 import json
 import pathlib
 import random
 import re
 import sys
+import textwrap
 import tomllib
 from re import _constants as sre
 from re import _parser
 
 import pygments
-from pygments.lexers import LEXERS, find_lexer_class_for_filename, get_lexer_by_name, get_lexer_for_mimetype
+from pygments.lexers import (
+    LEXERS,
+    _fn_matches,
+    find_lexer_class_for_filename,
+    get_lexer_by_name,
+    get_lexer_for_mimetype,
+    guess_lexer_for_filename,
+)
 
 PYGMENTS_VERSION = "2.21.0"
 CORPUS = pathlib.Path("tests/corpus")
 LOOKUPS = pathlib.Path("tests/lookups.json")
+ANALYSERS = pathlib.Path("tests/analysers.json")
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.
 GRAMMAR_SNIPPETS = 40
@@ -588,9 +604,123 @@ def lookups():
     return out
 
 
+def classes():
+    """Pygments' lexer classes, by name."""
+    return {
+        name: getattr(importlib.import_module(module), name) for name, (module, *_rest) in sorted(LEXERS.items())
+    }
+
+
+def analyser_strings(cls):
+    """The string constants of the source of a lexer's own analyser."""
+    function = cls.__dict__.get("analyse_text")
+    function = getattr(function, "__func__", function)
+    if function is None or not function.__closure__:
+        return []
+    function = function.__closure__[0].cell_contents
+    tree = ast.parse(textwrap.dedent(inspect.getsource(function)))
+    return sorted({n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)})
+
+
+def analyser_texts():
+    """Texts to score: the sample files of the corpus (by path), a few
+    snippets of each language, and texts made for each analyser: strings that
+    its patterns match, and the strings of its source, alone, at the start
+    of a line and after other text."""
+    files, texts = [], set()
+    for directory in sorted(p for p in CORPUS.iterdir() if p.is_dir()):
+        for source in sorted(directory.iterdir()):
+            if source.suffix != ".tokens" and source.name != "random.json":
+                files.append(str(source))
+        snippets = directory / "random.json"
+        if snippets.exists():
+            texts.update(s["code"] for s in json.loads(snippets.read_text(encoding="utf-8"))[:5])
+    snapshot = tomllib.loads((GRAMMARS / "analysers.toml").read_text(encoding="utf-8"))
+    rng = random.Random("analysers")
+    made = set()
+    for name, analyser in snapshot["analysers"].items():
+        for p in analyser["patterns"]:
+            flags = 0
+            for flag in p["flags"]:
+                flags |= {"i": re.I, "m": re.M, "s": re.S, "x": re.X}[flag]
+            for _ in range(3):
+                text = sample(p["pattern"], flags, rng)
+                if p["use"] == "shebang":
+                    text = "#!/usr/bin/env " + text
+                made.add(text)
+            made.update(literals(p["pattern"], flags))
+    for cls in classes().values():
+        made.update(analyser_strings(cls))
+    for text in made:
+        texts.update({text, text + "\n", "x y\n" + text, "  " + text + " z"})
+    return files, sorted(texts)
+
+
+def analysers():
+    """The scores of the analysers of all lexers for texts, and the lexers
+    Pygments picks for file names with those texts."""
+    files, texts = analyser_texts()
+    lexers = classes()
+    contents = [pathlib.Path(f).read_text(encoding="utf-8") for f in files] + texts
+    scores = []
+    for i, text in enumerate(contents):
+        for name, cls in lexers.items():
+            score = cls.analyse_text(text)
+            if score:
+                scores.append([i, name, score])
+    # File names that more than one lexer has a pattern for (as primary or
+    # alias pattern), each with the texts that some of them score highest.
+    candidates = {}
+    for name, cls in lexers.items():
+        for pattern in list(cls.filenames) + list(cls.alias_filenames):
+            candidates.setdefault(filename_for(pattern), set())
+    for filename in candidates:
+        for name, cls in lexers.items():
+            if any(_fn_matches(filename, p) for p in list(cls.filenames) + list(cls.alias_filenames)):
+                candidates[filename].add(name)
+    best = {}
+    for i, name, score in scores:
+        best.setdefault(name, []).append((score, i))
+    choices = []
+    for filename, names in sorted(candidates.items()):
+        if len(names) < 2:
+            continue
+        picks = {0}
+        for name in sorted(names):
+            picks.update(i for _, i in sorted(best.get(name, []), reverse=True)[:3])
+        for i in sorted(picks):
+            text = contents[i]
+            found = find_lexer_class_for_filename(filename, text)
+            try:
+                guessed = guess_lexer_for_filename(filename, text)
+            except pygments.util.ClassNotFound:
+                guessed = None
+            # Pygments takes the first lexer with a score of 1 from a set:
+            # several make the choice depend on the hash of classes.
+            ones = [n for n in names if lexers[n].analyse_text(text) == 1.0]
+            guessed = type(guessed).__name__ if guessed is not None and len(ones) < 2 else "?"
+            choices.append([filename, i, found.__name__ if found else None, guessed])
+    return {"files": files, "texts": texts, "scores": scores, "choices": choices}
+
+
 def main() -> None:
     if pygments.__version__ != PYGMENTS_VERSION:
         sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
+    found = analysers()
+    ANALYSERS.write_text(
+        '{\n"files": '
+        + lines(found["files"])
+        + ',\n"texts": '
+        + lines(found["texts"])
+        + ',\n"scores": '
+        + lines(found["scores"])
+        + ',\n"choices": '
+        + lines(found["choices"])
+        + "}\n",
+        encoding="utf-8",
+    )
+    if sys.argv[1:] == ["--analysers"]:
+        return
     found = lookups()
     LOOKUPS.write_text(
         '{\n"filenames": ' + lines(found["filenames"]) + ',\n"mimetypes": ' + lines(found["mimetypes"]) + "}\n",

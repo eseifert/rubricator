@@ -18,6 +18,10 @@ pub(crate) static TEXT: Info = Info {
     kind: Kind::Text,
 };
 
+/// The patterns of Pygments' analysers, which choose among lexers
+/// (always built).
+pub(crate) static ANALYSERS: Data = Data::new(include_bytes!("analysers.bin"));
+
 #[cfg(feature = "lexers-business")]
 pub(crate) static ABAP_DATA: Data = Data::new(rubricator_data_1::ABAP);
 /// Pygments' `ABAPLexer`.

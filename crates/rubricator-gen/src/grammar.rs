@@ -120,9 +120,15 @@ pub(crate) struct Delegate {
 /// A regular expression of a lexer's Python code.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+// Named as the keys of the file.
+#[allow(clippy::struct_field_names)]
 pub(crate) struct Pattern {
     pub(crate) pattern: String,
     pub(crate) flags: Vec<String>,
+    /// Whether it is searched for (as `re.search` does: anywhere from the
+    /// position on), not matched at the position.
+    #[serde(default)]
+    pub(crate) search: bool,
 }
 
 #[derive(Debug, Deserialize)]

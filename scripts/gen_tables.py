@@ -175,6 +175,26 @@ def main() -> None:
         "/// preference of `get_lexer_for_filename` without code.\n"
         f"pub(crate) const FILENAMES: &[(&str, &str)] = &[\n{rows}\n];\n"
     )
+    # get_lexer_for_filename with code and guess_lexer_for_filename rate
+    # lexers by their analysers, file name patterns and priorities. One
+    # string, which needs no relocations as a table of pointers does.
+    rows = []
+    for cls_name, (module, _, names, filenames, _) in sorted(LEXERS.items()):
+        cls = getattr(importlib.import_module(module), cls_name)
+        fields = [cls_name, names[0] if names else "", repr(float(cls.priority))]
+        fields += ["\x1f".join(filenames), "\x1f".join(cls.alias_filenames)]
+        assert not any(c in f for f in fields[3:] for c in "\t\n"), cls_name
+        rows.append("\t".join(fields))
+    text = "\n".join(rows)
+    literal = text.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t").replace("\n", "\\n")
+    literal = literal.replace("\x1f", "\\x1f")
+    body += (
+        "\n/// Pygments' lexer classes, by name, a line each: the name, the first\n"
+        "/// alias (empty if none), the priority, the file name patterns\n"
+        "/// (`filenames`) and the others that `guess_lexer_for_filename` takes\n"
+        "/// (`alias_filenames`), separated by tabs, the patterns by `\\x1f`.\n"
+        f'pub(crate) const CLASSES: &str = "{literal}";\n'
+    )
     mimes = {}
     for _, _, names, _, mimetypes in LEXERS.values():
         for mime in mimetypes:
