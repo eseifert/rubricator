@@ -316,7 +316,20 @@ impl In<'_> {
         Ok(b)
     }
 
+    /// A varint: most take a byte, so that one is read inline.
+    #[inline]
     fn uint(&mut self) -> Result<u64> {
+        match self.bytes.get(self.at) {
+            Some(&b) if b < 0x80 => {
+                self.at += 1;
+                Ok(u64::from(b))
+            }
+            _ => self.long_uint(),
+        }
+    }
+
+    #[cold]
+    fn long_uint(&mut self) -> Result<u64> {
         let mut v: u64 = 0;
         for shift in (0..64).step_by(7) {
             let b = self.byte()?;
@@ -388,15 +401,19 @@ impl In<'_> {
     }
 
     fn ids(&mut self) -> Result<Vec<u16>> {
-        let n = self.len()?;
-        self.charge(2 * n)?;
-        (0..n).map(|_| self.id()).collect()
+        self.list(In::id)
     }
 
+    /// A list of items (as many as it says, each a byte at least, charged
+    /// first: so it is allocated once).
     fn list<T>(&mut self, mut item: impl FnMut(&mut Self) -> Result<T>) -> Result<Vec<T>> {
         let n = self.len()?;
         self.charge(n.saturating_mul(size_of::<T>()))?;
-        (0..n).map(|_| item(self)).collect()
+        let mut items = Vec::with_capacity(n);
+        for _ in 0..n {
+            items.push(item(self)?);
+        }
+        Ok(items)
     }
 }
 

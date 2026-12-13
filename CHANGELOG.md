@@ -9,7 +9,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - On by default also: PowerShell, Dart, R, Nix, Perl, VB.NET, GDScript and MATLAB (docs/design.md says why); a module's feature also enables its lexers on by default.
 - The data of the lexers not on by default is in four crates, `rubricator-data-1` to `-4`, which Cargo downloads only for their features: the library is 1.2 MiB instead of 8.1.
 - Near-copies of other lexers (CUDA, Arduino, SWIG, ...) are compressed after their data: all lexers' data is a fifth smaller (the C-like lexers' 2.1 MB to 0.7).
-- Data compressed with Huffman codes after LZ77: all lexers' data 9.7 → 7.1 MB, binaries a fifth smaller (defaults 2.2 → 1.8 MB); decoding takes a sixth longer.
+- Data compressed with Huffman codes after LZ77: all lexers' data 9.7 → 7.1 MB, binaries a fifth smaller (defaults 2.2 → 1.8 MB); decoding takes about as long.
 
 ## [0.4.0] - 2026-12-12
 
