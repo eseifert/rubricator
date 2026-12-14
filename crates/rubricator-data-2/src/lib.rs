@@ -244,6 +244,9 @@ pub static JSLT: &[u8] = include_bytes!("jslt.bin");
 /// The data of Pygments' `Json5Lexer`.
 pub static JSON5: &[u8] = include_bytes!("json5.bin");
 
+/// The data of Pygments' `JsonLdLexer`.
+pub static JSONLD: &[u8] = include_bytes!("jsonld.bin");
+
 /// The data of Pygments' `JsonnetLexer`.
 pub static JSONNET: &[u8] = include_bytes!("jsonnet.bin");
 

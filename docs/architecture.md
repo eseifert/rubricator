@@ -71,7 +71,7 @@ Where a lexer does more in Python than its rules say, an *override* (`grammars/N
 
 | Override | Example |
 |---|---|
-| changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords |
+| changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords; JSON-LD is the JSON lexer with its keywords as decorators |
 | a filter of the tokens (Rust) | Lua splits dotted names that are not builtins, Vim takes abbreviations of its commands, Modula-2 follows the dialect a comment names |
 | callbacks, with the context they share | Ruby's here-documents, YAML's indentation |
 | a whole lexer | JSON, Makefile, ERB, sessions |
@@ -294,7 +294,7 @@ Decoded data also lives on each process' heap, where 0.1.0's constant tables wer
 
 ### Finding a lexer
 
-A generated *registry* lists the lexers by Pygments' names and aliases, each behind its Cargo feature, and knows Pygments' file name patterns and MIME types. The data of the lexers on by default is in the library, that of the others in data crates that their features enable ([why](design.md#data-crates)). A lexer is one of four kinds: one token for the whole text (Pygments' plain-text and output lexers), data, hand-written, or delegating to two others. The data of a lexer is decoded once, the first time it is used, behind a `OnceLock`, so that an unused lexer costs only its compressed bytes; decoding takes a few milliseconds.
+A generated *registry* lists the lexers by Pygments' names and aliases, each behind its Cargo feature, and knows Pygments' file name patterns and MIME types. The data of the lexers on by default is in the library, that of the others in data crates that their features enable ([why](design.md#data-crates)). A lexer is one of five kinds: one token for the whole text (Pygments' plain-text and output lexers), data, hand-written, another lexer with changes of token types (JSON-LD), or delegating to two others. The data of a lexer is decoded once, the first time it is used, behind a `OnceLock`, so that an unused lexer costs only its compressed bytes; decoding takes a few milliseconds.
 
 ```mermaid
 sequenceDiagram

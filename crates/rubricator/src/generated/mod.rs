@@ -2505,6 +2505,19 @@ pub(crate) static JSON5: Info = Info {
     kind: Kind::Data(&JSON5_DATA),
 };
 
+#[cfg(feature = "lexers-data")]
+pub(crate) static JSONLD_DATA: Data = Data::new(rubricator_data_2::JSONLD);
+/// Pygments' `JsonLdLexer`.
+#[cfg(feature = "lexers-data")]
+pub(crate) static JSONLD: Info = Info {
+    name: "JSON-LD",
+    aliases: &["jsonld", "json-ld"],
+    kind: Kind::Remapped {
+        lexer: &JSON,
+        data: &JSONLD_DATA,
+    },
+};
+
 #[cfg(feature = "lexers-jsonnet")]
 pub(crate) static JSONNET_DATA: Data = Data::new(rubricator_data_2::JSONNET);
 /// Pygments' `JsonnetLexer`.
@@ -5899,6 +5912,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JSON,
     #[cfg(feature = "lexers-json5")]
     &JSON5,
+    #[cfg(feature = "lexers-data")]
+    &JSONLD,
     #[cfg(feature = "lexers-jsonnet")]
     &JSONNET,
     #[cfg(feature = "jsx")]
@@ -6862,6 +6877,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jslt", &JSLT_DATA),
     #[cfg(feature = "lexers-json5")]
     ("json5", &JSON5_DATA),
+    #[cfg(feature = "lexers-data")]
+    ("jsonld", &JSONLD_DATA),
     #[cfg(feature = "lexers-jsonnet")]
     ("jsonnet", &JSONNET_DATA),
     #[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
@@ -7871,6 +7888,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "json" | "json-object" => Some(&JSON),
         #[cfg(feature = "lexers-json5")]
         "json5" => Some(&JSON5),
+        #[cfg(feature = "lexers-data")]
+        "jsonld" | "json-ld" => Some(&JSONLD),
         #[cfg(feature = "lexers-jsonnet")]
         "jsonnet" => Some(&JSONNET),
         #[cfg(feature = "jsx")]
@@ -8921,6 +8940,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "json" => Some(&JSON),
         #[cfg(feature = "lexers-json5")]
         "json5" => Some(&JSON5),
+        #[cfg(feature = "lexers-data")]
+        "jsonld" => Some(&JSONLD),
         #[cfg(feature = "lexers-jsonnet")]
         "jsonnet" => Some(&JSONNET),
         #[cfg(feature = "jsx")]

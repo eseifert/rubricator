@@ -72,6 +72,11 @@ pub(crate) struct Override {
     /// groups.
     #[serde(default)]
     pub(crate) callbacks: IndexMap<String, String>,
+    /// The lexer that this one is, with the changes of token types of
+    /// `remap`: for a Pygments class whose own `get_tokens_unprocessed`
+    /// changes the types of the tokens of the lexer it derives from (as
+    /// JSON-LD's of JSON's).
+    pub(crate) derive: Option<String>,
     /// The grammars whose lexers the hand-written lexer uses.
     #[serde(default)]
     pub(crate) uses: Vec<String>,

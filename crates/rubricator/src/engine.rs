@@ -36,6 +36,13 @@ pub(crate) enum Kind {
     Data(&'static Data),
     /// Hand-written.
     Native(NativeFn),
+    /// Another lexer, with the changes of token types of this one's data:
+    /// a Pygments class whose own `get_tokens_unprocessed` changes the types
+    /// of the tokens of the lexer it derives from.
+    Remapped {
+        lexer: &'static Info,
+        data: &'static Data,
+    },
     /// Pygments' `DelegatingLexer`: the text with `language`, what that
     /// makes `needle` of with `root`.
     Delegate {
@@ -60,6 +67,19 @@ impl Info {
                 None => cx.push(Token::Text, base, base + t.len()),
             },
             Kind::Native(lex) => lex(t, base, stack, cx),
+            Kind::Remapped { lexer, data } => match data.grammar() {
+                Some(g) => {
+                    cx.enter(Stage {
+                        filter: None,
+                        words: Arc::clone(&g.words),
+                        state: 0,
+                        remaps: g.remaps.clone(),
+                    });
+                    lexer.lex(t, base, stack, cx);
+                    cx.leave();
+                }
+                None => lexer.lex(t, base, stack, cx),
+            },
             Kind::Delegate {
                 root,
                 language,
@@ -74,6 +94,7 @@ impl Info {
     pub(crate) fn states(&self, names: &[&str]) -> Vec<u16> {
         let grammar = match self.kind {
             Kind::Data(data) => data.grammar(),
+            Kind::Remapped { lexer, .. } => return lexer.states(names),
             _ => None,
         };
         names

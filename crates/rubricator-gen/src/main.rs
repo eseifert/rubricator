@@ -294,6 +294,7 @@ fn feature_of(
 /// The grammars whose lexers a grammar's lexer uses.
 fn uses_of(grammar: &grammar::Grammar, extra: &grammar::Override) -> BTreeSet<String> {
     let mut uses: BTreeSet<String> = extra.uses.iter().cloned().collect();
+    uses.extend(extra.derive.iter().cloned());
     if let Some(delegate) = &grammar.delegate {
         uses.insert(delegate.root.clone());
         uses.insert(delegate.language.clone());
@@ -435,7 +436,13 @@ fn kind(
                 .unwrap_or_else(|| vec!["root".to_owned()])
         ),
         (None, Some(lexer)) => format!("Kind::Native(crate::custom::{lexer})"),
-        (None, None) => format!("Kind::Data(&{item}_DATA)"),
+        (None, None) => match &extra.derive {
+            Some(lexer) => format!(
+                "Kind::Remapped {{\n        lexer: &{},\n        data: &{item}_DATA,\n    }}",
+                module(lexer).to_uppercase()
+            ),
+            None => format!("Kind::Data(&{item}_DATA)"),
+        },
     })
 }
 

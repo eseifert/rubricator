@@ -1,0 +1,13 @@
+{
+  "@context": {
+    "name": "http://schema.org/name",
+    "knows": {"@id": "http://schema.org/knows", "@type": "@id"},
+    "@vocab": "http://example.org/"
+  },
+  "@id": "http://example.org/people/1",
+  "@type": "Person",
+  "name": "Ada",
+  "@ID": "not a keyword",
+  "list": {"@list": [1, 2.5, true, null]},
+  "note": "@id in a value"
+}

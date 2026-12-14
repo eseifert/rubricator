@@ -48,7 +48,9 @@ types it applies to; any if none), ``words`` (the name of a list of
 ``[words]``; any text if none), ``lowercase`` and ``strip`` (characters
 removed from the end) for the text, ``contains`` (text it must contain) and
 ``to``, the new type. ``[words]`` may also name words themselves
-(``literal:WORD``).
+(``literal:WORD``). Where such a lexer derives from one that is no
+RegexLexer (as JSON-LD from JSON), ``derive`` names that one: the lexer is
+it, with the changes.
 
 A lexer whose own ``get_tokens_unprocessed`` only handles an option (as
 Typst's ``start``) is in ``OPTIONS_ONLY``: with the default options, it
@@ -383,7 +385,7 @@ def main() -> None:
             cls = find_lexer_class_by_name(name)
             stem = cls.aliases[0]
             extra = override(stem)
-        if not issubclass(cls, (RegexLexer, DelegatingLexer)) and "lexer" not in extra:
+        if not issubclass(cls, (RegexLexer, DelegatingLexer)) and not {"lexer", "derive"} & extra.keys():
             sys.exit(f"{name}: {cls.__name__} is not a RegexLexer (and no lexer replaces it)")
         if (
             issubclass(cls, RegexLexer)

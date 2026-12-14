@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' JsonLdLexer is its JsonLexer whose own get_tokens_unprocessed
+# makes keys that are JSON-LD's keywords decorators.
+derive = "json"
+
+[[remap]]
+tokens = ["Name.Tag"]
+words = "keywords"
+to = "Name.Decorator"
+
+[words]
+keywords = ["json_ld_keywords"]
