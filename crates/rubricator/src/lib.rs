@@ -267,6 +267,28 @@ impl Lexer {
             .map(Lexer)
     }
 
+    /// The lexer Pygments guesses for code alone (`guess_lexer`), if
+    /// rubricator has it.
+    ///
+    /// A Vim modeline in the first or last lines (`vim: set ft=python:`)
+    /// names it; else the analysers of all of Pygments' lexers score the
+    /// code, in the order of their class names: the first that scores 1, or
+    /// else the first that scores highest. None if none scores more than 0.
+    ///
+    /// ```
+    /// use rubricator::Lexer;
+    ///
+    /// let code = "#!/usr/bin/env python\nprint(1)\n";
+    /// assert_eq!(Lexer::guess(code).map(Lexer::name), Some("Python"));
+    /// let code = "# vim: ft=ruby\nputs 1\n";
+    /// assert_eq!(Lexer::guess(code).map(Lexer::name), Some("Ruby"));
+    /// ```
+    pub fn guess(code: &str) -> Option<Lexer> {
+        analyse::guess(code)
+            .and_then(generated::by_alias)
+            .map(Lexer)
+    }
+
     /// The lexer Pygments has for a MIME type (`get_lexer_for_mimetype`,
     /// `text/x-python`), if rubricator has it.
     pub fn for_mimetype(mimetype: &str) -> Option<Lexer> {

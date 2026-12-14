@@ -6,6 +6,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
+- `Lexer::guess`: Pygments' guess of a lexer from the code alone (`guess_lexer`), with Vim modelines and the analysers of all its lexers.
 - Lexers: Text output (`output`, always built), JSON-LD, X++, Inform 7 and its templates.
 - Template lexers: ASP.NET, Cheetah, ColdFusion, Genshi, Gosu, JSP, Slash, Smarty, SSP, Tea and Treetop (also within HTML, ...).
 - Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, HTTP, Maple.

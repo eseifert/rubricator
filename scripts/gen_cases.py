@@ -21,7 +21,8 @@ lexers Pygments picks for file names and MIME types. tests/analysers.json gets
 the scores of Pygments' analysers (``analyse_text``) for texts of the corpus
 and texts made for them, and the lexers Pygments picks for file names with
 such texts (``get_lexer_for_filename(name, code)``,
-``guess_lexer_for_filename``); with ``--analysers``, only that is written.
+``guess_lexer_for_filename``), and the lexers it guesses for the texts
+alone (``guess_lexer``); with ``--analysers``, only that is written.
 """
 
 import ast
@@ -47,6 +48,7 @@ from pygments.lexers import (
     find_lexer_class_for_filename,
     get_lexer_by_name,
     get_lexer_for_mimetype,
+    guess_lexer,
     guess_lexer_for_filename,
 )
 
@@ -780,12 +782,30 @@ def analyser_texts():
         made.update(analyser_strings(cls))
     for text in made:
         texts.update({text, text + "\n", "x y\n" + text, "  " + text + " z"})
+    # Vim modelines, which guess_lexer reads first.
+    texts.update(MODELINES)
     return files, sorted(texts)
 
 
+# Texts with Vim modelines (in the first or last lines, with known and
+# unknown file types, and lexers rubricator lacks).
+MODELINES = [
+    "# vim: set ft=python:\nx = 1\n",
+    "x = 1\n/* vim: ft=c */\n",
+    "% vi: syntax=tex\n\\section{a}\n",
+    "a\nb\nc\nd\ne\nf\ng\nh\n# vim<703: filetype=ruby:\n",
+    "a\nb\nc\nd\ne\n# ex: ft=haskell:\nf\ng\nh\ni\nj\nk\n",
+    "# vim: ft=nolanguage\ndef f(): pass\n",
+    "# vim:ts=4:ft=sh:ft=perl\n",
+    "# vim: ft=xquery\n",
+    "evim: ft=java\n",
+]
+
+
 def analysers():
-    """The scores of the analysers of all lexers for texts, and the lexers
-    Pygments picks for file names with those texts."""
+    """The scores of the analysers of all lexers for texts, the lexers
+    Pygments picks for file names with those texts, and the lexers it
+    guesses for them alone."""
     files, texts = analyser_texts()
     lexers = classes()
     contents = [pathlib.Path(f).read_text(encoding="utf-8") for f in files] + texts
@@ -827,7 +847,13 @@ def analysers():
             ones = [n for n in names if lexers[n].analyse_text(text) == 1.0]
             guessed = type(guessed).__name__ if guessed is not None and len(ones) < 2 else "?"
             choices.append([filename, i, found.__name__ if found else None, guessed])
-    return {"files": files, "texts": texts, "scores": scores, "choices": choices}
+    guesses = []
+    for i, text in enumerate(contents):
+        try:
+            guesses.append([i, type(guess_lexer(text)).__name__])
+        except pygments.util.ClassNotFound:
+            guesses.append([i, None])
+    return {"files": files, "texts": texts, "scores": scores, "choices": choices, "guesses": guesses}
 
 
 def write_analysers():
@@ -841,6 +867,8 @@ def write_analysers():
         + lines(found["scores"])
         + ',\n"choices": '
         + lines(found["choices"])
+        + ',\n"guesses": '
+        + lines(found["guesses"])
         + "}\n",
         encoding="utf-8",
     )

@@ -4,7 +4,8 @@
 //! Chooses lexers by file name and code, as Pygments does with its
 //! analysers: the first byte picks a file name that several lexers have a
 //! pattern for (or the name is the input's first line, if the byte is past
-//! the list), the rest is the code. Any panic or hang is a bug.
+//! the list), the rest is the code, which also guesses a lexer alone. Any
+//! panic or hang is a bug.
 
 #![no_main]
 
@@ -36,4 +37,5 @@ fuzz_target!(|input: &[u8]| {
     };
     let _ = Lexer::for_filename_and_code(name, code);
     let _ = Lexer::guess_for_filename(name, code);
+    let _ = Lexer::guess(code);
 });

@@ -36,6 +36,8 @@ assert_eq!(Lexer::for_filename("src/main.rs").map(Lexer::name), Some("Rust"));
 // `*.m` is Objective-C, MATLAB, Mason, ...: Pygments' analysers tell them apart.
 let matlab = "function y = f(x)\n  y = x;\nend\n";
 assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
+// Without a file name, by the code alone.
+assert_eq!(Lexer::guess("#!/usr/bin/env python\nprint(1)\n").map(Lexer::name), Some("Python"));
 ```
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:

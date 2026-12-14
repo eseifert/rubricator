@@ -326,13 +326,84 @@ pub(crate) fn guess_for_filename(path: &str, code: &str) -> Option<&'static str>
     best.map(|(_, alias)| alias)
 }
 
+/// The file type of a Vim modeline in a line, as `modeline_re.search`
+/// finds it (`(?:vi|vim|ex)(?:[<=>]?\d*)?:.*(?:ft|filetype|syn|syntax)=([^:\s]+)`):
+/// after the first `vi:`, `vim:` or `ex:` (maybe with a version), the
+/// value of the last `ft=`, `filetype=`, `syn=` or `syntax=`.
+fn modeline(line: &str) -> Option<&str> {
+    let b = line.as_bytes();
+    // The end of the `vi:` (`vim<=703:`, ...) at `p`, if there is one.
+    let prefix = |p: usize| {
+        ["vi", "vim", "ex"].iter().find_map(|k| {
+            let mut at = p + k.len();
+            if b.get(p..at).is_none_or(|w| w != k.as_bytes()) {
+                return None;
+            }
+            if matches!(b.get(at), Some(b'<' | b'=' | b'>')) {
+                at += 1;
+            }
+            while b.get(at).is_some_and(u8::is_ascii_digit) {
+                at += 1;
+            }
+            (b.get(at) == Some(&b':')).then_some(at + 1)
+        })
+    };
+    let start = (0..b.len()).find_map(prefix)?;
+    // `.*` takes all it can: the last key with a value.
+    let value_at = |k: usize| {
+        ["ft", "filetype", "syn", "syntax"].iter().find_map(|key| {
+            let rest = line.get(k..)?.strip_prefix(key)?.strip_prefix('=')?;
+            let n = rest
+                .find(|c: char| c == ':' || is_space(c))
+                .unwrap_or(rest.len());
+            rest.get(..n).filter(|v| !v.is_empty())
+        })
+    };
+    (start..b.len()).rev().find_map(value_at)
+}
+
+/// `get_filetype_from_buffer`: the file type of a modeline in the last five
+/// lines (from the last), else in the first six (from the sixth).
+fn filetype(code: &str) -> Option<&str> {
+    let all: Vec<&str> = lines(code).collect();
+    let last = all.iter().rev().take(5);
+    let first = (0..=5).rev().filter_map(|i| all.get(i));
+    last.chain(first).find_map(|line| modeline(line))
+}
+
+/// `guess_lexer`: the lexer a modeline names (if Pygments has one of that
+/// name), else the first whose analyser scores 1, in the order of their
+/// class names, else the one that scores highest (the first of those), if
+/// any scores more than 0: its first alias (empty if it has none), or None.
+pub(crate) fn guess(code: &str) -> Option<&'static str> {
+    if let Some(name) = filetype(code)
+        && crate::is_pygments_name(name)
+    {
+        // Pygments' lexer of that name; None where rubricator lacks it.
+        return crate::generated::by_alias(&name.to_lowercase())
+            .and_then(|info| info.aliases.first().copied());
+    }
+    let mut best: Option<(f64, &str)> = None;
+    for (class, alias, ..) in classes() {
+        let rv = score(class, code);
+        // Scores are at most 1 (Pygments compares `rv == 1.0`).
+        if rv >= 1.0 {
+            return Some(alias);
+        }
+        if best.is_none_or(|(s, _)| rv > s) && rv > 0.0 {
+            best = Some((rv, alias));
+        }
+    }
+    best.map(|(_, alias)| alias)
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing, clippy::float_cmp)]
 mod tests {
     use std::collections::HashMap;
     use std::path::Path;
 
-    use super::{classes, for_filename, guess_for_filename, score};
+    use super::{classes, for_filename, guess, guess_for_filename, score};
 
     /// Pygments' fixtures (`scripts/gen_cases.py`): texts (corpus files and
     /// strings), the analysers' scores above 0, and the lexer classes it
@@ -483,6 +554,36 @@ mod tests {
                 if guessed != alias(&c[3]) {
                     wrong.push(format!("guess {name}: {guessed:?}, Pygments {}", c[3]));
                 }
+            }
+        }
+        assert!(
+            wrong.is_empty(),
+            "{} wrong:\n{}",
+            wrong.len(),
+            wrong.join("\n")
+        );
+    }
+
+    #[test]
+    fn guesses_are_pygments() {
+        let (texts, json) = fixtures();
+        // A lexer by its first alias, if this build has it.
+        let built = |alias: Option<&str>| {
+            alias
+                .and_then(crate::generated::by_alias)
+                .and_then(|info| info.aliases.first().copied())
+        };
+        let mut wrong = Vec::new();
+        for g in json["guesses"].as_array().unwrap() {
+            let text = &texts[g[0].as_u64().unwrap() as usize];
+            let want = built(g[1].as_str().and_then(|c| {
+                classes()
+                    .find(|&(name, ..)| name == c)
+                    .map(|(_, alias, ..)| alias)
+            }));
+            let found = built(guess(text));
+            if found != want {
+                wrong.push(format!("{text:?}: {found:?}, Pygments {}", g[1]));
             }
         }
         assert!(
