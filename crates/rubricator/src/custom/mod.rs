@@ -178,6 +178,10 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
     const fn f(f: Callback) -> Callback {
         f
     }
+    #[cfg(feature = "yaml")]
+    if let Some(found) = name.strip_prefix("yaml::").and_then(yaml::callback) {
+        return Some(found);
+    }
     match name {
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup::markdown_codeblock" => {
@@ -203,72 +207,6 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "ruby::interpolated_regex" => Some(f(ruby::interpolated_regex)),
         #[cfg(feature = "ruby")]
         "ruby::interpolated_string" => Some(f(ruby::interpolated_string)),
-        #[cfg(feature = "yaml")]
-        "yaml::something" => Some(f(|c| {
-            let token = c.token(0);
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::something(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::reset_indent" => Some(f(|c| {
-            let token = c.token(0);
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::reset_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::save_indent" => Some(f(|c| {
-            let (start, token) = (c.flag(0), c.token(1));
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::save_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, start, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::set_indent" => Some(f(|c| {
-            let (implicit, token) = (c.flag(0), c.token(1));
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::set_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, implicit, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::set_block_scalar_indent" => Some(f(|c| {
-            let token = c.token(0);
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::set_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::parse_block_scalar_empty_line" => Some(f(|c| {
-            let (content, indentation) = (c.token(0), c.token(1));
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::parse_block_scalar_empty_line(
-                    c.cx,
-                    c.t,
-                    c.base,
-                    c.s,
-                    c.pos,
-                    c.stack,
-                    ctx,
-                    content,
-                    indentation,
-                );
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::parse_block_scalar_indent" => Some(f(|c| {
-            let token = c.token(0);
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::parse_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
-            }
-        })),
-        #[cfg(feature = "yaml")]
-        "yaml::parse_plain_scalar_indent" => Some(f(|c| {
-            let token = c.token(0);
-            if let Context::Yaml(ctx) = c.ctx {
-                yaml::parse_plain_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
-            }
-        })),
         _ => None,
     }
 }

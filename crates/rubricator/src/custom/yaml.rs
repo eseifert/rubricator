@@ -270,3 +270,72 @@ pub(crate) fn parse_plain_scalar_indent(
         *pos = end;
     }
 }
+
+/// The callback of this name (after `yaml::`).
+pub(crate) fn callback(name: &str) -> Option<super::Callback> {
+    // A closure as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match name {
+        "something" => Some(f(|c| {
+            let token = c.token(0);
+            if let super::Context::Yaml(ctx) = c.ctx {
+                something(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        "reset_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let super::Context::Yaml(ctx) = c.ctx {
+                reset_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        "save_indent" => Some(f(|c| {
+            let (start, token) = (c.flag(0), c.token(1));
+            if let super::Context::Yaml(ctx) = c.ctx {
+                save_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, start, token);
+            }
+        })),
+        "set_indent" => Some(f(|c| {
+            let (implicit, token) = (c.flag(0), c.token(1));
+            if let super::Context::Yaml(ctx) = c.ctx {
+                set_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, implicit, token);
+            }
+        })),
+        "set_block_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let super::Context::Yaml(ctx) = c.ctx {
+                set_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        "parse_block_scalar_empty_line" => Some(f(|c| {
+            let (content, indentation) = (c.token(0), c.token(1));
+            if let super::Context::Yaml(ctx) = c.ctx {
+                parse_block_scalar_empty_line(
+                    c.cx,
+                    c.t,
+                    c.base,
+                    c.s,
+                    c.pos,
+                    c.stack,
+                    ctx,
+                    content,
+                    indentation,
+                );
+            }
+        })),
+        "parse_block_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let super::Context::Yaml(ctx) = c.ctx {
+                parse_block_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        "parse_plain_scalar_indent" => Some(f(|c| {
+            let token = c.token(0);
+            if let super::Context::Yaml(ctx) = c.ctx {
+                parse_plain_scalar_indent(c.cx, c.t, c.base, c.s, c.pos, c.stack, ctx, token);
+            }
+        })),
+        _ => None,
+    }
+}
