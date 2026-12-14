@@ -619,6 +619,7 @@ impl<'o> Emitter<'o> {
                     }
                     Piece::Rest(g) => model::Piece::Rest(id(g as usize)?),
                     Piece::Maybe(g) => model::Piece::Maybe(id(g as usize)?),
+                    Piece::Span(g, n) => model::Piece::Span(id(g as usize)?, id(n as usize)?),
                 });
             }
             return Ok(model::Slots::Layout(list));
@@ -893,21 +894,45 @@ enum Piece {
     /// The rest, from an optional group that cannot match nothing: it took
     /// no part in the match if the rest is empty.
     Maybe(u32),
+    /// A group whose bounds are those of the next pieces (that many).
+    Span(u32, u32),
 }
 
 /// The pieces of a pattern that is a sequence of groups and other pieces
 /// whose bounds follow from the match, if it is one: from the start, pieces
-/// of fixed width and runs of a set that what follows cannot start with;
-/// then at most one other piece; then pieces of fixed width and runs of a
-/// set that what comes before cannot end with (found from the end).
+/// of fixed width and runs of a set that what follows cannot start with (or,
+/// right before the rest, a greedy run whose characters the rest can do
+/// without, see [`sheds`]); then at most one other piece; then pieces of
+/// fixed width and runs of a set that what comes before cannot end with
+/// (found from the end). Where that fails, a group of such pieces before
+/// the rest is a span of them (only then: the rest costs nothing, a span's
+/// pieces a look at each of their characters).
 fn layout(node: &Node) -> Option<Vec<Piece>> {
+    layout_with(node, false).or_else(|| layout_with(node, true))
+}
+
+/// [`layout`], with groups of simple pieces spread into them if `spread`.
+fn layout_with(node: &Node, spread: bool) -> Option<Vec<Piece>> {
     let items = match node {
         Node::Concat(items) => items.as_slice(),
         node => std::slice::from_ref(node),
     };
-    let mut pieces = Vec::with_capacity(items.len());
+    let flat = spread_groups(items, spread)?;
+    let nodes: Vec<&Node> = flat.iter().map(|f| f.node).collect();
+    let mut pieces = Vec::with_capacity(flat.len());
     let mut rest = false;
-    for (i, item) in items.iter().enumerate() {
+    // The pieces still to come of the current span.
+    let mut in_span = 0;
+    for (i, &Flat { node: item, span }) in flat.iter().enumerate() {
+        if let Some((group, count)) = span {
+            if rest {
+                return None;
+            }
+            pieces.push(Piece::Span(group, count));
+            in_span = count;
+        }
+        let spanned = in_span > 0;
+        in_span = in_span.saturating_sub(1);
         if let Node::Repeat {
             node,
             min: 0,
@@ -918,7 +943,7 @@ fn layout(node: &Node) -> Option<Vec<Piece>> {
             && !has_group(inner)
             && !first_of(inner).1
         {
-            if rest {
+            if rest || spanned {
                 return None;
             }
             rest = true;
@@ -948,28 +973,131 @@ fn layout(node: &Node) -> Option<Vec<Piece>> {
             pieces.push(Piece::Fixed(group, width));
             continue;
         }
-        if let Node::Repeat { node, max, .. } = inner
+        if let Node::Repeat {
+            node, max, greedy, ..
+        } = inner
             && let Node::Set(set) = &**node
         {
-            // Before the rest, what follows must not start with the set;
-            // after it, what comes before must not end with it.
+            // Before the rest, what follows must not start with the set (or
+            // be the rest, which can do without its characters); after it,
+            // what comes before must not end with it.
             let apart = if rest {
-                last(items.get(..i).unwrap_or_default())
+                last_of_seq(nodes.get(..i).unwrap_or_default())
             } else {
-                first(items.get(i + 1..).unwrap_or_default())
+                first_of_seq(nodes.get(i + 1..).unwrap_or_default())
             };
-            if apart.intersect(set).ranges().is_empty() {
+            let before_rest = !rest
+                && *greedy
+                && nodes.get(i + 1).is_some_and(|next| sheds(next, set))
+                && flat.get(i + 1).is_some_and(|f| f.span.is_none());
+            if apart.intersect(set).ranges().is_empty() || before_rest {
                 pieces.push(Piece::Run(group, set.clone(), *max));
                 continue;
             }
         }
-        if rest {
+        if rest || spanned {
             return None;
         }
         rest = true;
         pieces.push(Piece::Rest(group));
     }
     Some(pieces)
+}
+
+/// An item of a sequence for [`layout`]: a node, and the span of a group
+/// that starts with it (its group, and its number of items).
+struct Flat<'a> {
+    node: &'a Node,
+    span: Option<(u32, u32)>,
+}
+
+/// The items of a sequence, with the groups of simple pieces (of variable
+/// width: a group of fixed width is one piece) spread into them, if
+/// `spread`.
+fn spread_groups(items: &[Node], spread: bool) -> Option<Vec<Flat<'_>>> {
+    let simple = |n: &Node| {
+        nfa::fixed_width(n).is_some()
+            || matches!(n, Node::Repeat { node, .. } if matches!(&**node, Node::Set(_)))
+    };
+    let mut flat = Vec::with_capacity(items.len());
+    for item in items {
+        if spread
+            && let Node::Group(group, inner) = item
+            && let Node::Concat(sub) = &**inner
+            && sub.len() > 1
+            && !has_group(inner)
+            && nfa::fixed_width(inner).is_none()
+            && sub.iter().all(simple)
+        {
+            let count = u32::try_from(sub.len()).ok()?;
+            for (k, node) in sub.iter().enumerate() {
+                let span = (k == 0).then_some((*group, count));
+                flat.push(Flat { node, span });
+            }
+        } else {
+            flat.push(Flat {
+                node: item,
+                span: None,
+            });
+        }
+    }
+    Some(flat)
+}
+
+/// Whether a match of `node` that starts with a character of `set` is that
+/// character and another match (so that a greedy run of the set before it
+/// takes what Python's regular expression would: the rest still matches
+/// after the longest run). Each alternative starts with a greedy run of a
+/// superset of `set`, with nothing after it that can start with `set`; or
+/// is a repeat of such a thing that cannot match nothing.
+fn sheds(node: &Node, set: &CharSet) -> bool {
+    match node {
+        Node::Group(_, inner) => sheds(inner, set),
+        Node::Alt(items) => items.iter().all(|item| sheds(item, set)),
+        Node::Concat(items) => match items.split_first() {
+            Some((
+                Node::Repeat {
+                    node,
+                    min: 0,
+                    max: None,
+                    ..
+                },
+                after,
+            )) => {
+                matches!(&**node, Node::Set(s) if s.intersect(set) == *set)
+                    && first(after).intersect(set).ranges().is_empty()
+            }
+            _ => false,
+        },
+        Node::Repeat { node, min, .. } => *min >= 1 && sheds(node, set) && !first_of(node).1,
+        _ => false,
+    }
+}
+
+/// [`first`] of a sequence of references.
+fn first_of_seq(items: &[&Node]) -> CharSet {
+    let mut out = CharSet::empty();
+    for item in items {
+        let (set, nullable) = first_of(item);
+        out = out.union(&set);
+        if !nullable {
+            break;
+        }
+    }
+    out
+}
+
+/// [`last`] of a sequence of references.
+fn last_of_seq(items: &[&Node]) -> CharSet {
+    let mut out = CharSet::empty();
+    for item in items.iter().rev() {
+        let (set, nullable) = last_of(item);
+        out = out.union(&set);
+        if !nullable {
+            break;
+        }
+    }
+    out
 }
 
 /// The characters that a match of the sequence can end with (all of them

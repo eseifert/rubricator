@@ -996,6 +996,7 @@ fn groups(r: &mut In<'_>) -> Result<Groups> {
                 1 => Piece::Run(r.id()?, r.id()?, r.u32()?),
                 2 => Piece::Rest(r.id()?),
                 3 => Piece::Maybe(r.id()?),
+                4 => Piece::Span(r.id()?, r.id()?),
                 _ => return Err(Invalid("no such piece")),
             })
         })?),

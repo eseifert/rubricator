@@ -49,7 +49,7 @@ An action:
 | Part | Content |
 |---|---|
 | Tokens | nothing, a token, this or another lexer with the stack of states Pygments gives it (none: the lexer's start), `bygroups`, or a callback by name (with the values its closure has) |
-| Groups | found by the backtracking matcher that checked the rule, from the bounds of the match (pieces of fixed width, runs of a set, the rest), or by a program |
+| Groups | found by the backtracking matcher that checked the rule, from the bounds of the match (pieces of fixed width, runs of a set, the rest, and spans: groups of the pieces after them), or by a program |
 | Stack | pops, then pushes; a push may depend on the next character (the pushed state's default rule would pop it at once) |
 
 ## Checks

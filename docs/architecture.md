@@ -180,7 +180,7 @@ flowchart TD
 
 | Method | When | Cost |
 |---|---|---|
-| Layout | `(def)(\s+)`, `([rR]?)(")`: pieces of fixed width and runs | no matching at all |
+| Layout | `(def)(\s+)`, `([rR]?)(")`: pieces of fixed width and runs; a group of such pieces (Make's `([!?:+]?=)`); a greedy run right before the rest where the rest can do without its characters (`([ \t]*)(.*\n)`) | no matching at all |
 | Bounded backtracking | other short matches | linear: each step at each position at most once |
 | Pike VM | long matches | linear, all threads in step |
 | Marks | gates | already found by the matcher that checked the rule |

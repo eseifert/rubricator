@@ -938,7 +938,8 @@ pub(crate) enum Piece {
     /// A fixed number of characters.
     Fixed(u16, u16),
     /// The characters of the set, at most as many as given; what follows
-    /// cannot start with one of them (before the rest), or what comes
+    /// cannot start with one of them (before the rest; or the rest can do
+    /// without them, so that taking all of them is right), or what comes
     /// before cannot end with one of them (after the rest).
     Run(u16, u16, u32),
     /// What is left between the pieces before it and the fixed pieces after
@@ -947,6 +948,9 @@ pub(crate) enum Piece {
     /// The rest, of an optional group that cannot match nothing: it took
     /// no part in the match if the rest is empty.
     Maybe(u16),
+    /// A group whose bounds are those of the next pieces (that many; before
+    /// the rest).
+    Span(u16, u16),
 }
 
 /// The length of the character at `p` (1 at the end).
@@ -969,8 +973,14 @@ pub(crate) fn layout(
 ) {
     let mut p = start;
     let mut rest = None;
+    // The span being found: its group, its start and the pieces left.
+    let mut span: Option<(u16, usize, u16)> = None;
     for (i, piece) in pieces.iter().enumerate() {
         let from = p;
+        if let Piece::Span(group, count) = *piece {
+            span = Some((group, p, count));
+            continue;
+        }
         match *piece {
             Piece::Fixed(group, width) => {
                 for _ in 0..width {
@@ -996,6 +1006,15 @@ pub(crate) fn layout(
             Piece::Maybe(group) => {
                 rest = Some((i, group, true));
                 break;
+            }
+            Piece::Span(..) => {}
+        }
+        if let Some((group, at, left)) = span {
+            if left <= 1 {
+                set(slots, group, at, p);
+                span = None;
+            } else {
+                span = Some((group, at, left - 1));
             }
         }
     }
@@ -1025,7 +1044,7 @@ pub(crate) fn layout(
                 }
                 set(slots, group, e, to);
             }
-            Piece::Rest(_) | Piece::Maybe(_) => {}
+            Piece::Rest(_) | Piece::Maybe(_) | Piece::Span(..) => {}
         }
     }
     if !optional || p < e {

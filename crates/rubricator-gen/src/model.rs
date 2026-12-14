@@ -254,6 +254,8 @@ pub(crate) enum Piece {
     Run(u16, u16, u32),
     Rest(u16),
     Maybe(u16),
+    /// A group whose bounds are those of the next pieces (that many).
+    Span(u16, u16),
 }
 
 /// A change of the stack.
@@ -745,6 +747,11 @@ fn encode_groups(o: &mut Out, groups: &Groups) {
                     Piece::Maybe(group) => {
                         o.0.push(3);
                         o.id(group);
+                    }
+                    Piece::Span(group, count) => {
+                        o.0.push(4);
+                        o.id(group);
+                        o.id(count);
                     }
                 }
             }
