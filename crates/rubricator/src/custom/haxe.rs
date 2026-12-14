@@ -22,6 +22,11 @@ pub(crate) fn preproc(c: &mut Call<'_, '_>) {
         return;
     };
     let directive = c.t.get(a..e).unwrap_or_default();
+    // The copies of the stack take from the budget of steps (with `#if`s
+    // left open they grow, as in Pygments).
+    if matches!(directive, "if" | "else" | "elseif") {
+        c.cx.fuel = c.cx.fuel.saturating_sub(c.stack.len());
+    }
     if let Shared::Haxe(ctx) = &mut *c.ctx {
         match directive {
             "if" => ctx.saved.push(c.stack.clone()),

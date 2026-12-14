@@ -154,7 +154,7 @@ struct Delphi {
     next_is_function: bool,
     next_is_property: bool,
     collect_labels: bool,
-    block_labels: Vec<String>,
+    block_labels: std::collections::HashSet<String>,
     brace_balance: [i64; 2],
 }
 
@@ -243,7 +243,7 @@ impl Delphi {
             } else {
                 self.next_is_function = false;
                 if portugol {
-                    self.block_labels.push(name);
+                    self.block_labels.insert(name);
                 }
                 Token::NameFunction
             }
@@ -251,7 +251,7 @@ impl Delphi {
             self.next_is_property = false;
             Token::NameProperty
         } else if !portugol && self.collect_labels {
-            self.block_labels.push(name);
+            self.block_labels.insert(name);
             Token::NameLabel
         } else if self.block_labels.contains(&name) {
             Token::NameLabel
@@ -402,7 +402,7 @@ fn lex(t: &str, base: usize, cx: &mut Cx<'_>, portugol: bool) {
         next_is_function: false,
         next_is_property: false,
         collect_labels: false,
-        block_labels: Vec::new(),
+        block_labels: std::collections::HashSet::new(),
         brace_balance: [0, 0],
     };
     while s.pos < t.len() {
