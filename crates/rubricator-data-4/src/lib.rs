@@ -289,6 +289,9 @@ pub static SLURM: &[u8] = include_bytes!("slurm.bin");
 /// The data of Pygments' `SmalltalkLexer`.
 pub static SMALLTALK: &[u8] = include_bytes!("smalltalk.bin");
 
+/// The data of Pygments' `SmartyLexer`.
+pub static SMARTY: &[u8] = include_bytes!("smarty.bin");
+
 /// The data of Pygments' `SmithyLexer`.
 pub static SMITHY: &[u8] = include_bytes!("smithy.bin");
 

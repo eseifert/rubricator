@@ -145,8 +145,9 @@ def using(fn):
     other = cells.get("_other")
     out = {"using": "this" if other is None else name_of(other)}
     stack = cells["gt_kwargs"].get("stack")
-    if kwargs == {"_startinline": True}:
-        # PhpLexer's option: its get_tokens_unprocessed starts in "php".
+    if kwargs in ({"_startinline": True}, {"startinline": True}):
+        # PhpLexer's option (public, and private for its subclasses): its
+        # get_tokens_unprocessed starts in "php".
         stack = ["root", "php"]
     elif kwargs:
         raise ValueError(f"using() with options {kwargs}")

@@ -403,6 +403,17 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Smarty's tags, with PHP code in {php}.
+SMARTY = [
+    "{$x}", "{$a.b|upper}", "{if $x > 1}", "{/if}", "{foreach from=$a item=i}", "{/foreach}", "{* c *}",
+    "{php}echo strlen($s); ?>{/php}", "{php}", "{/php}", "{literal}", "{/literal}", "{ldelim}", "{", "}",
+    '"s"', "'s'", "x", " ", "\n", "é",
+]
+FRAGMENTS["smarty"] = SMARTY + ["<p>", "text"]
+FRAGMENTS["html+smarty"] = SMARTY + FRAGMENTS["html"]
+FRAGMENTS["xml+smarty"] = SMARTY + FRAGMENTS["xml"]
+FRAGMENTS["css+smarty"] = SMARTY + FRAGMENTS["css"]
+FRAGMENTS["javascript+smarty"] = SMARTY + FRAGMENTS["javascript"]
 # Cheetah's directives and substitutions, with `$` in their Python code.
 CHEETAH = [
     "#set $x = $y + 1\n", "#if $a", "#end if", "#for $i in $items#", "#slurp\n", "## c\n", "#* c *#", "$name",

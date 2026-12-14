@@ -1232,6 +1232,19 @@ pub(crate) static CSS_RUBY: Info = Info {
     },
 };
 
+/// Pygments' `CssSmartyLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CSS_SMARTY: Info = Info {
+    name: "CSS+Smarty",
+    aliases: &["css+smarty"],
+    kind: Kind::Delegate {
+        root: &CSS,
+        language: &SMARTY,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `CSSUL4Lexer`.
 #[cfg(feature = "lexers-ul4")]
 pub(crate) static CSS_UL4: Info = Info {
@@ -2219,6 +2232,19 @@ pub(crate) static HTML_PHP: Info = Info {
     },
 };
 
+/// Pygments' `HtmlSmartyLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static HTML_SMARTY: Info = Info {
+    name: "HTML+Smarty",
+    aliases: &["html+smarty"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &SMARTY,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `TwigHtmlLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static HTML_TWIG: Info = Info {
@@ -2537,6 +2563,19 @@ pub(crate) static JAVASCRIPT_RUBY: Info = Info {
     kind: Kind::Delegate {
         root: &JAVASCRIPT,
         language: &ERB,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+/// Pygments' `JavascriptSmartyLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JAVASCRIPT_SMARTY: Info = Info {
+    name: "JavaScript+Smarty",
+    aliases: &["javascript+smarty", "js+smarty"],
+    kind: Kind::Delegate {
+        root: &JAVASCRIPT,
+        language: &SMARTY,
         needle: crate::Token::Other,
         stack: &["root"],
     },
@@ -4537,6 +4576,16 @@ pub(crate) static SMALLTALK: Info = Info {
     kind: Kind::Data(&SMALLTALK_DATA),
 };
 
+#[cfg(feature = "lexers-templates")]
+pub(crate) static SMARTY_DATA: Data = Data::new(rubricator_data_4::SMARTY);
+/// Pygments' `SmartyLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static SMARTY: Info = Info {
+    name: "Smarty",
+    aliases: &["smarty"],
+    kind: Kind::Data(&SMARTY_DATA),
+};
+
 #[cfg(feature = "lexers-smithy")]
 pub(crate) static SMITHY_DATA: Data = Data::new(rubricator_data_4::SMITHY);
 /// Pygments' `SmithyLexer`.
@@ -5533,6 +5582,19 @@ pub(crate) static XML_RUBY: Info = Info {
     },
 };
 
+/// Pygments' `XmlSmartyLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static XML_SMARTY: Info = Info {
+    name: "XML+Smarty",
+    aliases: &["xml+smarty"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &SMARTY,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `XMLUL4Lexer`.
 #[cfg(feature = "lexers-ul4")]
 pub(crate) static XML_UL4: Info = Info {
@@ -5923,6 +5985,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CSS_PHP,
     #[cfg(feature = "lexers-templates")]
     &CSS_RUBY,
+    #[cfg(feature = "lexers-templates")]
+    &CSS_SMARTY,
     #[cfg(feature = "lexers-ul4")]
     &CSS_UL4,
     #[cfg(feature = "lexers-c_like")]
@@ -6112,6 +6176,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     #[cfg(feature = "lexers-templates")]
     &HTML_PHP,
     #[cfg(feature = "lexers-templates")]
+    &HTML_SMARTY,
+    #[cfg(feature = "lexers-templates")]
     &HTML_TWIG,
     #[cfg(feature = "lexers-ul4")]
     &HTML_UL4,
@@ -6169,6 +6235,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVASCRIPT_PHP,
     #[cfg(feature = "lexers-templates")]
     &JAVASCRIPT_RUBY,
+    #[cfg(feature = "lexers-templates")]
+    &JAVASCRIPT_SMARTY,
     #[cfg(feature = "lexers-scripting")]
     &JCL,
     #[cfg(feature = "lexers-jmespath")]
@@ -6555,6 +6623,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SMALI,
     #[cfg(feature = "lexers-smalltalk")]
     &SMALLTALK,
+    #[cfg(feature = "lexers-templates")]
+    &SMARTY,
     #[cfg(feature = "lexers-smithy")]
     &SMITHY,
     #[cfg(feature = "lexers-minecraft")]
@@ -6741,6 +6811,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &XML_PHP,
     #[cfg(feature = "lexers-templates")]
     &XML_RUBY,
+    #[cfg(feature = "lexers-templates")]
+    &XML_SMARTY,
     #[cfg(feature = "lexers-ul4")]
     &XML_UL4,
     #[cfg(feature = "lexers-templates")]
@@ -7526,6 +7598,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("smali", &SMALI_DATA),
     #[cfg(feature = "lexers-smalltalk")]
     ("smalltalk", &SMALLTALK_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("smarty", &SMARTY_DATA),
     #[cfg(feature = "lexers-smithy")]
     ("smithy", &SMITHY_DATA),
     #[cfg(feature = "lexers-minecraft")]
@@ -7947,6 +8021,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "css+php" => Some(&CSS_PHP),
         #[cfg(feature = "lexers-templates")]
         "css+ruby" | "css+erb" => Some(&CSS_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "css+smarty" => Some(&CSS_SMARTY),
         #[cfg(feature = "lexers-ul4")]
         "css+ul4" => Some(&CSS_UL4),
         #[cfg(feature = "lexers-c_like")]
@@ -8136,6 +8212,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         #[cfg(feature = "lexers-templates")]
         "html+php" => Some(&HTML_PHP),
         #[cfg(feature = "lexers-templates")]
+        "html+smarty" => Some(&HTML_SMARTY),
+        #[cfg(feature = "lexers-templates")]
         "html+twig" => Some(&HTML_TWIG),
         #[cfg(feature = "lexers-ul4")]
         "html+ul4" => Some(&HTML_UL4),
@@ -8193,6 +8271,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "javascript+php" | "js+php" => Some(&JAVASCRIPT_PHP),
         #[cfg(feature = "lexers-templates")]
         "javascript+ruby" | "js+ruby" | "javascript+erb" | "js+erb" => Some(&JAVASCRIPT_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+smarty" | "js+smarty" => Some(&JAVASCRIPT_SMARTY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
         #[cfg(feature = "lexers-jmespath")]
@@ -8579,6 +8659,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "smali" => Some(&SMALI),
         #[cfg(feature = "lexers-smalltalk")]
         "smalltalk" | "squeak" | "st" => Some(&SMALLTALK),
+        #[cfg(feature = "lexers-templates")]
+        "smarty" => Some(&SMARTY),
         #[cfg(feature = "lexers-smithy")]
         "smithy" => Some(&SMITHY),
         #[cfg(feature = "lexers-minecraft")]
@@ -8765,6 +8847,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "xml+php" => Some(&XML_PHP),
         #[cfg(feature = "lexers-templates")]
         "xml+ruby" | "xml+erb" => Some(&XML_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "xml+smarty" => Some(&XML_SMARTY),
         #[cfg(feature = "lexers-ul4")]
         "xml+ul4" => Some(&XML_UL4),
         #[cfg(feature = "lexers-templates")]
@@ -9031,6 +9115,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "css+php" => Some(&CSS_PHP),
         #[cfg(feature = "lexers-templates")]
         "css+ruby" => Some(&CSS_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "css+smarty" => Some(&CSS_SMARTY),
         #[cfg(feature = "lexers-ul4")]
         "css+ul4" => Some(&CSS_UL4),
         #[cfg(feature = "lexers-c_like")]
@@ -9222,6 +9308,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         #[cfg(feature = "lexers-templates")]
         "html+php" => Some(&HTML_PHP),
         #[cfg(feature = "lexers-templates")]
+        "html+smarty" => Some(&HTML_SMARTY),
+        #[cfg(feature = "lexers-templates")]
         "html+twig" => Some(&HTML_TWIG),
         #[cfg(feature = "lexers-ul4")]
         "html+ul4" => Some(&HTML_UL4),
@@ -9279,6 +9367,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "javascript+php" => Some(&JAVASCRIPT_PHP),
         #[cfg(feature = "lexers-templates")]
         "javascript+ruby" => Some(&JAVASCRIPT_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+smarty" => Some(&JAVASCRIPT_SMARTY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
         #[cfg(feature = "lexers-jmespath")]
@@ -9671,6 +9761,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "smali" => Some(&SMALI),
         #[cfg(feature = "lexers-smalltalk")]
         "smalltalk" => Some(&SMALLTALK),
+        #[cfg(feature = "lexers-templates")]
+        "smarty" => Some(&SMARTY),
         #[cfg(feature = "lexers-smithy")]
         "smithy" => Some(&SMITHY),
         #[cfg(feature = "lexers-minecraft")]
@@ -9863,6 +9955,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xml+php" => Some(&XML_PHP),
         #[cfg(feature = "lexers-templates")]
         "xml+ruby" => Some(&XML_RUBY),
+        #[cfg(feature = "lexers-templates")]
+        "xml+smarty" => Some(&XML_SMARTY),
         #[cfg(feature = "lexers-ul4")]
         "xml+ul4" => Some(&XML_UL4),
         #[cfg(feature = "lexers-templates")]

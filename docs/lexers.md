@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 543 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -179,6 +179,7 @@ rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and alia
 | CSS+Myghty | `css+myghty` | `lexers-templates` |
 | CSS+PHP | `css+php` | `lexers-templates` |
 | CSS+Ruby | `css+ruby`, `css+erb` | `lexers-templates` |
+| CSS+Smarty | `css+smarty` | `lexers-templates` |
 | CSS+UL4 | `css+ul4` | `lexers-ul4` |
 | CUDA | `cuda`, `cu` | `lexers-c_like` |
 | Cypher | `cypher` | `lexers-graph` |
@@ -273,6 +274,7 @@ rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and alia
 | HTML+Mako | `html+mako` | `lexers-templates` |
 | HTML+Myghty | `html+myghty` | `lexers-templates` |
 | HTML+PHP | `html+php` | `lexers-templates` |
+| HTML+Smarty | `html+smarty` | `lexers-templates` |
 | HTML+Twig | `html+twig` | `lexers-templates` |
 | HTML+UL4 | `html+ul4` | `lexers-ul4` |
 | HTML+Velocity | `html+velocity` | `lexers-templates` |
@@ -305,6 +307,7 @@ rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and alia
 | JavaScript+Myghty | `javascript+myghty`, `js+myghty` | `lexers-templates` |
 | JavaScript+PHP | `javascript+php`, `js+php` | `lexers-templates` |
 | JavaScript+Ruby | `javascript+ruby`, `js+ruby`, `javascript+erb`, `js+erb` | `lexers-templates` |
+| JavaScript+Smarty | `javascript+smarty`, `js+smarty` | `lexers-templates` |
 | Javascript+UL4 | `js+ul4` | `lexers-ul4` |
 | JCL | `jcl` | `lexers-scripting` |
 | JMESPath | `jmespath`, `jp` | `lexers-jmespath` |
@@ -498,6 +501,7 @@ rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and alia
 | Smali | `smali` | `lexers-dalvik` |
 | Smalltalk | `smalltalk`, `squeak`, `st` | `lexers-smalltalk` |
 | SmartGameFormat | `sgf` | `lexers-sgf` |
+| Smarty | `smarty` | `lexers-templates` |
 | Smithy | `smithy` | `lexers-smithy` |
 | SNBT | `snbt` | `lexers-minecraft` |
 | Snobol | `snobol` | `lexers-snobol` |
@@ -591,6 +595,7 @@ rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and alia
 | XML+Myghty | `xml+myghty` | `lexers-templates` |
 | XML+PHP | `xml+php` | `lexers-templates` |
 | XML+Ruby | `xml+ruby`, `xml+erb` | `lexers-templates` |
+| XML+Smarty | `xml+smarty` | `lexers-templates` |
 | XML+UL4 | `xml+ul4` | `lexers-ul4` |
 | XML+Velocity | `xml+velocity` | `lexers-templates` |
 | Xorg | `xorg.conf` | `lexers-xorg` |
