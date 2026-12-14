@@ -3140,6 +3140,38 @@ pub(crate) static LIQUID: Info = Info {
     kind: Kind::Data(&LIQUID_DATA),
 };
 
+/// Pygments' `LiterateAgdaLexer`.
+#[cfg(feature = "lexers-haskell")]
+pub(crate) static LITERATE_AGDA: Info = Info {
+    name: "Literate Agda",
+    aliases: &["literate-agda", "lagda"],
+    kind: Kind::Native(crate::custom::literate::agda),
+};
+
+/// Pygments' `LiterateCryptolLexer`.
+#[cfg(feature = "lexers-haskell")]
+pub(crate) static LITERATE_CRYPTOL: Info = Info {
+    name: "Literate Cryptol",
+    aliases: &["literate-cryptol", "lcryptol", "lcry"],
+    kind: Kind::Native(crate::custom::literate::cryptol),
+};
+
+/// Pygments' `LiterateHaskellLexer`.
+#[cfg(feature = "lexers-haskell")]
+pub(crate) static LITERATE_HASKELL: Info = Info {
+    name: "Literate Haskell",
+    aliases: &["literate-haskell", "lhaskell", "lhs"],
+    kind: Kind::Native(crate::custom::literate::haskell),
+};
+
+/// Pygments' `LiterateIdrisLexer`.
+#[cfg(feature = "lexers-haskell")]
+pub(crate) static LITERATE_IDRIS: Info = Info {
+    name: "Literate Idris",
+    aliases: &["literate-idris", "lidris", "lidr"],
+    kind: Kind::Native(crate::custom::literate::idris),
+};
+
 #[cfg(feature = "lexers-javascript")]
 pub(crate) static LIVESCRIPT_DATA: Data = Data::new(rubricator_data_2::LIVESCRIPT);
 /// Pygments' `LiveScriptLexer`.
@@ -6808,6 +6840,14 @@ pub(crate) static LEXERS: &[&Info] = &[
     &LIMBO,
     #[cfg(feature = "lexers-templates")]
     &LIQUID,
+    #[cfg(feature = "lexers-haskell")]
+    &LITERATE_AGDA,
+    #[cfg(feature = "lexers-haskell")]
+    &LITERATE_CRYPTOL,
+    #[cfg(feature = "lexers-haskell")]
+    &LITERATE_HASKELL,
+    #[cfg(feature = "lexers-haskell")]
+    &LITERATE_IDRIS,
     #[cfg(feature = "lexers-javascript")]
     &LIVESCRIPT,
     #[cfg(feature = "lexers-asm")]
@@ -9012,6 +9052,14 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "limbo" => Some(&LIMBO),
         #[cfg(feature = "lexers-templates")]
         "liquid" => Some(&LIQUID),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-agda" | "lagda" => Some(&LITERATE_AGDA),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-cryptol" | "lcryptol" | "lcry" => Some(&LITERATE_CRYPTOL),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-haskell" | "lhaskell" | "lhs" => Some(&LITERATE_HASKELL),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-idris" | "lidris" | "lidr" => Some(&LITERATE_IDRIS),
         #[cfg(feature = "lexers-javascript")]
         "livescript" | "live-script" => Some(&LIVESCRIPT),
         #[cfg(feature = "lexers-asm")]
@@ -10204,6 +10252,14 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "limbo" => Some(&LIMBO),
         #[cfg(feature = "lexers-templates")]
         "liquid" => Some(&LIQUID),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-agda" => Some(&LITERATE_AGDA),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-cryptol" => Some(&LITERATE_CRYPTOL),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-haskell" => Some(&LITERATE_HASKELL),
+        #[cfg(feature = "lexers-haskell")]
+        "literate-idris" => Some(&LITERATE_IDRIS),
         #[cfg(feature = "lexers-javascript")]
         "livescript" => Some(&LIVESCRIPT),
         #[cfg(feature = "lexers-asm")]

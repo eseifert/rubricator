@@ -10,6 +10,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, HTTP, Maple.
 - More lexers with callbacks by hand: PostgreSQL, PL/pgSQL, REBOL, Red, Snowball, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext.
 - Lexers of messages: MIME, e-mail.
+- Literate Haskell, Agda, Cryptol and Idris.
 - Lexers of languages by indentation: Sass, Haml, Pug, Scaml, Slim.
 - Lexers of sessions: DOS, tcsh and PowerShell sessions, and the consoles of R, Ruby, Elixir, Erlang, Node.js, PsySH, Julia, MATLAB, Dylan, GAP, SQLite and psql.
 

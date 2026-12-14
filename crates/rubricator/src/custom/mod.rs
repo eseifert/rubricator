@@ -49,6 +49,8 @@ pub(crate) mod json;
 pub(crate) mod jvm;
 #[cfg(feature = "lexers-lisp")]
 pub(crate) mod lisp;
+#[cfg(feature = "lexers-haskell")]
+pub(crate) mod literate;
 #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
 pub(crate) mod lua;
 #[cfg(feature = "make")]

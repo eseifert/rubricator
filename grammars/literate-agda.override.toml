@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' literate Agda lexer is Python code (LiterateLexer), not rules:
+# the code goes to the Agda lexer, the rest is comments (Bird style) or TeX.
+lexer = "literate::agda"
+# The lexers that the hand-written one uses.
+uses = ["agda", "tex"]

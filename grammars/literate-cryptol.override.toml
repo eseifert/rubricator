@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' literate Cryptol lexer is Python code (LiterateLexer), not rules:
+# the code goes to the Cryptol lexer, the rest is comments (Bird style) or TeX.
+lexer = "literate::cryptol"
+# The lexers that the hand-written one uses.
+uses = ["cryptol", "tex"]

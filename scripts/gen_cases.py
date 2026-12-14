@@ -443,6 +443,9 @@ FRAGMENTS["postgresql"] = FRAGMENTS["plpgsql"] = POSTGRES
 FRAGMENTS["psql"] = ["\n", "\n", " ", "db=> ", "db=# ", "db-> ", "db(> ", "=> ", "$ psql -d db\n", "select 1", ";", ";\n", "select 1;\n", "\\d t\n", "\\x \n",
                       "ERROR:  x\n", "FATAL:  y\n", "NOTICE:  z\n", "LINE 1: x\n", " ?column? \n", "----------\n", "(1 row)\n", "-- c\n", " -- c\n", "$$ x $$", "é"]
 
+LITERATE = ["\n", "\n", "> ", ">", ">\t", "main = print 1\n", "x :: Int\n", "text\n", "\\begin{code}\n", "\\end{code}\n", "  \\begin{code}\n", "%c\n", "\\section{x}\n", "$x$", " ", "é"]
+FRAGMENTS["literate-haskell"] = FRAGMENTS["literate-agda"] = FRAGMENTS["literate-cryptol"] = FRAGMENTS["literate-idris"] = LITERATE
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
