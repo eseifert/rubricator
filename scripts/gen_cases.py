@@ -705,9 +705,7 @@ def analysers():
     return {"files": files, "texts": texts, "scores": scores, "choices": choices}
 
 
-def main() -> None:
-    if pygments.__version__ != PYGMENTS_VERSION:
-        sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
+def write_analysers():
     found = analysers()
     ANALYSERS.write_text(
         '{\n"files": '
@@ -721,7 +719,13 @@ def main() -> None:
         + "}\n",
         encoding="utf-8",
     )
+
+
+def main() -> None:
+    if pygments.__version__ != PYGMENTS_VERSION:
+        sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
     if sys.argv[1:] == ["--analysers"]:
+        write_analysers()
         return
     found = lookups()
     LOOKUPS.write_text(
@@ -762,6 +766,8 @@ def main() -> None:
                 if keeps_text(code, language):
                     cases.append({"code": code, "tokens": tokens(code, language)})
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")
+    # Last: the analysers' texts include the corpus' files and snippets.
+    write_analysers()
 
 
 if __name__ == "__main__":
