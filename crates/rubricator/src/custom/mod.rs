@@ -263,7 +263,9 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
 
 /// The callback of this name.
 pub(crate) fn callback(name: &str) -> Option<Callback> {
-    // Each module finds its callbacks (`module::function`).
+    // Each module finds its callbacks (`module::function`); `function` is
+    // unused in builds without modules with callbacks.
+    #[allow(unused_variables)]
     let (module, function) = name.split_once("::")?;
     match module {
         #[cfg(feature = "lexers-arturo")]
