@@ -1626,6 +1626,7 @@ pub(crate) const TOKENS: &[(&str, &str)] = &[
     ("Literal.String.Interpol", "StringInterpol"),
     ("Literal.String.Moment", "StringMoment"),
     ("Literal.String.Multiline", "StringMultiline"),
+    ("Literal.String.Name", "StringName"),
     ("Literal.String.Other", "StringOther"),
     ("Literal.String.Regex", "StringRegex"),
     ("Literal.String.Single", "StringSingle"),

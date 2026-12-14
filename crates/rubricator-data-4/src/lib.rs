@@ -175,6 +175,9 @@ pub static PERL6: &[u8] = include_bytes!("perl6.bin");
 /// The data of Pygments' `PhixLexer`.
 pub static PHIX: &[u8] = include_bytes!("phix.bin");
 
+/// The data of Pygments' `PlPgsqlLexer`.
+pub static PLPGSQL: &[u8] = include_bytes!("plpgsql.bin");
+
 /// The data of Pygments' `PointlessLexer`.
 pub static POINTLESS: &[u8] = include_bytes!("pointless.bin");
 
@@ -183,6 +186,9 @@ pub static PONY: &[u8] = include_bytes!("pony.bin");
 
 /// The data of Pygments' `PostgresExplainLexer`.
 pub static POSTGRES_EXPLAIN: &[u8] = include_bytes!("postgres_explain.bin");
+
+/// The data of Pygments' `PostgresLexer`.
+pub static POSTGRESQL: &[u8] = include_bytes!("postgresql.bin");
 
 /// The data of Pygments' `PraatLexer`.
 pub static PRAAT: &[u8] = include_bytes!("praat.bin");

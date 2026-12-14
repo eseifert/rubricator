@@ -62,7 +62,8 @@ it, with the changes.
 
 A lexer whose own ``get_tokens_unprocessed`` only handles an option (as
 Typst's ``start``) is in ``OPTIONS_ONLY``: with the default options, it
-lexes as its rules do.
+lexes as its rules do. One that only keeps the text for its callbacks (as
+PostgreSQL's) is in ``KEEPS_TEXT``.
 
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
@@ -109,6 +110,13 @@ GRAMMARS = pathlib.Path("grammars")
 OPTIONS_ONLY = {
     # Starts in "code" or "math" with the option "start"; "markup" is "root".
     "pygments.lexers.typst.TypstLexer",
+}
+
+# get_tokens_unprocessed of lexers that only keep the text for their
+# callbacks (which get the text that a lexer lexes in rubricator).
+KEEPS_TEXT = {
+    # PostgreSQL's language_callback looks around a string for LANGUAGE.
+    "pygments.lexers.sql.PostgresBase.get_tokens_unprocessed",
 }
 
 FLAGS = [(re.IGNORECASE, "i"), (re.MULTILINE, "m"), (re.DOTALL, "s"), (re.VERBOSE, "x"), (re.ASCII, "a")]
@@ -520,6 +528,7 @@ def main() -> None:
             not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
             and not {"filter", "lexer", "context", "remap", "start"} & extra.keys()
             and f"{cls.__module__}.{cls.__qualname__}" not in OPTIONS_ONLY
+            and f"{cls.get_tokens_unprocessed.__module__}.{cls.get_tokens_unprocessed.__qualname__}" not in KEEPS_TEXT
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
         if "start" in extra:

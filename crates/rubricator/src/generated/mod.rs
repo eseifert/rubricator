@@ -4016,6 +4016,16 @@ pub(crate) static PKGCONFIG: Info = Info {
     kind: Kind::Data(&PKGCONFIG_DATA),
 };
 
+#[cfg(feature = "lexers-sql")]
+pub(crate) static PLPGSQL_DATA: Data = Data::new(rubricator_data_4::PLPGSQL);
+/// Pygments' `PlPgsqlLexer`.
+#[cfg(feature = "lexers-sql")]
+pub(crate) static PLPGSQL: Info = Info {
+    name: "PL/pgSQL",
+    aliases: &["plpgsql"],
+    kind: Kind::Data(&PLPGSQL_DATA),
+};
+
 #[cfg(feature = "lexers-pointless")]
 pub(crate) static POINTLESS_DATA: Data = Data::new(rubricator_data_4::POINTLESS);
 /// Pygments' `PointlessLexer`.
@@ -4044,6 +4054,16 @@ pub(crate) static POSTGRES_EXPLAIN: Info = Info {
     name: "PostgreSQL EXPLAIN dialect",
     aliases: &["postgres-explain"],
     kind: Kind::Data(&POSTGRES_EXPLAIN_DATA),
+};
+
+#[cfg(feature = "lexers-sql")]
+pub(crate) static POSTGRESQL_DATA: Data = Data::new(rubricator_data_4::POSTGRESQL);
+/// Pygments' `PostgresLexer`.
+#[cfg(feature = "lexers-sql")]
+pub(crate) static POSTGRESQL: Info = Info {
+    name: "PostgreSQL SQL dialect",
+    aliases: &["postgresql", "postgres"],
+    kind: Kind::Data(&POSTGRESQL_DATA),
 };
 
 #[cfg(feature = "lexers-graphics")]
@@ -6946,12 +6966,16 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PIKE,
     #[cfg(feature = "lexers-configs")]
     &PKGCONFIG,
+    #[cfg(feature = "lexers-sql")]
+    &PLPGSQL,
     #[cfg(feature = "lexers-pointless")]
     &POINTLESS,
     #[cfg(feature = "lexers-pony")]
     &PONY,
     #[cfg(feature = "lexers-sql")]
     &POSTGRES_EXPLAIN,
+    #[cfg(feature = "lexers-sql")]
+    &POSTGRESQL,
     #[cfg(feature = "lexers-graphics")]
     &POSTSCRIPT,
     #[cfg(feature = "pot")]
@@ -8015,12 +8039,16 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("pike", &PIKE_DATA),
     #[cfg(feature = "lexers-configs")]
     ("pkgconfig", &PKGCONFIG_DATA),
+    #[cfg(feature = "lexers-sql")]
+    ("plpgsql", &PLPGSQL_DATA),
     #[cfg(feature = "lexers-pointless")]
     ("pointless", &POINTLESS_DATA),
     #[cfg(feature = "lexers-pony")]
     ("pony", &PONY_DATA),
     #[cfg(feature = "lexers-sql")]
     ("postgres-explain", &POSTGRES_EXPLAIN_DATA),
+    #[cfg(feature = "lexers-sql")]
+    ("postgresql", &POSTGRESQL_DATA),
     #[cfg(feature = "lexers-graphics")]
     ("postscript", &POSTSCRIPT_DATA),
     #[cfg(feature = "pot")]
@@ -9138,12 +9166,16 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "pike" => Some(&PIKE),
         #[cfg(feature = "lexers-configs")]
         "pkgconfig" => Some(&PKGCONFIG),
+        #[cfg(feature = "lexers-sql")]
+        "plpgsql" => Some(&PLPGSQL),
         #[cfg(feature = "lexers-pointless")]
         "pointless" => Some(&POINTLESS),
         #[cfg(feature = "lexers-pony")]
         "pony" => Some(&PONY),
         #[cfg(feature = "lexers-sql")]
         "postgres-explain" => Some(&POSTGRES_EXPLAIN),
+        #[cfg(feature = "lexers-sql")]
+        "postgresql" | "postgres" => Some(&POSTGRESQL),
         #[cfg(feature = "lexers-graphics")]
         "postscript" | "postscr" => Some(&POSTSCRIPT),
         #[cfg(feature = "pot")]
@@ -10324,12 +10356,16 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "pike" => Some(&PIKE),
         #[cfg(feature = "lexers-configs")]
         "pkgconfig" => Some(&PKGCONFIG),
+        #[cfg(feature = "lexers-sql")]
+        "plpgsql" => Some(&PLPGSQL),
         #[cfg(feature = "lexers-pointless")]
         "pointless" => Some(&POINTLESS),
         #[cfg(feature = "lexers-pony")]
         "pony" => Some(&PONY),
         #[cfg(feature = "lexers-sql")]
         "postgres-explain" => Some(&POSTGRES_EXPLAIN),
+        #[cfg(feature = "lexers-sql")]
+        "postgresql" => Some(&POSTGRESQL),
         #[cfg(feature = "lexers-graphics")]
         "postscript" => Some(&POSTSCRIPT),
         #[cfg(feature = "pot")]

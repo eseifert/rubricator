@@ -436,6 +436,10 @@ FRAGMENTS["snowball"] = CALLBACKS + ["stringescapes {}\n", "stringescapes []\n",
 FRAGMENTS["http"] = ["GET / HTTP/1.1\n", "HTTP/1.1 200 OK\n", "Content-Type: application/json\n", "Content-Type: application/calendar+xml; charset=utf-8\n", "Content-Type: text/x-nolang\n", "Host: x\n",
                       " folded\n", "\n", "\n", '{"a": 1}', "<a>b</a>", "text", " ", "é"]
 
+POSTGRES = ["\n", " ", "x", "é", "$$", "$f$", "$$ SELECT 1; $$", "$f$ BEGIN RETURN 1; END $f$", " LANGUAGE plpgsql", " LANGUAGE sql", " language 'python'", " LANGUAGE plpythonu",
+            "DO ", "CREATE FUNCTION f() RETURNS int AS ", ";", "SELECT 1", "U&\"x\"", "'s'", "-- c\n", "$1"]
+FRAGMENTS["postgresql"] = FRAGMENTS["plpgsql"] = POSTGRES
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

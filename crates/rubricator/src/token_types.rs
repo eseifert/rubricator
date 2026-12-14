@@ -89,6 +89,7 @@ tokens! {
     StringInterpol, "Literal.String.Interpol", "literal.string.interpol", "si";
     StringMoment, "Literal.String.Moment", "literal.string.moment", "s-Moment";
     StringMultiline, "Literal.String.Multiline", "literal.string.multiline", "s-Multiline";
+    StringName, "Literal.String.Name", "literal.string.name", "s-Name";
     StringOther, "Literal.String.Other", "literal.string.other", "sx";
     StringRegex, "Literal.String.Regex", "literal.string.regex", "sr";
     StringSingle, "Literal.String.Single", "literal.string.single", "s1";

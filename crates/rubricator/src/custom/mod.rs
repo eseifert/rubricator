@@ -93,6 +93,8 @@ pub(crate) mod sessions;
 pub(crate) mod slash;
 #[cfg(feature = "lexers-dsls")]
 pub(crate) mod snowball;
+#[cfg(feature = "lexers-sql")]
+pub(crate) mod sql;
 #[cfg(feature = "lexers-templates")]
 pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
@@ -310,6 +312,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "slash" => slash::callback(function),
         #[cfg(feature = "lexers-dsls")]
         "snowball" => snowball::callback(function),
+        #[cfg(feature = "lexers-sql")]
+        "sql" => sql::callback(function),
         #[cfg(feature = "lexers-urbi")]
         "urbi" => urbi::callback(function),
         #[cfg(feature = "yaml")]
