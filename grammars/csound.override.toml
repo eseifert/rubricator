@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CsoundOrchestraLexer does in Python: opcodes that the code
+# defines are functions for the rest of the text; other names are builtin
+# opcodes (current, deprecated or removed) or variables with a type prefix.
+
+[callbacks]
+"pygments.lexers.csound.CsoundOrchestraLexer.opcode_name_callback" = "csound::opcode_name"
+"pygments.lexers.csound.CsoundOrchestraLexer.name_callback" = "csound::name"
+
+[words]
+opcodes = [
+    "pygments.lexers._csound_builtins.OPCODES",
+    "pygments.lexers._csound_builtins.DEPRECATED_OPCODES",
+    "pygments.lexers._csound_builtins.REMOVED_OPCODES",
+]

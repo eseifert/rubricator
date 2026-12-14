@@ -20,6 +20,7 @@ from multiprocessing import Pool
 
 import pygments
 from pygments.lexers import get_lexer_by_name
+from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
 
 LANGUAGE = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -27,12 +28,12 @@ LANGUAGE = sys.argv[1] if len(sys.argv) > 1 else ""
 
 def tokens(code):
     merged = []
-    lexer = get_lexer_by_name(LANGUAGE)
-    # HaxeLexer keeps the stacks of its open #if in a list of its class,
-    # which every file would leave its unclosed #if in: as in a new process.
-    if isinstance(lexer, HaxeLexer):
-        HaxeLexer.preproc_stack.clear()
-    for ttype, value in pygments.lex(code, lexer):
+    # Haxe and Csound keep what a file leaves (open #if, defined opcodes) in
+    # attributes of their class, shared by all their lexers: as in a new
+    # process.
+    HaxeLexer.preproc_stack.clear()
+    CsoundOrchestraLexer.user_defined_opcodes.clear()
+    for ttype, value in pygments.lex(code, get_lexer_by_name(LANGUAGE)):
         if merged and merged[-1][0] is ttype:
             merged[-1][1] += value
         else:

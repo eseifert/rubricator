@@ -1139,6 +1139,26 @@ pub(crate) static CSHARP: Info = Info {
 };
 
 #[cfg(feature = "lexers-csound")]
+pub(crate) static CSOUND_DATA: Data = Data::new(rubricator_data_1::CSOUND);
+/// Pygments' `CsoundOrchestraLexer`.
+#[cfg(feature = "lexers-csound")]
+pub(crate) static CSOUND: Info = Info {
+    name: "Csound Orchestra",
+    aliases: &["csound", "csound-orc"],
+    kind: Kind::Data(&CSOUND_DATA),
+};
+
+#[cfg(feature = "lexers-csound")]
+pub(crate) static CSOUND_DOCUMENT_DATA: Data = Data::new(rubricator_data_1::CSOUND_DOCUMENT);
+/// Pygments' `CsoundDocumentLexer`.
+#[cfg(feature = "lexers-csound")]
+pub(crate) static CSOUND_DOCUMENT: Info = Info {
+    name: "Csound Document",
+    aliases: &["csound-document", "csound-csd"],
+    kind: Kind::Data(&CSOUND_DOCUMENT_DATA),
+};
+
+#[cfg(feature = "lexers-csound")]
 pub(crate) static CSOUND_SCORE_DATA: Data = Data::new(rubricator_data_1::CSOUND_SCORE);
 /// Pygments' `CsoundScoreLexer`.
 #[cfg(feature = "lexers-csound")]
@@ -4222,7 +4242,7 @@ pub(crate) static PYTB: Info = Info {
     kind: Kind::Data(&PYTB_DATA),
 };
 
-#[cfg(any(feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
+#[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
 pub(crate) static PYTHON_DATA: Data = Data::new(include_bytes!("python.bin"));
 /// Pygments' `PythonLexer`.
 #[cfg(feature = "python")]
@@ -6330,6 +6350,10 @@ pub(crate) static LEXERS: &[&Info] = &[
     #[cfg(feature = "csharp")]
     &CSHARP,
     #[cfg(feature = "lexers-csound")]
+    &CSOUND,
+    #[cfg(feature = "lexers-csound")]
+    &CSOUND_DOCUMENT,
+    #[cfg(feature = "lexers-csound")]
     &CSOUND_SCORE,
     #[cfg(feature = "css")]
     &CSS,
@@ -7467,6 +7491,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     #[cfg(any(feature = "csharp", feature = "lexers-dotnet"))]
     ("csharp", &CSHARP_DATA),
     #[cfg(feature = "lexers-csound")]
+    ("csound", &CSOUND_DATA),
+    #[cfg(feature = "lexers-csound")]
+    ("csound-document", &CSOUND_DOCUMENT_DATA),
+    #[cfg(feature = "lexers-csound")]
     ("csound-score", &CSOUND_SCORE_DATA),
     #[cfg(any(feature = "css", feature = "html", feature = "lexers-html", feature = "lexers-markup", feature = "lexers-modeling", feature = "lexers-templates", feature = "lexers-webmisc"))]
     ("css", &CSS_DATA),
@@ -7968,7 +7996,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("pypylog", &PYPYLOG_DATA),
     #[cfg(any(feature = "lexers-python", feature = "pytb"))]
     ("pytb", &PYTB_DATA),
-    #[cfg(any(feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
+    #[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
     ("python", &PYTHON_DATA),
     #[cfg(feature = "lexers-python")]
     ("python2", &PYTHON2_DATA),
@@ -8497,6 +8525,10 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "cryptol" | "cry" => Some(&CRYPTOL),
         #[cfg(feature = "csharp")]
         "csharp" | "c#" | "cs" => Some(&CSHARP),
+        #[cfg(feature = "lexers-csound")]
+        "csound" | "csound-orc" => Some(&CSOUND),
+        #[cfg(feature = "lexers-csound")]
+        "csound-document" | "csound-csd" => Some(&CSOUND_DOCUMENT),
         #[cfg(feature = "lexers-csound")]
         "csound-score" | "csound-sco" => Some(&CSOUND_SCORE),
         #[cfg(feature = "css")]
@@ -9661,6 +9693,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "cryptol" => Some(&CRYPTOL),
         #[cfg(feature = "csharp")]
         "csharp" => Some(&CSHARP),
+        #[cfg(feature = "lexers-csound")]
+        "csound" => Some(&CSOUND),
+        #[cfg(feature = "lexers-csound")]
+        "csound-document" => Some(&CSOUND_DOCUMENT),
         #[cfg(feature = "lexers-csound")]
         "csound-score" => Some(&CSOUND_SCORE),
         #[cfg(feature = "css")]

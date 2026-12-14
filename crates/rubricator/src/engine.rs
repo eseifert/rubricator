@@ -669,6 +669,11 @@ pub(crate) struct Cx<'o> {
     frames: Vec<Back>,
     /// The steps and positions [`bounded`] has been at, a bit each.
     visited: Vec<u64>,
+    /// The opcodes the Csound code defines, for the rest of the text (also
+    /// in the other sections of a document), as Pygments' lexer keeps them
+    /// in its class.
+    #[cfg(feature = "lexers-csound")]
+    pub(crate) csound_opcodes: std::collections::HashSet<String>,
 }
 
 impl<'o> Cx<'o> {
@@ -685,6 +690,8 @@ impl<'o> Cx<'o> {
             marks: Vec::new(),
             frames: Vec::new(),
             visited: Vec::new(),
+            #[cfg(feature = "lexers-csound")]
+            csound_opcodes: std::collections::HashSet::new(),
         }
     }
 

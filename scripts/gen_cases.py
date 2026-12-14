@@ -39,6 +39,7 @@ from re import _constants as sre
 from re import _parser
 
 import pygments
+from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
 from pygments.lexers import (
     LEXERS,
@@ -422,6 +423,10 @@ FRAGMENTS["arturo"] = CALLBACKS + ["{!python\nx = 1\n", "{!nolang\nx\n", "{!html
 FRAGMENTS["tid"] = CALLBACKS + ["```python\nx = 1\n```", "```nolang\nx\n```", "```", "<style>\na { color: red }\n</style>", "''b''", "//i//", "! H\n", "[[link]]", "\n"]
 FRAGMENTS["wikitext"] = CALLBACKS + ['<syntaxhighlight lang="python">x = 1</syntaxhighlight>', "<source lang=c>int x;</source>", "<score>\\relative c' { c }</score>", '<score lang="ABC">X:1</score>', "<syntaxhighlight lang='nolang' x=1>y</syntaxhighlight>", "<math>x^2</math>", "== H ==\n", "[[a|b]]", "{{t}}", "''i''"]
 
+CSOUND = ["opcode myop, a, k\n", "endop\n", "myop", "instr 1\n", "endin\n", "aSig oscili 0.5, 440\n", "gkVar", "ivar:i", "x:a", "out", "; c\n", "a", "S"]
+FRAGMENTS["csound"] = CALLBACKS + CSOUND
+FRAGMENTS["csound-document"] = CALLBACKS + CSOUND + ["<CsoundSynthesizer>\n", "<CsInstruments>\n", "</CsInstruments>\n", "<CsScore>\n", "i 1 0 1\n", "</CsScore>\n", "<html><b>x</b></html>\n"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
@@ -613,14 +618,14 @@ def lines(items):
 
 
 def new_lexer(language):
-    """A new lexer of the language, as in a new process: Pygments'
-    HaxeLexer keeps the stacks of its open ``#if`` in a list of its class
-    (``preproc_stack``), which all its lexers share and every text leaves
-    its unclosed ``#if`` in; it is emptied."""
-    lexer = get_lexer_by_name(language)
-    if isinstance(lexer, HaxeLexer):
-        HaxeLexer.preproc_stack.clear()
-    return lexer
+    """A new lexer of the language, as in a new process: two of Pygments'
+    lexers keep what a text leaves in attributes of their class, which all
+    their lexers share (HaxeLexer the stacks of its open ``#if``,
+    CsoundOrchestraLexer, also within Csound documents, the opcodes the
+    code defines); they are emptied."""
+    HaxeLexer.preproc_stack.clear()
+    CsoundOrchestraLexer.user_defined_opcodes.clear()
+    return get_lexer_by_name(language)
 
 
 def time_out(*_):

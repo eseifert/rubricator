@@ -163,6 +163,12 @@ pub static CPLINT: &[u8] = include_bytes!("cplint.bin");
 /// The data of Pygments' `CrystalLexer`.
 pub static CR: &[u8] = include_bytes!("cr.bin");
 
+/// The data of Pygments' `CsoundOrchestraLexer`.
+pub static CSOUND: &[u8] = include_bytes!("csound.bin");
+
+/// The data of Pygments' `CsoundDocumentLexer`.
+pub static CSOUND_DOCUMENT: &[u8] = include_bytes!("csound_document.bin");
+
 /// The data of Pygments' `CsoundScoreLexer`.
 pub static CSOUND_SCORE: &[u8] = include_bytes!("csound_score.bin");
 

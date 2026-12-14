@@ -23,6 +23,8 @@ pub(crate) mod arturo;
 pub(crate) mod asm;
 #[cfg(feature = "lexers-bibtex")]
 pub(crate) mod bibtex;
+#[cfg(feature = "lexers-csound")]
+pub(crate) mod csound;
 #[cfg(feature = "lexers-fortran")]
 pub(crate) mod fortran;
 #[cfg(feature = "lexers-haxe")]
@@ -286,6 +288,10 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "bibtex::open_brace" => Some(f(bibtex::open_brace)),
         #[cfg(feature = "lexers-bibtex")]
         "bibtex::close_brace" => Some(f(bibtex::close_brace)),
+        #[cfg(feature = "lexers-csound")]
+        "csound::opcode_name" => Some(f(csound::opcode_name)),
+        #[cfg(feature = "lexers-csound")]
+        "csound::name" => Some(f(csound::name)),
         #[cfg(feature = "lexers-fortran")]
         "fortran::lex_fortran" => Some(f(fortran::lex_fortran)),
         #[cfg(feature = "lexers-haxe")]
