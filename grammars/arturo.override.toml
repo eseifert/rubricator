@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' ArturoLexer does in Python: strings annotated with a
+# language, whose content that language's lexer lexes.
+
+[callbacks]
+"pygments.lexers.arturo.ArturoLexer.handle_annotated_strings" = "arturo::annotated_string"

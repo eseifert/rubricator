@@ -17,8 +17,14 @@ use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
 use crate::{Out, Token};
 
+#[cfg(feature = "lexers-arturo")]
+pub(crate) mod arturo;
+#[cfg(feature = "lexers-asm")]
+pub(crate) mod asm;
 #[cfg(feature = "lexers-bibtex")]
 pub(crate) mod bibtex;
+#[cfg(feature = "lexers-fortran")]
+pub(crate) mod fortran;
 #[cfg(feature = "lexers-haxe")]
 pub(crate) mod haxe;
 #[cfg(feature = "lexers-html")]
@@ -45,10 +51,14 @@ pub(crate) mod make;
 pub(crate) mod maple;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
+#[cfg(feature = "lexers-ml")]
+pub(crate) mod ml;
 #[cfg(feature = "lexers-modula2")]
 pub(crate) mod modula2;
 #[cfg(feature = "lexers-perl")]
 pub(crate) mod perl;
+#[cfg(feature = "lexers-rebol")]
+pub(crate) mod rebol;
 #[cfg(any(
     feature = "ruby",
     feature = "lexers-crystal",
@@ -256,16 +266,32 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
             feature = "lexers-webmisc"
         ))]
         "indent::starts_block" => Some(f(indent::starts_block)),
+        #[cfg(feature = "lexers-arturo")]
+        "arturo::annotated_string" => Some(f(arturo::annotated_string)),
+        #[cfg(feature = "lexers-asm")]
+        "asm::guess_identifier" => Some(f(asm::guess_identifier)),
         #[cfg(feature = "lexers-bibtex")]
         "bibtex::open_brace" => Some(f(bibtex::open_brace)),
         #[cfg(feature = "lexers-bibtex")]
         "bibtex::close_brace" => Some(f(bibtex::close_brace)),
+        #[cfg(feature = "lexers-fortran")]
+        "fortran::lex_fortran" => Some(f(fortran::lex_fortran)),
         #[cfg(feature = "lexers-haxe")]
         "haxe::preproc" => Some(f(haxe::preproc)),
         #[cfg(feature = "lexers-lisp")]
         "lisp::decimal" => Some(f(lisp::decimal)),
         #[cfg(feature = "lexers-maple")]
         "maple::delayed" => Some(f(maple::delayed)),
+        #[cfg(feature = "lexers-ml")]
+        "ml::id_callback" => Some(f(ml::id_callback)),
+        #[cfg(feature = "lexers-ml")]
+        "ml::end_id_callback" => Some(f(ml::end_id_callback)),
+        #[cfg(feature = "lexers-ml")]
+        "ml::long_id_callback" => Some(f(ml::long_id_callback)),
+        #[cfg(feature = "lexers-rebol")]
+        "rebol::rebol_word" => Some(f(rebol::rebol_word)),
+        #[cfg(feature = "lexers-rebol")]
+        "rebol::red_word" => Some(f(rebol::red_word)),
         #[cfg(feature = "lexers-perl")]
         "perl::brackets" => Some(f(perl::brackets)),
         #[cfg(feature = "lexers-perl")]
@@ -313,6 +339,18 @@ fn pattern(
 fn matches(cx: &mut Cx<'_>, g: &Grammar, name: &str, text: &str) -> bool {
     g.pattern(name)
         .is_some_and(|p| crate::interp::pattern(g, p, text.as_bytes(), 0, cx, &mut []).is_some())
+}
+
+/// The lexer of a name in `t` (Python's `get_lexer_by_name(name.strip())`),
+/// if it is built.
+#[cfg(any(
+    feature = "markdown",
+    feature = "restructuredtext",
+    feature = "lexers-arturo"
+))]
+fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
+    let name = t.get(start..end)?.trim_matches(is_space);
+    crate::generated::by_alias(&name.to_lowercase())
 }
 
 /// Python's `str.isspace()`.

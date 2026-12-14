@@ -169,6 +169,9 @@ pub static SCILAB: &[u8] = include_bytes!("scilab.bin");
 /// The data of Pygments' `ShenLexer`.
 pub static SHEN: &[u8] = include_bytes!("shen.bin");
 
+/// The data of Pygments' `SMLLexer`.
+pub static SML: &[u8] = include_bytes!("sml.bin");
+
 /// The data of Pygments' `SNBTLexer`.
 pub static SNBT: &[u8] = include_bytes!("snbt.bin");
 

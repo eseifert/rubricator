@@ -157,6 +157,9 @@ pub static FORTH: &[u8] = include_bytes!("forth.bin");
 /// The data of Pygments' `FortranLexer`.
 pub static FORTRAN: &[u8] = include_bytes!("fortran.bin");
 
+/// The data of Pygments' `FortranFixedLexer`.
+pub static FORTRANFIXED: &[u8] = include_bytes!("fortranfixed.bin");
+
 /// The data of Pygments' `FoxProLexer`.
 pub static FOXPRO: &[u8] = include_bytes!("foxpro.bin");
 

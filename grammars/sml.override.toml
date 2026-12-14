@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SMLLexer does in Python: identifiers that are reserved
+# words are keywords, punctuation or errors.
+
+[callbacks]
+"pygments.lexers.ml.SMLLexer.id_callback" = "ml::id_callback"
+"pygments.lexers.ml.SMLLexer.end_id_callback" = "ml::end_id_callback"
+"pygments.lexers.ml.SMLLexer.long_id_callback" = "ml::long_id_callback"
+
+[words]
+alphanumid = ["alphanumid_reserved"]
+symbolicid = ["symbolicid_reserved"]

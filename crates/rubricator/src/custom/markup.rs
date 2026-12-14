@@ -8,16 +8,9 @@
 //! where rubricator does not).
 
 use crate::Token;
-use crate::engine::{Cx, Info, Spliced, span};
-use crate::generated;
+use crate::engine::{Cx, Spliced, span};
 
-use super::{is_space, line_ends};
-
-/// The lexer of a name (Python's `get_lexer_by_name(name.strip())`).
-fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
-    let name = t.get(start..end)?.trim_matches(is_space);
-    generated::by_alias(&name.to_lowercase())
-}
+use super::{lexer_of, line_ends};
 
 /// The token of group `i`, as Pygments yields it (even if empty).
 fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {

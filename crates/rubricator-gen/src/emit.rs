@@ -33,7 +33,7 @@ pub(crate) fn lexer(
     } else {
         reachable(grammar, &extra.entry_states())?
     };
-    let mut emitter = Emitter::new(grammar.extended, extra, other);
+    let mut emitter = Emitter::new(extra, other);
     let mut parsed = Vec::with_capacity(states.len());
     for name in &states {
         let rules = grammar.states.get(name).ok_or(format!("no state {name}"))?;
@@ -175,8 +175,6 @@ fn id(n: usize) -> Result<u16, String> {
 }
 
 struct Emitter<'o> {
-    /// Whether the grammar is an `ExtendedRegexLexer`'s.
-    extended: bool,
     /// The hand-written functions for the callbacks.
     callbacks: &'o IndexMap<String, String>,
     /// The rules (state, rule) that the backtracking matcher checks.
@@ -198,9 +196,8 @@ struct Emitter<'o> {
 }
 
 impl<'o> Emitter<'o> {
-    fn new(extended: bool, extra: &'o Override, other: &'o Other<'o>) -> Emitter<'o> {
+    fn new(extra: &'o Override, other: &'o Other<'o>) -> Emitter<'o> {
         Emitter {
-            extended,
             callbacks: &extra.callbacks,
             checked: Vec::new(),
             other,
@@ -713,9 +710,8 @@ impl<'o> Emitter<'o> {
                         let function = self.callbacks.get(callback).ok_or(format!(
                             "callback {callback} needs a hand-written replacement"
                         ))?;
-                        if !self.extended {
-                            return Err(format!("callback {callback} in a group"));
-                        }
+                        // As `bygroups` calls it, with the group as its match,
+                        // in any lexer.
                         let function = function.clone();
                         model::Group::Callback(function, arguments(self, args.as_ref(), states)?)
                     }

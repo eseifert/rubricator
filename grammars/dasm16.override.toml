@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' Dasm16Lexer does in Python: identifiers that are registers
+# are variables, the others labels.
+
+[callbacks]
+"pygments.lexers.asm.Dasm16Lexer.guess_identifier" = "asm::guess_identifier"
+
+[words]
+registers = ["REGISTERS"]

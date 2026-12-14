@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' RedLexer does in Python: the type of a word is that of the
+# first of a chain of patterns of its callback that matches it.
+
+[callbacks]
+"pygments.lexers.rebol.RedLexer.word_callback" = "rebol::red_word"
+
+[patterns]
+word = { matches = "word_callback" }

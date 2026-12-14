@@ -235,6 +235,12 @@ pub static RBCON: &[u8] = include_bytes!("rbcon.bin");
 /// The data of Pygments' `RdLexer`.
 pub static RD: &[u8] = include_bytes!("rd.bin");
 
+/// The data of Pygments' `RebolLexer`.
+pub static REBOL: &[u8] = include_bytes!("rebol.bin");
+
+/// The data of Pygments' `RedLexer`.
+pub static RED: &[u8] = include_bytes!("red.bin");
+
 /// The data of Pygments' `RegoLexer`.
 pub static REGO: &[u8] = include_bytes!("rego.bin");
 

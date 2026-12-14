@@ -49,6 +49,9 @@ pub static ARDUINO: &[u8] = include_bytes!("arduino.bin");
 /// The data of Pygments' `ArrowLexer`.
 pub static ARROW: &[u8] = include_bytes!("arrow.bin");
 
+/// The data of Pygments' `ArturoLexer`.
+pub static ARTURO: &[u8] = include_bytes!("arturo.bin");
+
 /// The data of Pygments' `AscLexer`.
 pub static ASC: &[u8] = include_bytes!("asc.bin");
 
@@ -165,6 +168,9 @@ pub static CSOUND_SCORE: &[u8] = include_bytes!("csound_score.bin");
 
 /// The data of Pygments' `CudaLexer`.
 pub static CUDA: &[u8] = include_bytes!("cuda.bin");
+
+/// The data of Pygments' `Dasm16Lexer`.
+pub static DASM16: &[u8] = include_bytes!("dasm16.bin");
 
 /// The data of Pygments' `DesktopLexer`.
 pub static DESKTOP: &[u8] = include_bytes!("desktop.bin");

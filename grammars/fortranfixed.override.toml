@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' FortranFixedLexer does in Python: the code of each line is
+# lexed as free-form Fortran.
+# The lexers that the hand-written callback uses.
+uses = ["fortran"]
+
+[callbacks]
+"pygments.lexers.fortran.FortranFixedLexer._lex_fortran" = "fortran::lex_fortran"

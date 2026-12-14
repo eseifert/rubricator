@@ -411,6 +411,13 @@ FRAGMENTS["haxe"] = CALLBACKS + ["#if", " js", " (a || b)", "#elseif", "#else", 
 FRAGMENTS["urbiscript"] = CALLBACKS + ['"', "'", "\\B(3)(abc)", "\\B(2)(abc)", "\\B(9)(", "\\B(0)()", "var x = 1;", "ab"]
 FRAGMENTS["maple"] = CALLBACKS + ["'", "''", "'''", "x + 1", "f := proc() end;", "#c\n", "(* c *)", "`n`", "sin"]
 
+FRAGMENTS["rebol"] = CALLBACKS + ["print", "add", "REBOL", "to-string", "+", "<=", "x?", "x!", "'x", "#x", "%x", "a:", "help", "halt", "foo", "first+", "[", "]"]
+FRAGMENTS["red"] = CALLBACKS + ["if", "make", "yes", "Red", "to-string", "<<<", "x!", "'x", "#x", "%x", ":x", "a:", "block?", "cdecl", "foo", "[", "]"]
+FRAGMENTS["sml"] = CALLBACKS + ["val", "fun", "=>", "|", "Struct.x", "S.T.x", "end", "structure S = struct", "val.x", "op", ":", "'a", "(* c *)"]
+FRAGMENTS["dasm16"] = CALLBACKS + ["SET A, 1", "set a, [x]", "label", ":start", "PC", "sp", "JSR f", "; c", "0x10", "\t"]
+FRAGMENTS["fortranfixed"] = ["\n", "C comment\n", "      ", "     1", "      PROGRAM P\n", "      X = 1\n", "*", "!", "      PRINT *, 'S'\n", "A" * 66, "B" * 10, "é", "x"]
+FRAGMENTS["arturo"] = CALLBACKS + ["{!python\nx = 1\n", "{!nolang\nx\n", "{!html <b>", "\n}", "}", "print 1", "x: 2", "'sym", "; c"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

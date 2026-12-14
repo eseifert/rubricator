@@ -333,6 +333,16 @@ pub(crate) static ARROW: Info = Info {
     kind: Kind::Data(&ARROW_DATA),
 };
 
+#[cfg(feature = "lexers-arturo")]
+pub(crate) static ARTURO_DATA: Data = Data::new(rubricator_data_1::ARTURO);
+/// Pygments' `ArturoLexer`.
+#[cfg(feature = "lexers-arturo")]
+pub(crate) static ARTURO: Info = Info {
+    name: "Arturo",
+    aliases: &["arturo", "art"],
+    kind: Kind::Data(&ARTURO_DATA),
+};
+
 #[cfg(feature = "lexers-asc")]
 pub(crate) static ASC_DATA: Data = Data::new(rubricator_data_1::ASC);
 /// Pygments' `AscLexer`.
@@ -1341,6 +1351,16 @@ pub(crate) static DART: Info = Info {
     kind: Kind::Data(&DART_DATA),
 };
 
+#[cfg(feature = "lexers-asm")]
+pub(crate) static DASM16_DATA: Data = Data::new(rubricator_data_1::DASM16);
+/// Pygments' `Dasm16Lexer`.
+#[cfg(feature = "lexers-asm")]
+pub(crate) static DASM16: Info = Info {
+    name: "DASM16",
+    aliases: &["dasm16"],
+    kind: Kind::Data(&DASM16_DATA),
+};
+
 #[cfg(feature = "lexers-dax")]
 pub(crate) static DAX_DATA: Data = Data::new(rubricator_data_2::DAX);
 /// Pygments' `DaxLexer`.
@@ -1787,6 +1807,16 @@ pub(crate) static FORTRAN: Info = Info {
     name: "Fortran",
     aliases: &["fortran", "f90"],
     kind: Kind::Data(&FORTRAN_DATA),
+};
+
+#[cfg(feature = "lexers-fortran")]
+pub(crate) static FORTRANFIXED_DATA: Data = Data::new(rubricator_data_2::FORTRANFIXED);
+/// Pygments' `FortranFixedLexer`.
+#[cfg(feature = "lexers-fortran")]
+pub(crate) static FORTRANFIXED: Info = Info {
+    name: "FortranFixed",
+    aliases: &["fortranfixed"],
+    kind: Kind::Data(&FORTRANFIXED_DATA),
 };
 
 #[cfg(feature = "lexers-foxpro")]
@@ -4408,6 +4438,26 @@ pub(crate) static REASONML: Info = Info {
     kind: Kind::Data(&REASONML_DATA),
 };
 
+#[cfg(feature = "lexers-rebol")]
+pub(crate) static REBOL_DATA: Data = Data::new(rubricator_data_4::REBOL);
+/// Pygments' `RebolLexer`.
+#[cfg(feature = "lexers-rebol")]
+pub(crate) static REBOL: Info = Info {
+    name: "REBOL",
+    aliases: &["rebol"],
+    kind: Kind::Data(&REBOL_DATA),
+};
+
+#[cfg(feature = "lexers-rebol")]
+pub(crate) static RED_DATA: Data = Data::new(rubricator_data_4::RED);
+/// Pygments' `RedLexer`.
+#[cfg(feature = "lexers-rebol")]
+pub(crate) static RED: Info = Info {
+    name: "Red",
+    aliases: &["red", "red/system"],
+    kind: Kind::Data(&RED_DATA),
+};
+
 #[cfg(feature = "lexers-esoteric")]
 pub(crate) static REDCODE_DATA: Data = Data::new(rubricator_data_2::REDCODE);
 /// Pygments' `RedcodeLexer`.
@@ -4832,6 +4882,16 @@ pub(crate) static SMITHY: Info = Info {
     name: "Smithy",
     aliases: &["smithy"],
     kind: Kind::Data(&SMITHY_DATA),
+};
+
+#[cfg(feature = "lexers-ml")]
+pub(crate) static SML_DATA: Data = Data::new(rubricator_data_3::SML);
+/// Pygments' `SMLLexer`.
+#[cfg(feature = "lexers-ml")]
+pub(crate) static SML: Info = Info {
+    name: "Standard ML",
+    aliases: &["sml"],
+    kind: Kind::Data(&SML_DATA),
 };
 
 #[cfg(feature = "lexers-minecraft")]
@@ -6095,6 +6155,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ARDUINO,
     #[cfg(feature = "lexers-arrow")]
     &ARROW,
+    #[cfg(feature = "lexers-arturo")]
+    &ARTURO,
     #[cfg(feature = "lexers-asc")]
     &ASC,
     #[cfg(feature = "lexers-asn1")]
@@ -6283,6 +6345,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &D_OBJDUMP,
     #[cfg(feature = "dart")]
     &DART,
+    #[cfg(feature = "lexers-asm")]
+    &DASM16,
     #[cfg(feature = "lexers-dax")]
     &DAX,
     #[cfg(feature = "lexers-installers")]
@@ -6373,6 +6437,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &FORTH,
     #[cfg(feature = "lexers-fortran")]
     &FORTRAN,
+    #[cfg(feature = "lexers-fortran")]
+    &FORTRANFIXED,
     #[cfg(feature = "lexers-foxpro")]
     &FOXPRO,
     #[cfg(feature = "lexers-freefem")]
@@ -6869,6 +6935,10 @@ pub(crate) static LEXERS: &[&Info] = &[
     &RD,
     #[cfg(feature = "lexers-ml")]
     &REASONML,
+    #[cfg(feature = "lexers-rebol")]
+    &REBOL,
+    #[cfg(feature = "lexers-rebol")]
+    &RED,
     #[cfg(feature = "lexers-esoteric")]
     &REDCODE,
     #[cfg(feature = "lexers-configs")]
@@ -6951,6 +7021,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SMARTY,
     #[cfg(feature = "lexers-smithy")]
     &SMITHY,
+    #[cfg(feature = "lexers-ml")]
+    &SML,
     #[cfg(feature = "lexers-minecraft")]
     &SNBT,
     #[cfg(feature = "lexers-snobol")]
@@ -7220,6 +7292,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("arduino", &ARDUINO_DATA),
     #[cfg(feature = "lexers-arrow")]
     ("arrow", &ARROW_DATA),
+    #[cfg(feature = "lexers-arturo")]
+    ("arturo", &ARTURO_DATA),
     #[cfg(feature = "lexers-asc")]
     ("asc", &ASC_DATA),
     #[cfg(feature = "lexers-asn1")]
@@ -7382,6 +7456,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("d", &D_DATA),
     #[cfg(feature = "dart")]
     ("dart", &DART_DATA),
+    #[cfg(feature = "lexers-asm")]
+    ("dasm16", &DASM16_DATA),
     #[cfg(feature = "lexers-dax")]
     ("dax", &DAX_DATA),
     #[cfg(feature = "lexers-installers")]
@@ -7470,6 +7546,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("forth", &FORTH_DATA),
     #[cfg(feature = "lexers-fortran")]
     ("fortran", &FORTRAN_DATA),
+    #[cfg(feature = "lexers-fortran")]
+    ("fortranfixed", &FORTRANFIXED_DATA),
     #[cfg(feature = "lexers-foxpro")]
     ("foxpro", &FOXPRO_DATA),
     #[cfg(feature = "lexers-freefem")]
@@ -7892,6 +7970,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("rd", &RD_DATA),
     #[cfg(feature = "lexers-ml")]
     ("reasonml", &REASONML_DATA),
+    #[cfg(feature = "lexers-rebol")]
+    ("rebol", &REBOL_DATA),
+    #[cfg(feature = "lexers-rebol")]
+    ("red", &RED_DATA),
     #[cfg(feature = "lexers-esoteric")]
     ("redcode", &REDCODE_DATA),
     #[cfg(feature = "lexers-configs")]
@@ -7972,6 +8054,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("smarty", &SMARTY_DATA),
     #[cfg(feature = "lexers-smithy")]
     ("smithy", &SMITHY_DATA),
+    #[cfg(feature = "lexers-ml")]
+    ("sml", &SML_DATA),
     #[cfg(feature = "lexers-minecraft")]
     ("snbt", &SNBT_DATA),
     #[cfg(feature = "lexers-snobol")]
@@ -8231,6 +8315,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "arduino" => Some(&ARDUINO),
         #[cfg(feature = "lexers-arrow")]
         "arrow" => Some(&ARROW),
+        #[cfg(feature = "lexers-arturo")]
+        "arturo" | "art" => Some(&ARTURO),
         #[cfg(feature = "lexers-asc")]
         "asc" | "pem" => Some(&ASC),
         #[cfg(feature = "lexers-asn1")]
@@ -8419,6 +8505,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "d-objdump" => Some(&D_OBJDUMP),
         #[cfg(feature = "dart")]
         "dart" => Some(&DART),
+        #[cfg(feature = "lexers-asm")]
+        "dasm16" => Some(&DASM16),
         #[cfg(feature = "lexers-dax")]
         "dax" => Some(&DAX),
         #[cfg(feature = "lexers-installers")]
@@ -8509,6 +8597,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "forth" => Some(&FORTH),
         #[cfg(feature = "lexers-fortran")]
         "fortran" | "f90" => Some(&FORTRAN),
+        #[cfg(feature = "lexers-fortran")]
+        "fortranfixed" => Some(&FORTRANFIXED),
         #[cfg(feature = "lexers-foxpro")]
         "foxpro" | "vfp" | "clipper" | "xbase" => Some(&FOXPRO),
         #[cfg(feature = "lexers-freefem")]
@@ -9005,6 +9095,10 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "rd" => Some(&RD),
         #[cfg(feature = "lexers-ml")]
         "reasonml" | "reason" => Some(&REASONML),
+        #[cfg(feature = "lexers-rebol")]
+        "rebol" => Some(&REBOL),
+        #[cfg(feature = "lexers-rebol")]
+        "red" | "red/system" => Some(&RED),
         #[cfg(feature = "lexers-esoteric")]
         "redcode" => Some(&REDCODE),
         #[cfg(feature = "lexers-configs")]
@@ -9087,6 +9181,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "smarty" => Some(&SMARTY),
         #[cfg(feature = "lexers-smithy")]
         "smithy" => Some(&SMITHY),
+        #[cfg(feature = "lexers-ml")]
+        "sml" => Some(&SML),
         #[cfg(feature = "lexers-minecraft")]
         "snbt" => Some(&SNBT),
         #[cfg(feature = "lexers-snobol")]
@@ -9375,6 +9471,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "arduino" => Some(&ARDUINO),
         #[cfg(feature = "lexers-arrow")]
         "arrow" => Some(&ARROW),
+        #[cfg(feature = "lexers-arturo")]
+        "arturo" => Some(&ARTURO),
         #[cfg(feature = "lexers-asc")]
         "asc" => Some(&ASC),
         #[cfg(feature = "lexers-asn1")]
@@ -9567,6 +9665,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "d-objdump" => Some(&D_OBJDUMP),
         #[cfg(feature = "dart")]
         "dart" => Some(&DART),
+        #[cfg(feature = "lexers-asm")]
+        "dasm16" => Some(&DASM16),
         #[cfg(feature = "lexers-dax")]
         "dax" => Some(&DAX),
         #[cfg(feature = "lexers-installers")]
@@ -9657,6 +9757,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "forth" => Some(&FORTH),
         #[cfg(feature = "lexers-fortran")]
         "fortran" => Some(&FORTRAN),
+        #[cfg(feature = "lexers-fortran")]
+        "fortranfixed" => Some(&FORTRANFIXED),
         #[cfg(feature = "lexers-foxpro")]
         "foxpro" => Some(&FOXPRO),
         #[cfg(feature = "lexers-freefem")]
@@ -10163,6 +10265,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "rd" => Some(&RD),
         #[cfg(feature = "lexers-ml")]
         "reasonml" => Some(&REASONML),
+        #[cfg(feature = "lexers-rebol")]
+        "rebol" => Some(&REBOL),
+        #[cfg(feature = "lexers-rebol")]
+        "red" => Some(&RED),
         #[cfg(feature = "lexers-esoteric")]
         "redcode" => Some(&REDCODE),
         #[cfg(feature = "lexers-configs")]
@@ -10247,6 +10353,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "smarty" => Some(&SMARTY),
         #[cfg(feature = "lexers-smithy")]
         "smithy" => Some(&SMITHY),
+        #[cfg(feature = "lexers-ml")]
+        "sml" => Some(&SML),
         #[cfg(feature = "lexers-minecraft")]
         "snbt" => Some(&SNBT),
         #[cfg(feature = "lexers-snobol")]

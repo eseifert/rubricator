@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 576 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -96,6 +96,7 @@ rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and alia
 | AppleScript | `applescript` | `lexers-scripting` |
 | Arduino | `arduino` | `lexers-c_like` |
 | Arrow | `arrow` | `lexers-arrow` |
+| Arturo | `arturo`, `art` | `lexers-arturo` |
 | ASCII armored | `asc`, `pem` | `lexers-asc` |
 | ASN.1 | `asn1` | `lexers-asn1` |
 | AspectJ | `aspectj` | `lexers-jvm` |
@@ -190,6 +191,7 @@ rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and alia
 | d-objdump | `d-objdump` | `lexers-asm` |
 | Darcs Patch | `dpatch` | `lexers-diff` |
 | Dart | `dart` | `dart` |
+| DASM16 | `dasm16` | `lexers-asm` |
 | Dax | `dax` | `lexers-dax` |
 | Debian Control file | `debcontrol`, `control` | `lexers-installers` |
 | Debian Sourcelist | `debsources`, `sourceslist`, `sources.list` | `lexers-installers` |
@@ -235,6 +237,7 @@ rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and alia
 | FloScript | `floscript`, `flo` | `lexers-floscript` |
 | Forth | `forth` | `lexers-forth` |
 | Fortran | `fortran`, `f90` | `lexers-fortran` |
+| FortranFixed | `fortranfixed` | `lexers-fortran` |
 | FoxPro | `foxpro`, `vfp`, `clipper`, `xbase` | `lexers-foxpro` |
 | Freefem | `freefem` | `lexers-freefem` |
 | FStar | `fstar` | `lexers-ml` |
@@ -480,6 +483,8 @@ rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and alia
 | RConsole | `rconsole`, `rout` | `lexers-r` |
 | Rd | `rd` | `lexers-r` |
 | ReasonML | `reasonml`, `reason` | `lexers-ml` |
+| REBOL | `rebol` | `lexers-rebol` |
+| Red | `red`, `red/system` | `lexers-rebol` |
 | Redcode | `redcode` | `lexers-esoteric` |
 | reg | `registry` | `lexers-configs` |
 | Rego | `rego` | `lexers-rego` |
@@ -540,6 +545,7 @@ rubricator has 570 of Pygments' lexers. Each is known by Pygments' name and alia
 | SquidConf | `squidconf`, `squid.conf`, `squid` | `lexers-configs` |
 | Srcinfo | `srcinfo` | `lexers-srcinfo` |
 | Stan | `stan` | `lexers-modeling` |
+| Standard ML | `sml` | `lexers-ml` |
 | Stata | `stata`, `do` | `lexers-stata` |
 | SuperCollider | `supercollider`, `sc` | `lexers-supercollider` |
 | Swift | `swift` | `swift` |
