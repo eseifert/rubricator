@@ -28,6 +28,9 @@ pub static BATCH: &[u8] = include_bytes!("batch.bin");
 /// The data of Pygments' `BoogieLexer`.
 pub static BOOGIE: &[u8] = include_bytes!("boogie.bin");
 
+/// The data of Pygments' `ColdfusionMarkupLexer`.
+pub static CF: &[u8] = include_bytes!("cf.bin");
+
 /// The data of Pygments' `ColdfusionLexer`.
 pub static CFS: &[u8] = include_bytes!("cfs.bin");
 

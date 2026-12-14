@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2006-2025 the Pygments team
 // SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
 
-//! Pygments' `AspectJLexer.get_tokens_unprocessed`.
+//! Pygments' `AspectJLexer.get_tokens_unprocessed`, and `GosuTemplateLexer`.
 
 use crate::Token;
 use crate::custom::Words;
@@ -23,4 +23,10 @@ pub(crate) fn aspectj(
     let (last, _) = text.char_indices().last()?;
     parts.extend([(Token::Keyword, last), (Token::Operator, text.len() - last)]);
     None
+}
+
+/// `GosuTemplateLexer`: the Gosu lexer, started in `templateText`.
+pub(crate) fn gst(t: &str, base: usize, _stack: &[u16], cx: &mut crate::engine::Cx<'_>) {
+    use crate::generated::GOSU;
+    GOSU.lex(t, base, &GOSU.states(&["templateText"]), cx);
 }

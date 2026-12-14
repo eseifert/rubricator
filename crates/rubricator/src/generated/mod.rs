@@ -822,6 +822,29 @@ pub(crate) static CEYLON: Info = Info {
     kind: Kind::Data(&CEYLON_DATA),
 };
 
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CF_DATA: Data = Data::new(rubricator_data_4::CF);
+/// Pygments' `ColdfusionMarkupLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CF: Info = Info {
+    name: "Coldfusion",
+    aliases: &["cf"],
+    kind: Kind::Data(&CF_DATA),
+};
+
+/// Pygments' `ColdfusionCFCLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CFC: Info = Info {
+    name: "Coldfusion CFC",
+    aliases: &["cfc"],
+    kind: Kind::Delegate {
+        root: &CFM,
+        language: &CFS,
+        needle: crate::Token::Other,
+        stack: &[],
+    },
+};
+
 #[cfg(feature = "lexers-configs")]
 pub(crate) static CFENGINE3_DATA: Data = Data::new(rubricator_data_1::CFENGINE3);
 /// Pygments' `Cfengine3Lexer`.
@@ -830,6 +853,19 @@ pub(crate) static CFENGINE3: Info = Info {
     name: "CFEngine3",
     aliases: &["cfengine3", "cf3"],
     kind: Kind::Data(&CFENGINE3_DATA),
+};
+
+/// Pygments' `ColdfusionHtmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CFM: Info = Info {
+    name: "Coldfusion HTML",
+    aliases: &["cfm"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &CF,
+        needle: crate::Token::Other,
+        stack: &[],
+    },
 };
 
 #[cfg(feature = "lexers-templates")]
@@ -2141,6 +2177,14 @@ pub(crate) static GSQL: Info = Info {
     name: "GSQL",
     aliases: &["gsql"],
     kind: Kind::Data(&GSQL_DATA),
+};
+
+/// Pygments' `GosuTemplateLexer`.
+#[cfg(feature = "lexers-jvm")]
+pub(crate) static GST: Info = Info {
+    name: "Gosu Template",
+    aliases: &["gst"],
+    kind: Kind::Native(crate::custom::jvm::gst),
 };
 
 #[cfg(feature = "lexers-html")]
@@ -6412,8 +6456,12 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CEL,
     #[cfg(feature = "lexers-jvm")]
     &CEYLON,
+    #[cfg(feature = "lexers-templates")]
+    &CFC,
     #[cfg(feature = "lexers-configs")]
     &CFENGINE3,
+    #[cfg(feature = "lexers-templates")]
+    &CFM,
     #[cfg(feature = "lexers-templates")]
     &CFS,
     #[cfg(feature = "lexers-scripting")]
@@ -6662,6 +6710,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &GROOVY,
     #[cfg(feature = "lexers-gsql")]
     &GSQL,
+    #[cfg(feature = "lexers-jvm")]
+    &GST,
     #[cfg(feature = "lexers-html")]
     &HAML,
     #[cfg(feature = "handlebars")]
@@ -7575,6 +7625,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("cel", &CEL_DATA),
     #[cfg(feature = "lexers-jvm")]
     ("ceylon", &CEYLON_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("cf", &CF_DATA),
     #[cfg(feature = "lexers-configs")]
     ("cfengine3", &CFENGINE3_DATA),
     #[cfg(feature = "lexers-templates")]
@@ -8624,8 +8676,12 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "cel" => Some(&CEL),
         #[cfg(feature = "lexers-jvm")]
         "ceylon" => Some(&CEYLON),
+        #[cfg(feature = "lexers-templates")]
+        "cfc" => Some(&CFC),
         #[cfg(feature = "lexers-configs")]
         "cfengine3" | "cf3" => Some(&CFENGINE3),
+        #[cfg(feature = "lexers-templates")]
+        "cfm" => Some(&CFM),
         #[cfg(feature = "lexers-templates")]
         "cfs" => Some(&CFS),
         #[cfg(feature = "lexers-scripting")]
@@ -8874,6 +8930,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "groovy" => Some(&GROOVY),
         #[cfg(feature = "lexers-gsql")]
         "gsql" => Some(&GSQL),
+        #[cfg(feature = "lexers-jvm")]
+        "gst" => Some(&GST),
         #[cfg(feature = "lexers-html")]
         "haml" => Some(&HAML),
         #[cfg(feature = "handlebars")]
@@ -9812,8 +9870,14 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "cel" => Some(&CEL),
         #[cfg(feature = "lexers-jvm")]
         "ceylon" => Some(&CEYLON),
+        #[cfg(feature = "lexers-templates")]
+        "cf" => Some(&CF),
+        #[cfg(feature = "lexers-templates")]
+        "cfc" => Some(&CFC),
         #[cfg(feature = "lexers-configs")]
         "cfengine3" => Some(&CFENGINE3),
+        #[cfg(feature = "lexers-templates")]
+        "cfm" => Some(&CFM),
         #[cfg(feature = "lexers-templates")]
         "cfs" => Some(&CFS),
         #[cfg(feature = "lexers-scripting")]
@@ -10068,6 +10132,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "groovy" => Some(&GROOVY),
         #[cfg(feature = "lexers-gsql")]
         "gsql" => Some(&GSQL),
+        #[cfg(feature = "lexers-jvm")]
+        "gst" => Some(&GST),
         #[cfg(feature = "lexers-html")]
         "haml" => Some(&HAML),
         #[cfg(feature = "handlebars")]

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' GosuTemplateLexer is Python code, not rules: its GosuLexer, started
+# in `templateText`.
+lexer = "jvm::gst"
+# The lexers that the hand-written one uses.
+uses = ["gosu"]

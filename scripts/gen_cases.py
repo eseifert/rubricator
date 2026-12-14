@@ -446,6 +446,11 @@ FRAGMENTS["psql"] = ["\n", "\n", " ", "db=> ", "db=# ", "db-> ", "db(> ", "=> ",
 LITERATE = ["\n", "\n", "> ", ">", ">\t", "main = print 1\n", "x :: Int\n", "text\n", "\\begin{code}\n", "\\end{code}\n", "  \\begin{code}\n", "%c\n", "\\section{x}\n", "$x$", " ", "é"]
 FRAGMENTS["literate-haskell"] = FRAGMENTS["literate-agda"] = FRAGMENTS["literate-cryptol"] = FRAGMENTS["literate-idris"] = LITERATE
 
+FRAGMENTS["gst"] = ["\n", " ", "text", "<% x = 1 %>", "<%= y %>", "${z}", "<%@ params(a: String) %>", "<%-- c --%>", "<p>", "%", "$", "é"]
+CF = ["\n", " ", "<cfset x = 1>", "<cfoutput>#x#</cfoutput>", "<!--- c --->", "<cfif a EQ 1>", "</cfif>", "<cfscript>y = 2;</cfscript>", "#", "text", "é"]
+FRAGMENTS["cfm"] = CF + FRAGMENTS["html"]
+FRAGMENTS["cfc"] = CF + ["component {", "function f() {", "}", "<cfcomponent>", "</cfcomponent>", "var z = 3;", "// c\n"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

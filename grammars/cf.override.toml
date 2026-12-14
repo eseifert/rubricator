@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer of ColdFusion markup, which ColdFusion pages (cfm, cfc) delegate
+# to; Pygments does not list it, but names it `cf`.
+class = "pygments.lexers.templates.ColdfusionMarkupLexer"
+feature = "lexers-templates"

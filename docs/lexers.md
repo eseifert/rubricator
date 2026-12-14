@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 591 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 594 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -162,6 +162,8 @@ rubricator has 591 of Pygments' lexers. Each is known by Pygments' name and alia
 | COBOLFree | `cobolfree` | `lexers-business` |
 | CodeQL | `codeql`, `ql` | `lexers-codeql` |
 | CoffeeScript | `coffeescript`, `coffee-script`, `coffee` | `lexers-javascript` |
+| Coldfusion CFC | `cfc` | `lexers-templates` |
+| Coldfusion HTML | `cfm` | `lexers-templates` |
 | COMAL-80 | `comal`, `comal80` | `lexers-comal` |
 | Common Lisp | `common-lisp`, `cl`, `lisp` | `lexers-lisp` |
 | Component Pascal | `componentpascal`, `cp` | `lexers-oberon` |
@@ -263,6 +265,7 @@ rubricator has 591 of Pygments' lexers. Each is known by Pygments' name and alia
 | GoodData-CL | `gooddata-cl` | `lexers-business` |
 | GoogleSQL | `googlesql`, `zetasql` | `lexers-sql` |
 | Gosu | `gosu` | `lexers-jvm` |
+| Gosu Template | `gst` | `lexers-jvm` |
 | GraphQL | `graphql` | `lexers-graphql` |
 | Graphviz | `graphviz`, `dot` | `lexers-graphviz` |
 | Groff | `groff`, `nroff`, `man` | `lexers-markup` |
