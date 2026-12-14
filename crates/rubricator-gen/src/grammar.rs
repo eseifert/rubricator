@@ -46,6 +46,9 @@ pub(crate) struct Override {
     pub(crate) class: Option<String>,
     /// The feature of such a lexer (that of the lexer that uses it).
     pub(crate) feature: Option<String>,
+    /// The options such a lexer is made with (for the snapshot).
+    #[allow(dead_code)]
+    pub(crate) options: Option<toml::Table>,
     /// The hand-written lexer (a `lex` of `crate::custom`) in place of the
     /// whole of Pygments' lexer.
     pub(crate) lexer: Option<String>,

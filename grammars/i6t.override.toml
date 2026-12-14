@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' Inform6TemplateLexer is its Inform7Lexer, started in the state
+# of templates.
+start = ["+i6t-root"]

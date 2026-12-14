@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' Inform7Lexer made with the option `i6t = "+i6t-inline"`, which
+# changes its rules: Inform 7 and Inform 6 templates lex parts of Inform 6
+# code with it.
+class = "pygments.lexers.int_fiction.Inform7Lexer"
+feature = "lexers-int_fiction"
+options = { i6t = "+i6t-inline" }

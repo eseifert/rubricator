@@ -211,6 +211,9 @@ pub static HLSL: &[u8] = include_bytes!("hlsl.bin");
 /// The data of Pygments' `HspecLexer`.
 pub static HSPEC: &[u8] = include_bytes!("hspec.bin");
 
+/// The data of Pygments' `Inform6TemplateLexer`.
+pub static I6T: &[u8] = include_bytes!("i6t.bin");
+
 /// The data of Pygments' `IDLLexer`.
 pub static IDL: &[u8] = include_bytes!("idl.bin");
 
@@ -222,6 +225,15 @@ pub static IGOR: &[u8] = include_bytes!("igor.bin");
 
 /// The data of Pygments' `Inform6Lexer`.
 pub static INFORM6: &[u8] = include_bytes!("inform6.bin");
+
+/// The data of Pygments' `Inform7Lexer`.
+pub static INFORM7: &[u8] = include_bytes!("inform7.bin");
+
+/// The data of Pygments' `Inform7Lexer`.
+pub static INFORM7_I6T_INLINE: &[u8] = include_bytes!("inform7_i6t_inline.bin");
+
+/// The data of Pygments' `Inform7Lexer`.
+pub static INFORM7_I6T_USE_OPTION: &[u8] = include_bytes!("inform7_i6t_use_option.bin");
 
 /// The data of Pygments' `IoLexer`.
 pub static IO: &[u8] = include_bytes!("io.bin");

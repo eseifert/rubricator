@@ -40,7 +40,14 @@ JavaScript with Lasso pass it ``requiredelimiters``); it has no states.
 A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
 lexer that uses it); it is snapshot by the name of its file, and the lexers
-that use it name it so.
+that use it name it so. Where a lexer uses a lexer made with options that
+change its rules (``using(this, i6t=...)`` in Inform 7), such a helper has
+``options`` as well; the snapshot names the grammar whose rules are those of
+the lexer made (``this`` if they are the lexer's own).
+
+A lexer whose own ``get_tokens_unprocessed`` only starts in other states
+than ``root`` (as Inform 6 templates) has an override file with ``start``,
+the stack it starts with (which the snapshot checks).
 
 A lexer whose own ``get_tokens_unprocessed`` only changes the types of
 tokens by lists of words has an override file with ``remap``, the changes in
@@ -80,6 +87,7 @@ sorted, as ``[words]``, and the patterns with their flags as
 """
 
 import importlib
+import inspect
 import json
 import pathlib
 import re
@@ -115,13 +123,46 @@ def closure(fn):
 
 def helpers():
     """The grammars of the lexers that others use and that Pygments has no
-    name for, by class (the ``class`` of their override files)."""
+    name for, with their override files (which give their ``class``, and
+    ``options`` for a variant of a lexer made with options)."""
     out = {}
-    for path in GRAMMARS.glob("*.override.toml"):
+    for path in sorted(GRAMMARS.glob("*.override.toml")):
         extra = tomllib.loads(path.read_text(encoding="utf-8"))
         if "class" in extra:
-            out[extra["class"]] = path.name.removesuffix(".override.toml")
+            out[path.name.removesuffix(".override.toml")] = extra
     return out
+
+
+def lexer_class(qualified):
+    module, _, attr = qualified.rpartition(".")
+    return getattr(importlib.import_module(module), attr)
+
+
+def processed_rules(lexer):
+    """A lexer's processed rules, to compare: per state, each rule's
+    pattern, action and change of the stack."""
+    return {state: [(r[0].__self__.pattern, r[1], r[2]) for r in rs] for state, rs in lexer._tokens.items()}
+
+
+# The lexer being snapshot (for ``using(this, ...)`` with options).
+CURRENT = []
+
+
+def variant(cls, kwargs):
+    """The grammar of the lexer that ``using(cls, **kwargs)`` makes, where
+    the options change its rules (as Inform 7's ``i6t``): this lexer (for
+    ``using(this)``) if its rules are this one's, else the lexer's own if
+    its rules are those of the class without options, else a helper of a
+    class and options with these rules."""
+    made = processed_rules(cls(stripnl=False, **kwargs))
+    if CURRENT and type(CURRENT[-1]) is cls and made == processed_rules(CURRENT[-1]):
+        return "this"
+    if made == processed_rules(cls(stripnl=False)):
+        return name_of(cls)
+    for name, extra in helpers().items():
+        if "options" in extra and made == processed_rules(lexer_class(extra["class"])(stripnl=False, **extra["options"])):
+            return name
+    raise ValueError(f"using() with options {kwargs}: no grammar has these rules")
 
 
 def name_of(cls):
@@ -130,7 +171,7 @@ def name_of(cls):
     if cls.aliases:
         return cls.aliases[0]
     qualified = f"{cls.__module__}.{cls.__qualname__}"
-    found = helpers().get(qualified)
+    found = next((n for n, e in helpers().items() if e["class"] == qualified and "options" not in e), None)
     if found is None:
         raise ValueError(f"{qualified} has no alias, and no override file names it as its class")
     return found
@@ -150,7 +191,7 @@ def using(fn):
         # get_tokens_unprocessed starts in "php".
         stack = ["root", "php"]
     elif kwargs:
-        raise ValueError(f"using() with options {kwargs}")
+        out["using"] = variant(type(CURRENT[-1]) if other is None else other, kwargs)
     if stack is not None:
         out["state"] = list(stack)
     return out
@@ -313,10 +354,8 @@ def delegate(lexer, extra):
     return out
 
 
-def grammar(cls, extra):
-    # Processes the token definitions into _tokens (per instance for lexers
-    # that pick them by their options, as C#'s).
-    lexer = cls(stripnl=False)
+def snapshot_states(cls, lexer, extra):
+    """The states of a lexer's processed rules."""
     states = {}
     for name, rules in (getattr(lexer, "_tokens", {}) if "lexer" not in extra else {}).items():
         out = []
@@ -328,6 +367,18 @@ def grammar(cls, extra):
             new_state(rule, new)
             out.append(rule)
         states[name] = out
+    return states
+
+
+def grammar(cls, extra):
+    # Processes the token definitions into _tokens (per instance for lexers
+    # that pick them by their options, as C#'s).
+    lexer = cls(stripnl=False, **extra.get("options", {}))
+    CURRENT.append(lexer)
+    try:
+        states = snapshot_states(cls, lexer, extra)
+    finally:
+        CURRENT.pop()
     return {
         # Helpers that Pygments has no name for go by their class.
         "name": cls.name or cls.__name__,
@@ -435,10 +486,15 @@ def main() -> None:
             issubclass(cls, RegexLexer)
             and cls.get_tokens_unprocessed
             not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
-            and not {"filter", "lexer", "context", "remap"} & extra.keys()
+            and not {"filter", "lexer", "context", "remap", "start"} & extra.keys()
             and f"{cls.__module__}.{cls.__qualname__}" not in OPTIONS_ONLY
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
+        if "start" in extra:
+            # Pygments' default stack of the lexer's own get_tokens_unprocessed.
+            default = inspect.signature(cls.get_tokens_unprocessed).parameters["stack"].default
+            if list(default) != extra["start"]:
+                sys.exit(f"{name}: starts with {list(default)}, not {extra['start']}")
         out = GRAMMARS / f"{stem}.toml"
         out.write_text(toml(grammar(cls, extra)), encoding="utf-8")
 

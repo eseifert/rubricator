@@ -2304,6 +2304,16 @@ pub(crate) static HYLANG: Info = Info {
     kind: Kind::Data(&HYLANG_DATA),
 };
 
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static I6T_DATA: Data = Data::new(rubricator_data_2::I6T);
+/// Pygments' `Inform6TemplateLexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static I6T: Info = Info {
+    name: "Inform 6 template",
+    aliases: &["i6t"],
+    kind: Kind::Data(&I6T_DATA),
+};
+
 #[cfg(feature = "lexers-unicon")]
 pub(crate) static ICON_DATA: Data = Data::new(rubricator_data_4::ICON);
 /// Pygments' `IconLexer`.
@@ -2352,6 +2362,36 @@ pub(crate) static INFORM6: Info = Info {
     name: "Inform 6",
     aliases: &["inform6", "i6"],
     kind: Kind::Data(&INFORM6_DATA),
+};
+
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7_DATA: Data = Data::new(rubricator_data_2::INFORM7);
+/// Pygments' `Inform7Lexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7: Info = Info {
+    name: "Inform 7",
+    aliases: &["inform7", "i7"],
+    kind: Kind::Data(&INFORM7_DATA),
+};
+
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7_I6T_INLINE_DATA: Data = Data::new(rubricator_data_2::INFORM7_I6T_INLINE);
+/// Pygments' `Inform7Lexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7_I6T_INLINE: Info = Info {
+    name: "Inform 7",
+    aliases: &["inform7", "i7"],
+    kind: Kind::Data(&INFORM7_I6T_INLINE_DATA),
+};
+
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7_I6T_USE_OPTION_DATA: Data = Data::new(rubricator_data_2::INFORM7_I6T_USE_OPTION);
+/// Pygments' `Inform7Lexer`.
+#[cfg(feature = "lexers-int_fiction")]
+pub(crate) static INFORM7_I6T_USE_OPTION: Info = Info {
+    name: "Inform 7",
+    aliases: &["inform7", "i7"],
+    kind: Kind::Data(&INFORM7_I6T_USE_OPTION_DATA),
 };
 
 #[cfg(feature = "ini")]
@@ -6187,6 +6227,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HYBRIS,
     #[cfg(feature = "lexers-lisp")]
     &HYLANG,
+    #[cfg(feature = "lexers-int_fiction")]
+    &I6T,
     #[cfg(feature = "lexers-unicon")]
     &ICON,
     #[cfg(feature = "lexers-idl")]
@@ -6197,6 +6239,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &IGOR,
     #[cfg(feature = "lexers-int_fiction")]
     &INFORM6,
+    #[cfg(feature = "lexers-int_fiction")]
+    &INFORM7,
     #[cfg(feature = "ini")]
     &INI,
     #[cfg(feature = "lexers-iolang")]
@@ -7202,6 +7246,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("hybris", &HYBRIS_DATA),
     #[cfg(feature = "lexers-lisp")]
     ("hylang", &HYLANG_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("i6t", &I6T_DATA),
     #[cfg(feature = "lexers-unicon")]
     ("icon", &ICON_DATA),
     #[cfg(feature = "lexers-idl")]
@@ -7212,6 +7258,12 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("igor", &IGOR_DATA),
     #[cfg(feature = "lexers-int_fiction")]
     ("inform6", &INFORM6_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("inform7", &INFORM7_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("inform7-i6t-inline", &INFORM7_I6T_INLINE_DATA),
+    #[cfg(feature = "lexers-int_fiction")]
+    ("inform7-i6t-use-option", &INFORM7_I6T_USE_OPTION_DATA),
     #[cfg(feature = "ini")]
     ("ini", &INI_DATA),
     #[cfg(feature = "lexers-iolang")]
@@ -8223,6 +8275,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "hybris" => Some(&HYBRIS),
         #[cfg(feature = "lexers-lisp")]
         "hylang" | "hy" => Some(&HYLANG),
+        #[cfg(feature = "lexers-int_fiction")]
+        "i6t" => Some(&I6T),
         #[cfg(feature = "lexers-unicon")]
         "icon" => Some(&ICON),
         #[cfg(feature = "lexers-idl")]
@@ -8233,6 +8287,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "igor" | "igorpro" => Some(&IGOR),
         #[cfg(feature = "lexers-int_fiction")]
         "inform6" | "i6" => Some(&INFORM6),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform7" | "i7" => Some(&INFORM7),
         #[cfg(feature = "ini")]
         "ini" | "cfg" | "dosini" => Some(&INI),
         #[cfg(feature = "lexers-iolang")]
@@ -9319,6 +9375,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "hybris" => Some(&HYBRIS),
         #[cfg(feature = "lexers-lisp")]
         "hylang" => Some(&HYLANG),
+        #[cfg(feature = "lexers-int_fiction")]
+        "i6t" => Some(&I6T),
         #[cfg(feature = "lexers-unicon")]
         "icon" => Some(&ICON),
         #[cfg(feature = "lexers-idl")]
@@ -9329,6 +9387,12 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "igor" => Some(&IGOR),
         #[cfg(feature = "lexers-int_fiction")]
         "inform6" => Some(&INFORM6),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform7" => Some(&INFORM7),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform7-i6t-inline" => Some(&INFORM7_I6T_INLINE),
+        #[cfg(feature = "lexers-int_fiction")]
+        "inform7-i6t-use-option" => Some(&INFORM7_I6T_USE_OPTION),
         #[cfg(feature = "ini")]
         "ini" => Some(&INI),
         #[cfg(feature = "lexers-iolang")]
