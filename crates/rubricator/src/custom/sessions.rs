@@ -335,6 +335,140 @@ pub(crate) fn sqlite3(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     s.flush();
 }
 
+/// `re_prompt` of the psql console (`^(\S.*?)??[=\-\(\$\'\"][#>]`): the
+/// length of the prompt at the start of a line, if it has one (the first
+/// of `=-($'"` before a `#` or `>`, after a character other than space).
+#[cfg(feature = "lexers-sql")]
+fn psql_prompt(line: &str) -> Option<usize> {
+    let first = line.chars().next().is_some_and(|c| !super::is_space(c));
+    for (k, c) in line.char_indices() {
+        if c == '\n' || (k > 0 && !first) {
+            break;
+        }
+        if "=-($'\"".contains(c) && matches!(line.as_bytes().get(k + 1), Some(b'#' | b'>')) {
+            return Some(k + 2);
+        }
+    }
+    None
+}
+
+/// `re_message` of the psql console: the length of a message's level
+/// (`ERROR:`, `LINE 3:`, ...) at the start of a line, if it has one.
+#[cfg(feature = "lexers-sql")]
+fn psql_message(line: &str) -> Option<usize> {
+    if !line.ends_with('\n') {
+        return None;
+    }
+    let levels = [
+        "DEBUG", "INFO", "NOTICE", "WARNING", "ERROR", "FATAL", "HINT", "DETAIL", "CONTEXT",
+    ];
+    if let Some(level) = levels.iter().find(|l| line.starts_with(*l)) {
+        return line
+            .get(level.len()..)?
+            .starts_with(':')
+            .then_some(level.len() + 1);
+    }
+    let digits = line.strip_prefix("LINE ")?;
+    let n = digits.bytes().take_while(u8::is_ascii_digit).count();
+    (n > 0 && digits.get(n..)?.starts_with(':')).then_some(5 + n + 1)
+}
+
+/// What the psql console needs to know of a command's code so far, line by
+/// line, to tell where it ends: as Pygments' `re_psql_command.match` (a
+/// psql command, `\x`, alone on its line) and `re_end_command.search` (a
+/// `;` followed by space only, or by a comment on the last line) on all of
+/// the code after each line, which takes quadratic time.
+#[cfg(feature = "lexers-sql")]
+#[derive(Default)]
+struct PsqlCommand {
+    /// The last character of the code other than space.
+    last: Option<char>,
+    /// The lines with characters other than space, and whether the first
+    /// of them is a psql command.
+    lines: usize,
+    psql: bool,
+}
+
+#[cfg(feature = "lexers-sql")]
+impl PsqlCommand {
+    /// Adds a line of code (with its line end); whether the command ends.
+    fn add(&mut self, line: &str) -> bool {
+        let mut comment_after_end = false;
+        for (i, c) in line.char_indices() {
+            if self.last == Some(';') && line.get(i..).is_some_and(|r| r.starts_with("--")) {
+                comment_after_end = true;
+            }
+            if !super::is_space(c) {
+                self.last = Some(c);
+            }
+        }
+        let content = line.trim_start_matches(super::is_space);
+        if !content.trim_end_matches(super::is_space).is_empty() {
+            self.lines += 1;
+            // A backslash and at least one character other than the line
+            // end after it (space before the line end will do).
+            self.psql = self.lines == 1
+                && content
+                    .strip_prefix('\\')
+                    .and_then(|r| r.chars().next())
+                    .is_some_and(|c| c != '\n');
+        }
+        (self.lines == 1 && self.psql) || comment_after_end || self.last == Some(';')
+    }
+}
+
+/// `PostgresConsoleLexer`: commands (after psql's prompts, up to their
+/// end) for the psql lexer, or a shell command line (`$`, as the first
+/// line of a command) for the shell session lexer; then the output up to
+/// the next prompt, with messages (`ERROR:`, ...), errors from the first
+/// error on.
+#[cfg(feature = "lexers-sql")]
+pub(crate) fn psql(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
+    use crate::generated::{CONSOLE, PSQL_REGEX};
+    let mut s = Session::new(cx, t, base, &PSQL_REGEX);
+    let mut lines = lines(t).peekable();
+    loop {
+        let mut command = PsqlCommand::default();
+        for (start, end) in lines.by_ref() {
+            let line = s.text(start, end);
+            if line.starts_with('$') && s.code.code.is_empty() {
+                s.cx.using(&CONSOLE, t, base, (start, end), &[]);
+                break;
+            }
+            let code = psql_prompt(line).map_or(start, |n| start + n);
+            if code > start {
+                s.insert(Token::GenericPrompt, start, code);
+            }
+            s.code(code, end);
+            if command.add(s.text(code, end)) {
+                break;
+            }
+        }
+        s.flush();
+        let mut token = Token::GenericOutput;
+        loop {
+            let Some(&(start, end)) = lines.peek() else {
+                return;
+            };
+            let line = s.text(start, end);
+            if psql_prompt(line).is_some() {
+                break;
+            }
+            lines.next();
+            match psql_message(line) {
+                Some(n) => {
+                    if line.starts_with("ERROR") || line.starts_with("FATAL") {
+                        token = Token::GenericError;
+                    }
+                    s.cx.push(Token::GenericStrong, base + start, base + start + n);
+                    s.cx.push(token, base + start + n, base + end);
+                }
+                None => s.cx.push(token, base + start, base + end),
+            }
+        }
+    }
+}
+
 /// `ElixirConsoleLexer`: prompts with code for the Elixir lexer; errors
 /// (lines that start with `** `, which go in between the code, and the
 /// output after them), and output.

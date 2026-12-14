@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer of the commands in psql sessions (psql): PostgreSQL's rules with
+# psql's commands (`\x`), and its callback for dollar-quoted strings.
+class = "pygments.lexers.sql.PsqlRegexLexer"
+feature = "lexers-sql"
+
+[callbacks]
+"pygments.lexers.sql.language_callback" = "sql::language"

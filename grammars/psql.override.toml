@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' PostgresConsoleLexer is Python code, not rules: commands after
+# psql's prompts for the psql lexer (or shell command lines for the shell
+# session lexer), then output with messages.
+lexer = "sessions::psql"
+# The lexers that the hand-written one uses.
+uses = ["psql-regex", "console"]

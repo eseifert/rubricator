@@ -4186,6 +4186,24 @@ pub(crate) static PRQL: Info = Info {
     kind: Kind::Data(&PRQL_DATA),
 };
 
+/// Pygments' `PostgresConsoleLexer`.
+#[cfg(feature = "lexers-sql")]
+pub(crate) static PSQL: Info = Info {
+    name: "PostgreSQL console (psql)",
+    aliases: &["psql", "postgresql-console", "postgres-console"],
+    kind: Kind::Native(crate::custom::sessions::psql),
+};
+
+#[cfg(feature = "lexers-sql")]
+pub(crate) static PSQL_REGEX_DATA: Data = Data::new(rubricator_data_4::PSQL_REGEX);
+/// Pygments' `PsqlRegexLexer`.
+#[cfg(feature = "lexers-sql")]
+pub(crate) static PSQL_REGEX: Info = Info {
+    name: "PostgreSQL console - regexp based lexer",
+    aliases: &[],
+    kind: Kind::Data(&PSQL_REGEX_DATA),
+};
+
 /// Pygments' `PsyshConsoleLexer`.
 #[cfg(feature = "lexers-php")]
 pub(crate) static PSYSH: Info = Info {
@@ -7000,6 +7018,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PROTOBUF,
     #[cfg(feature = "lexers-prql")]
     &PRQL,
+    #[cfg(feature = "lexers-sql")]
+    &PSQL,
     #[cfg(feature = "lexers-php")]
     &PSYSH,
     #[cfg(feature = "lexers-ptx")]
@@ -8073,6 +8093,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("protobuf", &PROTOBUF_DATA),
     #[cfg(feature = "lexers-prql")]
     ("prql", &PRQL_DATA),
+    #[cfg(feature = "lexers-sql")]
+    ("psql-regex", &PSQL_REGEX_DATA),
     #[cfg(feature = "lexers-ptx")]
     ("ptx", &PTX_DATA),
     #[cfg(feature = "lexers-html")]
@@ -9200,6 +9222,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "protobuf" | "proto" => Some(&PROTOBUF),
         #[cfg(feature = "lexers-prql")]
         "prql" => Some(&PRQL),
+        #[cfg(feature = "lexers-sql")]
+        "psql" | "postgresql-console" | "postgres-console" => Some(&PSQL),
         #[cfg(feature = "lexers-php")]
         "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]
@@ -10390,6 +10414,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "protobuf" => Some(&PROTOBUF),
         #[cfg(feature = "lexers-prql")]
         "prql" => Some(&PRQL),
+        #[cfg(feature = "lexers-sql")]
+        "psql" => Some(&PSQL),
+        #[cfg(feature = "lexers-sql")]
+        "psql-regex" => Some(&PSQL_REGEX),
         #[cfg(feature = "lexers-php")]
         "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]

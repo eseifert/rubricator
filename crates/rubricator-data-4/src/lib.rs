@@ -205,6 +205,9 @@ pub static PROMQL: &[u8] = include_bytes!("promql.bin");
 /// The data of Pygments' `PrqlLexer`.
 pub static PRQL: &[u8] = include_bytes!("prql.bin");
 
+/// The data of Pygments' `PsqlRegexLexer`.
+pub static PSQL_REGEX: &[u8] = include_bytes!("psql_regex.bin");
+
 /// The data of Pygments' `PtxLexer`.
 pub static PTX: &[u8] = include_bytes!("ptx.bin");
 
