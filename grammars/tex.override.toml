@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# States other lexers start in: wikitext's `<math>` lexes as TeX from `math`.
+entries = ["math"]

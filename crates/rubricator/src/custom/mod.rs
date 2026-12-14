@@ -254,6 +254,18 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         }
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
+        #[cfg(feature = "lexers-markup")]
+        "markup::tiddlywiki_codeblock" => Some(f(|c| {
+            markup::tiddlywiki_codeblock(c.cx, c.t, c.base, c.s);
+        })),
+        #[cfg(feature = "lexers-markup")]
+        "markup::tiddlywiki_cssblock" => Some(f(|c| {
+            markup::tiddlywiki_cssblock(c.cx, c.t, c.base, c.s);
+        })),
+        #[cfg(feature = "lexers-markup")]
+        "markup::wikitext_syntaxhighlight" => Some(f(|c| markup::wikitext_tag(c, false))),
+        #[cfg(feature = "lexers-markup")]
+        "markup::wikitext_score" => Some(f(|c| markup::wikitext_tag(c, true))),
         #[cfg(any(
             feature = "lexers-css",
             feature = "lexers-html",

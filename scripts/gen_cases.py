@@ -31,6 +31,7 @@ import json
 import pathlib
 import random
 import re
+import signal
 import sys
 import textwrap
 import tomllib
@@ -418,6 +419,9 @@ FRAGMENTS["dasm16"] = CALLBACKS + ["SET A, 1", "set a, [x]", "label", ":start", 
 FRAGMENTS["fortranfixed"] = ["\n", "C comment\n", "      ", "     1", "      PROGRAM P\n", "      X = 1\n", "*", "!", "      PRINT *, 'S'\n", "A" * 66, "B" * 10, "é", "x"]
 FRAGMENTS["arturo"] = CALLBACKS + ["{!python\nx = 1\n", "{!nolang\nx\n", "{!html <b>", "\n}", "}", "print 1", "x: 2", "'sym", "; c"]
 
+FRAGMENTS["tid"] = CALLBACKS + ["```python\nx = 1\n```", "```nolang\nx\n```", "```", "<style>\na { color: red }\n</style>", "''b''", "//i//", "! H\n", "[[link]]", "\n"]
+FRAGMENTS["wikitext"] = CALLBACKS + ['<syntaxhighlight lang="python">x = 1</syntaxhighlight>', "<source lang=c>int x;</source>", "<score>\\relative c' { c }</score>", '<score lang="ABC">X:1</score>', "<syntaxhighlight lang='nolang' x=1>y</syntaxhighlight>", "<math>x^2</math>", "== H ==\n", "[[a|b]]", "{{t}}", "''i''"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
@@ -619,17 +623,26 @@ def new_lexer(language):
     return lexer
 
 
+def time_out(*_):
+    raise TimeoutError
+
+
 def keeps_text(code, language):
     """Whether Pygments' tokens of the code are the text it lexes (line
     ends as \\n, none at the start and one at the end), and Pygments does
-    not raise."""
+    not raise and ends within 10 seconds."""
     text = code.replace("\r\n", "\n").replace("\r", "\n").strip("\n") + "\n"
+    # Pygments may not end (wikitext on a tag that ends in a comment's end).
+    signal.signal(signal.SIGALRM, time_out)
+    signal.alarm(10)
     try:
         return "".join(value for _, value in pygments.lex(code, new_lexer(language))) == text
     except Exception:
         # Pygments raises (as UrbiScript's lexer on a blob longer than the
-        # text): it gives no tokens to compare with.
+        # text) or takes too long: it gives no tokens to compare with.
         return False
+    finally:
+        signal.alarm(0)
 
 
 def tokens(code, language):

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' WikitextLexer does in Python: the attributes of
+# `<syntaxhighlight>`, `<source>` and `<score>`, and their content in the lexer
+# of their language (LilyPond for scores).
+# The lexers that the hand-written callbacks use.
+uses = ["lilypond"]
+# Where the callbacks lex attributes.
+entries = ["attr"]
+
+[callbacks]
+"pygments.lexers.markup.WikitextLexer.handle_syntaxhighlight" = "markup::wikitext_syntaxhighlight"
+"pygments.lexers.markup.WikitextLexer.handle_score" = "markup::wikitext_score"

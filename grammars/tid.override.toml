@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' TiddlyWiki5Lexer does in Python: code blocks in the lexer of
+# their language, style blocks in CSS.
+# The lexers that the hand-written callbacks use.
+uses = ["css"]
+
+[callbacks]
+"pygments.lexers.markup.TiddlyWiki5Lexer._handle_codeblock" = "markup::tiddlywiki_codeblock"
+"pygments.lexers.markup.TiddlyWiki5Lexer._handle_cssblock" = "markup::tiddlywiki_cssblock"

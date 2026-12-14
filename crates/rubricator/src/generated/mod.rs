@@ -3227,7 +3227,7 @@ pub(crate) static MAQL: Info = Info {
     kind: Kind::Data(&MAQL_DATA),
 };
 
-#[cfg(feature = "markdown")]
+#[cfg(any(feature = "lexers-markup", feature = "markdown"))]
 pub(crate) static MARKDOWN_DATA: Data = Data::new(include_bytes!("markdown.bin"));
 /// Pygments' `MarkdownLexer`.
 #[cfg(feature = "markdown")]
@@ -5323,6 +5323,16 @@ pub(crate) static TI: Info = Info {
     kind: Kind::Data(&TI_DATA),
 };
 
+#[cfg(feature = "lexers-markup")]
+pub(crate) static TID_DATA: Data = Data::new(rubricator_data_3::TID);
+/// Pygments' `TiddlyWiki5Lexer`.
+#[cfg(feature = "lexers-markup")]
+pub(crate) static TID: Info = Info {
+    name: "tiddler",
+    aliases: &["tid"],
+    kind: Kind::Data(&TID_DATA),
+};
+
 #[cfg(feature = "lexers-tlb")]
 pub(crate) static TLB_DATA: Data = Data::new(rubricator_data_4::TLB);
 /// Pygments' `TlbLexer`.
@@ -5774,6 +5784,16 @@ pub(crate) static WHILEY: Info = Info {
     name: "Whiley",
     aliases: &["whiley"],
     kind: Kind::Data(&WHILEY_DATA),
+};
+
+#[cfg(feature = "lexers-markup")]
+pub(crate) static WIKITEXT_DATA: Data = Data::new(rubricator_data_3::WIKITEXT);
+/// Pygments' `WikitextLexer`.
+#[cfg(feature = "lexers-markup")]
+pub(crate) static WIKITEXT: Info = Info {
+    name: "Wikitext",
+    aliases: &["wikitext", "mediawiki"],
+    kind: Kind::Data(&WIKITEXT_DATA),
 };
 
 #[cfg(feature = "lexers-wowtoc")]
@@ -7103,6 +7123,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &THRIFT,
     #[cfg(feature = "lexers-thingsdb")]
     &TI,
+    #[cfg(feature = "lexers-markup")]
+    &TID,
     #[cfg(feature = "lexers-tlb")]
     &TLB,
     #[cfg(feature = "lexers-tls")]
@@ -7191,6 +7213,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &WGSL,
     #[cfg(feature = "lexers-whiley")]
     &WHILEY,
+    #[cfg(feature = "lexers-markup")]
+    &WIKITEXT,
     #[cfg(feature = "lexers-wowtoc")]
     &WOWTOC,
     #[cfg(feature = "lexers-wren")]
@@ -7754,7 +7778,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("maple", &MAPLE_DATA),
     #[cfg(feature = "lexers-business")]
     ("maql", &MAQL_DATA),
-    #[cfg(feature = "markdown")]
+    #[cfg(any(feature = "lexers-markup", feature = "markdown"))]
     ("markdown", &MARKDOWN_DATA),
     #[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
     ("mask", &MASK_DATA),
@@ -8134,6 +8158,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("thrift", &THRIFT_DATA),
     #[cfg(feature = "lexers-thingsdb")]
     ("ti", &TI_DATA),
+    #[cfg(feature = "lexers-markup")]
+    ("tid", &TID_DATA),
     #[cfg(feature = "lexers-tlb")]
     ("tlb", &TLB_DATA),
     #[cfg(feature = "lexers-tls")]
@@ -8222,6 +8248,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("wgsl", &WGSL_DATA),
     #[cfg(feature = "lexers-whiley")]
     ("whiley", &WHILEY_DATA),
+    #[cfg(feature = "lexers-markup")]
+    ("wikitext", &WIKITEXT_DATA),
     #[cfg(feature = "lexers-wowtoc")]
     ("wowtoc", &WOWTOC_DATA),
     #[cfg(feature = "lexers-wren")]
@@ -9263,6 +9291,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "thrift" => Some(&THRIFT),
         #[cfg(feature = "lexers-thingsdb")]
         "ti" | "thingsdb" => Some(&TI),
+        #[cfg(feature = "lexers-markup")]
+        "tid" => Some(&TID),
         #[cfg(feature = "lexers-tlb")]
         "tlb" => Some(&TLB),
         #[cfg(feature = "lexers-tls")]
@@ -9351,6 +9381,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "wgsl" => Some(&WGSL),
         #[cfg(feature = "lexers-whiley")]
         "whiley" => Some(&WHILEY),
+        #[cfg(feature = "lexers-markup")]
+        "wikitext" | "mediawiki" => Some(&WIKITEXT),
         #[cfg(feature = "lexers-wowtoc")]
         "wowtoc" => Some(&WOWTOC),
         #[cfg(feature = "lexers-wren")]
@@ -10439,6 +10471,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "thrift" => Some(&THRIFT),
         #[cfg(feature = "lexers-thingsdb")]
         "ti" => Some(&TI),
+        #[cfg(feature = "lexers-markup")]
+        "tid" => Some(&TID),
         #[cfg(feature = "lexers-tlb")]
         "tlb" => Some(&TLB),
         #[cfg(feature = "lexers-tls")]
@@ -10529,6 +10563,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "wgsl" => Some(&WGSL),
         #[cfg(feature = "lexers-whiley")]
         "whiley" => Some(&WHILEY),
+        #[cfg(feature = "lexers-markup")]
+        "wikitext" => Some(&WIKITEXT),
         #[cfg(feature = "lexers-wowtoc")]
         "wowtoc" => Some(&WOWTOC),
         #[cfg(feature = "lexers-wren")]

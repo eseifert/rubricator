@@ -178,5 +178,11 @@ pub static SNBT: &[u8] = include_bytes!("snbt.bin");
 /// The data of Pygments' `StanLexer`.
 pub static STAN: &[u8] = include_bytes!("stan.bin");
 
+/// The data of Pygments' `TiddlyWiki5Lexer`.
+pub static TID: &[u8] = include_bytes!("tid.bin");
+
 /// The data of Pygments' `MoinWikiLexer`.
 pub static TRAC_WIKI: &[u8] = include_bytes!("trac_wiki.bin");
+
+/// The data of Pygments' `WikitextLexer`.
+pub static WIKITEXT: &[u8] = include_bytes!("wikitext.bin");
