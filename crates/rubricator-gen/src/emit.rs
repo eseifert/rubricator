@@ -1001,6 +1001,18 @@ fn layout_with(node: &Node, spread: bool) -> Option<Vec<Piece>> {
         rest = true;
         pieces.push(Piece::Rest(group));
     }
+    // Without a rest, the last run with only fixed pieces after it is the
+    // rest: that costs nothing, a run a look at each of its characters.
+    if !rest
+        && !pieces.iter().any(|piece| matches!(piece, Piece::Span(..)))
+        && let Some(last) = pieces
+            .iter_mut()
+            .rev()
+            .find(|piece| !matches!(piece, Piece::Fixed(..)))
+        && let Piece::Run(group, ..) = *last
+    {
+        *last = Piece::Rest(group);
+    }
     Some(pieces)
 }
 
