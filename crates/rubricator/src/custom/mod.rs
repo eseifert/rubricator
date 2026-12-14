@@ -19,6 +19,12 @@ use crate::{Out, Token};
 
 #[cfg(feature = "lexers-html")]
 pub(crate) mod html;
+#[cfg(any(
+    feature = "lexers-css",
+    feature = "lexers-html",
+    feature = "lexers-webmisc"
+))]
+pub(crate) mod indent;
 #[cfg(feature = "lexers-int_fiction")]
 pub(crate) mod int_fiction;
 #[cfg(feature = "json")]
@@ -117,6 +123,19 @@ impl Call<'_, '_> {
         }
     }
 
+    /// Argument `i`, if it is a state (None if not).
+    #[cfg(any(
+        feature = "lexers-css",
+        feature = "lexers-html",
+        feature = "lexers-webmisc"
+    ))]
+    fn state(&self, i: usize) -> Option<u16> {
+        match self.args.get(i) {
+            Some(Arg::State(s)) => Some(*s),
+            _ => None,
+        }
+    }
+
     /// Argument `i`, if it is a truth value (false if not).
     fn flag(&self, i: usize) -> bool {
         matches!(self.args.get(i), Some(Arg::Bool(true)))
@@ -132,6 +151,12 @@ pub(crate) enum Context {
     Ruby(ruby::Context),
     #[cfg(feature = "lexers-perl")]
     Perl(perl::Context),
+    #[cfg(any(
+        feature = "lexers-css",
+        feature = "lexers-html",
+        feature = "lexers-webmisc"
+    ))]
+    Indent(indent::Context),
 }
 
 /// The filter of this name.
@@ -168,6 +193,12 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
         #[cfg(feature = "lexers-perl")]
         "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
+        #[cfg(any(
+            feature = "lexers-css",
+            feature = "lexers-html",
+            feature = "lexers-webmisc"
+        ))]
+        "indent::Context" => Some(|| Context::Indent(indent::Context::default())),
         _ => None,
     }
 }
@@ -189,6 +220,18 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         }
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
+        #[cfg(any(
+            feature = "lexers-css",
+            feature = "lexers-html",
+            feature = "lexers-webmisc"
+        ))]
+        "indent::indentation" => Some(f(indent::indentation)),
+        #[cfg(any(
+            feature = "lexers-css",
+            feature = "lexers-html",
+            feature = "lexers-webmisc"
+        ))]
+        "indent::starts_block" => Some(f(indent::starts_block)),
         #[cfg(feature = "lexers-lisp")]
         "lisp::decimal" => Some(f(lisp::decimal)),
         #[cfg(feature = "lexers-perl")]

@@ -1960,7 +1960,7 @@ pub(crate) static GO: Info = Info {
     kind: Kind::Data(&GO_DATA),
 };
 
-#[cfg(feature = "lexers-jvm")]
+#[cfg(any(feature = "lexers-html", feature = "lexers-jvm"))]
 pub(crate) static GOLO_DATA: Data = Data::new(rubricator_data_2::GOLO);
 /// Pygments' `GoloLexer`.
 #[cfg(feature = "lexers-jvm")]
@@ -2048,6 +2048,16 @@ pub(crate) static GSQL: Info = Info {
     name: "GSQL",
     aliases: &["gsql"],
     kind: Kind::Data(&GSQL_DATA),
+};
+
+#[cfg(feature = "lexers-html")]
+pub(crate) static HAML_DATA: Data = Data::new(rubricator_data_2::HAML);
+/// Pygments' `HamlLexer`.
+#[cfg(feature = "lexers-html")]
+pub(crate) static HAML: Info = Info {
+    name: "Haml",
+    aliases: &["haml"],
+    kind: Kind::Data(&HAML_DATA),
 };
 
 #[cfg(feature = "handlebars")]
@@ -2542,7 +2552,7 @@ pub(crate) static JAVA: Info = Info {
     kind: Kind::Data(&JAVA_DATA),
 };
 
-#[cfg(feature = "javascript")]
+#[cfg(any(feature = "javascript", feature = "lexers-html", feature = "lexers-webmisc"))]
 pub(crate) static JAVASCRIPT_DATA: Data = Data::new(include_bytes!("javascript.bin"));
 /// Pygments' `JavascriptLexer`.
 #[cfg(feature = "javascript")]
@@ -2887,7 +2897,7 @@ pub(crate) static KOKA: Info = Info {
     kind: Kind::Data(&KOKA_DATA),
 };
 
-#[cfg(any(feature = "kotlin", feature = "lexers-jvm"))]
+#[cfg(any(feature = "kotlin", feature = "lexers-html", feature = "lexers-jvm"))]
 pub(crate) static KOTLIN_DATA: Data = Data::new(include_bytes!("kotlin.bin"));
 /// Pygments' `KotlinLexer`.
 #[cfg(feature = "kotlin")]
@@ -4041,6 +4051,16 @@ pub(crate) static PTX: Info = Info {
     kind: Kind::Data(&PTX_DATA),
 };
 
+#[cfg(feature = "lexers-html")]
+pub(crate) static PUG_DATA: Data = Data::new(rubricator_data_2::PUG);
+/// Pygments' `PugLexer`.
+#[cfg(feature = "lexers-html")]
+pub(crate) static PUG: Info = Info {
+    name: "Pug",
+    aliases: &["pug", "jade"],
+    kind: Kind::Data(&PUG_DATA),
+};
+
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static PUPPET_DATA: Data = Data::new(rubricator_data_2::PUPPET);
 /// Pygments' `PuppetLexer`.
@@ -4541,6 +4561,16 @@ pub(crate) static SAS: Info = Info {
     kind: Kind::Data(&SAS_DATA),
 };
 
+#[cfg(feature = "lexers-css")]
+pub(crate) static SASS_DATA: Data = Data::new(rubricator_data_1::SASS);
+/// Pygments' `SassLexer`.
+#[cfg(feature = "lexers-css")]
+pub(crate) static SASS: Info = Info {
+    name: "Sass",
+    aliases: &["sass"],
+    kind: Kind::Data(&SASS_DATA),
+};
+
 #[cfg(feature = "lexers-savi")]
 pub(crate) static SAVI_DATA: Data = Data::new(rubricator_data_4::SAVI);
 /// Pygments' `SaviLexer`.
@@ -4559,6 +4589,16 @@ pub(crate) static SCALA: Info = Info {
     name: "Scala",
     aliases: &["scala"],
     kind: Kind::Data(&SCALA_DATA),
+};
+
+#[cfg(feature = "lexers-html")]
+pub(crate) static SCAML_DATA: Data = Data::new(rubricator_data_2::SCAML);
+/// Pygments' `ScamlLexer`.
+#[cfg(feature = "lexers-html")]
+pub(crate) static SCAML: Info = Info {
+    name: "Scaml",
+    aliases: &["scaml"],
+    kind: Kind::Data(&SCAML_DATA),
 };
 
 #[cfg(feature = "lexers-scdoc")]
@@ -4692,6 +4732,16 @@ pub(crate) static SLASH_LANGUAGE: Info = Info {
     name: "SlashLanguageLexer",
     aliases: &[],
     kind: Kind::Data(&SLASH_LANGUAGE_DATA),
+};
+
+#[cfg(feature = "lexers-webmisc")]
+pub(crate) static SLIM_DATA: Data = Data::new(rubricator_data_4::SLIM);
+/// Pygments' `SlimLexer`.
+#[cfg(feature = "lexers-webmisc")]
+pub(crate) static SLIM: Info = Info {
+    name: "Slim",
+    aliases: &["slim"],
+    kind: Kind::Data(&SLIM_DATA),
 };
 
 #[cfg(feature = "lexers-shell")]
@@ -6313,6 +6363,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &GROOVY,
     #[cfg(feature = "lexers-gsql")]
     &GSQL,
+    #[cfg(feature = "lexers-html")]
+    &HAML,
     #[cfg(feature = "handlebars")]
     &HANDLEBARS,
     #[cfg(feature = "lexers-hare")]
@@ -6691,6 +6743,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PSYSH,
     #[cfg(feature = "lexers-ptx")]
     &PTX,
+    #[cfg(feature = "lexers-html")]
+    &PUG,
     #[cfg(feature = "lexers-dsls")]
     &PUPPET,
     #[cfg(feature = "lexers-purescript")]
@@ -6785,10 +6839,14 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SARL,
     #[cfg(feature = "lexers-sas")]
     &SAS,
+    #[cfg(feature = "lexers-css")]
+    &SASS,
     #[cfg(feature = "lexers-savi")]
     &SAVI,
     #[cfg(feature = "lexers-jvm")]
     &SCALA,
+    #[cfg(feature = "lexers-html")]
+    &SCAML,
     #[cfg(feature = "lexers-scdoc")]
     &SCDOC,
     #[cfg(feature = "lexers-lisp")]
@@ -6813,6 +6871,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SINGULARITY,
     #[cfg(feature = "lexers-slash")]
     &SLASH,
+    #[cfg(feature = "lexers-webmisc")]
+    &SLIM,
     #[cfg(feature = "lexers-shell")]
     &SLURM,
     #[cfg(feature = "lexers-dalvik")]
@@ -7368,7 +7428,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("gnuplot", &GNUPLOT_DATA),
     #[cfg(feature = "go")]
     ("go", &GO_DATA),
-    #[cfg(feature = "lexers-jvm")]
+    #[cfg(any(feature = "lexers-html", feature = "lexers-jvm"))]
     ("golo", &GOLO_DATA),
     #[cfg(feature = "lexers-business")]
     ("gooddata-cl", &GOODDATA_CL_DATA),
@@ -7386,6 +7446,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("groovy", &GROOVY_DATA),
     #[cfg(feature = "lexers-gsql")]
     ("gsql", &GSQL_DATA),
+    #[cfg(feature = "lexers-html")]
+    ("haml", &HAML_DATA),
     #[cfg(feature = "handlebars")]
     ("handlebars", &HANDLEBARS_DATA),
     #[cfg(feature = "lexers-hare")]
@@ -7448,7 +7510,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jasmin", &JASMIN_DATA),
     #[cfg(any(feature = "java", feature = "lexers-jvm"))]
     ("java", &JAVA_DATA),
-    #[cfg(feature = "javascript")]
+    #[cfg(any(feature = "javascript", feature = "lexers-html", feature = "lexers-webmisc"))]
     ("javascript", &JAVASCRIPT_DATA),
     #[cfg(feature = "lexers-scripting")]
     ("jcl", &JCL_DATA),
@@ -7482,7 +7544,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("kmsg", &KMSG_DATA),
     #[cfg(feature = "lexers-haskell")]
     ("koka", &KOKA_DATA),
-    #[cfg(any(feature = "kotlin", feature = "lexers-jvm"))]
+    #[cfg(any(feature = "kotlin", feature = "lexers-html", feature = "lexers-jvm"))]
     ("kotlin", &KOTLIN_DATA),
     #[cfg(feature = "lexers-kusto")]
     ("kql", &KQL_DATA),
@@ -7708,6 +7770,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("prql", &PRQL_DATA),
     #[cfg(feature = "lexers-ptx")]
     ("ptx", &PTX_DATA),
+    #[cfg(feature = "lexers-html")]
+    ("pug", &PUG_DATA),
     #[cfg(feature = "lexers-dsls")]
     ("puppet", &PUPPET_DATA),
     #[cfg(feature = "lexers-purescript")]
@@ -7784,10 +7848,14 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("sarl", &SARL_DATA),
     #[cfg(feature = "lexers-sas")]
     ("sas", &SAS_DATA),
+    #[cfg(feature = "lexers-css")]
+    ("sass", &SASS_DATA),
     #[cfg(feature = "lexers-savi")]
     ("savi", &SAVI_DATA),
     #[cfg(feature = "lexers-jvm")]
     ("scala", &SCALA_DATA),
+    #[cfg(feature = "lexers-html")]
+    ("scaml", &SCAML_DATA),
     #[cfg(feature = "lexers-scdoc")]
     ("scdoc", &SCDOC_DATA),
     #[cfg(feature = "lexers-lisp")]
@@ -7812,6 +7880,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("singularity", &SINGULARITY_DATA),
     #[cfg(feature = "lexers-slash")]
     ("slash-language", &SLASH_LANGUAGE_DATA),
+    #[cfg(feature = "lexers-webmisc")]
+    ("slim", &SLIM_DATA),
     #[cfg(feature = "lexers-shell")]
     ("slurm", &SLURM_DATA),
     #[cfg(feature = "lexers-dalvik")]
@@ -8405,6 +8475,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "groovy" => Some(&GROOVY),
         #[cfg(feature = "lexers-gsql")]
         "gsql" => Some(&GSQL),
+        #[cfg(feature = "lexers-html")]
+        "haml" => Some(&HAML),
         #[cfg(feature = "handlebars")]
         "handlebars" => Some(&HANDLEBARS),
         #[cfg(feature = "lexers-hare")]
@@ -8783,6 +8855,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]
         "ptx" => Some(&PTX),
+        #[cfg(feature = "lexers-html")]
+        "pug" | "jade" => Some(&PUG),
         #[cfg(feature = "lexers-dsls")]
         "puppet" => Some(&PUPPET),
         #[cfg(feature = "lexers-purescript")]
@@ -8877,10 +8951,14 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "sarl" => Some(&SARL),
         #[cfg(feature = "lexers-sas")]
         "sas" => Some(&SAS),
+        #[cfg(feature = "lexers-css")]
+        "sass" => Some(&SASS),
         #[cfg(feature = "lexers-savi")]
         "savi" => Some(&SAVI),
         #[cfg(feature = "lexers-jvm")]
         "scala" => Some(&SCALA),
+        #[cfg(feature = "lexers-html")]
+        "scaml" => Some(&SCAML),
         #[cfg(feature = "lexers-scdoc")]
         "scdoc" | "scd" => Some(&SCDOC),
         #[cfg(feature = "lexers-lisp")]
@@ -8905,6 +8983,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "singularity" => Some(&SINGULARITY),
         #[cfg(feature = "lexers-slash")]
         "slash" => Some(&SLASH),
+        #[cfg(feature = "lexers-webmisc")]
+        "slim" => Some(&SLIM),
         #[cfg(feature = "lexers-shell")]
         "slurm" | "sbatch" => Some(&SLURM),
         #[cfg(feature = "lexers-dalvik")]
@@ -9533,6 +9613,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "groovy" => Some(&GROOVY),
         #[cfg(feature = "lexers-gsql")]
         "gsql" => Some(&GSQL),
+        #[cfg(feature = "lexers-html")]
+        "haml" => Some(&HAML),
         #[cfg(feature = "handlebars")]
         "handlebars" => Some(&HANDLEBARS),
         #[cfg(feature = "lexers-hare")]
@@ -9917,6 +9999,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]
         "ptx" => Some(&PTX),
+        #[cfg(feature = "lexers-html")]
+        "pug" => Some(&PUG),
         #[cfg(feature = "lexers-dsls")]
         "puppet" => Some(&PUPPET),
         #[cfg(feature = "lexers-purescript")]
@@ -10013,10 +10097,14 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "sarl" => Some(&SARL),
         #[cfg(feature = "lexers-sas")]
         "sas" => Some(&SAS),
+        #[cfg(feature = "lexers-css")]
+        "sass" => Some(&SASS),
         #[cfg(feature = "lexers-savi")]
         "savi" => Some(&SAVI),
         #[cfg(feature = "lexers-jvm")]
         "scala" => Some(&SCALA),
+        #[cfg(feature = "lexers-html")]
+        "scaml" => Some(&SCAML),
         #[cfg(feature = "lexers-scdoc")]
         "scdoc" => Some(&SCDOC),
         #[cfg(feature = "lexers-lisp")]
@@ -10043,6 +10131,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "slash" => Some(&SLASH),
         #[cfg(feature = "lexers-slash")]
         "slash-language" => Some(&SLASH_LANGUAGE),
+        #[cfg(feature = "lexers-webmisc")]
+        "slim" => Some(&SLIM),
         #[cfg(feature = "lexers-shell")]
         "slurm" => Some(&SLURM),
         #[cfg(feature = "lexers-dalvik")]

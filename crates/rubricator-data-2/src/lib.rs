@@ -199,6 +199,9 @@ pub static GRAPHVIZ: &[u8] = include_bytes!("graphviz.bin");
 /// The data of Pygments' `GSQLLexer`.
 pub static GSQL: &[u8] = include_bytes!("gsql.bin");
 
+/// The data of Pygments' `HamlLexer`.
+pub static HAML: &[u8] = include_bytes!("haml.bin");
+
 /// The data of Pygments' `HareLexer`.
 pub static HARE: &[u8] = include_bytes!("hare.bin");
 
@@ -331,6 +334,9 @@ pub static POV: &[u8] = include_bytes!("pov.bin");
 /// The data of Pygments' `ProtoBufLexer`.
 pub static PROTOBUF: &[u8] = include_bytes!("protobuf.bin");
 
+/// The data of Pygments' `PugLexer`.
+pub static PUG: &[u8] = include_bytes!("pug.bin");
+
 /// The data of Pygments' `PuppetLexer`.
 pub static PUPPET: &[u8] = include_bytes!("puppet.bin");
 
@@ -345,6 +351,9 @@ pub static SARL: &[u8] = include_bytes!("sarl.bin");
 
 /// The data of Pygments' `ScalaLexer`.
 pub static SCALA: &[u8] = include_bytes!("scala.bin");
+
+/// The data of Pygments' `ScamlLexer`.
+pub static SCAML: &[u8] = include_bytes!("scaml.bin");
 
 /// The data of Pygments' `SmaliLexer`.
 pub static SMALI: &[u8] = include_bytes!("smali.bin");

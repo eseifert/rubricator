@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' ScamlLexer does in Python: the indentation of each line
+# puts it in `content`, or in the block that a less indented line started (a
+# comment, a filter), as the callbacks of Pygments' CSS module, which the
+# lexers by indentation share, keep track.
+context = "indent::Context"
+# The states that the callbacks go to.
+entries = ["content", "html-comment-block", "scaml-comment-block", "filter-block"]
+
+[callbacks]
+"pygments.lexers.css._indentation" = "indent::indentation"
+"pygments.lexers.css._starts_block" = "indent::starts_block"

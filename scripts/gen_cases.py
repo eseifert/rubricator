@@ -403,6 +403,15 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Languages by indentation: lines that start blocks (comments, filters),
+# and lines indented after them.
+INDENT = ["\n", "\n", "\n  ", "\n    ", "\n\t", "  ", " ", "x", "text", "é"]
+FRAGMENTS["sass"] = INDENT + ["//c", "/* c", "$x: 1", "a", "color: red", ".c", "@mixin m", "+m", "&:hover", "#{$x}"]
+FRAGMENTS["haml"] = INDENT + ["%p", "%div.c#i", "-# c", "/ c", ":javascript", ":ruby", "= x", "- if x", "#{y}", "{a: 1}", "<b>"]
+FRAGMENTS["scaml"] = INDENT + ["%p", "%div.c#i", "-# c", "/ c", ":javascript", "= x", "- val a = 1", "#{y}", "<b>"]
+FRAGMENTS["pug"] = INDENT + ["p", "div.c#i", "//- c", "// c", ":markdown", "= x", "- var a = 1", "#{y}", "| t", "(a='b')"]
+FRAGMENTS["slim"] = INDENT + ["p", "div.c#i", "/ c", "/! c", "| t", "' t", "= x", "- if x", "#{y}", "javascript:", "<b>"]
+
 # Sessions: prompts, code, output and errors of each console.
 SESSION = ["\n", "\n", " ", "x", "output", "é", "'", '"', "(", ")"]
 FRAGMENTS["doscon"] = SESSION + ["C:\\> ", "C:\\Users> ", "More? ", "dir", " /w", "echo %X%", "^\n", "\\\n", "(venv) "]

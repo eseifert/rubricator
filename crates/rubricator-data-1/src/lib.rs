@@ -265,6 +265,9 @@ pub static QBASIC: &[u8] = include_bytes!("qbasic.bin");
 /// The data of Pygments' `RegeditLexer`.
 pub static REGISTRY: &[u8] = include_bytes!("registry.bin");
 
+/// The data of Pygments' `SassLexer`.
+pub static SASS: &[u8] = include_bytes!("sass.bin");
+
 /// The data of Pygments' `ScssLexer`.
 pub static SCSS: &[u8] = include_bytes!("scss.bin");
 

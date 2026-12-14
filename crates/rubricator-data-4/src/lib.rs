@@ -292,6 +292,9 @@ pub static SILVER: &[u8] = include_bytes!("silver.bin");
 /// The data of Pygments' `SlashLanguageLexer`.
 pub static SLASH_LANGUAGE: &[u8] = include_bytes!("slash_language.bin");
 
+/// The data of Pygments' `SlimLexer`.
+pub static SLIM: &[u8] = include_bytes!("slim.bin");
+
 /// The data of Pygments' `SlurmBashLexer`.
 pub static SLURM: &[u8] = include_bytes!("slurm.bin");
 

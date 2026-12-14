@@ -96,17 +96,22 @@ pub(crate) fn lexer(
     Ok((model, emitter.uses))
 }
 
-/// The values of a callback's closure, in order.
+/// The values of a callback's closure, in order: a string is a state of
+/// the lexer (`states`, by id) if it names one, else a token type.
 fn arguments(
     emitter: &mut Emitter<'_>,
     args: Option<&IndexMap<String, toml::Value>>,
+    states: &[String],
 ) -> Result<Vec<model::Arg>, String> {
     let mut out = Vec::new();
     for (name, value) in args.into_iter().flatten() {
         out.push(match value {
             toml::Value::Boolean(b) => model::Arg::Bool(*b),
             toml::Value::Integer(i) => model::Arg::Int(*i),
-            toml::Value::String(token) => model::Arg::Token(emitter.token(token)?),
+            toml::Value::String(text) => match states.iter().position(|s| s == text) {
+                Some(state) => model::Arg::State(id(state)?),
+                None => model::Arg::Token(emitter.token(text)?),
+            },
             _ => return Err(format!("argument {name} of a callback: {value}")),
         });
     }
@@ -684,7 +689,7 @@ impl<'o> Emitter<'o> {
                 "callback {callback} needs a hand-written replacement"
             ))?;
             let slots = self.slots(regex, checked)?;
-            let args = arguments(self, rule.args.as_ref())?;
+            let args = arguments(self, rule.args.as_ref(), states)?;
             model::Kind::Callback(function.clone(), slots, args)
         } else if let Some(token) = &rule.token {
             model::Kind::Token(self.token(token)?)
@@ -712,7 +717,7 @@ impl<'o> Emitter<'o> {
                             return Err(format!("callback {callback} in a group"));
                         }
                         let function = function.clone();
-                        model::Group::Callback(function, arguments(self, args.as_ref())?)
+                        model::Group::Callback(function, arguments(self, args.as_ref(), states)?)
                     }
                 });
             }

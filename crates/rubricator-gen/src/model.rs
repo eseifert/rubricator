@@ -274,6 +274,8 @@ pub(crate) enum Arg {
     Bool(bool),
     Int(i64),
     Token(u16),
+    /// A state of the lexer.
+    State(u16),
 }
 
 /// A pattern of the lexer's Python code: its automaton, the program of
@@ -707,6 +709,10 @@ fn encode_args(o: &mut Out, args: &[Arg]) {
             Arg::Token(t) => {
                 o.0.push(2);
                 o.id(t);
+            }
+            Arg::State(s) => {
+                o.0.push(3);
+                o.id(s);
             }
         }
     }

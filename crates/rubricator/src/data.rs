@@ -273,6 +273,8 @@ pub(crate) enum Arg {
     #[allow(dead_code)]
     Int(i64),
     Token(Token),
+    /// A state of the lexer, by id.
+    State(u16),
 }
 
 /// A pattern of a lexer's Python code: its automaton, the program of the
@@ -978,6 +980,7 @@ fn args(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<Vec<Arg
                 })
             }
             2 => Arg::Token(token(r.id()?)?),
+            3 => Arg::State(r.id()?),
             _ => return Err(Invalid("no such argument")),
         })
     })

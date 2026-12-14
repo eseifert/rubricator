@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 564 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -260,6 +260,7 @@ rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and alia
 | Groff | `groff`, `nroff`, `man` | `lexers-markup` |
 | Groovy | `groovy` | `groovy` |
 | GSQL | `gsql` | `lexers-gsql` |
+| Haml | `haml` | `lexers-html` |
 | Handlebars | `handlebars` | `handlebars` |
 | Hare | `hare` | `lexers-hare` |
 | Haskell | `haskell`, `hs` | `lexers-haskell` |
@@ -449,6 +450,7 @@ rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and alia
 | PRQL | `prql` | `lexers-prql` |
 | PsySH console session for PHP | `psysh` | `lexers-php` |
 | PTX | `ptx` | `lexers-ptx` |
+| Pug | `pug`, `jade` | `lexers-html` |
 | Puppet | `puppet` | `lexers-dsls` |
 | PureScript | `purescript`, `purs` | `lexers-purescript` |
 | PyPy Log | `pypylog`, `pypy` | `lexers-console` |
@@ -497,9 +499,11 @@ rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and alia
 | S | `splus`, `s`, `r` | `splus` |
 | SARL | `sarl` | `lexers-jvm` |
 | SAS | `sas` | `lexers-sas` |
+| Sass | `sass` | `lexers-css` |
 | Savi | `savi` | `lexers-savi` |
 | Scala | `scala` | `lexers-jvm` |
 | Scalate Server Page | `ssp` | `lexers-templates` |
+| Scaml | `scaml` | `lexers-html` |
 | scdoc | `scdoc`, `scd` | `lexers-scdoc` |
 | Scheme | `scheme`, `scm` | `lexers-lisp` |
 | Scilab | `scilab` | `lexers-matlab` |
@@ -511,6 +515,7 @@ rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and alia
 | Silver | `silver` | `lexers-verification` |
 | Singularity | `singularity` | `lexers-configs` |
 | Slash | `slash` | `lexers-slash` |
+| Slim | `slim` | `lexers-webmisc` |
 | Slurm | `slurm`, `sbatch` | `lexers-shell` |
 | Smali | `smali` | `lexers-dalvik` |
 | Smalltalk | `smalltalk`, `squeak`, `st` | `lexers-smalltalk` |
