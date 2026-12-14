@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' BibTeXLexer does in Python: the brace that closes an entry
+# is an error if it does not match the one that opened it.
+context = "bibtex::Context"
+
+[callbacks]
+"pygments.lexers.bibtex.BibTeXLexer.open_brace_callback" = "bibtex::open_brace"
+"pygments.lexers.bibtex.BibTeXLexer.close_brace_callback" = "bibtex::close_brace"

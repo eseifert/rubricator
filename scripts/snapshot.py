@@ -86,12 +86,14 @@ sorted, as ``[words]``, and the patterns with their flags as
 ``[patterns.NAME]``.
 """
 
+import ast
 import importlib
 import inspect
 import json
 import pathlib
 import re
 import sys
+import textwrap
 import tomllib
 
 import pygments
@@ -328,12 +330,38 @@ class Attributes(dict):
         return getattr(self.lexer, key)
 
 
+def matches(lexer, method):
+    """The patterns of the ``re.match(PATTERN, ...)`` calls in a method of
+    the lexer, in the order of its source (as REBOL's ``word_callback``
+    tries them on a word)."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(getattr(type(lexer), method))))
+    calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "match"
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "re"
+    ]
+    calls.sort(key=lambda node: (node.lineno, node.col_offset))
+    if any(len(node.args) != 2 or node.keywords for node in calls):
+        raise ValueError(f"{method}: re.match with flags")
+    return [re.compile(ast.literal_eval(node.args[0])) for node in calls]
+
+
 def patterns(lexer, names):
     """The patterns the override file asks for, with their flags: each an
-    attribute (as words) or, as ``{ format = "..." }``, a pattern that the
-    lexer's code puts together from its attributes (``{ATTR}``)."""
+    attribute (as words); as ``{ format = "..." }``, a pattern that the
+    lexer's code puts together from its attributes (``{ATTR}``); or as
+    ``{ matches = "METHOD" }``, those of the ``re.match`` calls of a method
+    of the lexer, in order, as ``NAME_1``, ``NAME_2``, ..."""
     out = {}
     for name, attr in names.items():
+        if isinstance(attr, dict) and "matches" in attr:
+            for i, regex in enumerate(matches(lexer, attr["matches"]), 1):
+                out[f"{name}_{i}"] = {"pattern": unsurrogate(regex.pattern), "flags": flags(regex.flags)}
+            continue
         if isinstance(attr, dict):
             regex = re.compile(attr["format"].format_map(Attributes(lexer)))
         else:

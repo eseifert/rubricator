@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' UrbiscriptLexer does in Python: binary blobs in strings,
+# as long as their size says.
+
+[callbacks]
+"pygments.lexers.urbi.UrbiscriptLexer.blob_callback" = "urbi::blob"

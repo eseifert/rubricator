@@ -17,6 +17,10 @@ use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
 use crate::{Out, Token};
 
+#[cfg(feature = "lexers-bibtex")]
+pub(crate) mod bibtex;
+#[cfg(feature = "lexers-haxe")]
+pub(crate) mod haxe;
 #[cfg(feature = "lexers-html")]
 pub(crate) mod html;
 #[cfg(any(
@@ -37,6 +41,8 @@ pub(crate) mod lisp;
 pub(crate) mod lua;
 #[cfg(feature = "make")]
 pub(crate) mod make;
+#[cfg(feature = "lexers-maple")]
+pub(crate) mod maple;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
 #[cfg(feature = "lexers-modula2")]
@@ -71,6 +77,8 @@ pub(crate) mod slash;
 pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
 pub(crate) mod textedit;
+#[cfg(feature = "lexers-urbi")]
+pub(crate) mod urbi;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
@@ -155,6 +163,12 @@ pub(crate) enum Context {
     Ruby(ruby::Context),
     #[cfg(feature = "lexers-perl")]
     Perl(perl::Context),
+    #[cfg(feature = "lexers-bibtex")]
+    Bibtex(bibtex::Context),
+    #[cfg(feature = "lexers-haxe")]
+    Haxe(haxe::Context),
+    #[cfg(feature = "lexers-maple")]
+    Maple(maple::Context),
     #[cfg(any(
         feature = "lexers-css",
         feature = "lexers-html",
@@ -197,6 +211,12 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
         #[cfg(feature = "lexers-perl")]
         "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
+        #[cfg(feature = "lexers-bibtex")]
+        "bibtex::Context" => Some(|| Context::Bibtex(bibtex::Context::default())),
+        #[cfg(feature = "lexers-haxe")]
+        "haxe::Context" => Some(|| Context::Haxe(haxe::Context::default())),
+        #[cfg(feature = "lexers-maple")]
+        "maple::Context" => Some(|| Context::Maple(maple::Context::default())),
         #[cfg(any(
             feature = "lexers-css",
             feature = "lexers-html",
@@ -236,8 +256,16 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
             feature = "lexers-webmisc"
         ))]
         "indent::starts_block" => Some(f(indent::starts_block)),
+        #[cfg(feature = "lexers-bibtex")]
+        "bibtex::open_brace" => Some(f(bibtex::open_brace)),
+        #[cfg(feature = "lexers-bibtex")]
+        "bibtex::close_brace" => Some(f(bibtex::close_brace)),
+        #[cfg(feature = "lexers-haxe")]
+        "haxe::preproc" => Some(f(haxe::preproc)),
         #[cfg(feature = "lexers-lisp")]
         "lisp::decimal" => Some(f(lisp::decimal)),
+        #[cfg(feature = "lexers-maple")]
+        "maple::delayed" => Some(f(maple::delayed)),
         #[cfg(feature = "lexers-perl")]
         "perl::brackets" => Some(f(perl::brackets)),
         #[cfg(feature = "lexers-perl")]
@@ -252,6 +280,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "ruby::crystal_heredoc" => Some(f(ruby::crystal_heredoc)),
         #[cfg(feature = "lexers-configs")]
         "ruby::terraform_heredoc" => Some(f(ruby::terraform_heredoc)),
+        #[cfg(feature = "lexers-urbi")]
+        "urbi::blob" => Some(f(urbi::blob)),
         #[cfg(feature = "lexers-slash")]
         "slash::right_angle_bracket" => Some(f(slash::right_angle_bracket)),
         #[cfg(feature = "ruby")]

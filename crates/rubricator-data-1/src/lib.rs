@@ -79,6 +79,9 @@ pub static BDD: &[u8] = include_bytes!("bdd.bin");
 /// The data of Pygments' `BerryLexer`.
 pub static BERRY: &[u8] = include_bytes!("berry.bin");
 
+/// The data of Pygments' `BibTeXLexer`.
+pub static BIBTEX: &[u8] = include_bytes!("bibtex.bin");
+
 /// The data of Pygments' `BitBakeLexer`.
 pub static BITBAKE: &[u8] = include_bytes!("bitbake.bin");
 

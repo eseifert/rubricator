@@ -549,6 +549,16 @@ pub(crate) static BERRY: Info = Info {
     kind: Kind::Data(&BERRY_DATA),
 };
 
+#[cfg(feature = "lexers-bibtex")]
+pub(crate) static BIBTEX_DATA: Data = Data::new(rubricator_data_1::BIBTEX);
+/// Pygments' `BibTeXLexer`.
+#[cfg(feature = "lexers-bibtex")]
+pub(crate) static BIBTEX: Info = Info {
+    name: "BibTeX",
+    aliases: &["bibtex", "bib"],
+    kind: Kind::Data(&BIBTEX_DATA),
+};
+
 #[cfg(feature = "lexers-bitbake")]
 pub(crate) static BITBAKE_DATA: Data = Data::new(rubricator_data_1::BITBAKE);
 /// Pygments' `BitBakeLexer`.
@@ -2101,6 +2111,16 @@ pub(crate) static HASKELL: Info = Info {
 };
 
 #[cfg(feature = "lexers-haxe")]
+pub(crate) static HAXE_DATA: Data = Data::new(rubricator_data_2::HAXE);
+/// Pygments' `HaxeLexer`.
+#[cfg(feature = "lexers-haxe")]
+pub(crate) static HAXE: Info = Info {
+    name: "Haxe",
+    aliases: &["haxe", "hxsl", "hx"],
+    kind: Kind::Data(&HAXE_DATA),
+};
+
+#[cfg(feature = "lexers-haxe")]
 pub(crate) static HAXEML_DATA: Data = Data::new(rubricator_data_2::HAXEML);
 /// Pygments' `HxmlLexer`.
 #[cfg(feature = "lexers-haxe")]
@@ -3155,6 +3175,16 @@ pub(crate) static MAKO: Info = Info {
     name: "Mako",
     aliases: &["mako"],
     kind: Kind::Data(&MAKO_DATA),
+};
+
+#[cfg(feature = "lexers-maple")]
+pub(crate) static MAPLE_DATA: Data = Data::new(rubricator_data_3::MAPLE);
+/// Pygments' `MapleLexer`.
+#[cfg(feature = "lexers-maple")]
+pub(crate) static MAPLE: Info = Info {
+    name: "Maple",
+    aliases: &["maple"],
+    kind: Kind::Data(&MAPLE_DATA),
 };
 
 #[cfg(feature = "lexers-business")]
@@ -5446,6 +5476,16 @@ pub(crate) static UNIXCONFIG: Info = Info {
     kind: Kind::Data(&UNIXCONFIG_DATA),
 };
 
+#[cfg(feature = "lexers-urbi")]
+pub(crate) static URBISCRIPT_DATA: Data = Data::new(rubricator_data_4::URBISCRIPT);
+/// Pygments' `UrbiscriptLexer`.
+#[cfg(feature = "lexers-urbi")]
+pub(crate) static URBISCRIPT: Info = Info {
+    name: "UrbiScript",
+    aliases: &["urbiscript"],
+    kind: Kind::Data(&URBISCRIPT_DATA),
+};
+
 #[cfg(feature = "lexers-html")]
 pub(crate) static URLENCODED_DATA: Data = Data::new(rubricator_data_2::URLENCODED);
 /// Pygments' `UrlEncodedLexer`.
@@ -6095,6 +6135,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &BEFUNGE,
     #[cfg(feature = "lexers-berry")]
     &BERRY,
+    #[cfg(feature = "lexers-bibtex")]
+    &BIBTEX,
     #[cfg(feature = "lexers-bitbake")]
     &BITBAKE,
     #[cfg(feature = "lexers-basic")]
@@ -6394,6 +6436,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     #[cfg(feature = "lexers-haskell")]
     &HASKELL,
     #[cfg(feature = "lexers-haxe")]
+    &HAXE,
+    #[cfg(feature = "lexers-haxe")]
     &HAXEML,
     #[cfg(feature = "lexers-hexdump")]
     &HEXDUMP,
@@ -6583,6 +6627,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MAKE,
     #[cfg(feature = "lexers-templates")]
     &MAKO,
+    #[cfg(feature = "lexers-maple")]
+    &MAPLE,
     #[cfg(feature = "lexers-business")]
     &MAQL,
     #[cfg(feature = "markdown")]
@@ -7025,6 +7071,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &UNICON,
     #[cfg(feature = "lexers-configs")]
     &UNIXCONFIG,
+    #[cfg(feature = "lexers-urbi")]
+    &URBISCRIPT,
     #[cfg(feature = "lexers-html")]
     &URLENCODED,
     #[cfg(feature = "lexers-usd")]
@@ -7210,6 +7258,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("befunge", &BEFUNGE_DATA),
     #[cfg(feature = "lexers-berry")]
     ("berry", &BERRY_DATA),
+    #[cfg(feature = "lexers-bibtex")]
+    ("bibtex", &BIBTEX_DATA),
     #[cfg(feature = "lexers-bitbake")]
     ("bitbake", &BITBAKE_DATA),
     #[cfg(feature = "lexers-basic")]
@@ -7481,6 +7531,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     #[cfg(feature = "lexers-haskell")]
     ("haskell", &HASKELL_DATA),
     #[cfg(feature = "lexers-haxe")]
+    ("haxe", &HAXE_DATA),
+    #[cfg(feature = "lexers-haxe")]
     ("haxeml", &HAXEML_DATA),
     #[cfg(feature = "lexers-hexdump")]
     ("hexdump", &HEXDUMP_DATA),
@@ -7620,6 +7672,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("make", &MAKE_DATA),
     #[cfg(feature = "lexers-templates")]
     ("mako", &MAKO_DATA),
+    #[cfg(feature = "lexers-maple")]
+    ("maple", &MAPLE_DATA),
     #[cfg(feature = "lexers-business")]
     ("maql", &MAQL_DATA),
     #[cfg(feature = "markdown")]
@@ -8036,6 +8090,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("unicon", &UNICON_DATA),
     #[cfg(feature = "lexers-configs")]
     ("unixconfig", &UNIXCONFIG_DATA),
+    #[cfg(feature = "lexers-urbi")]
+    ("urbiscript", &URBISCRIPT_DATA),
     #[cfg(feature = "lexers-html")]
     ("urlencoded", &URLENCODED_DATA),
     #[cfg(feature = "lexers-usd")]
@@ -8215,6 +8271,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "befunge" => Some(&BEFUNGE),
         #[cfg(feature = "lexers-berry")]
         "berry" | "be" => Some(&BERRY),
+        #[cfg(feature = "lexers-bibtex")]
+        "bibtex" | "bib" => Some(&BIBTEX),
         #[cfg(feature = "lexers-bitbake")]
         "bitbake" => Some(&BITBAKE),
         #[cfg(feature = "lexers-basic")]
@@ -8514,6 +8572,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         #[cfg(feature = "lexers-haskell")]
         "haskell" | "hs" => Some(&HASKELL),
         #[cfg(feature = "lexers-haxe")]
+        "haxe" | "hxsl" | "hx" => Some(&HAXE),
+        #[cfg(feature = "lexers-haxe")]
         "haxeml" | "hxml" => Some(&HAXEML),
         #[cfg(feature = "lexers-hexdump")]
         "hexdump" => Some(&HEXDUMP),
@@ -8703,6 +8763,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "make" | "makefile" | "mf" | "bsdmake" => Some(&MAKE),
         #[cfg(feature = "lexers-templates")]
         "mako" => Some(&MAKO),
+        #[cfg(feature = "lexers-maple")]
+        "maple" => Some(&MAPLE),
         #[cfg(feature = "lexers-business")]
         "maql" => Some(&MAQL),
         #[cfg(feature = "markdown")]
@@ -9145,6 +9207,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "unicon" => Some(&UNICON),
         #[cfg(feature = "lexers-configs")]
         "unixconfig" | "linuxconfig" => Some(&UNIXCONFIG),
+        #[cfg(feature = "lexers-urbi")]
+        "urbiscript" => Some(&URBISCRIPT),
         #[cfg(feature = "lexers-html")]
         "urlencoded" => Some(&URLENCODED),
         #[cfg(feature = "lexers-usd")]
@@ -9353,6 +9417,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "befunge" => Some(&BEFUNGE),
         #[cfg(feature = "lexers-berry")]
         "berry" => Some(&BERRY),
+        #[cfg(feature = "lexers-bibtex")]
+        "bibtex" => Some(&BIBTEX),
         #[cfg(feature = "lexers-bitbake")]
         "bitbake" => Some(&BITBAKE),
         #[cfg(feature = "lexers-basic")]
@@ -9656,6 +9722,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         #[cfg(feature = "lexers-haskell")]
         "haskell" => Some(&HASKELL),
         #[cfg(feature = "lexers-haxe")]
+        "haxe" => Some(&HAXE),
+        #[cfg(feature = "lexers-haxe")]
         "haxeml" => Some(&HAXEML),
         #[cfg(feature = "lexers-hexdump")]
         "hexdump" => Some(&HEXDUMP),
@@ -9851,6 +9919,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "make" => Some(&MAKE),
         #[cfg(feature = "lexers-templates")]
         "mako" => Some(&MAKO),
+        #[cfg(feature = "lexers-maple")]
+        "maple" => Some(&MAPLE),
         #[cfg(feature = "lexers-business")]
         "maql" => Some(&MAQL),
         #[cfg(feature = "markdown")]
@@ -10303,6 +10373,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "unicon" => Some(&UNICON),
         #[cfg(feature = "lexers-configs")]
         "unixconfig" => Some(&UNIXCONFIG),
+        #[cfg(feature = "lexers-urbi")]
+        "urbiscript" => Some(&URBISCRIPT),
         #[cfg(feature = "lexers-html")]
         "urlencoded" => Some(&URLENCODED),
         #[cfg(feature = "lexers-usd")]

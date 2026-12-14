@@ -76,6 +76,9 @@ pub static LOGOS: &[u8] = include_bytes!("logos.bin");
 /// The data of Pygments' `Macaulay2Lexer`.
 pub static MACAULAY2: &[u8] = include_bytes!("macaulay2.bin");
 
+/// The data of Pygments' `MapleLexer`.
+pub static MAPLE: &[u8] = include_bytes!("maple.bin");
+
 /// The data of Pygments' `MaximaLexer`.
 pub static MAXIMA: &[u8] = include_bytes!("maxima.bin");
 

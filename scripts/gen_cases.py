@@ -38,6 +38,7 @@ from re import _constants as sre
 from re import _parser
 
 import pygments
+from pygments.lexers.haxe import HaxeLexer
 from pygments.lexers import (
     LEXERS,
     _fn_matches,
@@ -403,6 +404,13 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Lexers with callbacks: what each callback handles.
+CALLBACKS = ["\n", " ", "x", "é", "(", ")", "{", "}", "1", '"s"']
+FRAGMENTS["bibtex"] = CALLBACKS + ["@article{", "@book(", "key,", "title = {x}", "a = b # c", "@comment{c}", "@string{a = b}", "@preamble{x}"]
+FRAGMENTS["haxe"] = CALLBACKS + ["#if", " js", " (a || b)", "#elseif", "#else", "#end", "#error", ' "m"', "class A {", "var x = 1;", "!"]
+FRAGMENTS["urbiscript"] = CALLBACKS + ['"', "'", "\\B(3)(abc)", "\\B(2)(abc)", "\\B(9)(", "\\B(0)()", "var x = 1;", "ab"]
+FRAGMENTS["maple"] = CALLBACKS + ["'", "''", "'''", "x + 1", "f := proc() end;", "#c\n", "(* c *)", "`n`", "sin"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
@@ -593,16 +601,33 @@ def lines(items):
     return "[\n" + ",\n".join(json.dumps(item, ensure_ascii=False) for item in items) + "\n]\n"
 
 
+def new_lexer(language):
+    """A new lexer of the language, as in a new process: Pygments'
+    HaxeLexer keeps the stacks of its open ``#if`` in a list of its class
+    (``preproc_stack``), which all its lexers share and every text leaves
+    its unclosed ``#if`` in; it is emptied."""
+    lexer = get_lexer_by_name(language)
+    if isinstance(lexer, HaxeLexer):
+        HaxeLexer.preproc_stack.clear()
+    return lexer
+
+
 def keeps_text(code, language):
-    """Whether Pygments' tokens of the code are the text it lexes: line
-    ends as \\n, none at the start and one at the end."""
+    """Whether Pygments' tokens of the code are the text it lexes (line
+    ends as \\n, none at the start and one at the end), and Pygments does
+    not raise."""
     text = code.replace("\r\n", "\n").replace("\r", "\n").strip("\n") + "\n"
-    return "".join(value for _, value in pygments.lex(code, get_lexer_by_name(language))) == text
+    try:
+        return "".join(value for _, value in pygments.lex(code, new_lexer(language))) == text
+    except Exception:
+        # Pygments raises (as UrbiScript's lexer on a blob longer than the
+        # text): it gives no tokens to compare with.
+        return False
 
 
 def tokens(code, language):
     merged = []
-    for ttype, value in pygments.lex(code, get_lexer_by_name(language)):
+    for ttype, value in pygments.lex(code, new_lexer(language)):
         if merged and merged[-1][0] is ttype:
             merged[-1][1] += value
         else:
@@ -811,9 +836,10 @@ def main() -> None:
             cases = []
             while len(cases) < snippets:
                 code = "".join(rng.choice(fragments) for _ in range(rng.randint(1, longest)))
-                # Where Pygments loses or repeats text (Shen and Inform 6
-                # can), rubricator keeps the text as it is: such snippets
-                # are left out.
+                # Where Pygments loses, repeats or reorders text (Shen,
+                # Inform 6, some consoles) or raises (UrbiScript),
+                # rubricator keeps the text as it is: such snippets are left
+                # out.
                 if keeps_text(code, language):
                     cases.append({"code": code, "tokens": tokens(code, language)})
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")

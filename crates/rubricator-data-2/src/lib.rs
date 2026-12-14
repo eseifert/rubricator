@@ -208,6 +208,9 @@ pub static HARE: &[u8] = include_bytes!("hare.bin");
 /// The data of Pygments' `HaskellLexer`.
 pub static HASKELL: &[u8] = include_bytes!("haskell.bin");
 
+/// The data of Pygments' `HaxeLexer`.
+pub static HAXE: &[u8] = include_bytes!("haxe.bin");
+
 /// The data of Pygments' `HxmlLexer`.
 pub static HAXEML: &[u8] = include_bytes!("haxeml.bin");
 

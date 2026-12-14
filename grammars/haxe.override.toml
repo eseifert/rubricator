@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' HaxeLexer does in Python: preprocessor directives, where
+# `#else` and `#elseif` go back to the stack of states before `#if`.
+context = "haxe::Context"
+entries = ["preproc-expr", "preproc-error"]
+
+[callbacks]
+"pygments.lexers.haxe.HaxeLexer.preproc_callback" = "haxe::preproc"

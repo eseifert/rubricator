@@ -418,6 +418,9 @@ pub static UL4: &[u8] = include_bytes!("ul4.bin");
 /// The data of Pygments' `UniconLexer`.
 pub static UNICON: &[u8] = include_bytes!("unicon.bin");
 
+/// The data of Pygments' `UrbiscriptLexer`.
+pub static URBISCRIPT: &[u8] = include_bytes!("urbiscript.bin");
+
 /// The data of Pygments' `UsdLexer`.
 pub static USD: &[u8] = include_bytes!("usd.bin");
 

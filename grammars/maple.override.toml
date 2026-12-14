@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' MapleLexer does in Python: delayed expressions in quotes,
+# whose content is lexed as code.
+context = "maple::Context"
+
+[callbacks]
+"pygments.lexers.maple.MapleLexer.delayed_callback" = "maple::delayed"
