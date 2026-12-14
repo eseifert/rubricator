@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' MIMELexer does in Python: the values of `Content-Type` and
+# `Content-Transfer-Encoding` are lexed and kept; the body's parts (between
+# the boundaries of a multipart message) go to the lexer of the content type.
+context = "mime::Context"
+# Where the callback of headers lexes their values.
+entries = ["content-type", "content-transfer-encoding"]
+
+[callbacks]
+"pygments.lexers.mime.MIMELexer.get_header_tokens" = "mime::header"
+"pygments.lexers.mime.MIMELexer.get_body_tokens" = "mime::body"
+"pygments.lexers.mime.MIMELexer.store_content_type" = "mime::content_type"
+"pygments.lexers.mime.MIMELexer.get_content_type_subtokens" = "mime::content_type_parameter"
+"pygments.lexers.mime.MIMELexer.store_content_transfer_encoding" = "mime::transfer_encoding"

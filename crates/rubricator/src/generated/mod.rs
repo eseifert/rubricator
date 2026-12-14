@@ -1651,6 +1651,29 @@ pub(crate) static EMACS_LISP: Info = Info {
     kind: Kind::Data(&EMACS_LISP_DATA),
 };
 
+/// Pygments' `EmailLexer`.
+#[cfg(feature = "lexers-email")]
+pub(crate) static EMAIL: Info = Info {
+    name: "E-mail",
+    aliases: &["email", "eml"],
+    kind: Kind::Delegate {
+        root: &EMAIL_HEADER,
+        language: &MIME,
+        needle: crate::Token::Comment,
+        stack: &[],
+    },
+};
+
+#[cfg(feature = "lexers-email")]
+pub(crate) static EMAIL_HEADER_DATA: Data = Data::new(rubricator_data_2::EMAIL_HEADER);
+/// Pygments' `EmailHeaderLexer`.
+#[cfg(feature = "lexers-email")]
+pub(crate) static EMAIL_HEADER: Info = Info {
+    name: "EmailHeaderLexer",
+    aliases: &[],
+    kind: Kind::Data(&EMAIL_HEADER_DATA),
+};
+
 /// Pygments' `ErbLexer`.
 #[cfg(feature = "lexers-templates")]
 pub(crate) static ERB: Info = Info {
@@ -3343,6 +3366,16 @@ pub(crate) static MESON: Info = Info {
     name: "Meson",
     aliases: &["meson", "meson.build"],
     kind: Kind::Data(&MESON_DATA),
+};
+
+#[cfg(feature = "lexers-mime")]
+pub(crate) static MIME_DATA: Data = Data::new(rubricator_data_3::MIME);
+/// Pygments' `MIMELexer`.
+#[cfg(feature = "lexers-mime")]
+pub(crate) static MIME: Info = Info {
+    name: "MIME",
+    aliases: &["mime"],
+    kind: Kind::Data(&MIME_DATA),
 };
 
 #[cfg(feature = "lexers-d")]
@@ -6445,6 +6478,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ELPI,
     #[cfg(feature = "lexers-lisp")]
     &EMACS_LISP,
+    #[cfg(feature = "lexers-email")]
+    &EMAIL,
     #[cfg(feature = "lexers-templates")]
     &ERB,
     #[cfg(feature = "lexers-erlang")]
@@ -6761,6 +6796,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MCSCHEMA,
     #[cfg(feature = "lexers-meson")]
     &MESON,
+    #[cfg(feature = "lexers-mime")]
+    &MIME,
     #[cfg(feature = "lexers-d")]
     &MINID,
     #[cfg(feature = "lexers-scripting")]
@@ -7564,6 +7601,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("elpi", &ELPI_DATA),
     #[cfg(feature = "lexers-lisp")]
     ("emacs-lisp", &EMACS_LISP_DATA),
+    #[cfg(feature = "lexers-email")]
+    ("email-header", &EMAIL_HEADER_DATA),
     #[cfg(feature = "lexers-erlang")]
     ("erl", &ERL_DATA),
     #[cfg(feature = "lexers-erlang")]
@@ -7824,6 +7863,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("mcschema", &MCSCHEMA_DATA),
     #[cfg(feature = "lexers-meson")]
     ("meson", &MESON_DATA),
+    #[cfg(feature = "lexers-mime")]
+    ("mime", &MIME_DATA),
     #[cfg(feature = "lexers-d")]
     ("minid", &MINID_DATA),
     #[cfg(feature = "lexers-scripting")]
@@ -8621,6 +8662,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "elpi" => Some(&ELPI),
         #[cfg(feature = "lexers-lisp")]
         "emacs-lisp" | "elisp" | "emacs" => Some(&EMACS_LISP),
+        #[cfg(feature = "lexers-email")]
+        "email" | "eml" => Some(&EMAIL),
         #[cfg(feature = "lexers-templates")]
         "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
@@ -8937,6 +8980,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "mcschema" => Some(&MCSCHEMA),
         #[cfg(feature = "lexers-meson")]
         "meson" | "meson.build" => Some(&MESON),
+        #[cfg(feature = "lexers-mime")]
+        "mime" => Some(&MIME),
         #[cfg(feature = "lexers-d")]
         "minid" => Some(&MINID),
         #[cfg(feature = "lexers-scripting")]
@@ -9789,6 +9834,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "elpi" => Some(&ELPI),
         #[cfg(feature = "lexers-lisp")]
         "emacs-lisp" => Some(&EMACS_LISP),
+        #[cfg(feature = "lexers-email")]
+        "email" => Some(&EMAIL),
+        #[cfg(feature = "lexers-email")]
+        "email-header" => Some(&EMAIL_HEADER),
         #[cfg(feature = "lexers-templates")]
         "erb" => Some(&ERB),
         #[cfg(feature = "lexers-erlang")]
@@ -10113,6 +10162,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "mcschema" => Some(&MCSCHEMA),
         #[cfg(feature = "lexers-meson")]
         "meson" => Some(&MESON),
+        #[cfg(feature = "lexers-mime")]
+        "mime" => Some(&MIME),
         #[cfg(feature = "lexers-d")]
         "minid" => Some(&MINID),
         #[cfg(feature = "lexers-scripting")]

@@ -91,6 +91,9 @@ pub static MCSCHEMA: &[u8] = include_bytes!("mcschema.bin");
 /// The data of Pygments' `MesonLexer`.
 pub static MESON: &[u8] = include_bytes!("meson.bin");
 
+/// The data of Pygments' `MIMELexer`.
+pub static MIME: &[u8] = include_bytes!("mime.bin");
+
 /// The data of Pygments' `MIPSLexer`.
 pub static MIPS: &[u8] = include_bytes!("mips.bin");
 

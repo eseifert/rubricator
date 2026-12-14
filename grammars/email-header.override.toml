@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that e-mails (email) give the headers that MIME does not lex;
+# `X-` headers are low-lighted (its option `highlight-X-header` is off).
+class = "pygments.lexers.email.EmailHeaderLexer"
+feature = "lexers-email"
+
+[callbacks]
+"pygments.lexers.email.EmailHeaderLexer.get_x_header_tokens" = "email::x_header"

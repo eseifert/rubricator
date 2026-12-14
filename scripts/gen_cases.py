@@ -427,6 +427,11 @@ CSOUND = ["opcode myop, a, k\n", "endop\n", "myop", "instr 1\n", "endin\n", "aSi
 FRAGMENTS["csound"] = CALLBACKS + CSOUND
 FRAGMENTS["csound-document"] = CALLBACKS + CSOUND + ["<CsoundSynthesizer>\n", "<CsInstruments>\n", "</CsInstruments>\n", "<CsScore>\n", "i 1 0 1\n", "</CsScore>\n", "<html><b>x</b></html>\n"]
 
+MIME = ["Content-Type: multipart/mixed; boundary=\"B\"\n", "Content-Type: text/x-python\n", "Content-Type: text/plain; charset=utf-8\n", "Content-Transfer-Encoding: base64\n", "Content-Transfer-Encoding: 7bit\n",
+        "Subject: hi\n", "X-Mailer: m\n", "From: a@b.c\n", "\n", "\n", "--B\n", "--B--\n", "--C\n", "x = 1\n", "text\n", " folded\n", "\tfolded\n", "; name=v", "é"]
+FRAGMENTS["mime"] = MIME
+FRAGMENTS["email"] = MIME + ["Received: from x.example.com by 10.0.0.1\n", "Date: Mon, 1 Jan 2024 10:00:00 +0000\n"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

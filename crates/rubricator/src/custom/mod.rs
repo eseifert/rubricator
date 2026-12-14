@@ -25,6 +25,8 @@ pub(crate) mod asm;
 pub(crate) mod bibtex;
 #[cfg(feature = "lexers-csound")]
 pub(crate) mod csound;
+#[cfg(feature = "lexers-email")]
+pub(crate) mod email;
 #[cfg(feature = "lexers-fortran")]
 pub(crate) mod fortran;
 #[cfg(feature = "lexers-haxe")]
@@ -53,6 +55,8 @@ pub(crate) mod make;
 pub(crate) mod maple;
 #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
 pub(crate) mod markup;
+#[cfg(feature = "lexers-mime")]
+pub(crate) mod mime;
 #[cfg(feature = "lexers-ml")]
 pub(crate) mod ml;
 #[cfg(feature = "lexers-modula2")]
@@ -181,6 +185,8 @@ pub(crate) enum Context {
     Haxe(haxe::Context),
     #[cfg(feature = "lexers-maple")]
     Maple(maple::Context),
+    #[cfg(feature = "lexers-mime")]
+    Mime(mime::Context),
     #[cfg(any(
         feature = "lexers-css",
         feature = "lexers-html",
@@ -229,6 +235,8 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "haxe::Context" => Some(|| Context::Haxe(haxe::Context::default())),
         #[cfg(feature = "lexers-maple")]
         "maple::Context" => Some(|| Context::Maple(maple::Context::default())),
+        #[cfg(feature = "lexers-mime")]
+        "mime::Context" => Some(|| Context::Mime(mime::Context::default())),
         #[cfg(any(
             feature = "lexers-css",
             feature = "lexers-html",
@@ -252,6 +260,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "bibtex" => bibtex::callback(function),
         #[cfg(feature = "lexers-csound")]
         "csound" => csound::callback(function),
+        #[cfg(feature = "lexers-email")]
+        "email" => email::callback(function),
         #[cfg(feature = "lexers-fortran")]
         "fortran" => fortran::callback(function),
         #[cfg(feature = "lexers-haxe")]
@@ -268,6 +278,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "maple" => maple::callback(function),
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup" => markup::callback(function),
+        #[cfg(feature = "lexers-mime")]
+        "mime" => mime::callback(function),
         #[cfg(feature = "lexers-ml")]
         "ml" => ml::callback(function),
         #[cfg(feature = "lexers-perl")]

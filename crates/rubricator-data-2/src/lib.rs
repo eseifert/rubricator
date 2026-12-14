@@ -124,6 +124,9 @@ pub static ELM: &[u8] = include_bytes!("elm.bin");
 /// The data of Pygments' `ElpiLexer`.
 pub static ELPI: &[u8] = include_bytes!("elpi.bin");
 
+/// The data of Pygments' `EmailHeaderLexer`.
+pub static EMAIL_HEADER: &[u8] = include_bytes!("email_header.bin");
+
 /// The data of Pygments' `ErlangShellLexer`.
 pub static ERL: &[u8] = include_bytes!("erl.bin");
 
