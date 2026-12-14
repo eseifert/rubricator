@@ -453,6 +453,9 @@ CF = ["\n", " ", "<cfset x = 1>", "<cfoutput>#x#</cfoutput>", "<!--- c --->", "<
 FRAGMENTS["cfm"] = CF + FRAGMENTS["html"]
 FRAGMENTS["cfc"] = CF + ["component {", "function f() {", "}", "<cfcomponent>", "</cfcomponent>", "var z = 3;", "// c\n"]
 
+FRAGMENTS["notmuch"] = ["\fmessage{ id:x@y depth:0 match:1 excluded:0 filename:/m/1\n", "\fheader{\n", "Subject: s\n", "A (2024) (inbox)\n", "\fheader}\n", "\fbody{\n",
+                         "\fpart{ ID: 1, Content-type: text/plain\n", "def f():\n    return 1\n", "#!/usr/bin/env python\nprint(1)\n", "hello\n", "<p>x</p>\n", "\fpart}\n", "\fbody}\n", "\fmessage}\n", "é"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

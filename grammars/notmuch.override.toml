@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' NotmuchLexer does in Python: the content of a message's
+# part goes to the lexer that Pygments guesses for it.
+
+[callbacks]
+"pygments.lexers.textfmts.NotmuchLexer._highlight_code" = "notmuch::highlight_code"

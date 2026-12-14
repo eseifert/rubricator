@@ -3782,6 +3782,16 @@ pub(crate) static NODEJSREPL: Info = Info {
     kind: Kind::Native(crate::custom::sessions::nodejsrepl),
 };
 
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) static NOTMUCH_DATA: Data = Data::new(rubricator_data_4::NOTMUCH);
+/// Pygments' `NotmuchLexer`.
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) static NOTMUCH: Info = Info {
+    name: "Notmuch",
+    aliases: &["notmuch"],
+    kind: Kind::Data(&NOTMUCH_DATA),
+};
+
 #[cfg(feature = "lexers-installers")]
 pub(crate) static NSIS_DATA: Data = Data::new(rubricator_data_2::NSIS);
 /// Pygments' `NSISLexer`.
@@ -7012,6 +7022,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &NIXOS,
     #[cfg(feature = "lexers-javascript")]
     &NODEJSREPL,
+    #[cfg(feature = "lexers-textfmts")]
+    &NOTMUCH,
     #[cfg(feature = "lexers-installers")]
     &NSIS,
     #[cfg(feature = "lexers-numbair")]
@@ -8089,6 +8101,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("nit", &NIT_DATA),
     #[cfg(feature = "nixos")]
     ("nixos", &NIXOS_DATA),
+    #[cfg(feature = "lexers-textfmts")]
+    ("notmuch", &NOTMUCH_DATA),
     #[cfg(feature = "lexers-installers")]
     ("nsis", &NSIS_DATA),
     #[cfg(feature = "lexers-numbair")]
@@ -9232,6 +9246,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "nixos" | "nix" => Some(&NIXOS),
         #[cfg(feature = "lexers-javascript")]
         "nodejsrepl" => Some(&NODEJSREPL),
+        #[cfg(feature = "lexers-textfmts")]
+        "notmuch" => Some(&NOTMUCH),
         #[cfg(feature = "lexers-installers")]
         "nsis" | "nsi" | "nsh" => Some(&NSIS),
         #[cfg(feature = "lexers-numbair")]
@@ -10440,6 +10456,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "nixos" => Some(&NIXOS),
         #[cfg(feature = "lexers-javascript")]
         "nodejsrepl" => Some(&NODEJSREPL),
+        #[cfg(feature = "lexers-textfmts")]
+        "notmuch" => Some(&NOTMUCH),
         #[cfg(feature = "lexers-installers")]
         "nsis" => Some(&NSIS),
         #[cfg(feature = "lexers-numbair")]

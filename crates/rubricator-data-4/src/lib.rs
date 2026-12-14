@@ -157,6 +157,9 @@ pub static NEWSPEAK: &[u8] = include_bytes!("newspeak.bin");
 /// The data of Pygments' `Angular2Lexer`.
 pub static NG2: &[u8] = include_bytes!("ng2.bin");
 
+/// The data of Pygments' `NotmuchLexer`.
+pub static NOTMUCH: &[u8] = include_bytes!("notmuch.bin");
+
 /// The data of Pygments' `NumPyLexer`.
 pub static NUMPY: &[u8] = include_bytes!("numpy.bin");
 

@@ -65,6 +65,8 @@ pub(crate) mod mime;
 pub(crate) mod ml;
 #[cfg(feature = "lexers-modula2")]
 pub(crate) mod modula2;
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) mod notmuch;
 #[cfg(feature = "lexers-perl")]
 pub(crate) mod perl;
 #[cfg(feature = "lexers-rebol")]
@@ -302,6 +304,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "mime" => mime::callback(function),
         #[cfg(feature = "lexers-ml")]
         "ml" => ml::callback(function),
+        #[cfg(feature = "lexers-textfmts")]
+        "notmuch" => notmuch::callback(function),
         #[cfg(feature = "lexers-perl")]
         "perl" => perl::callback(function),
         #[cfg(feature = "lexers-rebol")]
