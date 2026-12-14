@@ -460,6 +460,8 @@ FRAGMENTS["tnt"] = ["\n", "\n", " ", "\t", "0=0", "a=b", "S0=S0", "(a+b)=0", "(a
                      "premise", "joining", "carry over line 3", "axiom 1", "add S", "De Morgan", " (1, 2)", "(lines 1 and 2)", "[", "]", "[ comment ]", "push", "pop",
                      "1 ", "12 ", "x", "(", ")", "\u00e9"]
 
+FRAGMENTS["robotframework"] = ['\n', '\n', '*** Settings ***\n', 'Library    OperatingSystem\n', 'Test Template    T\n', 'Suite Setup    Do It\n', '*** Test Cases ***\n', '*** Tasks ***\n', 'My Test\n', '    Log    ${var}\n', '    ${x}=    Set Variable    1\n', '    [Setup]    Do\n', '    [Template]    T\n', '    [Tags]    a\n', '    :FOR    ${i}    IN    @{list}\n', '    ...    arg\n', '| A | b |\n', '| ${x} |\n', '# comment\n', 'Given I go\n', '\t', '  ', '    ', '@{list}[0]', '&{d}[k]', '${a${b}}', '\\${x}', '${', '}', '*** Variables ***\n', '${V}    1\n', '*** Keywords ***\n', '    [Arguments]    ${a}\n', '    [Return]    ${a}\n', '*** Unknown ***\n', 'x', 'Log', 'é']
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

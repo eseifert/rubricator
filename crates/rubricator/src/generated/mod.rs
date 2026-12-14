@@ -4778,6 +4778,14 @@ pub(crate) static ROBOCONF_INSTANCES: Info = Info {
     kind: Kind::Data(&ROBOCONF_INSTANCES_DATA),
 };
 
+/// Pygments' `RobotFrameworkLexer`.
+#[cfg(feature = "lexers-robotframework")]
+pub(crate) static ROBOTFRAMEWORK: Info = Info {
+    name: "RobotFramework",
+    aliases: &["robotframework"],
+    kind: Kind::Native(crate::custom::robotframework::lex),
+};
+
 #[cfg(feature = "lexers-sql")]
 pub(crate) static RQL_DATA: Data = Data::new(rubricator_data_4::RQL);
 /// Pygments' `RqlLexer`.
@@ -7224,6 +7232,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ROBOCONF_GRAPH,
     #[cfg(feature = "lexers-roboconf")]
     &ROBOCONF_INSTANCES,
+    #[cfg(feature = "lexers-robotframework")]
+    &ROBOTFRAMEWORK,
     #[cfg(feature = "lexers-sql")]
     &RQL,
     #[cfg(feature = "lexers-dsls")]
@@ -9452,6 +9462,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "roboconf-graph" => Some(&ROBOCONF_GRAPH),
         #[cfg(feature = "lexers-roboconf")]
         "roboconf-instances" => Some(&ROBOCONF_INSTANCES),
+        #[cfg(feature = "lexers-robotframework")]
+        "robotframework" => Some(&ROBOTFRAMEWORK),
         #[cfg(feature = "lexers-sql")]
         "rql" => Some(&RQL),
         #[cfg(feature = "lexers-dsls")]
@@ -10668,6 +10680,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "roboconf-graph" => Some(&ROBOCONF_GRAPH),
         #[cfg(feature = "lexers-roboconf")]
         "roboconf-instances" => Some(&ROBOCONF_INSTANCES),
+        #[cfg(feature = "lexers-robotframework")]
+        "robotframework" => Some(&ROBOTFRAMEWORK),
         #[cfg(feature = "lexers-sql")]
         "rql" => Some(&RQL),
         #[cfg(feature = "lexers-dsls")]

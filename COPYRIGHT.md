@@ -9,6 +9,7 @@ Its lexers are ported or generated from the grammars of Pygments, and its charac
 | `crates/rubricator/src/lib.rs`, `crates/rubricator/src/engine.rs`, `crates/rubricator-gen/src/tokens.rs` | Pygments' token types and `RegexLexer` | 2006-2025 the Pygments team | BSD-2-Clause |
 | `crates/rubricator/src/generated/*`, `crates/rubricator-data-*/src/*.bin` | Pygments' lexers (generated from `grammars`) | 2006-2025 the Pygments team | BSD-2-Clause |
 | `crates/rubricator/src/custom/*.rs` | The Python code of Pygments' lexers (ported) | 2006-2025 the Pygments team | BSD-2-Clause |
+| `crates/rubricator/src/custom/robotframework.rs` | Pygments' Robot Framework lexer, which is Robot Framework's own code | 2006-2025 the Pygments team; 2012 Nokia Siemens Networks Oyj | BSD-2-Clause, Apache-2.0 |
 | `crates/rubricator/src/analyse/lexers.rs` | Pygments' analysers (`analyse_text`, ported) | 2006-2025 the Pygments team | BSD-2-Clause |
 | `grammars/*.toml` | Pygments' lexers (snapshots of their rules) | 2006-2025 the Pygments team | BSD-2-Clause |
 | `crates/rubricator/src/tables.rs` | Pygments' lexer names, file name patterns and MIME types; the Unicode Character Database (through Python's `unicodedata`) | 2006-2025 the Pygments team; 1991-2026 Unicode, Inc. | BSD-2-Clause, Unicode-3.0 |

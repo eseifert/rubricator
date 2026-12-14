@@ -71,6 +71,8 @@ pub(crate) mod notmuch;
 pub(crate) mod perl;
 #[cfg(feature = "lexers-rebol")]
 pub(crate) mod rebol;
+#[cfg(feature = "lexers-robotframework")]
+pub(crate) mod robotframework;
 #[cfg(any(
     feature = "ruby",
     feature = "lexers-crystal",
@@ -370,6 +372,23 @@ fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
 /// Python's `str.isspace()`.
 pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
+}
+
+/// Whether `c` ends a line for Python's `str.splitlines`.
+#[cfg(feature = "lexers-robotframework")]
+fn is_line_end(c: char) -> bool {
+    matches!(
+        c,
+        '\n' | '\r'
+            | '\x0b'
+            | '\x0c'
+            | '\x1c'
+            | '\x1d'
+            | '\x1e'
+            | '\u{85}'
+            | '\u{2028}'
+            | '\u{2029}'
+    )
 }
 
 /// The ends of the lines of `text` as Python's `str.splitlines(True)` splits

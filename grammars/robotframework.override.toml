@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' RobotFrameworkLexer is Python code, not rules: rows split into
+# cells, typed by their table and place, with variables in them.
+lexer = "robotframework::lex"
