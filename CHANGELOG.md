@@ -6,7 +6,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
-- Lexers: Text output (`output`, always built), JSON-LD, X++, ASP.NET (C#, VB.NET), Genshi (with HTML), JSP, SSP, Tea, Treetop.
+- Lexers: Text output (`output`, always built), JSON-LD, X++, ASP.NET (C#, VB.NET), Cheetah and Genshi (with HTML, ...), JSP, SSP, Slash, Tea, Treetop.
 
 ## [0.5.0] - 2026-12-13
 

@@ -403,6 +403,15 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Cheetah's directives and substitutions, with `$` in their Python code.
+CHEETAH = [
+    "#set $x = $y + 1\n", "#if $a", "#end if", "#for $i in $items#", "#slurp\n", "## c\n", "#* c *#", "$name",
+    "$a.b.c", "${x}", "${!x}", "${$y}", "$", "#", "$x$y", "#silent $f($g)", "${'s' + $t}", "x", " ", "\n", "é",
+]
+FRAGMENTS["cheetah"] = CHEETAH + ["<p>", "text"]
+FRAGMENTS["html+cheetah"] = CHEETAH + FRAGMENTS["html"]
+FRAGMENTS["xml+cheetah"] = CHEETAH + FRAGMENTS["xml"]
+FRAGMENTS["javascript+cheetah"] = CHEETAH + FRAGMENTS["javascript"]
 FRAGMENTS["text"] = FRAGMENTS["output"] = ["x", " ", "\n", "\t", "\r\n", "é", "$ ls\n", "<b>", "\\"]
 
 

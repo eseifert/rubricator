@@ -852,6 +852,29 @@ pub(crate) static CHARMCI: Info = Info {
     kind: Kind::Data(&CHARMCI_DATA),
 };
 
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CHEETAH_DATA: Data = Data::new(rubricator_data_4::CHEETAH);
+/// Pygments' `CheetahLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CHEETAH: Info = Info {
+    name: "Cheetah",
+    aliases: &["cheetah", "spitfire"],
+    kind: Kind::Data(&CHEETAH_DATA),
+};
+
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CHEETAH_PYTHON_DATA: Data = Data::new(rubricator_data_4::CHEETAH_PYTHON);
+/// Pygments' `CheetahPythonLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static CHEETAH_PYTHON: Info = Info {
+    name: "CheetahPythonLexer",
+    aliases: &[],
+    kind: Kind::Remapped {
+        lexer: &PYTHON,
+        data: &CHEETAH_PYTHON_DATA,
+    },
+};
+
 #[cfg(feature = "lexers-webmisc")]
 pub(crate) static CIRRU_DATA: Data = Data::new(rubricator_data_4::CIRRU);
 /// Pygments' `CirruLexer`.
@@ -2066,6 +2089,19 @@ pub(crate) static HTML: Info = Info {
     kind: Kind::Data(&HTML_DATA),
 };
 
+/// Pygments' `CheetahHtmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static HTML_CHEETAH: Info = Info {
+    name: "HTML+Cheetah",
+    aliases: &["html+cheetah", "html+spitfire", "htmlcheetah"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &CHEETAH,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `HtmlDjangoLexer`.
 #[cfg(feature = "html+django")]
 pub(crate) static HTML_DJANGO: Info = Info {
@@ -2400,6 +2436,19 @@ pub(crate) static JAVASCRIPT: Info = Info {
     name: "JavaScript",
     aliases: &["javascript", "js"],
     kind: Kind::Data(&JAVASCRIPT_DATA),
+};
+
+/// Pygments' `CheetahJavascriptLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JAVASCRIPT_CHEETAH: Info = Info {
+    name: "JavaScript+Cheetah",
+    aliases: &["javascript+cheetah", "js+cheetah", "javascript+spitfire", "js+spitfire"],
+    kind: Kind::Delegate {
+        root: &JAVASCRIPT,
+        language: &CHEETAH,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
 };
 
 /// Pygments' `JavascriptDjangoLexer`.
@@ -4435,6 +4484,29 @@ pub(crate) static SINGULARITY: Info = Info {
     kind: Kind::Data(&SINGULARITY_DATA),
 };
 
+/// Pygments' `SlashLexer`.
+#[cfg(feature = "lexers-slash")]
+pub(crate) static SLASH: Info = Info {
+    name: "Slash",
+    aliases: &["slash"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &SLASH_LANGUAGE,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-slash")]
+pub(crate) static SLASH_LANGUAGE_DATA: Data = Data::new(rubricator_data_4::SLASH_LANGUAGE);
+/// Pygments' `SlashLanguageLexer`.
+#[cfg(feature = "lexers-slash")]
+pub(crate) static SLASH_LANGUAGE: Info = Info {
+    name: "SlashLanguageLexer",
+    aliases: &[],
+    kind: Kind::Data(&SLASH_LANGUAGE_DATA),
+};
+
 #[cfg(feature = "lexers-shell")]
 pub(crate) static SLURM_DATA: Data = Data::new(rubricator_data_4::SLURM);
 /// Pygments' `SlurmBashLexer`.
@@ -5357,6 +5429,19 @@ pub(crate) static XML: Info = Info {
     kind: Kind::Data(&XML_DATA),
 };
 
+/// Pygments' `CheetahXmlLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static XML_CHEETAH: Info = Info {
+    name: "XML+Cheetah",
+    aliases: &["xml+cheetah", "xml+spitfire"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &CHEETAH,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 /// Pygments' `XmlDjangoLexer`.
 #[cfg(feature = "xml+django")]
 pub(crate) static XML_DJANGO: Info = Info {
@@ -5770,6 +5855,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CHAPEL,
     #[cfg(feature = "lexers-c_like")]
     &CHARMCI,
+    #[cfg(feature = "lexers-templates")]
+    &CHEETAH,
     #[cfg(feature = "lexers-webmisc")]
     &CIRRU,
     #[cfg(feature = "lexers-c_like")]
@@ -6004,6 +6091,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HSPEC,
     #[cfg(feature = "html")]
     &HTML,
+    #[cfg(feature = "lexers-templates")]
+    &HTML_CHEETAH,
     #[cfg(feature = "html+django")]
     &HTML_DJANGO,
     #[cfg(feature = "lexers-templates")]
@@ -6064,6 +6153,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVA,
     #[cfg(feature = "javascript")]
     &JAVASCRIPT,
+    #[cfg(feature = "lexers-templates")]
+    &JAVASCRIPT_CHEETAH,
     #[cfg(feature = "javascript+django")]
     &JAVASCRIPT_DJANGO,
     #[cfg(feature = "lexers-templates")]
@@ -6456,6 +6547,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SILVER,
     #[cfg(feature = "lexers-configs")]
     &SINGULARITY,
+    #[cfg(feature = "lexers-slash")]
+    &SLASH,
     #[cfg(feature = "lexers-shell")]
     &SLURM,
     #[cfg(feature = "lexers-dalvik")]
@@ -6632,6 +6725,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &X10,
     #[cfg(feature = "xml")]
     &XML,
+    #[cfg(feature = "lexers-templates")]
+    &XML_CHEETAH,
     #[cfg(feature = "xml+django")]
     &XML_DJANGO,
     #[cfg(feature = "lexers-templates")]
@@ -6817,6 +6912,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("chapel", &CHAPEL_DATA),
     #[cfg(feature = "lexers-c_like")]
     ("charmci", &CHARMCI_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("cheetah", &CHEETAH_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("cheetah-python", &CHEETAH_PYTHON_DATA),
     #[cfg(feature = "lexers-webmisc")]
     ("cirru", &CIRRU_DATA),
     #[cfg(feature = "lexers-c_like")]
@@ -7419,6 +7518,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("silver", &SILVER_DATA),
     #[cfg(feature = "lexers-configs")]
     ("singularity", &SINGULARITY_DATA),
+    #[cfg(feature = "lexers-slash")]
+    ("slash-language", &SLASH_LANGUAGE_DATA),
     #[cfg(feature = "lexers-shell")]
     ("slurm", &SLURM_DATA),
     #[cfg(feature = "lexers-dalvik")]
@@ -7778,6 +7879,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "chapel" | "chpl" => Some(&CHAPEL),
         #[cfg(feature = "lexers-c_like")]
         "charmci" => Some(&CHARMCI),
+        #[cfg(feature = "lexers-templates")]
+        "cheetah" | "spitfire" => Some(&CHEETAH),
         #[cfg(feature = "lexers-webmisc")]
         "cirru" => Some(&CIRRU),
         #[cfg(feature = "lexers-c_like")]
@@ -8012,6 +8115,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "hspec" => Some(&HSPEC),
         #[cfg(feature = "html")]
         "html" => Some(&HTML),
+        #[cfg(feature = "lexers-templates")]
+        "html+cheetah" | "html+spitfire" | "htmlcheetah" => Some(&HTML_CHEETAH),
         #[cfg(feature = "html+django")]
         "html+django" | "html+jinja" | "htmldjango" => Some(&HTML_DJANGO),
         #[cfg(feature = "lexers-templates")]
@@ -8072,6 +8177,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
         "javascript" | "js" => Some(&JAVASCRIPT),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+cheetah" | "js+cheetah" | "javascript+spitfire" | "js+spitfire" => Some(&JAVASCRIPT_CHEETAH),
         #[cfg(feature = "javascript+django")]
         "javascript+django" | "js+django" | "javascript+jinja" | "js+jinja" => Some(&JAVASCRIPT_DJANGO),
         #[cfg(feature = "lexers-templates")]
@@ -8464,6 +8571,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "silver" => Some(&SILVER),
         #[cfg(feature = "lexers-configs")]
         "singularity" => Some(&SINGULARITY),
+        #[cfg(feature = "lexers-slash")]
+        "slash" => Some(&SLASH),
         #[cfg(feature = "lexers-shell")]
         "slurm" | "sbatch" => Some(&SLURM),
         #[cfg(feature = "lexers-dalvik")]
@@ -8640,6 +8749,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "x10" | "xten" => Some(&X10),
         #[cfg(feature = "xml")]
         "xml" => Some(&XML),
+        #[cfg(feature = "lexers-templates")]
+        "xml+cheetah" | "xml+spitfire" => Some(&XML_CHEETAH),
         #[cfg(feature = "xml+django")]
         "xml+django" | "xml+jinja" => Some(&XML_DJANGO),
         #[cfg(feature = "lexers-templates")]
@@ -8850,6 +8961,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "chapel" => Some(&CHAPEL),
         #[cfg(feature = "lexers-c_like")]
         "charmci" => Some(&CHARMCI),
+        #[cfg(feature = "lexers-templates")]
+        "cheetah" => Some(&CHEETAH),
+        #[cfg(feature = "lexers-templates")]
+        "cheetah-python" => Some(&CHEETAH_PYTHON),
         #[cfg(feature = "lexers-webmisc")]
         "cirru" => Some(&CIRRU),
         #[cfg(feature = "lexers-c_like")]
@@ -9086,6 +9201,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "hspec" => Some(&HSPEC),
         #[cfg(feature = "html")]
         "html" => Some(&HTML),
+        #[cfg(feature = "lexers-templates")]
+        "html+cheetah" => Some(&HTML_CHEETAH),
         #[cfg(feature = "html+django")]
         "html+django" => Some(&HTML_DJANGO),
         #[cfg(feature = "lexers-templates")]
@@ -9146,6 +9263,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "java" => Some(&JAVA),
         #[cfg(feature = "javascript")]
         "javascript" => Some(&JAVASCRIPT),
+        #[cfg(feature = "lexers-templates")]
+        "javascript+cheetah" => Some(&JAVASCRIPT_CHEETAH),
         #[cfg(feature = "javascript+django")]
         "javascript+django" => Some(&JAVASCRIPT_DJANGO),
         #[cfg(feature = "lexers-templates")]
@@ -9542,6 +9661,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "silver" => Some(&SILVER),
         #[cfg(feature = "lexers-configs")]
         "singularity" => Some(&SINGULARITY),
+        #[cfg(feature = "lexers-slash")]
+        "slash" => Some(&SLASH),
+        #[cfg(feature = "lexers-slash")]
+        "slash-language" => Some(&SLASH_LANGUAGE),
         #[cfg(feature = "lexers-shell")]
         "slurm" => Some(&SLURM),
         #[cfg(feature = "lexers-dalvik")]
@@ -9724,6 +9847,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "x10" => Some(&X10),
         #[cfg(feature = "xml")]
         "xml" => Some(&XML),
+        #[cfg(feature = "lexers-templates")]
+        "xml+cheetah" => Some(&XML_CHEETAH),
         #[cfg(feature = "xml+django")]
         "xml+django" => Some(&XML_DJANGO),
         #[cfg(feature = "lexers-templates")]

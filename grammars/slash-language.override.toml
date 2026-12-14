@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that Slash templates (slash) delegate to: the code, with the
+# HTML for the HTML lexer. A closing brace ends an interpolation in a
+# string (its callback).
+class = "pygments.lexers.slash.SlashLanguageLexer"
+feature = "lexers-slash"
+
+[callbacks]
+"pygments.lexers.slash.SlashLanguageLexer.right_angle_bracket" = "slash::right_angle_bracket"

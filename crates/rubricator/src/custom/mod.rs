@@ -41,6 +41,8 @@ pub(crate) mod perl;
 pub(crate) mod ruby;
 #[cfg(any(feature = "console", feature = "pycon"))]
 pub(crate) mod sessions;
+#[cfg(feature = "lexers-slash")]
+pub(crate) mod slash;
 #[cfg(feature = "lexers-templates")]
 pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
@@ -181,6 +183,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "perl::opening_brace" => Some(f(perl::opening_brace)),
         #[cfg(feature = "ruby")]
         "ruby::heredoc" => Some(f(ruby::heredoc)),
+        #[cfg(feature = "lexers-slash")]
+        "slash::right_angle_bracket" => Some(f(slash::right_angle_bracket)),
         #[cfg(feature = "ruby")]
         "ruby::interpolated_regex" => Some(f(ruby::interpolated_regex)),
         #[cfg(feature = "ruby")]

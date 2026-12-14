@@ -34,6 +34,12 @@ pub static CFS: &[u8] = include_bytes!("cfs.bin");
 /// The data of Pygments' `ChaiscriptLexer`.
 pub static CHAISCRIPT: &[u8] = include_bytes!("chaiscript.bin");
 
+/// The data of Pygments' `CheetahLexer`.
+pub static CHEETAH: &[u8] = include_bytes!("cheetah.bin");
+
+/// The data of Pygments' `CheetahPythonLexer`.
+pub static CHEETAH_PYTHON: &[u8] = include_bytes!("cheetah_python.bin");
+
 /// The data of Pygments' `CirruLexer`.
 pub static CIRRU: &[u8] = include_bytes!("cirru.bin");
 
@@ -273,6 +279,9 @@ pub static SIEVE: &[u8] = include_bytes!("sieve.bin");
 
 /// The data of Pygments' `SilverLexer`.
 pub static SILVER: &[u8] = include_bytes!("silver.bin");
+
+/// The data of Pygments' `SlashLanguageLexer`.
+pub static SLASH_LANGUAGE: &[u8] = include_bytes!("slash_language.bin");
 
 /// The data of Pygments' `SlurmBashLexer`.
 pub static SLURM: &[u8] = include_bytes!("slurm.bin");

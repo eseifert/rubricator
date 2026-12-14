@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 538 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -149,6 +149,7 @@ rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and alia
 | ChaiScript | `chaiscript`, `chai` | `lexers-scripting` |
 | Chapel | `chapel`, `chpl` | `lexers-chapel` |
 | Charmci | `charmci` | `lexers-c_like` |
+| Cheetah | `cheetah`, `spitfire` | `lexers-templates` |
 | Cirru | `cirru` | `lexers-webmisc` |
 | Clay | `clay` | `lexers-c_like` |
 | Clean | `clean` | `lexers-clean` |
@@ -263,6 +264,7 @@ rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and alia
 | Hspec | `hspec` | `lexers-haskell` |
 | HTML | `html` | `html` |
 | HTML + Angular2 | `html+ng2` | `lexers-templates` |
+| HTML+Cheetah | `html+cheetah`, `html+spitfire`, `htmlcheetah` | `lexers-templates` |
 | HTML+Django/Jinja | `html+django`, `html+jinja`, `htmldjango` | `html+django` |
 | HTML+Evoque | `html+evoque` | `lexers-templates` |
 | HTML+Genshi | `html+genshi`, `html+kid` | `lexers-templates` |
@@ -294,6 +296,7 @@ rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and alia
 | Java | `java` | `java` |
 | Java Server Page | `jsp` | `lexers-templates` |
 | JavaScript | `javascript`, `js` | `javascript` |
+| JavaScript+Cheetah | `javascript+cheetah`, `js+cheetah`, `javascript+spitfire`, `js+spitfire` | `lexers-templates` |
 | JavaScript+Django/Jinja | `javascript+django`, `js+django`, `javascript+jinja`, `js+jinja` | `javascript+django` |
 | JavaScript+Genshi Text | `js+genshitext`, `js+genshi`, `javascript+genshitext`, `javascript+genshi` | `lexers-templates` |
 | JavaScript+Lasso | `javascript+lasso`, `js+lasso` | `lexers-templates` |
@@ -490,6 +493,7 @@ rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and alia
 | Sieve | `sieve` | `lexers-sieve` |
 | Silver | `silver` | `lexers-verification` |
 | Singularity | `singularity` | `lexers-configs` |
+| Slash | `slash` | `lexers-slash` |
 | Slurm | `slurm`, `sbatch` | `lexers-shell` |
 | Smali | `smali` | `lexers-dalvik` |
 | Smalltalk | `smalltalk`, `squeak`, `st` | `lexers-smalltalk` |
@@ -579,6 +583,7 @@ rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and alia
 | X++ | `xpp`, `x++` | `lexers-dotnet` |
 | X10 | `x10`, `xten` | `lexers-x10` |
 | XML | `xml` | `xml` |
+| XML+Cheetah | `xml+cheetah`, `xml+spitfire` | `lexers-templates` |
 | XML+Django/Jinja | `xml+django`, `xml+jinja` | `xml+django` |
 | XML+Evoque | `xml+evoque` | `lexers-templates` |
 | XML+Lasso | `xml+lasso` | `lexers-templates` |

@@ -122,12 +122,14 @@ fn generate(name: &str) -> Result<Vec<u8>, String> {
     let file = format!("grammars/{name}.toml");
     let grammar = load(name)?;
     let extra = load_override(name)?;
-    // A hand-written lexer has only its start (`root`).
+    // A hand-written lexer, or one that is another with changes of token
+    // types, has only its start (`root`).
     let other = |other: &str| {
         let extra = load_override(other)?;
-        match extra.lexer {
-            Some(_) => Ok(vec!["root".to_owned()]),
-            None => emit::reachable(&load(other)?, &extra.entries),
+        if extra.lexer.is_some() || extra.derive.is_some() {
+            Ok(vec!["root".to_owned()])
+        } else {
+            emit::reachable(&load(other)?, &extra.entries)
         }
     };
     let (model, _) =

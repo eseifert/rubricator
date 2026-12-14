@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer of the Python code in Cheetah templates: Pygments'
+# CheetahPythonLexer is its PythonLexer, with each `$` (an error to Python)
+# a preprocessor comment.
+class = "pygments.lexers.templates.CheetahPythonLexer"
+feature = "lexers-templates"
+derive = "python"
+
+[[remap]]
+tokens = ["Error"]
+words = "dollar"
+to = "Comment.Preproc"
+
+[words]
+dollar = ["literal:$"]
