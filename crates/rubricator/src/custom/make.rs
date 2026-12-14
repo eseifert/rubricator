@@ -29,5 +29,5 @@ pub(crate) fn lex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         }
         start = end;
     }
-    super::splice_into(cx, base, &code, &BASEMAKE);
+    super::splice_into(cx, base, &code, &BASEMAKE, &[]);
 }

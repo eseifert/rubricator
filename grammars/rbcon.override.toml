@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' RubyConsoleLexer is Python code, not rules: prompts (irb's) with
+# code for the Ruby lexer, and output.
+lexer = "sessions::rbcon"
+# The lexers that the hand-written one uses.
+uses = ["ruby"]
+
+[patterns]
+prompt = "_prompt_re"

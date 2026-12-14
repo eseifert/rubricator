@@ -39,7 +39,21 @@ pub(crate) mod modula2;
 pub(crate) mod perl;
 #[cfg(feature = "ruby")]
 pub(crate) mod ruby;
-#[cfg(any(feature = "console", feature = "pycon"))]
+#[cfg(any(
+    feature = "console",
+    feature = "pycon",
+    feature = "lexers-algebra",
+    feature = "lexers-dylan",
+    feature = "lexers-erlang",
+    feature = "lexers-javascript",
+    feature = "lexers-julia",
+    feature = "lexers-matlab",
+    feature = "lexers-php",
+    feature = "lexers-r",
+    feature = "lexers-ruby",
+    feature = "lexers-shell",
+    feature = "lexers-sql"
+))]
 pub(crate) mod sessions;
 #[cfg(feature = "lexers-slash")]
 pub(crate) mod slash;
@@ -314,11 +328,11 @@ fn line_ends(text: &str) -> Vec<usize> {
     ends
 }
 
-/// Lexes the spliced code with `lex` and adds its tokens and insertions (as
-/// `do_insertions` puts them together); if that nests too deep, the code is
-/// plain text.
-fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info) {
-    let found = cx.tokens_of(lex, &code.code, &[]);
+/// Lexes the spliced code with `lex` from the stack (its start if empty)
+/// and adds its tokens and insertions (as `do_insertions` puts them
+/// together); if that nests too deep, the code is plain text.
+fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info, stack: &[u16]) {
+    let found = cx.tokens_of(lex, &code.code, stack);
     let whole = [(Token::Text, 0..code.code.len())];
     let add = |token, range: Range<usize>| cx.push(token, base + range.start, base + range.end);
     match &found {

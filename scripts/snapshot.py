@@ -300,7 +300,8 @@ def word_lists(lexer, words):
 def source(lexer, name):
     """An attribute of the lexer, of a new lexer after a call of one of its
     methods (``METHOD(ARG, ...).ATTR``) or of a module (by its qualified
-    name), or a word itself (``literal:WORD``)."""
+    name), or a word itself (``literal:WORD``); a string is a list of one
+    word."""
     if name.startswith("literal:"):
         return [name.removeprefix("literal:")]
     if m := re.fullmatch(r"(\w+)\((.*)\)\.(\w+)", name):
@@ -309,8 +310,11 @@ def source(lexer, name):
         return getattr(other, m[3])
     if "." in name:
         module, _, attr = name.rpartition(".")
-        return getattr(importlib.import_module(module), attr)
-    return getattr(lexer, name)
+        value = getattr(importlib.import_module(module), attr)
+    else:
+        value = getattr(lexer, name)
+    # A string (as a shell session's continuation prompt) is one word.
+    return [value] if isinstance(value, str) else value
 
 
 class Attributes(dict):

@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' GAPConsoleLexer is Python code, not rules: prompts with code for
+# the GAP lexer, errors and output.
+lexer = "sessions::gap_console"
+# The lexers that the hand-written one uses.
+uses = ["gap"]

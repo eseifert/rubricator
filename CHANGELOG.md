@@ -7,6 +7,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Added
 
 - Lexers: Text output (`output`, always built), JSON-LD, X++, Inform 7 and its templates; ASP.NET, Cheetah, Genshi, JSP, Slash, Smarty, SSP, Tea and Treetop templates (also within HTML, ...).
+- Lexers of sessions: DOS, tcsh and PowerShell sessions, and the consoles of R, Ruby, Elixir, Erlang, Node.js, PsySH, Julia, MATLAB, Dylan, GAP and SQLite.
 
 ### Changed
 

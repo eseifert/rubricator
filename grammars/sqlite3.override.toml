@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' SqliteConsoleLexer is Python code, not rules: prompts with code
+# for the SQL lexer, errors and output.
+lexer = "sessions::sqlite3"
+# The lexers that the hand-written one uses.
+uses = ["sql"]
+
+[patterns]
+prompt = "pygments.lexers.sql.sqlite_prompt_re"

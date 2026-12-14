@@ -10,6 +10,11 @@ filenames = ['*.sh-session', '*.shell-session']
 mimetypes = ['application/x-shell-session', 'application/x-sh-session']
 flags = []
 
+[words]
+ps2 = [
+    '> ',
+]
+
 [patterns.venv]
 pattern = '^(\([^)]*\))(\s*)'
 flags = []

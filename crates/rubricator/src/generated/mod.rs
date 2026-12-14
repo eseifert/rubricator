@@ -1421,6 +1421,16 @@ pub(crate) static DOCKER: Info = Info {
     kind: Kind::Data(&DOCKER_DATA),
 };
 
+#[cfg(feature = "lexers-shell")]
+pub(crate) static DOSCON_DATA: Data = Data::new(rubricator_data_4::DOSCON);
+/// Pygments' `MSDOSSessionLexer`.
+#[cfg(feature = "lexers-shell")]
+pub(crate) static DOSCON: Info = Info {
+    name: "MSDOS Session",
+    aliases: &["doscon"],
+    kind: Kind::Native(crate::custom::sessions::doscon),
+};
+
 #[cfg(feature = "lexers-diff")]
 pub(crate) static DPATCH_DATA: Data = Data::new(rubricator_data_2::DPATCH);
 /// Pygments' `DarcsPatchLexer`.
@@ -1459,6 +1469,16 @@ pub(crate) static DYLAN: Info = Info {
     name: "Dylan",
     aliases: &["dylan"],
     kind: Kind::Data(&DYLAN_DATA),
+};
+
+#[cfg(feature = "lexers-dylan")]
+pub(crate) static DYLAN_CONSOLE_DATA: Data = Data::new(rubricator_data_2::DYLAN_CONSOLE);
+/// Pygments' `DylanConsoleLexer`.
+#[cfg(feature = "lexers-dylan")]
+pub(crate) static DYLAN_CONSOLE: Info = Info {
+    name: "Dylan session",
+    aliases: &["dylan-console", "dylan-repl"],
+    kind: Kind::Native(crate::custom::sessions::dylan_console),
 };
 
 #[cfg(feature = "lexers-dylan")]
@@ -1577,6 +1597,16 @@ pub(crate) static ERB: Info = Info {
     name: "ERB",
     aliases: &["erb"],
     kind: Kind::Native(crate::custom::templates::erb),
+};
+
+#[cfg(feature = "lexers-erlang")]
+pub(crate) static ERL_DATA: Data = Data::new(rubricator_data_2::ERL);
+/// Pygments' `ErlangShellLexer`.
+#[cfg(feature = "lexers-erlang")]
+pub(crate) static ERL: Info = Info {
+    name: "Erlang erl session",
+    aliases: &["erl"],
+    kind: Kind::Native(crate::custom::sessions::erl),
 };
 
 #[cfg(feature = "lexers-erlang")]
@@ -1807,6 +1837,14 @@ pub(crate) static GAP: Info = Info {
     name: "GAP",
     aliases: &["gap"],
     kind: Kind::Data(&GAP_DATA),
+};
+
+/// Pygments' `GAPConsoleLexer`.
+#[cfg(feature = "lexers-algebra")]
+pub(crate) static GAP_CONSOLE: Info = Info {
+    name: "GAP session",
+    aliases: &["gap-console", "gap-repl"],
+    kind: Kind::Native(crate::custom::sessions::gap_console),
 };
 
 #[cfg(feature = "lexers-asm")]
@@ -2344,6 +2382,16 @@ pub(crate) static IDRIS: Info = Info {
     kind: Kind::Data(&IDRIS_DATA),
 };
 
+#[cfg(feature = "lexers-erlang")]
+pub(crate) static IEX_DATA: Data = Data::new(rubricator_data_2::IEX);
+/// Pygments' `ElixirConsoleLexer`.
+#[cfg(feature = "lexers-erlang")]
+pub(crate) static IEX: Info = Info {
+    name: "Elixir iex session",
+    aliases: &["iex"],
+    kind: Kind::Native(crate::custom::sessions::iex),
+};
+
 #[cfg(feature = "lexers-igor")]
 pub(crate) static IGOR_DATA: Data = Data::new(rubricator_data_2::IGOR);
 /// Pygments' `IgorLexer`.
@@ -2629,6 +2677,14 @@ pub(crate) static JCL: Info = Info {
     name: "JCL",
     aliases: &["jcl"],
     kind: Kind::Data(&JCL_DATA),
+};
+
+/// Pygments' `JuliaConsoleLexer`.
+#[cfg(feature = "lexers-julia")]
+pub(crate) static JLCON: Info = Info {
+    name: "Julia console",
+    aliases: &["jlcon", "julia-repl"],
+    kind: Kind::Native(crate::custom::sessions::jlcon),
 };
 
 #[cfg(feature = "lexers-jmespath")]
@@ -3141,6 +3197,14 @@ pub(crate) static MATLAB: Info = Info {
     kind: Kind::Data(&MATLAB_DATA),
 };
 
+/// Pygments' `MatlabSessionLexer`.
+#[cfg(feature = "lexers-matlab")]
+pub(crate) static MATLABSESSION: Info = Info {
+    name: "Matlab session",
+    aliases: &["matlabsession"],
+    kind: Kind::Native(crate::custom::sessions::matlabsession),
+};
+
 #[cfg(feature = "lexers-maxima")]
 pub(crate) static MAXIMA_DATA: Data = Data::new(rubricator_data_3::MAXIMA);
 /// Pygments' `MaximaLexer`.
@@ -3489,6 +3553,14 @@ pub(crate) static NIXOS: Info = Info {
     name: "Nix",
     aliases: &["nixos", "nix"],
     kind: Kind::Data(&NIXOS_DATA),
+};
+
+/// Pygments' `NodeConsoleLexer`.
+#[cfg(feature = "lexers-javascript")]
+pub(crate) static NODEJSREPL: Info = Info {
+    name: "Node.js REPL console session",
+    aliases: &["nodejsrepl"],
+    kind: Kind::Native(crate::custom::sessions::nodejsrepl),
 };
 
 #[cfg(feature = "lexers-installers")]
@@ -3951,6 +4023,14 @@ pub(crate) static PRQL: Info = Info {
     kind: Kind::Data(&PRQL_DATA),
 };
 
+/// Pygments' `PsyshConsoleLexer`.
+#[cfg(feature = "lexers-php")]
+pub(crate) static PSYSH: Info = Info {
+    name: "PsySH console session for PHP",
+    aliases: &["psysh"],
+    kind: Kind::Native(crate::custom::sessions::psysh),
+};
+
 #[cfg(feature = "lexers-ptx")]
 pub(crate) static PTX_DATA: Data = Data::new(rubricator_data_4::PTX);
 /// Pygments' `PtxLexer`.
@@ -3979,6 +4059,16 @@ pub(crate) static PURESCRIPT: Info = Info {
     name: "PureScript",
     aliases: &["purescript", "purs"],
     kind: Kind::Data(&PURESCRIPT_DATA),
+};
+
+#[cfg(feature = "lexers-shell")]
+pub(crate) static PWSH_SESSION_DATA: Data = Data::new(rubricator_data_4::PWSH_SESSION);
+/// Pygments' `PowerShellSessionLexer`.
+#[cfg(feature = "lexers-shell")]
+pub(crate) static PWSH_SESSION: Info = Info {
+    name: "PowerShell Session",
+    aliases: &["pwsh-session", "ps1con"],
+    kind: Kind::Native(crate::custom::sessions::pwsh_session),
 };
 
 /// Pygments' `PythonUL4Lexer`.
@@ -4218,6 +4308,24 @@ pub(crate) static RAGEL_RUBY: Info = Info {
         needle: crate::Token::Other,
         stack: &[],
     },
+};
+
+#[cfg(feature = "lexers-ruby")]
+pub(crate) static RBCON_DATA: Data = Data::new(rubricator_data_4::RBCON);
+/// Pygments' `RubyConsoleLexer`.
+#[cfg(feature = "lexers-ruby")]
+pub(crate) static RBCON: Info = Info {
+    name: "Ruby irb session",
+    aliases: &["rbcon", "irb"],
+    kind: Kind::Native(crate::custom::sessions::rbcon),
+};
+
+/// Pygments' `RConsoleLexer`.
+#[cfg(feature = "lexers-r")]
+pub(crate) static RCONSOLE: Info = Info {
+    name: "RConsole",
+    aliases: &["rconsole", "rout"],
+    kind: Kind::Native(crate::custom::sessions::rconsole),
 };
 
 #[cfg(feature = "lexers-r")]
@@ -4749,6 +4857,16 @@ pub(crate) static SQL_JINJA: Info = Info {
     },
 };
 
+#[cfg(feature = "lexers-sql")]
+pub(crate) static SQLITE3_DATA: Data = Data::new(rubricator_data_4::SQLITE3);
+/// Pygments' `SqliteConsoleLexer`.
+#[cfg(feature = "lexers-sql")]
+pub(crate) static SQLITE3: Info = Info {
+    name: "sqlite3con",
+    aliases: &["sqlite3"],
+    kind: Kind::Native(crate::custom::sessions::sqlite3),
+};
+
 #[cfg(feature = "lexers-configs")]
 pub(crate) static SQUIDCONF_DATA: Data = Data::new(rubricator_data_1::SQUIDCONF);
 /// Pygments' `SquidConfLexer`.
@@ -4930,6 +5048,16 @@ pub(crate) static TCSH: Info = Info {
     name: "Tcsh",
     aliases: &["tcsh", "csh"],
     kind: Kind::Data(&TCSH_DATA),
+};
+
+#[cfg(feature = "lexers-shell")]
+pub(crate) static TCSHCON_DATA: Data = Data::new(rubricator_data_4::TCSHCON);
+/// Pygments' `TcshSessionLexer`.
+#[cfg(feature = "lexers-shell")]
+pub(crate) static TCSHCON: Info = Info {
+    name: "Tcsh Session",
+    aliases: &["tcshcon"],
+    kind: Kind::Native(crate::custom::sessions::tcshcon),
 };
 
 /// Pygments' `TeaTemplateLexer`.
@@ -6061,6 +6189,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &DJANGO,
     #[cfg(feature = "docker")]
     &DOCKER,
+    #[cfg(feature = "lexers-shell")]
+    &DOSCON,
     #[cfg(feature = "lexers-diff")]
     &DPATCH,
     #[cfg(feature = "lexers-html")]
@@ -6069,6 +6199,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &DUEL,
     #[cfg(feature = "lexers-dylan")]
     &DYLAN,
+    #[cfg(feature = "lexers-dylan")]
+    &DYLAN_CONSOLE,
     #[cfg(feature = "lexers-dylan")]
     &DYLAN_LID,
     #[cfg(feature = "lexers-javascript")]
@@ -6093,6 +6225,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &EMACS_LISP,
     #[cfg(feature = "lexers-templates")]
     &ERB,
+    #[cfg(feature = "lexers-erlang")]
+    &ERL,
     #[cfg(feature = "lexers-erlang")]
     &ERLANG,
     #[cfg(feature = "lexers-templates")]
@@ -6139,6 +6273,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &FUTHARK,
     #[cfg(feature = "lexers-algebra")]
     &GAP,
+    #[cfg(feature = "lexers-algebra")]
+    &GAP_CONSOLE,
     #[cfg(feature = "lexers-asm")]
     &GAS,
     #[cfg(feature = "lexers-gcodelexer")]
@@ -6235,6 +6371,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &IDL,
     #[cfg(feature = "lexers-haskell")]
     &IDRIS,
+    #[cfg(feature = "lexers-erlang")]
+    &IEX,
     #[cfg(feature = "lexers-igor")]
     &IGOR,
     #[cfg(feature = "lexers-int_fiction")]
@@ -6283,6 +6421,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JAVASCRIPT_SMARTY,
     #[cfg(feature = "lexers-scripting")]
     &JCL,
+    #[cfg(feature = "lexers-julia")]
+    &JLCON,
     #[cfg(feature = "lexers-jmespath")]
     &JMESPATH,
     #[cfg(feature = "lexers-templates")]
@@ -6381,6 +6521,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &MATHEMATICA,
     #[cfg(feature = "matlab")]
     &MATLAB,
+    #[cfg(feature = "lexers-matlab")]
+    &MATLABSESSION,
     #[cfg(feature = "lexers-maxima")]
     &MAXIMA,
     #[cfg(feature = "lexers-minecraft")]
@@ -6451,6 +6593,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &NIT,
     #[cfg(feature = "nixos")]
     &NIXOS,
+    #[cfg(feature = "lexers-javascript")]
+    &NODEJSREPL,
     #[cfg(feature = "lexers-installers")]
     &NSIS,
     #[cfg(feature = "lexers-numbair")]
@@ -6543,12 +6687,16 @@ pub(crate) static LEXERS: &[&Info] = &[
     &PROTOBUF,
     #[cfg(feature = "lexers-prql")]
     &PRQL,
+    #[cfg(feature = "lexers-php")]
+    &PSYSH,
     #[cfg(feature = "lexers-ptx")]
     &PTX,
     #[cfg(feature = "lexers-dsls")]
     &PUPPET,
     #[cfg(feature = "lexers-purescript")]
     &PURESCRIPT,
+    #[cfg(feature = "lexers-shell")]
+    &PWSH_SESSION,
     #[cfg(feature = "lexers-ul4")]
     &PY_UL4,
     #[cfg(feature = "lexers-python")]
@@ -6591,6 +6739,10 @@ pub(crate) static LEXERS: &[&Info] = &[
     &RAGEL_OBJC,
     #[cfg(feature = "lexers-parsers")]
     &RAGEL_RUBY,
+    #[cfg(feature = "lexers-ruby")]
+    &RBCON,
+    #[cfg(feature = "lexers-r")]
+    &RCONSOLE,
     #[cfg(feature = "lexers-r")]
     &RD,
     #[cfg(feature = "lexers-ml")]
@@ -6693,6 +6845,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SQL,
     #[cfg(feature = "sql+jinja")]
     &SQL_JINJA,
+    #[cfg(feature = "lexers-sql")]
+    &SQLITE3,
     #[cfg(feature = "lexers-configs")]
     &SQUIDCONF,
     #[cfg(feature = "lexers-srcinfo")]
@@ -6729,6 +6883,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TCL,
     #[cfg(feature = "lexers-shell")]
     &TCSH,
+    #[cfg(feature = "lexers-shell")]
+    &TCSHCON,
     #[cfg(feature = "lexers-templates")]
     &TEA,
     #[cfg(feature = "lexers-teal")]
@@ -7110,6 +7266,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("django", &DJANGO_DATA),
     #[cfg(any(feature = "docker", feature = "lexers-configs"))]
     ("docker", &DOCKER_DATA),
+    #[cfg(feature = "lexers-shell")]
+    ("doscon", &DOSCON_DATA),
     #[cfg(feature = "lexers-diff")]
     ("dpatch", &DPATCH_DATA),
     #[cfg(feature = "lexers-html")]
@@ -7118,6 +7276,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("duel", &DUEL_DATA),
     #[cfg(feature = "lexers-dylan")]
     ("dylan", &DYLAN_DATA),
+    #[cfg(feature = "lexers-dylan")]
+    ("dylan-console", &DYLAN_CONSOLE_DATA),
     #[cfg(feature = "lexers-dylan")]
     ("dylan-lid", &DYLAN_LID_DATA),
     #[cfg(feature = "lexers-javascript")]
@@ -7140,6 +7300,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("elpi", &ELPI_DATA),
     #[cfg(feature = "lexers-lisp")]
     ("emacs-lisp", &EMACS_LISP_DATA),
+    #[cfg(feature = "lexers-erlang")]
+    ("erl", &ERL_DATA),
     #[cfg(feature = "lexers-erlang")]
     ("erlang", &ERLANG_DATA),
     #[cfg(feature = "lexers-templates")]
@@ -7254,6 +7416,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("idl", &IDL_DATA),
     #[cfg(feature = "lexers-haskell")]
     ("idris", &IDRIS_DATA),
+    #[cfg(feature = "lexers-erlang")]
+    ("iex", &IEX_DATA),
     #[cfg(feature = "lexers-igor")]
     ("igor", &IGOR_DATA),
     #[cfg(feature = "lexers-int_fiction")]
@@ -7548,6 +7712,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("puppet", &PUPPET_DATA),
     #[cfg(feature = "lexers-purescript")]
     ("purescript", &PURESCRIPT_DATA),
+    #[cfg(feature = "lexers-shell")]
+    ("pwsh-session", &PWSH_SESSION_DATA),
     #[cfg(feature = "lexers-python")]
     ("py2tb", &PY2TB_DATA),
     #[cfg(feature = "pycon")]
@@ -7576,6 +7742,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("ragel", &RAGEL_DATA),
     #[cfg(feature = "lexers-parsers")]
     ("ragel-em", &RAGEL_EM_DATA),
+    #[cfg(feature = "lexers-ruby")]
+    ("rbcon", &RBCON_DATA),
     #[cfg(feature = "lexers-r")]
     ("rd", &RD_DATA),
     #[cfg(feature = "lexers-ml")]
@@ -7674,6 +7842,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("splus", &SPLUS_DATA),
     #[cfg(feature = "sql")]
     ("sql", &SQL_DATA),
+    #[cfg(feature = "lexers-sql")]
+    ("sqlite3", &SQLITE3_DATA),
     #[cfg(feature = "lexers-configs")]
     ("squidconf", &SQUIDCONF_DATA),
     #[cfg(feature = "lexers-srcinfo")]
@@ -7708,6 +7878,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("tcl", &TCL_DATA),
     #[cfg(feature = "lexers-shell")]
     ("tcsh", &TCSH_DATA),
+    #[cfg(feature = "lexers-shell")]
+    ("tcshcon", &TCSHCON_DATA),
     #[cfg(feature = "lexers-templates")]
     ("tea-lang", &TEA_LANG_DATA),
     #[cfg(feature = "lexers-templates")]
@@ -8109,6 +8281,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "django" | "jinja" => Some(&DJANGO),
         #[cfg(feature = "docker")]
         "docker" | "dockerfile" => Some(&DOCKER),
+        #[cfg(feature = "lexers-shell")]
+        "doscon" => Some(&DOSCON),
         #[cfg(feature = "lexers-diff")]
         "dpatch" => Some(&DPATCH),
         #[cfg(feature = "lexers-html")]
@@ -8117,6 +8291,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "duel" | "jbst" | "jsonml+bst" => Some(&DUEL),
         #[cfg(feature = "lexers-dylan")]
         "dylan" => Some(&DYLAN),
+        #[cfg(feature = "lexers-dylan")]
+        "dylan-console" | "dylan-repl" => Some(&DYLAN_CONSOLE),
         #[cfg(feature = "lexers-dylan")]
         "dylan-lid" | "lid" => Some(&DYLAN_LID),
         #[cfg(feature = "lexers-javascript")]
@@ -8141,6 +8317,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "emacs-lisp" | "elisp" | "emacs" => Some(&EMACS_LISP),
         #[cfg(feature = "lexers-templates")]
         "erb" => Some(&ERB),
+        #[cfg(feature = "lexers-erlang")]
+        "erl" => Some(&ERL),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
         #[cfg(feature = "lexers-templates")]
@@ -8187,6 +8365,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "futhark" => Some(&FUTHARK),
         #[cfg(feature = "lexers-algebra")]
         "gap" => Some(&GAP),
+        #[cfg(feature = "lexers-algebra")]
+        "gap-console" | "gap-repl" => Some(&GAP_CONSOLE),
         #[cfg(feature = "lexers-asm")]
         "gas" | "asm" => Some(&GAS),
         #[cfg(feature = "lexers-gcodelexer")]
@@ -8283,6 +8463,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "idl" => Some(&IDL),
         #[cfg(feature = "lexers-haskell")]
         "idris" | "idr" => Some(&IDRIS),
+        #[cfg(feature = "lexers-erlang")]
+        "iex" => Some(&IEX),
         #[cfg(feature = "lexers-igor")]
         "igor" | "igorpro" => Some(&IGOR),
         #[cfg(feature = "lexers-int_fiction")]
@@ -8331,6 +8513,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "javascript+smarty" | "js+smarty" => Some(&JAVASCRIPT_SMARTY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
+        #[cfg(feature = "lexers-julia")]
+        "jlcon" | "julia-repl" => Some(&JLCON),
         #[cfg(feature = "lexers-jmespath")]
         "jmespath" | "jp" => Some(&JMESPATH),
         #[cfg(feature = "lexers-templates")]
@@ -8429,6 +8613,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "mathematica" | "mma" | "nb" | "wl" | "wolfram" => Some(&MATHEMATICA),
         #[cfg(feature = "matlab")]
         "matlab" => Some(&MATLAB),
+        #[cfg(feature = "lexers-matlab")]
+        "matlabsession" => Some(&MATLABSESSION),
         #[cfg(feature = "lexers-maxima")]
         "maxima" | "macsyma" => Some(&MAXIMA),
         #[cfg(feature = "lexers-minecraft")]
@@ -8499,6 +8685,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "nit" => Some(&NIT),
         #[cfg(feature = "nixos")]
         "nixos" | "nix" => Some(&NIXOS),
+        #[cfg(feature = "lexers-javascript")]
+        "nodejsrepl" => Some(&NODEJSREPL),
         #[cfg(feature = "lexers-installers")]
         "nsis" | "nsi" | "nsh" => Some(&NSIS),
         #[cfg(feature = "lexers-numbair")]
@@ -8591,12 +8779,16 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "protobuf" | "proto" => Some(&PROTOBUF),
         #[cfg(feature = "lexers-prql")]
         "prql" => Some(&PRQL),
+        #[cfg(feature = "lexers-php")]
+        "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]
         "ptx" => Some(&PTX),
         #[cfg(feature = "lexers-dsls")]
         "puppet" => Some(&PUPPET),
         #[cfg(feature = "lexers-purescript")]
         "purescript" | "purs" => Some(&PURESCRIPT),
+        #[cfg(feature = "lexers-shell")]
+        "pwsh-session" | "ps1con" => Some(&PWSH_SESSION),
         #[cfg(feature = "lexers-ul4")]
         "py+ul4" => Some(&PY_UL4),
         #[cfg(feature = "lexers-python")]
@@ -8639,6 +8831,10 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "ragel-objc" => Some(&RAGEL_OBJC),
         #[cfg(feature = "lexers-parsers")]
         "ragel-ruby" | "ragel-rb" => Some(&RAGEL_RUBY),
+        #[cfg(feature = "lexers-ruby")]
+        "rbcon" | "irb" => Some(&RBCON),
+        #[cfg(feature = "lexers-r")]
+        "rconsole" | "rout" => Some(&RCONSOLE),
         #[cfg(feature = "lexers-r")]
         "rd" => Some(&RD),
         #[cfg(feature = "lexers-ml")]
@@ -8741,6 +8937,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "sql" => Some(&SQL),
         #[cfg(feature = "sql+jinja")]
         "sql+jinja" => Some(&SQL_JINJA),
+        #[cfg(feature = "lexers-sql")]
+        "sqlite3" => Some(&SQLITE3),
         #[cfg(feature = "lexers-configs")]
         "squidconf" | "squid.conf" | "squid" => Some(&SQUIDCONF),
         #[cfg(feature = "lexers-srcinfo")]
@@ -8777,6 +8975,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "tcl" => Some(&TCL),
         #[cfg(feature = "lexers-shell")]
         "tcsh" | "csh" => Some(&TCSH),
+        #[cfg(feature = "lexers-shell")]
+        "tcshcon" => Some(&TCSHCON),
         #[cfg(feature = "lexers-templates")]
         "tea" => Some(&TEA),
         #[cfg(feature = "lexers-teal")]
@@ -9207,6 +9407,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "django" => Some(&DJANGO),
         #[cfg(feature = "docker")]
         "docker" => Some(&DOCKER),
+        #[cfg(feature = "lexers-shell")]
+        "doscon" => Some(&DOSCON),
         #[cfg(feature = "lexers-diff")]
         "dpatch" => Some(&DPATCH),
         #[cfg(feature = "lexers-html")]
@@ -9215,6 +9417,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "duel" => Some(&DUEL),
         #[cfg(feature = "lexers-dylan")]
         "dylan" => Some(&DYLAN),
+        #[cfg(feature = "lexers-dylan")]
+        "dylan-console" => Some(&DYLAN_CONSOLE),
         #[cfg(feature = "lexers-dylan")]
         "dylan-lid" => Some(&DYLAN_LID),
         #[cfg(feature = "lexers-javascript")]
@@ -9239,6 +9443,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "emacs-lisp" => Some(&EMACS_LISP),
         #[cfg(feature = "lexers-templates")]
         "erb" => Some(&ERB),
+        #[cfg(feature = "lexers-erlang")]
+        "erl" => Some(&ERL),
         #[cfg(feature = "lexers-erlang")]
         "erlang" => Some(&ERLANG),
         #[cfg(feature = "lexers-templates")]
@@ -9285,6 +9491,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "futhark" => Some(&FUTHARK),
         #[cfg(feature = "lexers-algebra")]
         "gap" => Some(&GAP),
+        #[cfg(feature = "lexers-algebra")]
+        "gap-console" => Some(&GAP_CONSOLE),
         #[cfg(feature = "lexers-asm")]
         "gas" => Some(&GAS),
         #[cfg(feature = "lexers-gcodelexer")]
@@ -9383,6 +9591,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "idl" => Some(&IDL),
         #[cfg(feature = "lexers-haskell")]
         "idris" => Some(&IDRIS),
+        #[cfg(feature = "lexers-erlang")]
+        "iex" => Some(&IEX),
         #[cfg(feature = "lexers-igor")]
         "igor" => Some(&IGOR),
         #[cfg(feature = "lexers-int_fiction")]
@@ -9435,6 +9645,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "javascript+smarty" => Some(&JAVASCRIPT_SMARTY),
         #[cfg(feature = "lexers-scripting")]
         "jcl" => Some(&JCL),
+        #[cfg(feature = "lexers-julia")]
+        "jlcon" => Some(&JLCON),
         #[cfg(feature = "lexers-jmespath")]
         "jmespath" => Some(&JMESPATH),
         #[cfg(feature = "lexers-templates")]
@@ -9535,6 +9747,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "mathematica" => Some(&MATHEMATICA),
         #[cfg(feature = "matlab")]
         "matlab" => Some(&MATLAB),
+        #[cfg(feature = "lexers-matlab")]
+        "matlabsession" => Some(&MATLABSESSION),
         #[cfg(feature = "lexers-maxima")]
         "maxima" => Some(&MAXIMA),
         #[cfg(feature = "lexers-minecraft")]
@@ -9605,6 +9819,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "nit" => Some(&NIT),
         #[cfg(feature = "nixos")]
         "nixos" => Some(&NIXOS),
+        #[cfg(feature = "lexers-javascript")]
+        "nodejsrepl" => Some(&NODEJSREPL),
         #[cfg(feature = "lexers-installers")]
         "nsis" => Some(&NSIS),
         #[cfg(feature = "lexers-numbair")]
@@ -9697,12 +9913,16 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "protobuf" => Some(&PROTOBUF),
         #[cfg(feature = "lexers-prql")]
         "prql" => Some(&PRQL),
+        #[cfg(feature = "lexers-php")]
+        "psysh" => Some(&PSYSH),
         #[cfg(feature = "lexers-ptx")]
         "ptx" => Some(&PTX),
         #[cfg(feature = "lexers-dsls")]
         "puppet" => Some(&PUPPET),
         #[cfg(feature = "lexers-purescript")]
         "purescript" => Some(&PURESCRIPT),
+        #[cfg(feature = "lexers-shell")]
+        "pwsh-session" => Some(&PWSH_SESSION),
         #[cfg(feature = "lexers-ul4")]
         "py+ul4" => Some(&PY_UL4),
         #[cfg(feature = "lexers-python")]
@@ -9747,6 +9967,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "ragel-objc" => Some(&RAGEL_OBJC),
         #[cfg(feature = "lexers-parsers")]
         "ragel-ruby" => Some(&RAGEL_RUBY),
+        #[cfg(feature = "lexers-ruby")]
+        "rbcon" => Some(&RBCON),
+        #[cfg(feature = "lexers-r")]
+        "rconsole" => Some(&RCONSOLE),
         #[cfg(feature = "lexers-r")]
         "rd" => Some(&RD),
         #[cfg(feature = "lexers-ml")]
@@ -9851,6 +10075,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "sql" => Some(&SQL),
         #[cfg(feature = "sql+jinja")]
         "sql+jinja" => Some(&SQL_JINJA),
+        #[cfg(feature = "lexers-sql")]
+        "sqlite3" => Some(&SQLITE3),
         #[cfg(feature = "lexers-configs")]
         "squidconf" => Some(&SQUIDCONF),
         #[cfg(feature = "lexers-srcinfo")]
@@ -9887,6 +10113,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "tcl" => Some(&TCL),
         #[cfg(feature = "lexers-shell")]
         "tcsh" => Some(&TCSH),
+        #[cfg(feature = "lexers-shell")]
+        "tcshcon" => Some(&TCSHCON),
         #[cfg(feature = "lexers-templates")]
         "tea" => Some(&TEA),
         #[cfg(feature = "lexers-templates")]

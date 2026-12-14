@@ -52,6 +52,9 @@ pub static CYTHON: &[u8] = include_bytes!("cython.bin");
 /// The data of Pygments' `DgLexer`.
 pub static DG: &[u8] = include_bytes!("dg.bin");
 
+/// The data of Pygments' `MSDOSSessionLexer`.
+pub static DOSCON: &[u8] = include_bytes!("doscon.bin");
+
 /// The data of Pygments' `DuelLexer`.
 pub static DUEL: &[u8] = include_bytes!("duel.bin");
 
@@ -199,6 +202,9 @@ pub static PTX: &[u8] = include_bytes!("ptx.bin");
 /// The data of Pygments' `PureScriptLexer`.
 pub static PURESCRIPT: &[u8] = include_bytes!("purescript.bin");
 
+/// The data of Pygments' `PowerShellSessionLexer`.
+pub static PWSH_SESSION: &[u8] = include_bytes!("pwsh_session.bin");
+
 /// The data of Pygments' `Python2TracebackLexer`.
 pub static PY2TB: &[u8] = include_bytes!("py2tb.bin");
 
@@ -222,6 +228,9 @@ pub static RAGEL: &[u8] = include_bytes!("ragel.bin");
 
 /// The data of Pygments' `RagelEmbeddedLexer`.
 pub static RAGEL_EM: &[u8] = include_bytes!("ragel_em.bin");
+
+/// The data of Pygments' `RubyConsoleLexer`.
+pub static RBCON: &[u8] = include_bytes!("rbcon.bin");
 
 /// The data of Pygments' `RdLexer`.
 pub static RD: &[u8] = include_bytes!("rd.bin");
@@ -313,6 +322,9 @@ pub static SPARQL: &[u8] = include_bytes!("sparql.bin");
 /// The data of Pygments' `SpiceLexer`.
 pub static SPICE: &[u8] = include_bytes!("spice.bin");
 
+/// The data of Pygments' `SqliteConsoleLexer`.
+pub static SQLITE3: &[u8] = include_bytes!("sqlite3.bin");
+
 /// The data of Pygments' `SrcinfoLexer`.
 pub static SRCINFO: &[u8] = include_bytes!("srcinfo.bin");
 
@@ -339,6 +351,9 @@ pub static TCL: &[u8] = include_bytes!("tcl.bin");
 
 /// The data of Pygments' `TcshLexer`.
 pub static TCSH: &[u8] = include_bytes!("tcsh.bin");
+
+/// The data of Pygments' `TcshSessionLexer`.
+pub static TCSHCON: &[u8] = include_bytes!("tcshcon.bin");
 
 /// The data of Pygments' `TeaLangLexer`.
 pub static TEA_LANG: &[u8] = include_bytes!("tea_lang.bin");

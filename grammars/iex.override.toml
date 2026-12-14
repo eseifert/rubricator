@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' ElixirConsoleLexer is Python code, not rules: prompts with code
+# for the Elixir lexer, errors and output.
+lexer = "sessions::iex"
+# The lexers that the hand-written one uses.
+uses = ["elixir"]
+
+[patterns]
+prompt = "_prompt_re"

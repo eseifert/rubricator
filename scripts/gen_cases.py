@@ -403,6 +403,23 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Sessions: prompts, code, output and errors of each console.
+SESSION = ["\n", "\n", " ", "x", "output", "é", "'", '"', "(", ")"]
+FRAGMENTS["doscon"] = SESSION + ["C:\\> ", "C:\\Users> ", "More? ", "dir", " /w", "echo %X%", "^\n", "\\\n", "(venv) "]
+FRAGMENTS["tcshcon"] = SESSION + ["$ ", "host> ", "? ", "ls", " -l", "echo $x", "\\\n", "(venv) "]
+FRAGMENTS["pwsh-session"] = SESSION + ["PS> ", "PS C:\\> ", "[host]: PS> ", "> ", ">> ", "Get-Item", " -Path x", "$x = 1", "`\n", "\\\n", "(venv) "]
+FRAGMENTS["rconsole"] = SESSION + ["> ", "+ ", ">", "+", "x <- 1", "print(x)", "[1] 1", "function(a) a"]
+FRAGMENTS["rbcon"] = SESSION + ["irb(main):001:0> ", "irb(main):002:1* ", ">> ", "?> ", "=> 1", "puts 'a'", "def f", "end"]
+FRAGMENTS["iex"] = SESSION + ["iex> ", "iex(1)> ", "...> ", "...(2)> ", "** (ArithmeticError) bad", "1 + 1", "IO.puts :a", "2"]
+FRAGMENTS["erl"] = SESSION + ["1> ", "(node@host)2> ", "1>", "* 1: syntax error", "X = 1.", "lists:map(F, L).", "ok"]
+FRAGMENTS["nodejsrepl"] = SESSION + ["> ", "... ", "..... ", "...", "let x = 1;", "x + 1", "undefined", "{ a: 1 }", "function f() {"]
+FRAGMENTS["psysh"] = SESSION + [">>> ", "... ", "...", "=> 1", "$x = 1;", "echo strlen($s);", "function f() {", "}"]
+FRAGMENTS["jlcon"] = SESSION + ["julia> ", "julia>", "help?> ", "shell> ", "      ", "ERROR: x", "x = 1", "sin(1)", "end"]
+FRAGMENTS["matlabsession"] = SESSION + [">> ", ">>", "??? Error", "...", "   ", "x = 1;", "disp(x)", "% c", "ans ="]
+FRAGMENTS["dylan-console"] = SESSION + ["? ", "?", " ", "format-out(\"x\");", "define method f () end;", "=> 1"]
+FRAGMENTS["gap-console"] = SESSION + ["gap> ", "brk> ", "> ", "Error, x", "x := 1;", "Print(x);", "end;"]
+FRAGMENTS["sqlite3"] = SESSION + ["sqlite> ", "   ...> ", "sqlite>", "SQL error: x", "select 1;", "from t", "1|a"]
+
 # Smarty's tags, with PHP code in {php}.
 SMARTY = [
     "{$x}", "{$a.b|upper}", "{if $x > 1}", "{/if}", "{foreach from=$a item=i}", "{/foreach}", "{* c *}",

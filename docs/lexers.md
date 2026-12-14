@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 559 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -201,6 +201,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | DTD | `dtd` | `lexers-html` |
 | Duel | `duel`, `jbst`, `jsonml+bst` | `lexers-webmisc` |
 | Dylan | `dylan` | `lexers-dylan` |
+| Dylan session | `dylan-console`, `dylan-repl` | `lexers-dylan` |
 | DylanLID | `dylan-lid`, `lid` | `lexers-dylan` |
 | Earl Grey | `earl-grey`, `earlgrey`, `eg` | `lexers-javascript` |
 | Easytrieve | `easytrieve` | `lexers-scripting` |
@@ -209,12 +210,14 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | ECL | `ecl` | `lexers-ecl` |
 | Eiffel | `eiffel` | `lexers-eiffel` |
 | Elixir | `elixir`, `ex`, `exs` | `lexers-erlang` |
+| Elixir iex session | `iex` | `lexers-erlang` |
 | Elm | `elm` | `lexers-elm` |
 | Elpi | `elpi` | `lexers-elpi` |
 | EmacsLisp | `emacs-lisp`, `elisp`, `emacs` | `lexers-lisp` |
 | Embedded Ragel | `ragel-em` | `lexers-parsers` |
 | ERB | `erb` | `lexers-templates` |
 | Erlang | `erlang` | `lexers-erlang` |
+| Erlang erl session | `erl` | `lexers-erlang` |
 | Evoque | `evoque` | `lexers-templates` |
 | execline | `execline` | `lexers-shell` |
 | Ezhil | `ezhil` | `lexers-ezhil` |
@@ -237,6 +240,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Futhark | `futhark` | `lexers-futhark` |
 | g-code | `gcode` | `lexers-gcodelexer` |
 | GAP | `gap` | `lexers-algebra` |
+| GAP session | `gap-console`, `gap-repl` | `lexers-algebra` |
 | GAS | `gas`, `asm` | `lexers-asm` |
 | GDScript | `gdscript`, `gd` | `gdscript` |
 | Genshi | `genshi`, `kid`, `xml+genshi`, `xml+kid` | `lexers-templates` |
@@ -321,6 +325,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Jsonnet | `jsonnet` | `lexers-jsonnet` |
 | JSX | `jsx`, `react` | `jsx` |
 | Julia | `julia`, `jl` | `lexers-julia` |
+| Julia console | `jlcon`, `julia-repl` | `lexers-julia` |
 | Juttle | `juttle` | `lexers-javascript` |
 | K | `k` | `lexers-q` |
 | Kal | `kal` | `lexers-javascript` |
@@ -358,6 +363,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Mason | `mason` | `lexers-templates` |
 | Mathematica | `mathematica`, `mma`, `nb`, `wl`, `wolfram` | `lexers-algebra` |
 | Matlab | `matlab` | `matlab` |
+| Matlab session | `matlabsession` | `lexers-matlab` |
 | Maxima | `maxima`, `macsyma` | `lexers-maxima` |
 | MCFunction | `mcfunction`, `mcf` | `lexers-minecraft` |
 | MCSchema | `mcschema` | `lexers-minecraft` |
@@ -378,6 +384,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | mozpercentpreproc | `mozpercentpreproc` | `lexers-markup` |
 | MQL | `mql`, `mq4`, `mq5`, `mql4`, `mql5` | `lexers-c_like` |
 | Mscgen | `mscgen`, `msc` | `lexers-dsls` |
+| MSDOS Session | `doscon` | `lexers-shell` |
 | MuPAD | `mupad` | `lexers-algebra` |
 | MXML | `mxml` | `lexers-actionscript` |
 | Myghty | `myghty` | `lexers-templates` |
@@ -393,6 +400,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Nimrod | `nimrod`, `nim` | `lexers-nimrod` |
 | Nit | `nit` | `lexers-nit` |
 | Nix | `nixos`, `nix` | `nixos` |
+| Node.js REPL console session | `nodejsrepl` | `lexers-javascript` |
 | NSIS | `nsis`, `nsi`, `nsh` | `lexers-installers` |
 | Numba_IR | `numba_ir`, `numbair` | `lexers-numbair` |
 | NumPy | `numpy` | `lexers-python` |
@@ -430,6 +438,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | PostScript | `postscript`, `postscr` | `lexers-graphics` |
 | POVRay | `pov` | `lexers-graphics` |
 | PowerShell | `powershell`, `pwsh`, `posh`, `ps1`, `psm1` | `powershell` |
+| PowerShell Session | `pwsh-session`, `ps1con` | `lexers-shell` |
 | Praat | `praat` | `lexers-praat` |
 | Procfile | `procfile` | `lexers-procfile` |
 | Prolog | `prolog` | `lexers-prolog` |
@@ -438,6 +447,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Properties | `properties`, `jproperties` | `lexers-configs` |
 | Protocol Buffer | `protobuf`, `proto` | `lexers-dsls` |
 | PRQL | `prql` | `lexers-prql` |
+| PsySH console session for PHP | `psysh` | `lexers-php` |
 | PTX | `ptx` | `lexers-ptx` |
 | Puppet | `puppet` | `lexers-dsls` |
 | PureScript | `purescript`, `purs` | `lexers-purescript` |
@@ -461,6 +471,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Ragel in Java Host | `ragel-java` | `lexers-parsers` |
 | Ragel in Objective C Host | `ragel-objc` | `lexers-parsers` |
 | Ragel in Ruby Host | `ragel-ruby`, `ragel-rb` | `lexers-parsers` |
+| RConsole | `rconsole`, `rout` | `lexers-r` |
 | Rd | `rd` | `lexers-r` |
 | ReasonML | `reasonml`, `reason` | `lexers-ml` |
 | Redcode | `redcode` | `lexers-esoteric` |
@@ -481,6 +492,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | RQL | `rql` | `lexers-sql` |
 | RSL | `rsl` | `lexers-dsls` |
 | Ruby | `ruby`, `rb`, `duby` | `ruby` |
+| Ruby irb session | `rbcon`, `irb` | `lexers-ruby` |
 | Rust | `rust`, `rs` | `rust` |
 | S | `splus`, `s`, `r` | `splus` |
 | SARL | `sarl` | `lexers-jvm` |
@@ -515,6 +527,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | Spice | `spice`, `spicelang` | `lexers-spice` |
 | SQL | `sql` | `sql` |
 | SQL+Jinja | `sql+jinja` | `sql+jinja` |
+| sqlite3con | `sqlite3` | `lexers-sql` |
 | SquidConf | `squidconf`, `squid.conf`, `squid` | `lexers-configs` |
 | Srcinfo | `srcinfo` | `lexers-srcinfo` |
 | Stan | `stan` | `lexers-modeling` |
@@ -532,6 +545,7 @@ rubricator has 545 of Pygments' lexers. Each is known by Pygments' name and alia
 | TASM | `tasm` | `lexers-asm` |
 | Tcl | `tcl` | `lexers-tcl` |
 | Tcsh | `tcsh`, `csh` | `lexers-shell` |
+| Tcsh Session | `tcshcon` | `lexers-shell` |
 | Tea | `tea` | `lexers-templates` |
 | teal | `teal` | `lexers-teal` |
 | Tera Term macro | `teratermmacro`, `teraterm`, `ttl` | `lexers-teraterm` |

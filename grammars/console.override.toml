@@ -10,3 +10,6 @@ uses = ["bash"]
 [patterns]
 venv = "_venv"
 ps1 = "_ps1rgx"
+
+[words]
+ps2 = ["_ps2"]

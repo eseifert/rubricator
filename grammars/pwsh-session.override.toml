@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' PowerShellSessionLexer is Python code, not rules: prompts with
+# commands for the PowerShell lexer, and output.
+lexer = "sessions::pwsh_session"
+# The lexers that the hand-written one uses.
+uses = ["powershell"]
+
+[patterns]
+venv = "_venv"
+ps1 = "_ps1rgx"
+
+[words]
+ps2 = ["_ps2"]

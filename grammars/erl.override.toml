@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' ErlangShellLexer is Python code, not rules: prompts with code
+# for the Erlang lexer, tracebacks and output.
+lexer = "sessions::erl"
+# The lexers that the hand-written one uses.
+uses = ["erlang"]
+
+[patterns]
+prompt = "_prompt_re"

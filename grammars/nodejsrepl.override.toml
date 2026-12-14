@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' NodeConsoleLexer is Python code, not rules: prompts with code
+# for the JavaScript lexer, and output, which it lexes as JavaScript too.
+lexer = "sessions::nodejsrepl"
+# The lexers that the hand-written one uses.
+uses = ["javascript"]

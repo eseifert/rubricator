@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' PsyshConsoleLexer is Python code, not rules: prompts with code
+# for the PHP lexer (from PHP code on), and output.
+lexer = "sessions::psysh"
+# The lexers that the hand-written one uses.
+uses = ["php"]

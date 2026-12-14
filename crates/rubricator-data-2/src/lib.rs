@@ -100,6 +100,9 @@ pub static DTD: &[u8] = include_bytes!("dtd.bin");
 /// The data of Pygments' `DylanLexer`.
 pub static DYLAN: &[u8] = include_bytes!("dylan.bin");
 
+/// The data of Pygments' `DylanConsoleLexer`.
+pub static DYLAN_CONSOLE: &[u8] = include_bytes!("dylan_console.bin");
+
 /// The data of Pygments' `DylanLidLexer`.
 pub static DYLAN_LID: &[u8] = include_bytes!("dylan_lid.bin");
 
@@ -120,6 +123,9 @@ pub static ELM: &[u8] = include_bytes!("elm.bin");
 
 /// The data of Pygments' `ElpiLexer`.
 pub static ELPI: &[u8] = include_bytes!("elpi.bin");
+
+/// The data of Pygments' `ErlangShellLexer`.
+pub static ERL: &[u8] = include_bytes!("erl.bin");
 
 /// The data of Pygments' `ErlangLexer`.
 pub static ERLANG: &[u8] = include_bytes!("erlang.bin");
@@ -219,6 +225,9 @@ pub static IDL: &[u8] = include_bytes!("idl.bin");
 
 /// The data of Pygments' `IdrisLexer`.
 pub static IDRIS: &[u8] = include_bytes!("idris.bin");
+
+/// The data of Pygments' `ElixirConsoleLexer`.
+pub static IEX: &[u8] = include_bytes!("iex.bin");
 
 /// The data of Pygments' `IgorLexer`.
 pub static IGOR: &[u8] = include_bytes!("igor.bin");
