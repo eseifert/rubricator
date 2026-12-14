@@ -1068,6 +1068,16 @@ pub(crate) static CPSA: Info = Info {
     kind: Kind::Data(&CPSA_DATA),
 };
 
+#[cfg(feature = "lexers-crystal")]
+pub(crate) static CR_DATA: Data = Data::new(rubricator_data_1::CR);
+/// Pygments' `CrystalLexer`.
+#[cfg(feature = "lexers-crystal")]
+pub(crate) static CR: Info = Info {
+    name: "Crystal",
+    aliases: &["cr", "crystal"],
+    kind: Kind::Data(&CR_DATA),
+};
+
 #[cfg(feature = "lexers-dsls")]
 pub(crate) static CRMSH_DATA: Data = Data::new(rubricator_data_2::CRMSH);
 /// Pygments' `CrmshLexer`.
@@ -5183,6 +5193,16 @@ pub(crate) static TERMINFO: Info = Info {
     kind: Kind::Data(&TERMINFO_DATA),
 };
 
+#[cfg(feature = "lexers-configs")]
+pub(crate) static TERRAFORM_DATA: Data = Data::new(rubricator_data_1::TERRAFORM);
+/// Pygments' `TerraformLexer`.
+#[cfg(feature = "lexers-configs")]
+pub(crate) static TERRAFORM: Info = Info {
+    name: "Terraform",
+    aliases: &["terraform", "tf", "hcl"],
+    kind: Kind::Data(&TERRAFORM_DATA),
+};
+
 #[cfg(feature = "tex")]
 pub(crate) static TEX_DATA: Data = Data::new(include_bytes!("tex.bin"));
 /// Pygments' `TexLexer`.
@@ -6175,6 +6195,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &CPP_OBJDUMP,
     #[cfg(feature = "lexers-lisp")]
     &CPSA,
+    #[cfg(feature = "lexers-crystal")]
+    &CR,
     #[cfg(feature = "lexers-dsls")]
     &CRMSH,
     #[cfg(feature = "lexers-d")]
@@ -6955,6 +6977,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TERMCAP,
     #[cfg(feature = "lexers-configs")]
     &TERMINFO,
+    #[cfg(feature = "lexers-configs")]
+    &TERRAFORM,
     #[cfg(feature = "tex")]
     &TEX,
     #[cfg(feature = "lexers-dsls")]
@@ -7284,6 +7308,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("cpp", &CPP_DATA),
     #[cfg(feature = "lexers-lisp")]
     ("cpsa", &CPSA_DATA),
+    #[cfg(feature = "lexers-crystal")]
+    ("cr", &CR_DATA),
     #[cfg(feature = "lexers-dsls")]
     ("crmsh", &CRMSH_DATA),
     #[cfg(feature = "lexers-d")]
@@ -7962,6 +7988,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("termcap", &TERMCAP_DATA),
     #[cfg(feature = "lexers-configs")]
     ("terminfo", &TERMINFO_DATA),
+    #[cfg(feature = "lexers-configs")]
+    ("terraform", &TERRAFORM_DATA),
     #[cfg(feature = "tex")]
     ("tex", &TEX_DATA),
     #[cfg(feature = "lexers-dsls")]
@@ -8287,6 +8315,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "cpp-objdump" | "c++-objdumb" | "cxx-objdump" => Some(&CPP_OBJDUMP),
         #[cfg(feature = "lexers-lisp")]
         "cpsa" => Some(&CPSA),
+        #[cfg(feature = "lexers-crystal")]
+        "cr" | "crystal" => Some(&CR),
         #[cfg(feature = "lexers-dsls")]
         "crmsh" | "pcmk" => Some(&CRMSH),
         #[cfg(feature = "lexers-d")]
@@ -9067,6 +9097,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "termcap" => Some(&TERMCAP),
         #[cfg(feature = "lexers-configs")]
         "terminfo" => Some(&TERMINFO),
+        #[cfg(feature = "lexers-configs")]
+        "terraform" | "tf" | "hcl" => Some(&TERRAFORM),
         #[cfg(feature = "tex")]
         "tex" | "latex" => Some(&TEX),
         #[cfg(feature = "lexers-dsls")]
@@ -9423,6 +9455,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "cpp-objdump" => Some(&CPP_OBJDUMP),
         #[cfg(feature = "lexers-lisp")]
         "cpsa" => Some(&CPSA),
+        #[cfg(feature = "lexers-crystal")]
+        "cr" => Some(&CR),
         #[cfg(feature = "lexers-dsls")]
         "crmsh" => Some(&CRMSH),
         #[cfg(feature = "lexers-d")]
@@ -10219,6 +10253,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "termcap" => Some(&TERMCAP),
         #[cfg(feature = "lexers-configs")]
         "terminfo" => Some(&TERMINFO),
+        #[cfg(feature = "lexers-configs")]
+        "terraform" => Some(&TERRAFORM),
         #[cfg(feature = "tex")]
         "tex" => Some(&TEX),
         #[cfg(feature = "lexers-dsls")]

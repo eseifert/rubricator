@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' CrystalLexer does in Python: here-documents, whose bodies
+# follow the line that opens them, as Ruby's.
+context = "ruby::Context"
+
+[callbacks]
+"pygments.lexers.crystal.CrystalLexer.heredoc_callback" = "ruby::crystal_heredoc"

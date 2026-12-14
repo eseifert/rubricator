@@ -43,7 +43,11 @@ pub(crate) mod markup;
 pub(crate) mod modula2;
 #[cfg(feature = "lexers-perl")]
 pub(crate) mod perl;
-#[cfg(feature = "ruby")]
+#[cfg(any(
+    feature = "ruby",
+    feature = "lexers-crystal",
+    feature = "lexers-configs"
+))]
 pub(crate) mod ruby;
 #[cfg(any(
     feature = "console",
@@ -147,7 +151,7 @@ pub(crate) enum Context {
     None,
     #[cfg(feature = "yaml")]
     Yaml(yaml::Context),
-    #[cfg(feature = "ruby")]
+    #[cfg(any(feature = "ruby", feature = "lexers-crystal"))]
     Ruby(ruby::Context),
     #[cfg(feature = "lexers-perl")]
     Perl(perl::Context),
@@ -189,7 +193,7 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
     match name {
         #[cfg(feature = "yaml")]
         "yaml::Context" => Some(|| Context::Yaml(yaml::Context::default())),
-        #[cfg(feature = "ruby")]
+        #[cfg(any(feature = "ruby", feature = "lexers-crystal"))]
         "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
         #[cfg(feature = "lexers-perl")]
         "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
@@ -244,6 +248,10 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "perl::opening_brace" => Some(f(perl::opening_brace)),
         #[cfg(feature = "ruby")]
         "ruby::heredoc" => Some(f(ruby::heredoc)),
+        #[cfg(feature = "lexers-crystal")]
+        "ruby::crystal_heredoc" => Some(f(ruby::crystal_heredoc)),
+        #[cfg(feature = "lexers-configs")]
+        "ruby::terraform_heredoc" => Some(f(ruby::terraform_heredoc)),
         #[cfg(feature = "lexers-slash")]
         "slash::right_angle_bracket" => Some(f(slash::right_angle_bracket)),
         #[cfg(feature = "ruby")]

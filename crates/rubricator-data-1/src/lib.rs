@@ -154,6 +154,9 @@ pub static COMAL: &[u8] = include_bytes!("comal.bin");
 /// The data of Pygments' `CplintLexer`.
 pub static CPLINT: &[u8] = include_bytes!("cplint.bin");
 
+/// The data of Pygments' `CrystalLexer`.
+pub static CR: &[u8] = include_bytes!("cr.bin");
+
 /// The data of Pygments' `CsoundScoreLexer`.
 pub static CSOUND_SCORE: &[u8] = include_bytes!("csound_score.bin");
 
@@ -291,6 +294,9 @@ pub static TERMCAP: &[u8] = include_bytes!("termcap.bin");
 
 /// The data of Pygments' `TerminfoLexer`.
 pub static TERMINFO: &[u8] = include_bytes!("terminfo.bin");
+
+/// The data of Pygments' `TerraformLexer`.
+pub static TERRAFORM: &[u8] = include_bytes!("terraform.bin");
 
 /// The data of Pygments' `UnixConfigLexer`.
 pub static UNIXCONFIG: &[u8] = include_bytes!("unixconfig.bin");

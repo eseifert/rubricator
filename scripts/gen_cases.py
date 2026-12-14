@@ -403,6 +403,11 @@ FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
 FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@ID"', '"@idx"', "@id", '"@'] * 2
+# Here-documents, with and without their end.
+HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
+FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
+FRAGMENTS["terraform"] = HEREDOC + ["<<EOS\n", "<<-EOS\n", 'resource "a" "b" {', "}", "x = 1", '"s"', "${var.x}", "# c", "[1, 2]"]
+
 # Languages by indentation: lines that start blocks (comments, filters),
 # and lines indented after them.
 INDENT = ["\n", "\n", "\n  ", "\n    ", "\n\t", "  ", " ", "x", "text", "é"]

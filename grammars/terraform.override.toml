@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' TerraformLexer does in Python: here-documents, whose
+# bodies follow the line that opens them.
+
+[callbacks]
+"pygments.lexers.configs.TerraformLexer.heredoc_callback" = "ruby::terraform_heredoc"
