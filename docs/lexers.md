@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 533 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -99,6 +99,8 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | ASCII armored | `asc`, `pem` | `lexers-asc` |
 | ASN.1 | `asn1` | `lexers-asn1` |
 | AspectJ | `aspectj` | `lexers-jvm` |
+| aspx-cs | `aspx-cs` | `lexers-dotnet` |
+| aspx-vb | `aspx-vb` | `lexers-dotnet` |
 | Asymptote | `asymptote`, `asy` | `lexers-graphics` |
 | Augeas | `augeas` | `lexers-configs` |
 | autohotkey | `autohotkey`, `ahk` | `lexers-automation` |
@@ -235,6 +237,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | GAP | `gap` | `lexers-algebra` |
 | GAS | `gas`, `asm` | `lexers-asm` |
 | GDScript | `gdscript`, `gd` | `gdscript` |
+| Genshi | `genshi`, `kid`, `xml+genshi`, `xml+kid` | `lexers-templates` |
 | Genshi Text | `genshitext` | `lexers-templates` |
 | Gettext Catalog | `pot`, `po` | `pot` |
 | Gherkin | `gherkin`, `cucumber` | `lexers-testing` |
@@ -262,6 +265,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | HTML + Angular2 | `html+ng2` | `lexers-templates` |
 | HTML+Django/Jinja | `html+django`, `html+jinja`, `htmldjango` | `html+django` |
 | HTML+Evoque | `html+evoque` | `lexers-templates` |
+| HTML+Genshi | `html+genshi`, `html+kid` | `lexers-templates` |
 | HTML+Handlebars | `html+handlebars` | `html+handlebars` |
 | HTML+Lasso | `html+lasso` | `lexers-templates` |
 | HTML+Mako | `html+mako` | `lexers-templates` |
@@ -288,6 +292,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | Janet | `janet` | `lexers-lisp` |
 | Jasmin | `jasmin`, `jasminxt` | `lexers-jvm` |
 | Java | `java` | `java` |
+| Java Server Page | `jsp` | `lexers-templates` |
 | JavaScript | `javascript`, `js` | `javascript` |
 | JavaScript+Django/Jinja | `javascript+django`, `js+django`, `javascript+jinja`, `js+jinja` | `javascript+django` |
 | JavaScript+Genshi Text | `js+genshitext`, `js+genshi`, `javascript+genshitext`, `javascript+genshi` | `lexers-templates` |
@@ -474,6 +479,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | SAS | `sas` | `lexers-sas` |
 | Savi | `savi` | `lexers-savi` |
 | Scala | `scala` | `lexers-jvm` |
+| Scalate Server Page | `ssp` | `lexers-templates` |
 | scdoc | `scdoc`, `scd` | `lexers-scdoc` |
 | Scheme | `scheme`, `scm` | `lexers-lisp` |
 | Scilab | `scilab` | `lexers-matlab` |
@@ -516,6 +522,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | TASM | `tasm` | `lexers-asm` |
 | Tcl | `tcl` | `lexers-tcl` |
 | Tcsh | `tcsh`, `csh` | `lexers-shell` |
+| Tea | `tea` | `lexers-templates` |
 | teal | `teal` | `lexers-teal` |
 | Tera Term macro | `teratermmacro`, `teraterm`, `ttl` | `lexers-teraterm` |
 | Termcap | `termcap` | `lexers-configs` |
@@ -531,6 +538,7 @@ rubricator has 525 of Pygments' lexers. Each is known by Pygments' name and alia
 | TOML | `toml` | `toml` |
 | TrafficScript | `trafficscript`, `rts` | `lexers-trafficscript` |
 | Transact-SQL | `tsql`, `t-sql` | `lexers-sql` |
+| Treetop | `treetop` | `lexers-parsers` |
 | TSX | `tsx` | `lexers-jsx` |
 | Turtle | `turtle` | `lexers-rdf` |
 | Twig | `twig` | `lexers-templates` |

@@ -67,6 +67,9 @@ pub static FANCY: &[u8] = include_bytes!("fancy.bin");
 /// The data of Pygments' `FishShellLexer`.
 pub static FISH: &[u8] = include_bytes!("fish.bin");
 
+/// The data of Pygments' `GenshiMarkupLexer`.
+pub static GENSHI_MARKUP: &[u8] = include_bytes!("genshi_markup.bin");
+
 /// The data of Pygments' `GenshiTextLexer`.
 pub static GENSHITEXT: &[u8] = include_bytes!("genshitext.bin");
 
@@ -90,6 +93,9 @@ pub static ISABELLE: &[u8] = include_bytes!("isabelle.bin");
 
 /// The data of Pygments' `JclLexer`.
 pub static JCL: &[u8] = include_bytes!("jcl.bin");
+
+/// The data of Pygments' `JspRootLexer`.
+pub static JSP_ROOT: &[u8] = include_bytes!("jsp_root.bin");
 
 /// The data of Pygments' `KLexer`.
 pub static K: &[u8] = include_bytes!("k.bin");
@@ -322,6 +328,12 @@ pub static TCL: &[u8] = include_bytes!("tcl.bin");
 /// The data of Pygments' `TcshLexer`.
 pub static TCSH: &[u8] = include_bytes!("tcsh.bin");
 
+/// The data of Pygments' `TeaLangLexer`.
+pub static TEA_LANG: &[u8] = include_bytes!("tea_lang.bin");
+
+/// The data of Pygments' `TeaTemplateRootLexer`.
+pub static TEA_ROOT: &[u8] = include_bytes!("tea_root.bin");
+
 /// The data of Pygments' `TealLexer`.
 pub static TEAL: &[u8] = include_bytes!("teal.bin");
 
@@ -342,6 +354,9 @@ pub static TODOTXT: &[u8] = include_bytes!("todotxt.bin");
 
 /// The data of Pygments' `RtsLexer`.
 pub static TRAFFICSCRIPT: &[u8] = include_bytes!("trafficscript.bin");
+
+/// The data of Pygments' `TreetopBaseLexer`.
+pub static TREETOP_BASE: &[u8] = include_bytes!("treetop_base.bin");
 
 /// The data of Pygments' `TransactSqlLexer`.
 pub static TSQL: &[u8] = include_bytes!("tsql.bin");

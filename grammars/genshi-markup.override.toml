@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that Genshi templates (genshi, html+genshi) delegate to: the
+# directives and expressions, with the markup for the XML or HTML lexer.
+class = "pygments.lexers.templates.GenshiMarkupLexer"
+feature = "lexers-templates"

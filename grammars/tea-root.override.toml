@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that Tea templates (tea) delegate to: the template code, with
+# the markup for the XML lexer.
+class = "pygments.lexers.templates.TeaTemplateRootLexer"
+feature = "lexers-templates"

@@ -25,6 +25,9 @@ pub static ALLOY: &[u8] = include_bytes!("alloy.bin");
 /// The data of Pygments' `AspectJLexer`.
 pub static ASPECTJ: &[u8] = include_bytes!("aspectj.bin");
 
+/// The data of Pygments' `GenericAspxLexer`.
+pub static ASPX_GENERIC: &[u8] = include_bytes!("aspx_generic.bin");
+
 /// The data of Pygments' `AsymptoteLexer`.
 pub static ASYMPTOTE: &[u8] = include_bytes!("asymptote.bin");
 

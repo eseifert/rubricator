@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that JSP and SSP templates (jsp, ssp) delegate to: the code, as
+# Java (SSP's Scala too, as Pygments has it), with the markup for the XML
+# lexer.
+class = "pygments.lexers.templates.JspRootLexer"
+feature = "lexers-templates"

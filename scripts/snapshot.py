@@ -39,7 +39,8 @@ JavaScript with Lasso pass it ``requiredelimiters``); it has no states.
 
 A lexer that others use and that Pygments has no name for has an override
 file with ``class`` (its qualified name) and ``feature`` (the feature of the
-lexer that uses it); it is snapshot by the name of its file.
+lexer that uses it); it is snapshot by the name of its file, and the lexers
+that use it name it so.
 
 A lexer whose own ``get_tokens_unprocessed`` only changes the types of
 tokens by lists of words has an override file with ``remap``, the changes in
@@ -112,6 +113,29 @@ def closure(fn):
     return {name: cell.cell_contents for name, cell in zip(fn.__code__.co_freevars, fn.__closure__ or ())}
 
 
+def helpers():
+    """The grammars of the lexers that others use and that Pygments has no
+    name for, by class (the ``class`` of their override files)."""
+    out = {}
+    for path in GRAMMARS.glob("*.override.toml"):
+        extra = tomllib.loads(path.read_text(encoding="utf-8"))
+        if "class" in extra:
+            out[extra["class"]] = path.name.removesuffix(".override.toml")
+    return out
+
+
+def name_of(cls):
+    """The name of a lexer's grammar: its first alias, or for a lexer
+    without one, the grammar whose override names its class."""
+    if cls.aliases:
+        return cls.aliases[0]
+    qualified = f"{cls.__module__}.{cls.__qualname__}"
+    found = helpers().get(qualified)
+    if found is None:
+        raise ValueError(f"{qualified} has no alias, and no override file names it as its class")
+    return found
+
+
 def using(fn):
     """The inline table of a ``using()`` callback, or None if fn is not one."""
     if fn.__qualname__ != "using.<locals>.callback":
@@ -119,7 +143,7 @@ def using(fn):
     cells = closure(fn)
     kwargs = cells.get("kwargs") or {}
     other = cells.get("_other")
-    out = {"using": "this" if other is None else other.aliases[0]}
+    out = {"using": "this" if other is None else name_of(other)}
     stack = cells["gt_kwargs"].get("stack")
     if kwargs == {"_startinline": True}:
         # PhpLexer's option: its get_tokens_unprocessed starts in "php".
@@ -279,8 +303,8 @@ def delegate(lexer, extra):
     if not isinstance(lexer, DelegatingLexer):
         return None
     out = {
-        "root": type(lexer.root_lexer).aliases[0],
-        "language": type(lexer.language_lexer).aliases[0],
+        "root": name_of(type(lexer.root_lexer)),
+        "language": name_of(type(lexer.language_lexer)),
         "needle": token_name(lexer.needle),
     }
     if "delegate_stack" in extra:
@@ -304,7 +328,8 @@ def grammar(cls, extra):
             out.append(rule)
         states[name] = out
     return {
-        "name": cls.name,
+        # Helpers that Pygments has no name for go by their class.
+        "name": cls.name or cls.__name__,
         "class": f"{cls.__module__}.{cls.__name__}",
         "aliases": list(cls.aliases),
         "filenames": list(cls.filenames),

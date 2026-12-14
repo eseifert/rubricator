@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that Treetop grammars (treetop) delegate to: the grammar, with
+# the Ruby code in it for the Ruby lexer.
+class = "pygments.lexers.parsers.TreetopBaseLexer"
+feature = "lexers-parsers"

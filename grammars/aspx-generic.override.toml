@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# The lexer that ASP.NET pages (aspx-cs, aspx-vb) delegate to: their
+# markup, with the code for C# or VB.NET.
+class = "pygments.lexers.dotnet.GenericAspxLexer"
+feature = "lexers-dotnet"

@@ -363,6 +363,42 @@ pub(crate) static ASPECTJ: Info = Info {
     kind: Kind::Data(&ASPECTJ_DATA),
 };
 
+/// Pygments' `CSharpAspxLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static ASPX_CS: Info = Info {
+    name: "aspx-cs",
+    aliases: &["aspx-cs"],
+    kind: Kind::Delegate {
+        root: &CSHARP,
+        language: &ASPX_GENERIC,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static ASPX_GENERIC_DATA: Data = Data::new(rubricator_data_2::ASPX_GENERIC);
+/// Pygments' `GenericAspxLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static ASPX_GENERIC: Info = Info {
+    name: "aspx-gen",
+    aliases: &[],
+    kind: Kind::Data(&ASPX_GENERIC_DATA),
+};
+
+/// Pygments' `VbNetAspxLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static ASPX_VB: Info = Info {
+    name: "aspx-vb",
+    aliases: &["aspx-vb"],
+    kind: Kind::Delegate {
+        root: &VB_NET,
+        language: &ASPX_GENERIC,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 #[cfg(feature = "lexers-graphics")]
 pub(crate) static ASYMPTOTE_DATA: Data = Data::new(rubricator_data_2::ASYMPTOTE);
 /// Pygments' `AsymptoteLexer`.
@@ -1216,7 +1252,7 @@ pub(crate) static CYTHON: Info = Info {
     kind: Kind::Data(&CYTHON_DATA),
 };
 
-#[cfg(feature = "lexers-d")]
+#[cfg(any(feature = "lexers-d", feature = "lexers-parsers"))]
 pub(crate) static D_DATA: Data = Data::new(rubricator_data_2::D);
 /// Pygments' `DLexer`.
 #[cfg(feature = "lexers-d")]
@@ -1767,6 +1803,29 @@ pub(crate) static GDSCRIPT: Info = Info {
     kind: Kind::Data(&GDSCRIPT_DATA),
 };
 
+/// Pygments' `GenshiLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static GENSHI: Info = Info {
+    name: "Genshi",
+    aliases: &["genshi", "kid", "xml+genshi", "xml+kid"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &GENSHI_MARKUP,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-templates")]
+pub(crate) static GENSHI_MARKUP_DATA: Data = Data::new(rubricator_data_4::GENSHI_MARKUP);
+/// Pygments' `GenshiMarkupLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static GENSHI_MARKUP: Info = Info {
+    name: "GenshiMarkupLexer",
+    aliases: &[],
+    kind: Kind::Data(&GENSHI_MARKUP_DATA),
+};
+
 #[cfg(feature = "lexers-templates")]
 pub(crate) static GENSHITEXT_DATA: Data = Data::new(rubricator_data_4::GENSHITEXT);
 /// Pygments' `GenshiTextLexer`.
@@ -2028,6 +2087,19 @@ pub(crate) static HTML_EVOQUE: Info = Info {
     kind: Kind::Delegate {
         root: &HTML,
         language: &EVOQUE,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+/// Pygments' `HtmlGenshiLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static HTML_GENSHI: Info = Info {
+    name: "HTML+Genshi",
+    aliases: &["html+genshi", "html+kid"],
+    kind: Kind::Delegate {
+        root: &HTML,
+        language: &GENSHI_MARKUP,
         needle: crate::Token::Other,
         stack: &["root"],
     },
@@ -2528,6 +2600,29 @@ pub(crate) static JSONNET: Info = Info {
     kind: Kind::Data(&JSONNET_DATA),
 };
 
+/// Pygments' `JspLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JSP: Info = Info {
+    name: "Java Server Page",
+    aliases: &["jsp"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &JSP_ROOT,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JSP_ROOT_DATA: Data = Data::new(rubricator_data_4::JSP_ROOT);
+/// Pygments' `JspRootLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static JSP_ROOT: Info = Info {
+    name: "JspRootLexer",
+    aliases: &[],
+    kind: Kind::Data(&JSP_ROOT_DATA),
+};
+
 #[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
 pub(crate) static JSX_DATA: Data = Data::new(include_bytes!("jsx.bin"));
 /// Pygments' `JsxLexer`.
@@ -2568,7 +2663,7 @@ pub(crate) static K: Info = Info {
     kind: Kind::Data(&K_DATA),
 };
 
-#[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
+#[cfg(feature = "lexers-javascript")]
 pub(crate) static KAL_DATA: Data = Data::new(rubricator_data_2::KAL);
 /// Pygments' `KalLexer`.
 #[cfg(feature = "lexers-javascript")]
@@ -2638,7 +2733,7 @@ pub(crate) static KUIN: Info = Info {
     kind: Kind::Data(&KUIN_DATA),
 };
 
-#[cfg(feature = "lexers-javascript")]
+#[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
 pub(crate) static LASSO_DATA: Data = Data::new(rubricator_data_2::LASSO);
 /// Pygments' `LassoLexer`.
 #[cfg(feature = "lexers-javascript")]
@@ -3348,7 +3443,7 @@ pub(crate) static OBJECTIVE_C__: Info = Info {
     kind: Kind::Data(&OBJECTIVE_C___DATA),
 };
 
-#[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
+#[cfg(feature = "lexers-javascript")]
 pub(crate) static OBJECTIVE_J_DATA: Data = Data::new(rubricator_data_2::OBJECTIVE_J);
 /// Pygments' `ObjectiveJLexer`.
 #[cfg(feature = "lexers-javascript")]
@@ -4513,6 +4608,19 @@ pub(crate) static SRCINFO: Info = Info {
     kind: Kind::Data(&SRCINFO_DATA),
 };
 
+/// Pygments' `SspLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static SSP: Info = Info {
+    name: "Scalate Server Page",
+    aliases: &["ssp"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &JSP_ROOT,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
 #[cfg(feature = "lexers-modeling")]
 pub(crate) static STAN_DATA: Data = Data::new(rubricator_data_3::STAN);
 /// Pygments' `StanLexer`.
@@ -4663,6 +4771,39 @@ pub(crate) static TCSH: Info = Info {
     kind: Kind::Data(&TCSH_DATA),
 };
 
+/// Pygments' `TeaTemplateLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static TEA: Info = Info {
+    name: "Tea",
+    aliases: &["tea"],
+    kind: Kind::Delegate {
+        root: &XML,
+        language: &TEA_ROOT,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-templates")]
+pub(crate) static TEA_LANG_DATA: Data = Data::new(rubricator_data_4::TEA_LANG);
+/// Pygments' `TeaLangLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static TEA_LANG: Info = Info {
+    name: "TeaLangLexer",
+    aliases: &[],
+    kind: Kind::Data(&TEA_LANG_DATA),
+};
+
+#[cfg(feature = "lexers-templates")]
+pub(crate) static TEA_ROOT_DATA: Data = Data::new(rubricator_data_4::TEA_ROOT);
+/// Pygments' `TeaTemplateRootLexer`.
+#[cfg(feature = "lexers-templates")]
+pub(crate) static TEA_ROOT: Info = Info {
+    name: "TeaTemplateRootLexer",
+    aliases: &[],
+    kind: Kind::Data(&TEA_ROOT_DATA),
+};
+
 #[cfg(feature = "lexers-teal")]
 pub(crate) static TEAL_DATA: Data = Data::new(rubricator_data_4::TEAL);
 /// Pygments' `TealLexer`.
@@ -4791,6 +4932,29 @@ pub(crate) static TRAFFICSCRIPT: Info = Info {
     name: "TrafficScript",
     aliases: &["trafficscript", "rts"],
     kind: Kind::Data(&TRAFFICSCRIPT_DATA),
+};
+
+/// Pygments' `TreetopLexer`.
+#[cfg(feature = "lexers-parsers")]
+pub(crate) static TREETOP: Info = Info {
+    name: "Treetop",
+    aliases: &["treetop"],
+    kind: Kind::Delegate {
+        root: &RUBY,
+        language: &TREETOP_BASE,
+        needle: crate::Token::Other,
+        stack: &["root"],
+    },
+};
+
+#[cfg(feature = "lexers-parsers")]
+pub(crate) static TREETOP_BASE_DATA: Data = Data::new(rubricator_data_4::TREETOP_BASE);
+/// Pygments' `TreetopBaseLexer`.
+#[cfg(feature = "lexers-parsers")]
+pub(crate) static TREETOP_BASE: Info = Info {
+    name: "TreetopBaseLexer",
+    aliases: &[],
+    kind: Kind::Data(&TREETOP_BASE_DATA),
 };
 
 #[cfg(feature = "lexers-sql")]
@@ -5512,6 +5676,10 @@ pub(crate) static LEXERS: &[&Info] = &[
     &ASN1,
     #[cfg(feature = "lexers-jvm")]
     &ASPECTJ,
+    #[cfg(feature = "lexers-dotnet")]
+    &ASPX_CS,
+    #[cfg(feature = "lexers-dotnet")]
+    &ASPX_VB,
     #[cfg(feature = "lexers-graphics")]
     &ASYMPTOTE,
     #[cfg(feature = "lexers-configs")]
@@ -5787,6 +5955,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     #[cfg(feature = "gdscript")]
     &GDSCRIPT,
     #[cfg(feature = "lexers-templates")]
+    &GENSHI,
+    #[cfg(feature = "lexers-templates")]
     &GENSHITEXT,
     #[cfg(feature = "lexers-testing")]
     &GHERKIN,
@@ -5838,6 +6008,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HTML_DJANGO,
     #[cfg(feature = "lexers-templates")]
     &HTML_EVOQUE,
+    #[cfg(feature = "lexers-templates")]
+    &HTML_GENSHI,
     #[cfg(feature = "html+handlebars")]
     &HTML_HANDLEBARS,
     #[cfg(feature = "lexers-templates")]
@@ -5926,6 +6098,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &JSONLD,
     #[cfg(feature = "lexers-jsonnet")]
     &JSONNET,
+    #[cfg(feature = "lexers-templates")]
+    &JSP,
     #[cfg(feature = "jsx")]
     &JSX,
     #[cfg(feature = "lexers-julia")]
@@ -6316,6 +6490,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SQUIDCONF,
     #[cfg(feature = "lexers-srcinfo")]
     &SRCINFO,
+    #[cfg(feature = "lexers-templates")]
+    &SSP,
     #[cfg(feature = "lexers-modeling")]
     &STAN,
     #[cfg(feature = "lexers-stata")]
@@ -6346,6 +6522,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TCL,
     #[cfg(feature = "lexers-shell")]
     &TCSH,
+    #[cfg(feature = "lexers-templates")]
+    &TEA,
     #[cfg(feature = "lexers-teal")]
     &TEAL,
     #[cfg(feature = "lexers-teraterm")]
@@ -6372,6 +6550,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TRAC_WIKI,
     #[cfg(feature = "lexers-trafficscript")]
     &TRAFFICSCRIPT,
+    #[cfg(feature = "lexers-parsers")]
+    &TREETOP,
     #[cfg(feature = "lexers-sql")]
     &TSQL,
     #[cfg(feature = "lexers-jsx")]
@@ -6547,6 +6727,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("asn1", &ASN1_DATA),
     #[cfg(feature = "lexers-jvm")]
     ("aspectj", &ASPECTJ_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("aspx-generic", &ASPX_GENERIC_DATA),
     #[cfg(feature = "lexers-graphics")]
     ("asymptote", &ASYMPTOTE_DATA),
     #[cfg(feature = "lexers-configs")]
@@ -6689,7 +6871,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("cypher", &CYPHER_DATA),
     #[cfg(feature = "lexers-python")]
     ("cython", &CYTHON_DATA),
-    #[cfg(feature = "lexers-d")]
+    #[cfg(any(feature = "lexers-d", feature = "lexers-parsers"))]
     ("d", &D_DATA),
     #[cfg(feature = "dart")]
     ("dart", &DART_DATA),
@@ -6796,6 +6978,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     #[cfg(feature = "gdscript")]
     ("gdscript", &GDSCRIPT_DATA),
     #[cfg(feature = "lexers-templates")]
+    ("genshi-markup", &GENSHI_MARKUP_DATA),
+    #[cfg(feature = "lexers-templates")]
     ("genshitext", &GENSHITEXT_DATA),
     #[cfg(feature = "lexers-testing")]
     ("gherkin", &GHERKIN_DATA),
@@ -6893,6 +7077,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jsonld", &JSONLD_DATA),
     #[cfg(feature = "lexers-jsonnet")]
     ("jsonnet", &JSONNET_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("jsp-root", &JSP_ROOT_DATA),
     #[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
     ("jsx", &JSX_DATA),
     #[cfg(feature = "lexers-julia")]
@@ -6901,7 +7087,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("juttle", &JUTTLE_DATA),
     #[cfg(feature = "lexers-q")]
     ("k", &K_DATA),
-    #[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
+    #[cfg(feature = "lexers-javascript")]
     ("kal", &KAL_DATA),
     #[cfg(feature = "lexers-configs")]
     ("kconfig", &KCONFIG_DATA),
@@ -6915,7 +7101,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("kql", &KQL_DATA),
     #[cfg(feature = "lexers-kuin")]
     ("kuin", &KUIN_DATA),
-    #[cfg(feature = "lexers-javascript")]
+    #[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
     ("lasso", &LASSO_DATA),
     #[cfg(feature = "lexers-ldap")]
     ("ldapconf", &LDAPCONF_DATA),
@@ -7057,7 +7243,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("objective-c", &OBJECTIVE_C_DATA),
     #[cfg(any(feature = "lexers-objective", feature = "lexers-parsers"))]
     ("objective-c++", &OBJECTIVE_C___DATA),
-    #[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
+    #[cfg(feature = "lexers-javascript")]
     ("objective-j", &OBJECTIVE_J_DATA),
     #[cfg(feature = "lexers-ml")]
     ("ocaml", &OCAML_DATA),
@@ -7295,6 +7481,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("tcl", &TCL_DATA),
     #[cfg(feature = "lexers-shell")]
     ("tcsh", &TCSH_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("tea-lang", &TEA_LANG_DATA),
+    #[cfg(feature = "lexers-templates")]
+    ("tea-root", &TEA_ROOT_DATA),
     #[cfg(feature = "lexers-teal")]
     ("teal", &TEAL_DATA),
     #[cfg(feature = "lexers-teraterm")]
@@ -7321,6 +7511,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("trac-wiki", &TRAC_WIKI_DATA),
     #[cfg(feature = "lexers-trafficscript")]
     ("trafficscript", &TRAFFICSCRIPT_DATA),
+    #[cfg(feature = "lexers-parsers")]
+    ("treetop-base", &TREETOP_BASE_DATA),
     #[cfg(feature = "lexers-sql")]
     ("tsql", &TSQL_DATA),
     #[cfg(feature = "lexers-jsx")]
@@ -7492,6 +7684,10 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "asn1" => Some(&ASN1),
         #[cfg(feature = "lexers-jvm")]
         "aspectj" => Some(&ASPECTJ),
+        #[cfg(feature = "lexers-dotnet")]
+        "aspx-cs" => Some(&ASPX_CS),
+        #[cfg(feature = "lexers-dotnet")]
+        "aspx-vb" => Some(&ASPX_VB),
         #[cfg(feature = "lexers-graphics")]
         "asymptote" | "asy" => Some(&ASYMPTOTE),
         #[cfg(feature = "lexers-configs")]
@@ -7767,6 +7963,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         #[cfg(feature = "gdscript")]
         "gdscript" | "gd" => Some(&GDSCRIPT),
         #[cfg(feature = "lexers-templates")]
+        "genshi" | "kid" | "xml+genshi" | "xml+kid" => Some(&GENSHI),
+        #[cfg(feature = "lexers-templates")]
         "genshitext" => Some(&GENSHITEXT),
         #[cfg(feature = "lexers-testing")]
         "gherkin" | "cucumber" => Some(&GHERKIN),
@@ -7818,6 +8016,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "html+django" | "html+jinja" | "htmldjango" => Some(&HTML_DJANGO),
         #[cfg(feature = "lexers-templates")]
         "html+evoque" => Some(&HTML_EVOQUE),
+        #[cfg(feature = "lexers-templates")]
+        "html+genshi" | "html+kid" => Some(&HTML_GENSHI),
         #[cfg(feature = "html+handlebars")]
         "html+handlebars" => Some(&HTML_HANDLEBARS),
         #[cfg(feature = "lexers-templates")]
@@ -7906,6 +8106,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "jsonld" | "json-ld" => Some(&JSONLD),
         #[cfg(feature = "lexers-jsonnet")]
         "jsonnet" => Some(&JSONNET),
+        #[cfg(feature = "lexers-templates")]
+        "jsp" => Some(&JSP),
         #[cfg(feature = "jsx")]
         "jsx" | "react" => Some(&JSX),
         #[cfg(feature = "lexers-julia")]
@@ -8296,6 +8498,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "squidconf" | "squid.conf" | "squid" => Some(&SQUIDCONF),
         #[cfg(feature = "lexers-srcinfo")]
         "srcinfo" => Some(&SRCINFO),
+        #[cfg(feature = "lexers-templates")]
+        "ssp" => Some(&SSP),
         #[cfg(feature = "lexers-modeling")]
         "stan" => Some(&STAN),
         #[cfg(feature = "lexers-stata")]
@@ -8326,6 +8530,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "tcl" => Some(&TCL),
         #[cfg(feature = "lexers-shell")]
         "tcsh" | "csh" => Some(&TCSH),
+        #[cfg(feature = "lexers-templates")]
+        "tea" => Some(&TEA),
         #[cfg(feature = "lexers-teal")]
         "teal" => Some(&TEAL),
         #[cfg(feature = "lexers-teraterm")]
@@ -8352,6 +8558,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "trac-wiki" | "moin" => Some(&TRAC_WIKI),
         #[cfg(feature = "lexers-trafficscript")]
         "trafficscript" | "rts" => Some(&TRAFFICSCRIPT),
+        #[cfg(feature = "lexers-parsers")]
+        "treetop" => Some(&TREETOP),
         #[cfg(feature = "lexers-sql")]
         "tsql" | "t-sql" => Some(&TSQL),
         #[cfg(feature = "lexers-jsx")]
@@ -8546,6 +8754,12 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "asn1" => Some(&ASN1),
         #[cfg(feature = "lexers-jvm")]
         "aspectj" => Some(&ASPECTJ),
+        #[cfg(feature = "lexers-dotnet")]
+        "aspx-cs" => Some(&ASPX_CS),
+        #[cfg(feature = "lexers-dotnet")]
+        "aspx-generic" => Some(&ASPX_GENERIC),
+        #[cfg(feature = "lexers-dotnet")]
+        "aspx-vb" => Some(&ASPX_VB),
         #[cfg(feature = "lexers-graphics")]
         "asymptote" => Some(&ASYMPTOTE),
         #[cfg(feature = "lexers-configs")]
@@ -8821,6 +9035,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         #[cfg(feature = "gdscript")]
         "gdscript" => Some(&GDSCRIPT),
         #[cfg(feature = "lexers-templates")]
+        "genshi" => Some(&GENSHI),
+        #[cfg(feature = "lexers-templates")]
+        "genshi-markup" => Some(&GENSHI_MARKUP),
+        #[cfg(feature = "lexers-templates")]
         "genshitext" => Some(&GENSHITEXT),
         #[cfg(feature = "lexers-testing")]
         "gherkin" => Some(&GHERKIN),
@@ -8872,6 +9090,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "html+django" => Some(&HTML_DJANGO),
         #[cfg(feature = "lexers-templates")]
         "html+evoque" => Some(&HTML_EVOQUE),
+        #[cfg(feature = "lexers-templates")]
+        "html+genshi" => Some(&HTML_GENSHI),
         #[cfg(feature = "html+handlebars")]
         "html+handlebars" => Some(&HTML_HANDLEBARS),
         #[cfg(feature = "lexers-templates")]
@@ -8960,6 +9180,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "jsonld" => Some(&JSONLD),
         #[cfg(feature = "lexers-jsonnet")]
         "jsonnet" => Some(&JSONNET),
+        #[cfg(feature = "lexers-templates")]
+        "jsp" => Some(&JSP),
+        #[cfg(feature = "lexers-templates")]
+        "jsp-root" => Some(&JSP_ROOT),
         #[cfg(feature = "jsx")]
         "jsx" => Some(&JSX),
         #[cfg(feature = "lexers-julia")]
@@ -9352,6 +9576,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "squidconf" => Some(&SQUIDCONF),
         #[cfg(feature = "lexers-srcinfo")]
         "srcinfo" => Some(&SRCINFO),
+        #[cfg(feature = "lexers-templates")]
+        "ssp" => Some(&SSP),
         #[cfg(feature = "lexers-modeling")]
         "stan" => Some(&STAN),
         #[cfg(feature = "lexers-stata")]
@@ -9382,6 +9608,12 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "tcl" => Some(&TCL),
         #[cfg(feature = "lexers-shell")]
         "tcsh" => Some(&TCSH),
+        #[cfg(feature = "lexers-templates")]
+        "tea" => Some(&TEA),
+        #[cfg(feature = "lexers-templates")]
+        "tea-lang" => Some(&TEA_LANG),
+        #[cfg(feature = "lexers-templates")]
+        "tea-root" => Some(&TEA_ROOT),
         #[cfg(feature = "lexers-teal")]
         "teal" => Some(&TEAL),
         #[cfg(feature = "lexers-teraterm")]
@@ -9408,6 +9640,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "trac-wiki" => Some(&TRAC_WIKI),
         #[cfg(feature = "lexers-trafficscript")]
         "trafficscript" => Some(&TRAFFICSCRIPT),
+        #[cfg(feature = "lexers-parsers")]
+        "treetop" => Some(&TREETOP),
+        #[cfg(feature = "lexers-parsers")]
+        "treetop-base" => Some(&TREETOP_BASE),
         #[cfg(feature = "lexers-sql")]
         "tsql" => Some(&TSQL),
         #[cfg(feature = "lexers-jsx")]
