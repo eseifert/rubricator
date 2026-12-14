@@ -511,11 +511,10 @@ fn registry(
     let mut grammar_arms = String::new();
     let mut data_list = String::new();
     let mut crates = BTreeMap::new();
-    let mut rows = vec![(
-        "Text only".to_owned(),
-        "`text`".to_owned(),
-        "(always)".to_owned(),
-    )];
+    // The lexers that are always built.
+    let mut rows: Vec<_> = [("Text only", "`text`"), ("Text output", "`output`")]
+        .map(|(name, aliases)| (name.to_owned(), aliases.to_owned(), "(always)".to_owned()))
+        .into();
     for name in grammars {
         let extra = load_override(name)?;
         let grammar = load(name)?;
@@ -582,13 +581,15 @@ fn registry(
          use crate::data::Data;\n\
          use crate::engine::{{Info, Kind}};\n\n\
          /// Pygments' `TextLexer`.\n\
-         pub(crate) static TEXT: Info = Info {{\n    name: \"Text only\",\n    aliases: &[\"text\"],\n    kind: Kind::Text,\n}};\n\n\
+         pub(crate) static TEXT: Info = Info {{\n    name: \"Text only\",\n    aliases: &[\"text\"],\n    kind: Kind::Whole(crate::Token::Text),\n}};\n\n\
+         /// Pygments' `OutputLexer`.\n\
+         pub(crate) static OUTPUT: Info = Info {{\n    name: \"Text output\",\n    aliases: &[\"output\"],\n    kind: Kind::Whole(crate::Token::GenericOutput),\n}};\n\n\
          /// The patterns of Pygments' analysers, which choose among lexers\n\
          /// (always built).\n\
          pub(crate) static ANALYSERS: Data = Data::new(include_bytes!(\"analysers.bin\"));\n\n\
          {statics}\
          /// The lexers, by grammar.\n\
-         pub(crate) static LEXERS: &[&Info] = &[\n    &TEXT,\n{list}];\n\n\
+         pub(crate) static LEXERS: &[&Info] = &[\n    &TEXT,\n    &OUTPUT,\n{list}];\n\n\
          /// The data of the lexers, by grammar.\n\
          #[allow(dead_code)]\n\
          pub(crate) static DATA: &[(&str, &Data)] = &[\n{data_list}];\n\n\
@@ -596,6 +597,7 @@ fn registry(
          pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {{\n\
          \x20   match alias {{\n\
          \x20       \"text\" => Some(&TEXT),\n\
+         \x20       \"output\" => Some(&OUTPUT),\n\
          {arms}\
          \x20       _ => None,\n\
          \x20   }}\n\

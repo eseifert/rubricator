@@ -294,7 +294,7 @@ Decoded data also lives on each process' heap, where 0.1.0's constant tables wer
 
 ### Finding a lexer
 
-A generated *registry* lists the lexers by Pygments' names and aliases, each behind its Cargo feature, and knows Pygments' file name patterns and MIME types. The data of the lexers on by default is in the library, that of the others in data crates that their features enable ([why](design.md#data-crates)). A lexer is one of four kinds: Pygments' plain-text lexer, data, hand-written, or delegating to two others. The data of a lexer is decoded once, the first time it is used, behind a `OnceLock`, so that an unused lexer costs only its compressed bytes; decoding takes a few milliseconds.
+A generated *registry* lists the lexers by Pygments' names and aliases, each behind its Cargo feature, and knows Pygments' file name patterns and MIME types. The data of the lexers on by default is in the library, that of the others in data crates that their features enable ([why](design.md#data-crates)). A lexer is one of four kinds: one token for the whole text (Pygments' plain-text and output lexers), data, hand-written, or delegating to two others. The data of a lexer is decoded once, the first time it is used, behind a `OnceLock`, so that an unused lexer costs only its compressed bytes; decoding takes a few milliseconds.
 
 ```mermaid
 sequenceDiagram

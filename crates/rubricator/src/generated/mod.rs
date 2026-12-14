@@ -15,7 +15,14 @@ use crate::engine::{Info, Kind};
 pub(crate) static TEXT: Info = Info {
     name: "Text only",
     aliases: &["text"],
-    kind: Kind::Text,
+    kind: Kind::Whole(crate::Token::Text),
+};
+
+/// Pygments' `OutputLexer`.
+pub(crate) static OUTPUT: Info = Info {
+    name: "Text output",
+    aliases: &["output"],
+    kind: Kind::Whole(crate::Token::GenericOutput),
 };
 
 /// The patterns of Pygments' analysers, which choose among lexers
@@ -5419,6 +5426,7 @@ pub(crate) static ZONE: Info = Info {
 /// The lexers, by grammar.
 pub(crate) static LEXERS: &[&Info] = &[
     &TEXT,
+    &OUTPUT,
     #[cfg(feature = "lexers-business")]
     &ABAP,
     #[cfg(feature = "lexers-grammar_notation")]
@@ -7390,6 +7398,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
 pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
     match alias {
         "text" => Some(&TEXT),
+        "output" => Some(&OUTPUT),
         #[cfg(feature = "lexers-business")]
         "abap" => Some(&ABAP),
         #[cfg(feature = "lexers-grammar_notation")]

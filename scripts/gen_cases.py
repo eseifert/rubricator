@@ -402,6 +402,7 @@ FRAGMENTS["rhtml"] = ERB + FRAGMENTS["html"]
 FRAGMENTS["xml+ruby"] = ERB + FRAGMENTS["xml"]
 FRAGMENTS["css+ruby"] = ERB + FRAGMENTS["css"]
 FRAGMENTS["javascript+ruby"] = ERB + FRAGMENTS["javascript"]
+FRAGMENTS["text"] = FRAGMENTS["output"] = ["x", " ", "\n", "\t", "\r\n", "é", "$ ls\n", "<b>", "\\"]
 
 
 def sample(pattern, flags, rng):

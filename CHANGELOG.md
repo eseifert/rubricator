@@ -4,6 +4,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Lexers: Text output (`output`, always built).
+
 ## [0.5.0] - 2026-12-13
 
 Smaller downloads and binaries: the data of the lexers not on by default in data crates, near-copies compressed after their base, Huffman codes; and Pygments' choice by file name and code.

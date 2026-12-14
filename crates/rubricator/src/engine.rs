@@ -29,8 +29,9 @@ pub(crate) struct Info {
 
 /// What a lexer is.
 pub(crate) enum Kind {
-    /// Pygments' `TextLexer`: the text as one plain token.
-    Text,
+    /// Pygments' `TextLexer` and `OutputLexer`: the text as one token of
+    /// this type.
+    Whole(Token),
     /// Generated from Pygments' grammar: its data.
     Data(&'static Data),
     /// Hand-written.
@@ -53,7 +54,7 @@ impl Info {
     /// Lexes `t` (at `base` in the code) from the stack of states.
     pub(crate) fn lex(&'static self, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
         match self.kind {
-            Kind::Text => cx.push(Token::Text, base, base + t.len()),
+            Kind::Whole(token) => cx.push(token, base, base + t.len()),
             Kind::Data(data) => match data.grammar() {
                 Some(g) => crate::interp::lex(g, t, base, stack, cx),
                 None => cx.push(Token::Text, base, base + t.len()),
