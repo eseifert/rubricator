@@ -559,10 +559,10 @@ pub(crate) static BERRY: Info = Info {
     kind: Kind::Data(&BERRY_DATA),
 };
 
-#[cfg(feature = "lexers-bibtex")]
-pub(crate) static BIBTEX_DATA: Data = Data::new(rubricator_data_1::BIBTEX);
+#[cfg(feature = "bibtex")]
+pub(crate) static BIBTEX_DATA: Data = Data::new(include_bytes!("bibtex.bin"));
 /// Pygments' `BibTeXLexer`.
-#[cfg(feature = "lexers-bibtex")]
+#[cfg(feature = "bibtex")]
 pub(crate) static BIBTEX: Info = Info {
     name: "BibTeX",
     aliases: &["bibtex", "bib"],
@@ -2489,10 +2489,10 @@ pub(crate) static HTML_VELOCITY: Info = Info {
     },
 };
 
-#[cfg(feature = "lexers-textfmts")]
-pub(crate) static HTTP_DATA: Data = Data::new(rubricator_data_4::HTTP);
+#[cfg(feature = "http")]
+pub(crate) static HTTP_DATA: Data = Data::new(include_bytes!("http.bin"));
 /// Pygments' `HttpLexer`.
-#[cfg(feature = "lexers-textfmts")]
+#[cfg(feature = "http")]
 pub(crate) static HTTP: Info = Info {
     name: "HTTP",
     aliases: &["http"],
@@ -5506,10 +5506,10 @@ pub(crate) static TERMINFO: Info = Info {
     kind: Kind::Data(&TERMINFO_DATA),
 };
 
-#[cfg(feature = "lexers-configs")]
-pub(crate) static TERRAFORM_DATA: Data = Data::new(rubricator_data_1::TERRAFORM);
+#[cfg(any(feature = "lexers-configs", feature = "terraform"))]
+pub(crate) static TERRAFORM_DATA: Data = Data::new(include_bytes!("terraform.bin"));
 /// Pygments' `TerraformLexer`.
-#[cfg(feature = "lexers-configs")]
+#[cfg(feature = "terraform")]
 pub(crate) static TERRAFORM: Info = Info {
     name: "Terraform",
     aliases: &["terraform", "tf", "hcl"],
@@ -6460,7 +6460,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &BEFUNGE,
     #[cfg(feature = "lexers-berry")]
     &BERRY,
-    #[cfg(feature = "lexers-bibtex")]
+    #[cfg(feature = "bibtex")]
     &BIBTEX,
     #[cfg(feature = "lexers-bitbake")]
     &BITBAKE,
@@ -6820,7 +6820,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HTML_UL4,
     #[cfg(feature = "lexers-templates")]
     &HTML_VELOCITY,
-    #[cfg(feature = "lexers-textfmts")]
+    #[cfg(feature = "http")]
     &HTTP,
     #[cfg(feature = "lexers-scripting")]
     &HYBRIS,
@@ -7398,7 +7398,7 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TERMCAP,
     #[cfg(feature = "lexers-configs")]
     &TERMINFO,
-    #[cfg(feature = "lexers-configs")]
+    #[cfg(feature = "terraform")]
     &TERRAFORM,
     #[cfg(feature = "tex")]
     &TEX,
@@ -7643,7 +7643,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("befunge", &BEFUNGE_DATA),
     #[cfg(feature = "lexers-berry")]
     ("berry", &BERRY_DATA),
-    #[cfg(feature = "lexers-bibtex")]
+    #[cfg(feature = "bibtex")]
     ("bibtex", &BIBTEX_DATA),
     #[cfg(feature = "lexers-bitbake")]
     ("bitbake", &BITBAKE_DATA),
@@ -7943,7 +7943,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("hspec", &HSPEC_DATA),
     #[cfg(any(feature = "html", feature = "lexers-html", feature = "lexers-modeling", feature = "lexers-templates"))]
     ("html", &HTML_DATA),
-    #[cfg(feature = "lexers-textfmts")]
+    #[cfg(feature = "http")]
     ("http", &HTTP_DATA),
     #[cfg(feature = "lexers-scripting")]
     ("hybris", &HYBRIS_DATA),
@@ -8461,7 +8461,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("termcap", &TERMCAP_DATA),
     #[cfg(feature = "lexers-configs")]
     ("terminfo", &TERMINFO_DATA),
-    #[cfg(feature = "lexers-configs")]
+    #[cfg(any(feature = "lexers-configs", feature = "terraform"))]
     ("terraform", &TERRAFORM_DATA),
     #[cfg(feature = "tex")]
     ("tex", &TEX_DATA),
@@ -8700,7 +8700,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "befunge" => Some(&BEFUNGE),
         #[cfg(feature = "lexers-berry")]
         "berry" | "be" => Some(&BERRY),
-        #[cfg(feature = "lexers-bibtex")]
+        #[cfg(feature = "bibtex")]
         "bibtex" | "bib" => Some(&BIBTEX),
         #[cfg(feature = "lexers-bitbake")]
         "bitbake" => Some(&BITBAKE),
@@ -9060,7 +9060,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "html+ul4" => Some(&HTML_UL4),
         #[cfg(feature = "lexers-templates")]
         "html+velocity" => Some(&HTML_VELOCITY),
-        #[cfg(feature = "lexers-textfmts")]
+        #[cfg(feature = "http")]
         "http" => Some(&HTTP),
         #[cfg(feature = "lexers-scripting")]
         "hybris" => Some(&HYBRIS),
@@ -9638,7 +9638,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "termcap" => Some(&TERMCAP),
         #[cfg(feature = "lexers-configs")]
         "terminfo" => Some(&TERMINFO),
-        #[cfg(feature = "lexers-configs")]
+        #[cfg(feature = "terraform")]
         "terraform" | "tf" | "hcl" => Some(&TERRAFORM),
         #[cfg(feature = "tex")]
         "tex" | "latex" => Some(&TEX),
@@ -9906,7 +9906,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "befunge" => Some(&BEFUNGE),
         #[cfg(feature = "lexers-berry")]
         "berry" => Some(&BERRY),
-        #[cfg(feature = "lexers-bibtex")]
+        #[cfg(feature = "bibtex")]
         "bibtex" => Some(&BIBTEX),
         #[cfg(feature = "lexers-bitbake")]
         "bitbake" => Some(&BITBAKE),
@@ -10274,7 +10274,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "html+ul4" => Some(&HTML_UL4),
         #[cfg(feature = "lexers-templates")]
         "html+velocity" => Some(&HTML_VELOCITY),
-        #[cfg(feature = "lexers-textfmts")]
+        #[cfg(feature = "http")]
         "http" => Some(&HTTP),
         #[cfg(feature = "lexers-scripting")]
         "hybris" => Some(&HYBRIS),
@@ -10868,7 +10868,7 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "termcap" => Some(&TERMCAP),
         #[cfg(feature = "lexers-configs")]
         "terminfo" => Some(&TERMINFO),
-        #[cfg(feature = "lexers-configs")]
+        #[cfg(feature = "terraform")]
         "terraform" => Some(&TERRAFORM),
         #[cfg(feature = "tex")]
         "tex" => Some(&TEX),

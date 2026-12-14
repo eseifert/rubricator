@@ -140,7 +140,7 @@ pub(crate) fn crystal_heredoc(c: &mut Call<'_, '_>) {
 /// `TerraformLexer.heredoc_callback`: a here-document's start (groups 1
 /// and 2: `<<`, name), the rest of its line (group 3) as part of it, and its
 /// body after the line, whose end may be indented.
-#[cfg(feature = "lexers-configs")]
+#[cfg(feature = "terraform")]
 pub(crate) fn terraform_heredoc(c: &mut Call<'_, '_>) {
     let (t, base, s) = (c.t, c.base, c.s);
     group(c.cx, base, s, 1, Token::Operator);
@@ -194,7 +194,7 @@ pub(crate) fn callback(function: &str) -> Option<super::Callback> {
         "heredoc" => Some(f(heredoc)),
         #[cfg(feature = "lexers-crystal")]
         "crystal_heredoc" => Some(f(crystal_heredoc)),
-        #[cfg(feature = "lexers-configs")]
+        #[cfg(feature = "terraform")]
         "terraform_heredoc" => Some(f(terraform_heredoc)),
         #[cfg(feature = "ruby")]
         "interpolated_regex" => Some(f(interpolated_regex)),

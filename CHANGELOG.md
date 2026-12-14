@@ -20,6 +20,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Changed
 
+- On by default also: Terraform, BibTeX and HTTP (docs/design.md says why).
 - Data format 8: lexers start where Pygments starts them (data of 0.5 is not read).
 
 ## [0.5.0] - 2026-12-13

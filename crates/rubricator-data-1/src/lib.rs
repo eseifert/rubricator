@@ -82,9 +82,6 @@ pub static BDD: &[u8] = include_bytes!("bdd.bin");
 /// The data of Pygments' `BerryLexer`.
 pub static BERRY: &[u8] = include_bytes!("berry.bin");
 
-/// The data of Pygments' `BibTeXLexer`.
-pub static BIBTEX: &[u8] = include_bytes!("bibtex.bin");
-
 /// The data of Pygments' `BitBakeLexer`.
 pub static BITBAKE: &[u8] = include_bytes!("bitbake.bin");
 
@@ -309,9 +306,6 @@ pub static TERMCAP: &[u8] = include_bytes!("termcap.bin");
 
 /// The data of Pygments' `TerminfoLexer`.
 pub static TERMINFO: &[u8] = include_bytes!("terminfo.bin");
-
-/// The data of Pygments' `TerraformLexer`.
-pub static TERRAFORM: &[u8] = include_bytes!("terraform.bin");
 
 /// The data of Pygments' `UnixConfigLexer`.
 pub static UNIXCONFIG: &[u8] = include_bytes!("unixconfig.bin");

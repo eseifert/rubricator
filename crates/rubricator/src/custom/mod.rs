@@ -21,7 +21,7 @@ use crate::{Out, Token};
 pub(crate) mod arturo;
 #[cfg(feature = "lexers-asm")]
 pub(crate) mod asm;
-#[cfg(feature = "lexers-bibtex")]
+#[cfg(feature = "bibtex")]
 pub(crate) mod bibtex;
 #[cfg(feature = "lexers-csound")]
 pub(crate) mod csound;
@@ -33,7 +33,7 @@ pub(crate) mod fortran;
 pub(crate) mod haxe;
 #[cfg(feature = "lexers-html")]
 pub(crate) mod html;
-#[cfg(feature = "lexers-textfmts")]
+#[cfg(feature = "http")]
 pub(crate) mod http;
 #[cfg(any(
     feature = "lexers-css",
@@ -75,11 +75,7 @@ pub(crate) mod perl;
 pub(crate) mod rebol;
 #[cfg(feature = "lexers-robotframework")]
 pub(crate) mod robotframework;
-#[cfg(any(
-    feature = "ruby",
-    feature = "lexers-crystal",
-    feature = "lexers-configs"
-))]
+#[cfg(any(feature = "ruby", feature = "lexers-crystal", feature = "terraform"))]
 pub(crate) mod ruby;
 #[cfg(any(
     feature = "console",
@@ -197,7 +193,7 @@ pub(crate) enum Context {
     Ruby(ruby::Context),
     #[cfg(feature = "lexers-perl")]
     Perl(perl::Context),
-    #[cfg(feature = "lexers-bibtex")]
+    #[cfg(feature = "bibtex")]
     Bibtex(bibtex::Context),
     #[cfg(feature = "lexers-haxe")]
     Haxe(haxe::Context),
@@ -209,7 +205,7 @@ pub(crate) enum Context {
     XQuery(xquery::Context),
     #[cfg(feature = "lexers-dsls")]
     Snowball(snowball::Context),
-    #[cfg(feature = "lexers-textfmts")]
+    #[cfg(feature = "http")]
     Http(http::Context),
     #[cfg(any(
         feature = "lexers-css",
@@ -253,7 +249,7 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
         #[cfg(feature = "lexers-perl")]
         "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
-        #[cfg(feature = "lexers-bibtex")]
+        #[cfg(feature = "bibtex")]
         "bibtex::Context" => Some(|| Context::Bibtex(bibtex::Context::default())),
         #[cfg(feature = "lexers-haxe")]
         "haxe::Context" => Some(|| Context::Haxe(haxe::Context::default())),
@@ -265,7 +261,7 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "xquery::Context" => Some(|| Context::XQuery(xquery::Context::default())),
         #[cfg(feature = "lexers-dsls")]
         "snowball::Context" => Some(|| Context::Snowball(snowball::Context::default())),
-        #[cfg(feature = "lexers-textfmts")]
+        #[cfg(feature = "http")]
         "http::Context" => Some(|| Context::Http(http::Context::default())),
         #[cfg(any(
             feature = "lexers-css",
@@ -288,7 +284,7 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "arturo" => arturo::callback(function),
         #[cfg(feature = "lexers-asm")]
         "asm" => asm::callback(function),
-        #[cfg(feature = "lexers-bibtex")]
+        #[cfg(feature = "bibtex")]
         "bibtex" => bibtex::callback(function),
         #[cfg(feature = "lexers-csound")]
         "csound" => csound::callback(function),
@@ -310,7 +306,7 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "maple" => maple::callback(function),
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup" => markup::callback(function),
-        #[cfg(feature = "lexers-textfmts")]
+        #[cfg(feature = "http")]
         "http" => http::callback(function),
         #[cfg(feature = "lexers-mime")]
         "mime" => mime::callback(function),
@@ -322,11 +318,7 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "perl" => perl::callback(function),
         #[cfg(feature = "lexers-rebol")]
         "rebol" => rebol::callback(function),
-        #[cfg(any(
-            feature = "ruby",
-            feature = "lexers-crystal",
-            feature = "lexers-configs"
-        ))]
+        #[cfg(any(feature = "ruby", feature = "lexers-crystal", feature = "terraform"))]
         "ruby" => ruby::callback(function),
         #[cfg(feature = "lexers-slash")]
         "slash" => slash::callback(function),

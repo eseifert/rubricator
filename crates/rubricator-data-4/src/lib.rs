@@ -94,9 +94,6 @@ pub static GHERKIN: &[u8] = include_bytes!("gherkin.bin");
 /// The data of Pygments' `GoogleSqlLexer`.
 pub static GOOGLESQL: &[u8] = include_bytes!("googlesql.bin");
 
-/// The data of Pygments' `HttpLexer`.
-pub static HTTP: &[u8] = include_bytes!("http.bin");
-
 /// The data of Pygments' `HybrisLexer`.
 pub static HYBRIS: &[u8] = include_bytes!("hybris.bin");
 

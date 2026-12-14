@@ -117,8 +117,9 @@ The lexers on by default are those most users need, so that they need no feature
 | CMake, Makefile, Base Makefile | build files: CMake's documentation, and Makefiles in a forge's repositories |
 | Django/Jinja and with HTML, CSS, JavaScript, XML, YAML and SQL; Handlebars and with HTML; JSX | templates and components in web projects and configuration (Jinja in Ansible's and Django's documentation) |
 | Zig, Gettext Catalog | what rstx and its forge highlight (Zig is used by 2.8% of developers) |
+| Terraform (HCL), BibTeX, HTTP | in the documentation sample, and on by default since they came in 0.6 (BibTeX for citations in 16 of the 300 READMEs, HTTP in APIs' documentation) |
 
-Some languages of the documentation sample are not in rubricator yet and would be defaults: HCL (Terraform), BibTeX (citations in 16 of the 300 READMEs) and HTTP. Assembly (7.2% of developers) is several languages (NASM, GAS, ...), none of them a clear default.
+Assembly (7.2% of developers) is several languages (NASM, GAS, ...), none of them a clear default.
 
 ## Choosing by file name and code
 
