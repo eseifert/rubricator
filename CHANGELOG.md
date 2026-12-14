@@ -6,7 +6,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Added
 
-- Lexers: Text output (`output`, always built), JSON-LD.
+- Lexers: Text output (`output`, always built), JSON-LD, X++.
 
 ## [0.5.0] - 2026-12-13
 

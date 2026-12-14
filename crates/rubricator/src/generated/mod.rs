@@ -5320,6 +5320,16 @@ pub(crate) static XORG_CONF: Info = Info {
     kind: Kind::Data(&XORG_CONF_DATA),
 };
 
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static XPP_DATA: Data = Data::new(rubricator_data_2::XPP);
+/// Pygments' `XppLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static XPP: Info = Info {
+    name: "X++",
+    aliases: &["xpp", "x++"],
+    kind: Kind::Data(&XPP_DATA),
+};
+
 #[cfg(feature = "lexers-html")]
 pub(crate) static XSLT_DATA: Data = Data::new(rubricator_data_2::XSLT);
 /// Pygments' `XsltLexer`.
@@ -6462,6 +6472,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &XML_VELOCITY,
     #[cfg(feature = "lexers-xorg")]
     &XORG_CONF,
+    #[cfg(feature = "lexers-dotnet")]
+    &XPP,
     #[cfg(feature = "lexers-html")]
     &XSLT,
     #[cfg(feature = "lexers-jvm")]
@@ -7391,6 +7403,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("xml", &XML_DATA),
     #[cfg(feature = "lexers-xorg")]
     ("xorg.conf", &XORG_CONF_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("xpp", &XPP_DATA),
     #[cfg(feature = "lexers-html")]
     ("xslt", &XSLT_DATA),
     #[cfg(feature = "lexers-jvm")]
@@ -8438,6 +8452,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "xml+velocity" => Some(&XML_VELOCITY),
         #[cfg(feature = "lexers-xorg")]
         "xorg.conf" => Some(&XORG_CONF),
+        #[cfg(feature = "lexers-dotnet")]
+        "xpp" | "x++" => Some(&XPP),
         #[cfg(feature = "lexers-html")]
         "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]
@@ -9492,6 +9508,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xml+velocity" => Some(&XML_VELOCITY),
         #[cfg(feature = "lexers-xorg")]
         "xorg.conf" => Some(&XORG_CONF),
+        #[cfg(feature = "lexers-dotnet")]
+        "xpp" => Some(&XPP),
         #[cfg(feature = "lexers-html")]
         "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]

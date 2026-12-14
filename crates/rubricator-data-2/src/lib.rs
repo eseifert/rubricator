@@ -358,6 +358,9 @@ pub static VUE: &[u8] = include_bytes!("vue.bin");
 /// The data of Pygments' `WDiffLexer`.
 pub static WDIFF: &[u8] = include_bytes!("wdiff.bin");
 
+/// The data of Pygments' `XppLexer`.
+pub static XPP: &[u8] = include_bytes!("xpp.bin");
+
 /// The data of Pygments' `XsltLexer`.
 pub static XSLT: &[u8] = include_bytes!("xslt.bin");
 

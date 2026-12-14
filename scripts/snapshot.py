@@ -131,6 +131,24 @@ def using(fn):
     return out
 
 
+def unsurrogate(pattern):
+    """The pattern with surrogates (which UTF-8, and so TOML, cannot hold,
+    as in X++'s classes of identifier characters) as escapes ``\\uXXXX``,
+    which Python's ``re`` reads as the same characters (an escaped surrogate,
+    ``\\`` before it, is the character too)."""
+    out, escaped = [], False
+    for c in pattern:
+        if "\ud800" <= c <= "\udfff":
+            if escaped:
+                out.pop()
+            out.append(f"\\u{ord(c):04x}")
+            escaped = False
+        else:
+            out.append(c)
+            escaped = c == "\\" and not escaped
+    return "".join(out)
+
+
 def argument(v):
     """A value a callback closes over: a token type (by name), or a plain
     value."""
@@ -250,7 +268,7 @@ def patterns(lexer, names):
             regex = re.compile(attr["format"].format_map(Attributes(lexer)))
         else:
             regex = source(lexer, attr)
-        out[name] = {"pattern": regex.pattern, "flags": flags(regex.flags)}
+        out[name] = {"pattern": unsurrogate(regex.pattern), "flags": flags(regex.flags)}
     return out
 
 
@@ -278,8 +296,8 @@ def grammar(cls, extra):
     for name, rules in (getattr(lexer, "_tokens", {}) if "lexer" not in extra else {}).items():
         out = []
         for rex, act, new in rules:
-            rule = {"pattern": rex.__self__.pattern}
-            if rex.__self__.flags & ~re.UNICODE & ~cls.flags & ~re.compile(rule["pattern"]).flags:
+            rule = {"pattern": unsurrogate(rex.__self__.pattern)}
+            if rex.__self__.flags & ~re.UNICODE & ~cls.flags & ~re.compile(rex.__self__.pattern).flags:
                 raise ValueError(f"flags of {rule['pattern']!r}")
             action(rule, act)
             new_state(rule, new)
