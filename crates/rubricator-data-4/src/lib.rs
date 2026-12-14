@@ -403,6 +403,9 @@ pub static TLB: &[u8] = include_bytes!("tlb.bin");
 /// The data of Pygments' `TlsLexer`.
 pub static TLS: &[u8] = include_bytes!("tls.bin");
 
+/// The data of Pygments' `TNTLexer`.
+pub static TNT: &[u8] = include_bytes!("tnt.bin");
+
 /// The data of Pygments' `TodotxtLexer`.
 pub static TODOTXT: &[u8] = include_bytes!("todotxt.bin");
 

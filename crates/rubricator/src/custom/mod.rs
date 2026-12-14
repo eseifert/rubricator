@@ -103,6 +103,8 @@ pub(crate) mod sql;
 pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
 pub(crate) mod textedit;
+#[cfg(feature = "lexers-tnt")]
+pub(crate) mod tnt;
 #[cfg(feature = "lexers-urbi")]
 pub(crate) mod urbi;
 #[cfg(feature = "yaml")]

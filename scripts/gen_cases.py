@@ -456,6 +456,10 @@ FRAGMENTS["cfc"] = CF + ["component {", "function f() {", "}", "<cfcomponent>", 
 FRAGMENTS["notmuch"] = ["\fmessage{ id:x@y depth:0 match:1 excluded:0 filename:/m/1\n", "\fheader{\n", "Subject: s\n", "A (2024) (inbox)\n", "\fheader}\n", "\fbody{\n",
                          "\fpart{ ID: 1, Content-type: text/plain\n", "def f():\n    return 1\n", "#!/usr/bin/env python\nprint(1)\n", "hello\n", "<p>x</p>\n", "\fpart}\n", "\fbody}\n", "\fmessage}\n", "é"]
 
+FRAGMENTS["tnt"] = ["\n", "\n", " ", "\t", "0=0", "a=b", "S0=S0", "(a+b)=0", "(a.S0)=c''", "Aa:", "Eb:", "\u2200c:", "~", "!", "<a=0&b=0>", "<a=0\u2283b=0>",
+                     "premise", "joining", "carry over line 3", "axiom 1", "add S", "De Morgan", " (1, 2)", "(lines 1 and 2)", "[", "]", "[ comment ]", "push", "pop",
+                     "1 ", "12 ", "x", "(", ")", "\u00e9"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]

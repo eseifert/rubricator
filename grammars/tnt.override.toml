@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' TNTLexer is Python code, not rules: a descent over formulas,
+# rules and line references, with its patterns and sets of characters.
+lexer = "tnt::lex"
+
+[patterns]
+rules = "RULES"
+linenos = "LINENOS"
+comment = "COMMENT"
+
+# In the order the hand-written lexer reads them.
+[words]
+logic = ["LOGIC"]
+negators = ["NEGATORS"]
+numbers = ["NUMBERS"]
+operators = ["OPERATORS"]
+primes = ["PRIMES"]
+quantifiers = ["QUANTIFIERS"]
+variables = ["VARIABLES"]
+whitespace = ["WHITESPACE"]

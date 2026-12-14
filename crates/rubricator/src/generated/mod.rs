@@ -5550,6 +5550,16 @@ pub(crate) static TLS: Info = Info {
     kind: Kind::Data(&TLS_DATA),
 };
 
+#[cfg(feature = "lexers-tnt")]
+pub(crate) static TNT_DATA: Data = Data::new(rubricator_data_4::TNT);
+/// Pygments' `TNTLexer`.
+#[cfg(feature = "lexers-tnt")]
+pub(crate) static TNT: Info = Info {
+    name: "Typographic Number Theory",
+    aliases: &["tnt"],
+    kind: Kind::Native(crate::custom::tnt::lex),
+};
+
 #[cfg(feature = "lexers-textfmts")]
 pub(crate) static TODOTXT_DATA: Data = Data::new(rubricator_data_4::TODOTXT);
 /// Pygments' `TodotxtLexer`.
@@ -7360,6 +7370,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &TLB,
     #[cfg(feature = "lexers-tls")]
     &TLS,
+    #[cfg(feature = "lexers-tnt")]
+    &TNT,
     #[cfg(feature = "lexers-textfmts")]
     &TODOTXT,
     #[cfg(feature = "toml")]
@@ -8417,6 +8429,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("tlb", &TLB_DATA),
     #[cfg(feature = "lexers-tls")]
     ("tls", &TLS_DATA),
+    #[cfg(feature = "lexers-tnt")]
+    ("tnt", &TNT_DATA),
     #[cfg(feature = "lexers-textfmts")]
     ("todotxt", &TODOTXT_DATA),
     #[cfg(feature = "toml")]
@@ -9584,6 +9598,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "tlb" => Some(&TLB),
         #[cfg(feature = "lexers-tls")]
         "tls" => Some(&TLS),
+        #[cfg(feature = "lexers-tnt")]
+        "tnt" => Some(&TNT),
         #[cfg(feature = "lexers-textfmts")]
         "todotxt" => Some(&TODOTXT),
         #[cfg(feature = "toml")]
@@ -10804,6 +10820,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "tlb" => Some(&TLB),
         #[cfg(feature = "lexers-tls")]
         "tls" => Some(&TLS),
+        #[cfg(feature = "lexers-tnt")]
+        "tnt" => Some(&TNT),
         #[cfg(feature = "lexers-textfmts")]
         "todotxt" => Some(&TODOTXT),
         #[cfg(feature = "toml")]

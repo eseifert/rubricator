@@ -1,6 +1,6 @@
 # Lexers
 
-rubricator has 595 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
+rubricator has 596 of Pygments' lexers. Each is known by Pygments' name and aliases (`Lexer::by_name`), and is built with the Cargo feature named here: the 57 lexers on by default each with a feature of its own (the features in `default`), the others with a feature per module of Pygments (`lexers-*`, which also enables the module's lexers on by default); `all` enables every lexer. [design.md](design.md#lexers-on-by-default) says why these are on by default. The data of the others is in the crates `rubricator-data-1` to `-4` ([why](design.md#data-crates)), which Cargo downloads only for the features that need them. Written by `rubricator-gen`; do not edit.
 
 ## On by default
 
@@ -601,6 +601,7 @@ rubricator has 595 of Pygments' lexers. Each is known by Pygments' name and alia
 | Turtle | `turtle` | `lexers-rdf` |
 | Twig | `twig` | `lexers-templates` |
 | TypeScript | `typescript`, `ts` | `typescript` |
+| Typographic Number Theory | `tnt` | `lexers-tnt` |
 | TypoScript | `typoscript` | `lexers-typoscript` |
 | TypoScriptCssData | `typoscriptcssdata` | `lexers-typoscript` |
 | TypoScriptHtmlData | `typoscripthtmldata` | `lexers-typoscript` |
