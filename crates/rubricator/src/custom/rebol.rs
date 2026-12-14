@@ -82,3 +82,16 @@ pub(crate) fn red_word(c: &mut Call<'_, '_>) {
         Token::NameVariable,
     );
 }
+
+/// The callback of this function's name (after `rebol::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "rebol_word" => Some(f(rebol_word)),
+        "red_word" => Some(f(red_word)),
+        _ => None,
+    }
+}

@@ -241,97 +241,51 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
 
 /// The callback of this name.
 pub(crate) fn callback(name: &str) -> Option<Callback> {
-    // A closure or function as a callback.
-    const fn f(f: Callback) -> Callback {
-        f
-    }
-    #[cfg(feature = "yaml")]
-    if let Some(found) = name.strip_prefix("yaml::").and_then(yaml::callback) {
-        return Some(found);
-    }
-    match name {
-        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
-        "markup::markdown_codeblock" => {
-            Some(f(|c| markup::markdown_codeblock(c.cx, c.t, c.base, c.s)))
-        }
-        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
-        "markup::rst_sourcecode" => Some(f(|c| markup::rst_sourcecode(c.cx, c.t, c.base, c.s))),
-        #[cfg(feature = "lexers-markup")]
-        "markup::tiddlywiki_codeblock" => Some(f(|c| {
-            markup::tiddlywiki_codeblock(c.cx, c.t, c.base, c.s);
-        })),
-        #[cfg(feature = "lexers-markup")]
-        "markup::tiddlywiki_cssblock" => Some(f(|c| {
-            markup::tiddlywiki_cssblock(c.cx, c.t, c.base, c.s);
-        })),
-        #[cfg(feature = "lexers-markup")]
-        "markup::wikitext_syntaxhighlight" => Some(f(|c| markup::wikitext_tag(c, false))),
-        #[cfg(feature = "lexers-markup")]
-        "markup::wikitext_score" => Some(f(|c| markup::wikitext_tag(c, true))),
-        #[cfg(any(
-            feature = "lexers-css",
-            feature = "lexers-html",
-            feature = "lexers-webmisc"
-        ))]
-        "indent::indentation" => Some(f(indent::indentation)),
-        #[cfg(any(
-            feature = "lexers-css",
-            feature = "lexers-html",
-            feature = "lexers-webmisc"
-        ))]
-        "indent::starts_block" => Some(f(indent::starts_block)),
+    // Each module finds its callbacks (`module::function`).
+    let (module, function) = name.split_once("::")?;
+    match module {
         #[cfg(feature = "lexers-arturo")]
-        "arturo::annotated_string" => Some(f(arturo::annotated_string)),
+        "arturo" => arturo::callback(function),
         #[cfg(feature = "lexers-asm")]
-        "asm::guess_identifier" => Some(f(asm::guess_identifier)),
+        "asm" => asm::callback(function),
         #[cfg(feature = "lexers-bibtex")]
-        "bibtex::open_brace" => Some(f(bibtex::open_brace)),
-        #[cfg(feature = "lexers-bibtex")]
-        "bibtex::close_brace" => Some(f(bibtex::close_brace)),
+        "bibtex" => bibtex::callback(function),
         #[cfg(feature = "lexers-csound")]
-        "csound::opcode_name" => Some(f(csound::opcode_name)),
-        #[cfg(feature = "lexers-csound")]
-        "csound::name" => Some(f(csound::name)),
+        "csound" => csound::callback(function),
         #[cfg(feature = "lexers-fortran")]
-        "fortran::lex_fortran" => Some(f(fortran::lex_fortran)),
+        "fortran" => fortran::callback(function),
         #[cfg(feature = "lexers-haxe")]
-        "haxe::preproc" => Some(f(haxe::preproc)),
+        "haxe" => haxe::callback(function),
+        #[cfg(any(
+            feature = "lexers-css",
+            feature = "lexers-html",
+            feature = "lexers-webmisc"
+        ))]
+        "indent" => indent::callback(function),
         #[cfg(feature = "lexers-lisp")]
-        "lisp::decimal" => Some(f(lisp::decimal)),
+        "lisp" => lisp::callback(function),
         #[cfg(feature = "lexers-maple")]
-        "maple::delayed" => Some(f(maple::delayed)),
+        "maple" => maple::callback(function),
+        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+        "markup" => markup::callback(function),
         #[cfg(feature = "lexers-ml")]
-        "ml::id_callback" => Some(f(ml::id_callback)),
-        #[cfg(feature = "lexers-ml")]
-        "ml::end_id_callback" => Some(f(ml::end_id_callback)),
-        #[cfg(feature = "lexers-ml")]
-        "ml::long_id_callback" => Some(f(ml::long_id_callback)),
+        "ml" => ml::callback(function),
+        #[cfg(feature = "lexers-perl")]
+        "perl" => perl::callback(function),
         #[cfg(feature = "lexers-rebol")]
-        "rebol::rebol_word" => Some(f(rebol::rebol_word)),
-        #[cfg(feature = "lexers-rebol")]
-        "rebol::red_word" => Some(f(rebol::red_word)),
-        #[cfg(feature = "lexers-perl")]
-        "perl::brackets" => Some(f(perl::brackets)),
-        #[cfg(feature = "lexers-perl")]
-        "perl::closing_brace" => Some(f(perl::closing_brace)),
-        #[cfg(feature = "lexers-perl")]
-        "perl::embedded" => Some(f(perl::embedded)),
-        #[cfg(feature = "lexers-perl")]
-        "perl::opening_brace" => Some(f(perl::opening_brace)),
-        #[cfg(feature = "ruby")]
-        "ruby::heredoc" => Some(f(ruby::heredoc)),
-        #[cfg(feature = "lexers-crystal")]
-        "ruby::crystal_heredoc" => Some(f(ruby::crystal_heredoc)),
-        #[cfg(feature = "lexers-configs")]
-        "ruby::terraform_heredoc" => Some(f(ruby::terraform_heredoc)),
-        #[cfg(feature = "lexers-urbi")]
-        "urbi::blob" => Some(f(urbi::blob)),
+        "rebol" => rebol::callback(function),
+        #[cfg(any(
+            feature = "ruby",
+            feature = "lexers-crystal",
+            feature = "lexers-configs"
+        ))]
+        "ruby" => ruby::callback(function),
         #[cfg(feature = "lexers-slash")]
-        "slash::right_angle_bracket" => Some(f(slash::right_angle_bracket)),
-        #[cfg(feature = "ruby")]
-        "ruby::interpolated_regex" => Some(f(ruby::interpolated_regex)),
-        #[cfg(feature = "ruby")]
-        "ruby::interpolated_string" => Some(f(ruby::interpolated_string)),
+        "slash" => slash::callback(function),
+        #[cfg(feature = "lexers-urbi")]
+        "urbi" => urbi::callback(function),
+        #[cfg(feature = "yaml")]
+        "yaml" => yaml::callback(function),
         _ => None,
     }
 }

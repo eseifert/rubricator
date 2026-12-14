@@ -236,3 +236,30 @@ mod tests {
         assert_eq!(last_lang(" lang=é1 "), Some("é1"));
     }
 }
+
+/// The callback of this function's name (after `markup::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+        "markdown_codeblock" => Some(f(|c| markdown_codeblock(c.cx, c.t, c.base, c.s))),
+        #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
+        "rst_sourcecode" => Some(f(|c| rst_sourcecode(c.cx, c.t, c.base, c.s))),
+        #[cfg(feature = "lexers-markup")]
+        "tiddlywiki_codeblock" => Some(f(|c| {
+            tiddlywiki_codeblock(c.cx, c.t, c.base, c.s);
+        })),
+        #[cfg(feature = "lexers-markup")]
+        "tiddlywiki_cssblock" => Some(f(|c| {
+            tiddlywiki_cssblock(c.cx, c.t, c.base, c.s);
+        })),
+        #[cfg(feature = "lexers-markup")]
+        "wikitext_syntaxhighlight" => Some(f(|c| wikitext_tag(c, false))),
+        #[cfg(feature = "lexers-markup")]
+        "wikitext_score" => Some(f(|c| wikitext_tag(c, true))),
+        _ => None,
+    }
+}

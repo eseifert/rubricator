@@ -28,3 +28,15 @@ pub(crate) fn lex_fortran(c: &mut Call<'_, '_>) {
         }
     }
 }
+
+/// The callback of this function's name (after `fortran::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "lex_fortran" => Some(f(lex_fortran)),
+        _ => None,
+    }
+}

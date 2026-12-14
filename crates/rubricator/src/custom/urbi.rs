@@ -44,3 +44,15 @@ pub(crate) fn blob(c: &mut Call<'_, '_>) {
         *c.pos = end;
     }
 }
+
+/// The callback of this function's name (after `urbi::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "blob" => Some(f(blob)),
+        _ => None,
+    }
+}

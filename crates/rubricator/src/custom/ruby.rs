@@ -182,3 +182,24 @@ pub(crate) fn interpolated_regex(c: &mut Call<'_, '_>) {
 pub(crate) fn interpolated_string(c: &mut Call<'_, '_>) {
     interpolated(c, Token::StringOther, "interpolated-string");
 }
+
+/// The callback of this function's name (after `ruby::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        #[cfg(feature = "ruby")]
+        "heredoc" => Some(f(heredoc)),
+        #[cfg(feature = "lexers-crystal")]
+        "crystal_heredoc" => Some(f(crystal_heredoc)),
+        #[cfg(feature = "lexers-configs")]
+        "terraform_heredoc" => Some(f(terraform_heredoc)),
+        #[cfg(feature = "ruby")]
+        "interpolated_regex" => Some(f(interpolated_regex)),
+        #[cfg(feature = "ruby")]
+        "interpolated_string" => Some(f(interpolated_string)),
+        _ => None,
+    }
+}

@@ -244,6 +244,21 @@ fn heredoc_end(rest: &str, terminator: &str, fuel: &mut usize) -> Option<usize> 
     None
 }
 
+/// The callback of this function's name (after `perl::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "brackets" => Some(f(brackets)),
+        "closing_brace" => Some(f(closing_brace)),
+        "embedded" => Some(f(embedded)),
+        "opening_brace" => Some(f(opening_brace)),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{has_to, heredoc_end, nested};

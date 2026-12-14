@@ -205,6 +205,18 @@ fn signature<'s>(
     }
 }
 
+/// The callback of this function's name (after `lisp::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "decimal" => Some(f(decimal)),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::is_title;

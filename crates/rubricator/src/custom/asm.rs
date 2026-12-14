@@ -26,3 +26,15 @@ pub(crate) fn guess_identifier(c: &mut Call<'_, '_>) {
     };
     c.cx.push(token, c.base + start, c.base + end);
 }
+
+/// The callback of this function's name (after `asm::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "guess_identifier" => Some(f(guess_identifier)),
+        _ => None,
+    }
+}

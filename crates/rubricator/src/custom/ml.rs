@@ -76,3 +76,17 @@ pub(crate) fn long_id_callback(c: &mut Call<'_, '_>) {
         true,
     );
 }
+
+/// The callback of this function's name (after `ml::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "id_callback" => Some(f(id_callback)),
+        "end_id_callback" => Some(f(end_id_callback)),
+        "long_id_callback" => Some(f(long_id_callback)),
+        _ => None,
+    }
+}

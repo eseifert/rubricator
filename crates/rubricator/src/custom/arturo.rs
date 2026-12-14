@@ -34,3 +34,15 @@ pub(crate) fn annotated_string(c: &mut Call<'_, '_>) {
         c.cx.push(Token::StringDouble, base + a, base + e);
     }
 }
+
+/// The callback of this function's name (after `arturo::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "annotated_string" => Some(f(annotated_string)),
+        _ => None,
+    }
+}

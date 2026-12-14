@@ -48,3 +48,16 @@ pub(crate) fn close_brace(c: &mut Call<'_, '_>) {
     c.cx.push(token, c.base + start, c.base + end);
     *c.pos = end;
 }
+
+/// The callback of this function's name (after `bibtex::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "open_brace" => Some(f(open_brace)),
+        "close_brace" => Some(f(close_brace)),
+        _ => None,
+    }
+}

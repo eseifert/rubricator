@@ -71,3 +71,16 @@ pub(crate) fn name(c: &mut Call<'_, '_>) {
         c.cx.push(annotation, base + x, base + y);
     }
 }
+
+/// The callback of this function's name (after `csound::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "opcode_name" => Some(f(opcode_name)),
+        "name" => Some(f(name)),
+        _ => None,
+    }
+}

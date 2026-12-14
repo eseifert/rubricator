@@ -61,3 +61,16 @@ pub(crate) fn starts_block(c: &mut Call<'_, '_>) {
         ctx.block = state.map(|state| (state, ctx.last.unwrap_or((0, 0))));
     }
 }
+
+/// The callback of this function's name (after `indent::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
+    // A closure or function as a callback.
+    const fn f(f: super::Callback) -> super::Callback {
+        f
+    }
+    match function {
+        "indentation" => Some(f(indentation)),
+        "starts_block" => Some(f(starts_block)),
+        _ => None,
+    }
+}

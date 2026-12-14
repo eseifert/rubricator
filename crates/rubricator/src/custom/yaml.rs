@@ -271,13 +271,13 @@ pub(crate) fn parse_plain_scalar_indent(
     }
 }
 
-/// The callback of this name (after `yaml::`).
-pub(crate) fn callback(name: &str) -> Option<super::Callback> {
+/// The callback of this function's name (after `yaml::`).
+pub(crate) fn callback(function: &str) -> Option<super::Callback> {
     // A closure as a callback.
     const fn f(f: super::Callback) -> super::Callback {
         f
     }
-    match name {
+    match function {
         "something" => Some(f(|c| {
             let token = c.token(0);
             if let super::Context::Yaml(ctx) = c.ctx {
