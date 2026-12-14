@@ -188,7 +188,7 @@ pub(crate) static ANTLR_ACTIONSCRIPT: Info = Info {
         root: &ACTIONSCRIPT,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -201,7 +201,7 @@ pub(crate) static ANTLR_CPP: Info = Info {
         root: &CPP,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -214,7 +214,7 @@ pub(crate) static ANTLR_CSHARP: Info = Info {
         root: &CSHARP,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -227,7 +227,7 @@ pub(crate) static ANTLR_JAVA: Info = Info {
         root: &JAVA,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -240,7 +240,7 @@ pub(crate) static ANTLR_OBJC: Info = Info {
         root: &OBJECTIVE_C,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -253,7 +253,7 @@ pub(crate) static ANTLR_PERL: Info = Info {
         root: &PERL,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -266,7 +266,7 @@ pub(crate) static ANTLR_PYTHON: Info = Info {
         root: &PYTHON,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -279,7 +279,7 @@ pub(crate) static ANTLR_RUBY: Info = Info {
         root: &RUBY,
         language: &ANTLR,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -372,7 +372,7 @@ pub(crate) static ASPX_CS: Info = Info {
         root: &CSHARP,
         language: &ASPX_GENERIC,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -395,7 +395,7 @@ pub(crate) static ASPX_VB: Info = Info {
         root: &VB_NET,
         language: &ASPX_GENERIC,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -688,7 +688,7 @@ pub(crate) static C_OBJDUMP: Info = Info {
         root: &C,
         language: &OBJDUMP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1054,7 +1054,7 @@ pub(crate) static CPP_OBJDUMP: Info = Info {
         root: &CPP,
         language: &OBJDUMP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1137,7 +1137,7 @@ pub(crate) static CSS_DJANGO: Info = Info {
         root: &CSS,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1150,7 +1150,7 @@ pub(crate) static CSS_GENSHITEXT: Info = Info {
         root: &CSS,
         language: &GENSHITEXT,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1176,7 +1176,7 @@ pub(crate) static CSS_MAKO: Info = Info {
         root: &CSS,
         language: &MAKO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1189,7 +1189,7 @@ pub(crate) static CSS_MOZPREPROC: Info = Info {
         root: &CSS,
         language: &MOZPERCENTPREPROC,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1202,7 +1202,7 @@ pub(crate) static CSS_MYGHTY: Info = Info {
         root: &CSS,
         language: &MYGHTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1215,7 +1215,7 @@ pub(crate) static CSS_PHP: Info = Info {
         root: &CSS,
         language: &PHP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1228,7 +1228,7 @@ pub(crate) static CSS_RUBY: Info = Info {
         root: &CSS,
         language: &ERB,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1241,7 +1241,7 @@ pub(crate) static CSS_SMARTY: Info = Info {
         root: &CSS,
         language: &SMARTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1254,7 +1254,7 @@ pub(crate) static CSS_UL4: Info = Info {
         root: &CSS,
         language: &UL4,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1307,7 +1307,7 @@ pub(crate) static D_OBJDUMP: Info = Info {
         root: &D,
         language: &OBJDUMP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -1848,7 +1848,7 @@ pub(crate) static GENSHI: Info = Info {
         root: &XML,
         language: &GENSHI_MARKUP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2111,7 +2111,7 @@ pub(crate) static HTML_CHEETAH: Info = Info {
         root: &HTML,
         language: &CHEETAH,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2124,7 +2124,7 @@ pub(crate) static HTML_DJANGO: Info = Info {
         root: &HTML,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2137,7 +2137,7 @@ pub(crate) static HTML_EVOQUE: Info = Info {
         root: &HTML,
         language: &EVOQUE,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2150,7 +2150,7 @@ pub(crate) static HTML_GENSHI: Info = Info {
         root: &HTML,
         language: &GENSHI_MARKUP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2163,7 +2163,7 @@ pub(crate) static HTML_HANDLEBARS: Info = Info {
         root: &HTML,
         language: &HANDLEBARS,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2176,7 +2176,7 @@ pub(crate) static HTML_LASSO: Info = Info {
         root: &HTML,
         language: &LASSO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2189,7 +2189,7 @@ pub(crate) static HTML_MAKO: Info = Info {
         root: &HTML,
         language: &MAKO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2202,7 +2202,7 @@ pub(crate) static HTML_MYGHTY: Info = Info {
         root: &HTML,
         language: &MYGHTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2215,7 +2215,7 @@ pub(crate) static HTML_NG2: Info = Info {
         root: &HTML,
         language: &NG2,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2228,7 +2228,7 @@ pub(crate) static HTML_PHP: Info = Info {
         root: &HTML,
         language: &PHP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2241,7 +2241,7 @@ pub(crate) static HTML_SMARTY: Info = Info {
         root: &HTML,
         language: &SMARTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2254,7 +2254,7 @@ pub(crate) static HTML_TWIG: Info = Info {
         root: &HTML,
         language: &TWIG,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2267,7 +2267,7 @@ pub(crate) static HTML_UL4: Info = Info {
         root: &HTML,
         language: &UL4,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2280,7 +2280,7 @@ pub(crate) static HTML_VELOCITY: Info = Info {
         root: &HTML,
         language: &VELOCITY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2473,7 +2473,7 @@ pub(crate) static JAVASCRIPT_CHEETAH: Info = Info {
         root: &JAVASCRIPT,
         language: &CHEETAH,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2486,7 +2486,7 @@ pub(crate) static JAVASCRIPT_DJANGO: Info = Info {
         root: &JAVASCRIPT,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2512,7 +2512,7 @@ pub(crate) static JAVASCRIPT_MAKO: Info = Info {
         root: &JAVASCRIPT,
         language: &MAKO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2525,7 +2525,7 @@ pub(crate) static JAVASCRIPT_MOZPREPROC: Info = Info {
         root: &JAVASCRIPT,
         language: &MOZHASHPREPROC,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2538,7 +2538,7 @@ pub(crate) static JAVASCRIPT_MYGHTY: Info = Info {
         root: &JAVASCRIPT,
         language: &MYGHTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2551,7 +2551,7 @@ pub(crate) static JAVASCRIPT_PHP: Info = Info {
         root: &JAVASCRIPT,
         language: &PHP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2564,7 +2564,7 @@ pub(crate) static JAVASCRIPT_RUBY: Info = Info {
         root: &JAVASCRIPT,
         language: &ERB,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2577,7 +2577,7 @@ pub(crate) static JAVASCRIPT_SMARTY: Info = Info {
         root: &JAVASCRIPT,
         language: &SMARTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2610,7 +2610,7 @@ pub(crate) static JS_GENSHITEXT: Info = Info {
         root: &JAVASCRIPT,
         language: &GENSHITEXT,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2623,7 +2623,7 @@ pub(crate) static JS_UL4: Info = Info {
         root: &JAVASCRIPT,
         language: &UL4,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -2697,7 +2697,7 @@ pub(crate) static JSP: Info = Info {
         root: &XML,
         language: &JSP_ROOT,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -3950,7 +3950,7 @@ pub(crate) static PY_UL4: Info = Info {
         root: &PYTHON,
         language: &UL4,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4101,7 +4101,7 @@ pub(crate) static RAGEL_C: Info = Info {
         root: &C,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4114,7 +4114,7 @@ pub(crate) static RAGEL_CPP: Info = Info {
         root: &CPP,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4127,7 +4127,7 @@ pub(crate) static RAGEL_D: Info = Info {
         root: &D,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4150,7 +4150,7 @@ pub(crate) static RAGEL_JAVA: Info = Info {
         root: &JAVA,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4163,7 +4163,7 @@ pub(crate) static RAGEL_OBJC: Info = Info {
         root: &OBJECTIVE_C,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4176,7 +4176,7 @@ pub(crate) static RAGEL_RUBY: Info = Info {
         root: &RUBY,
         language: &RAGEL_EM,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4279,7 +4279,7 @@ pub(crate) static RHTML: Info = Info {
         root: &HTML,
         language: &ERB,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4532,7 +4532,7 @@ pub(crate) static SLASH: Info = Info {
         root: &HTML,
         language: &SLASH_LANGUAGE,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4705,7 +4705,7 @@ pub(crate) static SQL_JINJA: Info = Info {
         root: &SQL,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4738,7 +4738,7 @@ pub(crate) static SSP: Info = Info {
         root: &XML,
         language: &JSP_ROOT,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -4901,7 +4901,7 @@ pub(crate) static TEA: Info = Info {
         root: &XML,
         language: &TEA_ROOT,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5064,7 +5064,7 @@ pub(crate) static TREETOP: Info = Info {
         root: &RUBY,
         language: &TREETOP_BASE,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5487,7 +5487,7 @@ pub(crate) static XML_CHEETAH: Info = Info {
         root: &XML,
         language: &CHEETAH,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5500,7 +5500,7 @@ pub(crate) static XML_DJANGO: Info = Info {
         root: &XML,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5513,7 +5513,7 @@ pub(crate) static XML_EVOQUE: Info = Info {
         root: &XML,
         language: &EVOQUE,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5526,7 +5526,7 @@ pub(crate) static XML_LASSO: Info = Info {
         root: &XML,
         language: &LASSO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5539,7 +5539,7 @@ pub(crate) static XML_MAKO: Info = Info {
         root: &XML,
         language: &MAKO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5552,7 +5552,7 @@ pub(crate) static XML_MYGHTY: Info = Info {
         root: &XML,
         language: &MYGHTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5565,7 +5565,7 @@ pub(crate) static XML_PHP: Info = Info {
         root: &XML,
         language: &PHP,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5578,7 +5578,7 @@ pub(crate) static XML_RUBY: Info = Info {
         root: &XML,
         language: &ERB,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5591,7 +5591,7 @@ pub(crate) static XML_SMARTY: Info = Info {
         root: &XML,
         language: &SMARTY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5604,7 +5604,7 @@ pub(crate) static XML_UL4: Info = Info {
         root: &XML,
         language: &UL4,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5617,7 +5617,7 @@ pub(crate) static XML_VELOCITY: Info = Info {
         root: &XML,
         language: &VELOCITY,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5670,7 +5670,7 @@ pub(crate) static XUL_MOZPREPROC: Info = Info {
         root: &XML,
         language: &MOZHASHPREPROC,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 
@@ -5693,7 +5693,7 @@ pub(crate) static YAML_JINJA: Info = Info {
         root: &YAML,
         language: &DJANGO,
         needle: crate::Token::Other,
-        stack: &["root"],
+        stack: &[],
     },
 };
 

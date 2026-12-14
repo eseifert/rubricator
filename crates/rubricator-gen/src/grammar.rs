@@ -55,6 +55,11 @@ pub(crate) struct Override {
     /// States that hand-written code starts in (besides `root`).
     #[serde(default)]
     pub(crate) entries: Vec<String>,
+    /// The stack of states that the lexer starts with, where its own
+    /// `get_tokens_unprocessed` starts elsewhere than in `root` (as
+    /// Inform 6 templates do).
+    #[serde(default)]
+    pub(crate) start: Vec<String>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,
@@ -89,6 +94,14 @@ pub(crate) struct Override {
     /// snapshot).
     #[allow(dead_code)]
     pub(crate) delegate_stack: Option<Vec<String>>,
+}
+
+impl Override {
+    /// The states that the lexer, or hand-written code, starts in besides
+    /// `root`.
+    pub(crate) fn entry_states(&self) -> Vec<String> {
+        self.start.iter().chain(&self.entries).cloned().collect()
+    }
 }
 
 /// A change of a token's type (see `Override::remap`): a token of one of

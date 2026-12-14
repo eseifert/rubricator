@@ -318,7 +318,7 @@ fn line_ends(text: &str) -> Vec<usize> {
 /// `do_insertions` puts them together); if that nests too deep, the code is
 /// plain text.
 fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info) {
-    let found = cx.tokens_of(lex, &code.code, &[0]);
+    let found = cx.tokens_of(lex, &code.code, &[]);
     let whole = [(Token::Text, 0..code.code.len())];
     let add = |token, range: Range<usize>| cx.push(token, base + range.start, base + range.end);
     match &found {
@@ -330,7 +330,7 @@ fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info)
 /// The tokens of the spliced code (by `lex`) and its insertions, in the
 /// text, not joined.
 fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Out {
-    let found = cx.tokens_of(lex, &code.code, &[0]);
+    let found = cx.tokens_of(lex, &code.code, &[]);
     let mut out = Out {
         join: false,
         ..Out::default()

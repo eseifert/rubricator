@@ -58,6 +58,8 @@ pub(crate) struct Grammar {
     pub(crate) filter: Option<Filter>,
     /// The context of its callbacks.
     pub(crate) context: Option<fn() -> Context>,
+    /// The stack of states it starts with (`root` alone if empty).
+    pub(crate) start: Vec<u16>,
     /// The lists of words of its Python code (for the filter and the
     /// changes of token types).
     pub(crate) words: Arc<[Words]>,
@@ -148,6 +150,15 @@ impl Grammar {
     pub(crate) fn state(&self, name: &str) -> Option<u16> {
         let i = self.states.iter().position(|s| s.name == name)?;
         u16::try_from(i).ok()
+    }
+
+    /// The stack of states it starts with.
+    pub(crate) fn start(&self) -> Vec<u16> {
+        if self.start.is_empty() {
+            vec![0]
+        } else {
+            self.start.clone()
+        }
     }
 
     /// The pattern of this name.
@@ -276,7 +287,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 7;
+const VERSION: u8 = 8;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -472,6 +483,7 @@ impl Grammar {
             "" => None,
             name => Some(custom::context(name).ok_or(Invalid("no such context"))?),
         };
+        let start = r.list(In::str)?;
         let tokens: Vec<Token> =
             r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
         let words = r.list(|r| {
@@ -514,6 +526,14 @@ impl Grammar {
                 .ok_or(Invalid("no such token"))
         };
         let states = r.list(|r| state(r, &token))?;
+        g.start = start
+            .iter()
+            .map(|name| {
+                let i = states.iter().position(|(s, _)| s.name == *name);
+                i.and_then(|i| u16::try_from(i).ok())
+                    .ok_or(Invalid("no such state"))
+            })
+            .collect::<Result<_>>()?;
         g.patterns = r.list(|r| {
             Ok(Pattern {
                 name: r.str()?,
@@ -1079,7 +1099,7 @@ mod tests {
         ] {
             let mut out = Out::default();
             let mut cx = Cx::new(&mut out, text);
-            crate::interp::lex(&g, text, 0, &[0], &mut cx);
+            crate::interp::lex(&g, text, 0, &[], &mut cx);
         }
     }
 

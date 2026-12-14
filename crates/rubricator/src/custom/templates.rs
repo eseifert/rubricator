@@ -93,7 +93,7 @@ pub(crate) fn erb(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
                 "<%" | "<%=" | "<%-" => {
                     cx.push(Token::CommentPreproc, base + s, base + e);
                     if let Some(code) = pieces.next() {
-                        cx.using(&RUBY, t, base, code, &[0]);
+                        cx.using(&RUBY, t, base, code, &[]);
                     }
                     state = 2;
                 }
@@ -104,7 +104,7 @@ pub(crate) fn erb(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
                 _ => {
                     // A line of Ruby after `%`.
                     cx.push(Token::CommentPreproc, base + s, base + s + 1);
-                    cx.using(&RUBY, t, base, (s + 1, e), &[0]);
+                    cx.using(&RUBY, t, base, (s + 1, e), &[]);
                     state = 0;
                 }
             },

@@ -14,7 +14,7 @@
 
 ```mermaid
 flowchart LR
-    H["RBLX + version (7)<br/>5 bytes, as they are"] --> B["Base lexer: its grammar's name<br/>(empty if none), the checksum<br/>of its body"]
+    H["RBLX + version (8)<br/>5 bytes, as they are"] --> B["Base lexer: its grammar's name<br/>(empty if none), the checksum<br/>of its body"]
     B --> N["Length of what it stands for,<br/>number of sequences"]
     N --> T["Four codes: the length of each<br/>symbol's, 4 bits"]
     T --> S["Sequences, in bits"]
@@ -32,7 +32,7 @@ Many lexers are near-copies of another (CUDA, Arduino and SWIG of C++; NumPy of 
 
 | Part | Content |
 |---|---|
-| Header | `RBLX`, the version (7), the base lexer's grammar and the checksum of its body (if it has a base), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none) |
+| Header | `RBLX`, the version (8), the base lexer's grammar and the checksum of its body (if it has a base), then (compressed) the grammar's name, Pygments' name of the lexer and its aliases, whether it is an `ExtendedRegexLexer`'s (flag), the name of its filter and of its context (empty if none), and the names of the states of the stack it starts with (none: `root`) |
 | Tokens | The token types it gives, by the names of the variants of `Token` |
 | Words | Lists of words of the lexer's Python code (for its filter and its changes of token types) |
 | Remaps | Changes of token types, in order (the first that applies to a token gives its type): the token types they apply to (none: any), the list of words (none: any text), whether the text is lowercased (flag), the characters stripped from its end, the text it must contain, the new type |
@@ -48,7 +48,7 @@ An action:
 
 | Part | Content |
 |---|---|
-| Tokens | nothing, a token, another lexer with a stack of states, `bygroups`, or a callback by name (with the values its closure has) |
+| Tokens | nothing, a token, this or another lexer with the stack of states Pygments gives it (none: the lexer's start), `bygroups`, or a callback by name (with the values its closure has) |
 | Groups | found by the backtracking matcher that checked the rule, from the bounds of the match (pieces of fixed width, runs of a set, the rest), or by a program |
 | Stack | pops, then pushes; a push may depend on the next character (the pushed state's default rule would pop it at once) |
 

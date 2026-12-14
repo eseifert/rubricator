@@ -79,7 +79,7 @@ pub(crate) fn console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
 pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::{PYCON_BASE, PYTB, PYTHON};
 
-    let Some(session) = cx.tokens_of(&PYCON_BASE, t, &[0]) else {
+    let Some(session) = cx.tokens_of(&PYCON_BASE, t, &[]) else {
         cx.push(Token::Text, base, base + t.len());
         return;
     };

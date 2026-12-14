@@ -8,6 +8,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 - Lexers: Text output (`output`, always built), JSON-LD, X++; ASP.NET, Cheetah, Genshi, JSP, Slash, Smarty, SSP, Tea and Treetop templates (also within HTML, ...).
 
+### Changed
+
+- Data format 8: lexers start where Pygments starts them (data of 0.5 is not read).
+
 ## [0.5.0] - 2026-12-13
 
 Smaller downloads and binaries: the data of the lexers not on by default in data crates, near-copies compressed after their base, Huffman codes; and Pygments' choice by file name and code.

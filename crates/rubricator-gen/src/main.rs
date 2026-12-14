@@ -129,7 +129,7 @@ fn generate(name: &str) -> Result<Vec<u8>, String> {
         if extra.lexer.is_some() || extra.derive.is_some() {
             Ok(vec!["root".to_owned()])
         } else {
-            emit::reachable(&load(other)?, &extra.entries)
+            emit::reachable(&load(other)?, &extra.entry_states())
         }
     };
     let (model, _) =
@@ -432,10 +432,7 @@ fn kind(
             module(&delegate.root).to_uppercase(),
             module(&delegate.language).to_uppercase(),
             tokens::variant(&delegate.needle)?,
-            delegate
-                .stack
-                .clone()
-                .unwrap_or_else(|| vec!["root".to_owned()])
+            delegate.stack.clone().unwrap_or_default()
         ),
         (None, Some(lexer)) => format!("Kind::Native(crate::custom::{lexer})"),
         (None, None) => match &extra.derive {

@@ -14,7 +14,7 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 7;
+pub(crate) const VERSION: u8 = 8;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -30,6 +30,8 @@ pub(crate) struct Grammar {
     pub(crate) filter: Option<String>,
     /// The hand-written context of its callbacks, if any.
     pub(crate) context: Option<String>,
+    /// The stack of states it starts with, by name (empty: `root`).
+    pub(crate) start: Vec<String>,
     /// The token types it gives (variants of `rubricator::Token`).
     pub(crate) tokens: Vec<String>,
     /// The lists of words of its Python code (for the filter).
@@ -424,6 +426,10 @@ impl Grammar {
         o.flag(self.extended);
         o.str(self.filter.as_deref().unwrap_or_default());
         o.str(self.context.as_deref().unwrap_or_default());
+        o.len(self.start.len());
+        for state in &self.start {
+            o.str(state);
+        }
         o.len(self.tokens.len());
         for t in &self.tokens {
             o.str(t);

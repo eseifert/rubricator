@@ -302,7 +302,7 @@ impl Lexer {
     /// nothing gives an empty token, as in Pygments, which docutils keeps
     /// (unless it joins the token before).
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
-        highlight(code, |text, cx| self.0.lex(text, 0, &[0], cx))
+        highlight(code, |text, cx| self.0.lex(text, 0, &[], cx))
     }
 }
 
@@ -407,7 +407,7 @@ impl LoadedLexer {
     /// Splits `code` into tokens, as [`Lexer::highlight`] does.
     pub fn highlight<'a>(&self, code: &'a str) -> Highlighted<'a> {
         highlight(code, |text, cx| {
-            interp::lex(&self.grammar, text, 0, &[0], cx);
+            interp::lex(&self.grammar, text, 0, &[], cx);
         })
     }
 }

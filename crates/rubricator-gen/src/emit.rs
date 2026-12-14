@@ -31,7 +31,7 @@ pub(crate) fn lexer(
     let states = if grammar.states.is_empty() {
         Vec::new()
     } else {
-        reachable(grammar, &extra.entries)?
+        reachable(grammar, &extra.entry_states())?
     };
     let mut emitter = Emitter::new(grammar.extended, extra, other);
     let mut parsed = Vec::with_capacity(states.len());
@@ -91,6 +91,7 @@ pub(crate) fn lexer(
     model.extended = grammar.extended;
     model.filter.clone_from(&extra.filter);
     model.context.clone_from(&extra.context);
+    model.start.clone_from(&extra.start);
     model.words = grammar.words.values().cloned().collect();
     Ok((model, emitter.uses))
 }
@@ -639,7 +640,7 @@ impl<'o> Emitter<'o> {
             });
         }
         let states = (self.other)(using)?;
-        let mut stack = vec![0];
+        let mut stack = Vec::new();
         for name in state.into_iter().flatten() {
             let id = states
                 .iter()
@@ -672,12 +673,10 @@ impl<'o> Emitter<'o> {
                 .ok_or(format!("no state {name}"))
                 .and_then(id)
         };
+        // The stack that `using` gives the lexer: as Pygments' snapshot has
+        // it, or none for the lexer's start.
         let stack = |list: Option<&Vec<String>>| -> Result<Vec<u16>, String> {
-            let mut ids = vec![0];
-            for name in list.into_iter().flatten() {
-                ids.push(state_id(name)?);
-            }
-            Ok(ids)
+            list.into_iter().flatten().map(state_id).collect()
         };
         let checked = self.checked.contains(&(state, index));
         let kind = if let Some(callback) = &rule.callback {
