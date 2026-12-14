@@ -52,6 +52,9 @@ pub static COQ: &[u8] = include_bytes!("coq.bin");
 /// The data of Pygments' `CythonLexer`.
 pub static CYTHON: &[u8] = include_bytes!("cython.bin");
 
+/// The data of Pygments' `DelphiLexer`.
+pub static DELPHI: &[u8] = include_bytes!("delphi.bin");
+
 /// The data of Pygments' `DgLexer`.
 pub static DG: &[u8] = include_bytes!("dg.bin");
 

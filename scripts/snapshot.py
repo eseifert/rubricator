@@ -338,24 +338,26 @@ class Attributes(dict):
         return getattr(self.lexer, key)
 
 
-def matches(lexer, method):
-    """The patterns of the ``re.match(PATTERN, ...)`` calls in a method of
-    the lexer, in the order of its source (as REBOL's ``word_callback``
-    tries them on a word)."""
+def matches(lexer, method, callee="re.match", flags=0):
+    """The patterns of the calls of ``callee`` (as ``re.match`` or
+    ``scanner.scan``) with a literal pattern in a method of the lexer, in the
+    order of its source, compiled with ``flags`` (as REBOL's
+    ``word_callback`` tries them on a word, or Delphi's scanner)."""
+    obj, _, attr = callee.rpartition(".")
     tree = ast.parse(textwrap.dedent(inspect.getsource(getattr(type(lexer), method))))
     calls = [
         node
         for node in ast.walk(tree)
         if isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "match"
+        and node.func.attr == attr
         and isinstance(node.func.value, ast.Name)
-        and node.func.value.id == "re"
+        and node.func.value.id == obj
     ]
     calls.sort(key=lambda node: (node.lineno, node.col_offset))
-    if any(len(node.args) != 2 or node.keywords for node in calls):
+    if callee == "re.match" and any(len(node.args) != 2 or node.keywords for node in calls):
         raise ValueError(f"{method}: re.match with flags")
-    return [re.compile(ast.literal_eval(node.args[0])) for node in calls]
+    return [re.compile(ast.literal_eval(node.args[0]), flags) for node in calls]
 
 
 def patterns(lexer, names):
@@ -363,11 +365,17 @@ def patterns(lexer, names):
     attribute (as words); as ``{ format = "..." }``, a pattern that the
     lexer's code puts together from its attributes (``{ATTR}``); or as
     ``{ matches = "METHOD" }``, those of the ``re.match`` calls of a method
-    of the lexer, in order, as ``NAME_1``, ``NAME_2``, ..."""
+    of the lexer, in order, as ``NAME_1``, ``NAME_2``, ... (with ``callee``,
+    the calls of another function or method, as ``scanner.scan``, and
+    ``flags``, the letters of the flags they are compiled with)."""
     out = {}
     for name, attr in names.items():
         if isinstance(attr, dict) and "matches" in attr:
-            for i, regex in enumerate(matches(lexer, attr["matches"]), 1):
+            callee = attr.get("callee", "re.match")
+            flag_bits = 0
+            for letter in attr.get("flags", []):
+                flag_bits |= dict((b, a) for a, b in FLAGS)[letter]
+            for i, regex in enumerate(matches(lexer, attr["matches"], callee, flag_bits), 1):
                 out[f"{name}_{i}"] = {"pattern": unsurrogate(regex.pattern), "flags": flags(regex.flags)}
             continue
         if isinstance(attr, dict):

@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' DelphiLexer is Python code, not rules: a scanner that tries its
+# patterns in turn and keeps what it has seen to type names.
+lexer = "pascal::delphi"
+
+[patterns]
+# The patterns of the scanner, and its look ahead, in the order of the source.
+scan = { matches = "get_tokens_unprocessed", callee = "scanner.scan", flags = ["s", "m", "i"] }
+test = { matches = "get_tokens_unprocessed", callee = "scanner.test", flags = ["s", "m", "i"] }
+
+# In the order the hand-written lexer reads them (Portugol's too, which uses
+# this data).
+[words]
+keywords = ["keywords"]
+builtins = ["builtins"]
+block_keywords = ["BLOCK_KEYWORDS"]
+function_modifiers = ["FUNCTION_MODIFIERS"]
+builtin_types = ["BUILTIN_TYPES"]
+directives = ["DIRECTIVES"]
+asm_instructions = ["ASM_INSTRUCTIONS"]
+asm_registers = ["ASM_REGISTERS"]
+portugol_keywords = ["PORTUGOL_KEYWORDS"]
+portugol_builtin_types = ["PORTUGOL_BUILTIN_TYPES"]

@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' PortugolLexer is its DelphiLexer with the option `portugol`.
+lexer = "pascal::portugol"
+# The lexers whose data the hand-written one uses.
+uses = ["delphi"]

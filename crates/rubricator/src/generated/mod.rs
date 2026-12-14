@@ -1457,6 +1457,16 @@ pub(crate) static DEBSOURCES: Info = Info {
     kind: Kind::Data(&DEBSOURCES_DATA),
 };
 
+#[cfg(feature = "lexers-pascal")]
+pub(crate) static DELPHI_DATA: Data = Data::new(rubricator_data_4::DELPHI);
+/// Pygments' `DelphiLexer`.
+#[cfg(feature = "lexers-pascal")]
+pub(crate) static DELPHI: Info = Info {
+    name: "Delphi",
+    aliases: &["delphi", "pas", "pascal", "objectpascal"],
+    kind: Kind::Native(crate::custom::pascal::delphi),
+};
+
 #[cfg(feature = "lexers-configs")]
 pub(crate) static DESKTOP_DATA: Data = Data::new(rubricator_data_1::DESKTOP);
 /// Pygments' `DesktopLexer`.
@@ -4132,6 +4142,14 @@ pub(crate) static PONY: Info = Info {
     kind: Kind::Data(&PONY_DATA),
 };
 
+/// Pygments' `PortugolLexer`.
+#[cfg(feature = "lexers-pascal")]
+pub(crate) static PORTUGOL: Info = Info {
+    name: "Portugol",
+    aliases: &["portugol"],
+    kind: Kind::Native(crate::custom::pascal::portugol),
+};
+
 #[cfg(feature = "lexers-sql")]
 pub(crate) static POSTGRES_EXPLAIN_DATA: Data = Data::new(rubricator_data_4::POSTGRES_EXPLAIN);
 /// Pygments' `PostgresExplainLexer`.
@@ -6598,6 +6616,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &DEBIAN_SOURCES,
     #[cfg(feature = "lexers-installers")]
     &DEBSOURCES,
+    #[cfg(feature = "lexers-pascal")]
+    &DELPHI,
     #[cfg(feature = "lexers-configs")]
     &DESKTOP,
     #[cfg(feature = "lexers-devicetree")]
@@ -7110,6 +7130,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &POINTLESS,
     #[cfg(feature = "lexers-pony")]
     &PONY,
+    #[cfg(feature = "lexers-pascal")]
+    &PORTUGOL,
     #[cfg(feature = "lexers-sql")]
     &POSTGRES_EXPLAIN,
     #[cfg(feature = "lexers-sql")]
@@ -7749,6 +7771,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("debian.sources", &DEBIAN_SOURCES_DATA),
     #[cfg(feature = "lexers-installers")]
     ("debsources", &DEBSOURCES_DATA),
+    #[cfg(feature = "lexers-pascal")]
+    ("delphi", &DELPHI_DATA),
     #[cfg(feature = "lexers-configs")]
     ("desktop", &DESKTOP_DATA),
     #[cfg(feature = "lexers-devicetree")]
@@ -8828,6 +8852,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "debian.sources" => Some(&DEBIAN_SOURCES),
         #[cfg(feature = "lexers-installers")]
         "debsources" | "sourceslist" | "sources.list" => Some(&DEBSOURCES),
+        #[cfg(feature = "lexers-pascal")]
+        "delphi" | "pas" | "pascal" | "objectpascal" => Some(&DELPHI),
         #[cfg(feature = "lexers-configs")]
         "desktop" => Some(&DESKTOP),
         #[cfg(feature = "lexers-devicetree")]
@@ -9340,6 +9366,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "pointless" => Some(&POINTLESS),
         #[cfg(feature = "lexers-pony")]
         "pony" => Some(&PONY),
+        #[cfg(feature = "lexers-pascal")]
+        "portugol" => Some(&PORTUGOL),
         #[cfg(feature = "lexers-sql")]
         "postgres-explain" => Some(&POSTGRES_EXPLAIN),
         #[cfg(feature = "lexers-sql")]
@@ -10032,6 +10060,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "debian.sources" => Some(&DEBIAN_SOURCES),
         #[cfg(feature = "lexers-installers")]
         "debsources" => Some(&DEBSOURCES),
+        #[cfg(feature = "lexers-pascal")]
+        "delphi" => Some(&DELPHI),
         #[cfg(feature = "lexers-configs")]
         "desktop" => Some(&DESKTOP),
         #[cfg(feature = "lexers-devicetree")]
@@ -10554,6 +10584,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "pointless" => Some(&POINTLESS),
         #[cfg(feature = "lexers-pony")]
         "pony" => Some(&PONY),
+        #[cfg(feature = "lexers-pascal")]
+        "portugol" => Some(&PORTUGOL),
         #[cfg(feature = "lexers-sql")]
         "postgres-explain" => Some(&POSTGRES_EXPLAIN),
         #[cfg(feature = "lexers-sql")]

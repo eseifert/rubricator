@@ -67,6 +67,8 @@ pub(crate) mod ml;
 pub(crate) mod modula2;
 #[cfg(feature = "lexers-textfmts")]
 pub(crate) mod notmuch;
+#[cfg(feature = "lexers-pascal")]
+pub(crate) mod pascal;
 #[cfg(feature = "lexers-perl")]
 pub(crate) mod perl;
 #[cfg(feature = "lexers-rebol")]
