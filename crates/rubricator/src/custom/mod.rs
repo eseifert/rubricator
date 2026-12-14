@@ -397,22 +397,28 @@ fn is_line_end(c: char) -> bool {
 /// it (after `\n`, `\r`, `\r\n`, `\v`, `\f`, `\x1c` to `\x1e`, `\x85`,
 /// `\u2028` and `\u2029`).
 fn line_ends(text: &str) -> Vec<usize> {
+    let b = text.as_bytes();
     let mut ends = Vec::new();
-    let mut chars = text.char_indices().peekable();
-    while let Some((i, c)) = chars.next() {
-        let mut end = i + c.len_utf8();
-        match c {
-            '\r' => {
-                if let Some(&(_, '\n')) = chars.peek() {
-                    chars.next();
-                    end += 1;
-                }
+    let mut at = 0;
+    // The bytes that may start a line end: the ASCII ones, and the first
+    // bytes of `\x85` (C2 85) and of `\u2028` and `\u2029` (E2 80 A8, A9).
+    let starts = |c: &u8| matches!(c, b'\n' | b'\r' | 0x0b | 0x0c | 0x1c..=0x1e | 0xc2 | 0xe2);
+    while let Some(i) = b.get(at..).and_then(|rest| rest.iter().position(starts)) {
+        let p = at + i;
+        let next = |k: usize| b.get(p + k).copied();
+        let len = match next(0) {
+            Some(b'\r') if next(1) == Some(b'\n') => 2,
+            Some(0xc2) if next(1) == Some(0x85) => 2,
+            Some(0xe2) if next(1) == Some(0x80) && matches!(next(2), Some(0xa8 | 0xa9)) => 3,
+            Some(0xc2 | 0xe2) => {
+                // Another character.
+                at = p + 1;
+                continue;
             }
-            '\n' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}'
-            | '\u{2029}' => {}
-            _ => continue,
-        }
-        ends.push(end);
+            _ => 1,
+        };
+        at = p + len;
+        ends.push(at);
     }
     if ends.last().copied().unwrap_or(0) < text.len() {
         ends.push(text.len());
@@ -575,6 +581,18 @@ fn is_word(words: Option<&Words>, text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::Words;
+
+    #[test]
+    fn line_ends_as_splitlines() {
+        // Python's `splitlines(True)`, by byte offsets; `é`, `\u2027` and a
+        // no-break space share first bytes with line ends but are none.
+        let text = "a\u{85}b\u{2028}c\r\nd\re\x0bf\x0cg\x1ch\u{2029}i\u{e9}\u{2027}j\u{a0}k\nl";
+        assert_eq!(
+            super::line_ends(text),
+            [3, 7, 10, 12, 14, 16, 18, 22, 33, 34]
+        );
+        assert_eq!(super::line_ends(""), Vec::<usize>::new());
+    }
 
     const LIST: &[&str] = &["DIR", "FILE", "int8_t", "int16_t", "size_t", "u8", "u16"];
 
