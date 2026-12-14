@@ -33,6 +33,8 @@ pub(crate) mod fortran;
 pub(crate) mod haxe;
 #[cfg(feature = "lexers-html")]
 pub(crate) mod html;
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) mod http;
 #[cfg(any(
     feature = "lexers-css",
     feature = "lexers-html",
@@ -89,6 +91,8 @@ pub(crate) mod ruby;
 pub(crate) mod sessions;
 #[cfg(feature = "lexers-slash")]
 pub(crate) mod slash;
+#[cfg(feature = "lexers-dsls")]
+pub(crate) mod snowball;
 #[cfg(feature = "lexers-templates")]
 pub(crate) mod templates;
 #[cfg(feature = "lexers-textedit")]
@@ -187,6 +191,10 @@ pub(crate) enum Context {
     Maple(maple::Context),
     #[cfg(feature = "lexers-mime")]
     Mime(mime::Context),
+    #[cfg(feature = "lexers-dsls")]
+    Snowball(snowball::Context),
+    #[cfg(feature = "lexers-textfmts")]
+    Http(http::Context),
     #[cfg(any(
         feature = "lexers-css",
         feature = "lexers-html",
@@ -237,6 +245,10 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "maple::Context" => Some(|| Context::Maple(maple::Context::default())),
         #[cfg(feature = "lexers-mime")]
         "mime::Context" => Some(|| Context::Mime(mime::Context::default())),
+        #[cfg(feature = "lexers-dsls")]
+        "snowball::Context" => Some(|| Context::Snowball(snowball::Context::default())),
+        #[cfg(feature = "lexers-textfmts")]
+        "http::Context" => Some(|| Context::Http(http::Context::default())),
         #[cfg(any(
             feature = "lexers-css",
             feature = "lexers-html",
@@ -278,6 +290,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "maple" => maple::callback(function),
         #[cfg(any(feature = "markdown", feature = "restructuredtext"))]
         "markup" => markup::callback(function),
+        #[cfg(feature = "lexers-textfmts")]
+        "http" => http::callback(function),
         #[cfg(feature = "lexers-mime")]
         "mime" => mime::callback(function),
         #[cfg(feature = "lexers-ml")]
@@ -294,6 +308,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "ruby" => ruby::callback(function),
         #[cfg(feature = "lexers-slash")]
         "slash" => slash::callback(function),
+        #[cfg(feature = "lexers-dsls")]
+        "snowball" => snowball::callback(function),
         #[cfg(feature = "lexers-urbi")]
         "urbi" => urbi::callback(function),
         #[cfg(feature = "yaml")]

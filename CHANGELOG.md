@@ -7,7 +7,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 ### Added
 
 - Lexers: Text output (`output`, always built), JSON-LD, X++, Inform 7 and its templates; ASP.NET, Cheetah, Genshi, JSP, Slash, Smarty, SSP, Tea and Treetop templates (also within HTML, ...).
-- Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, Maple, REBOL, Red, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext.
+- Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, HTTP, Maple, REBOL, Red, Snowball, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext.
 - Lexers of messages: MIME, e-mail.
 - Lexers of languages by indentation: Sass, Haml, Pug, Scaml, Slim.
 - Lexers of sessions: DOS, tcsh and PowerShell sessions, and the consoles of R, Ruby, Elixir, Erlang, Node.js, PsySH, Julia, MATLAB, Dylan, GAP and SQLite.

@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' HttpLexer does in Python: the content goes to the lexer of
+# the content type its headers give, which its own get_tokens_unprocessed
+# resets for each text (as the context starts).
+context = "http::Context"
+
+[callbacks]
+"pygments.lexers.textfmts.HttpLexer.header_callback" = "http::header"
+"pygments.lexers.textfmts.HttpLexer.continuous_header_callback" = "http::continuous_header"
+"pygments.lexers.textfmts.HttpLexer.content_callback" = "http::content"

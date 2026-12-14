@@ -2435,6 +2435,16 @@ pub(crate) static HTML_VELOCITY: Info = Info {
     },
 };
 
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) static HTTP_DATA: Data = Data::new(rubricator_data_4::HTTP);
+/// Pygments' `HttpLexer`.
+#[cfg(feature = "lexers-textfmts")]
+pub(crate) static HTTP: Info = Info {
+    name: "HTTP",
+    aliases: &["http"],
+    kind: Kind::Data(&HTTP_DATA),
+};
+
 #[cfg(feature = "lexers-scripting")]
 pub(crate) static HYBRIS_DATA: Data = Data::new(rubricator_data_4::HYBRIS);
 /// Pygments' `HybrisLexer`.
@@ -4967,6 +4977,16 @@ pub(crate) static SNOBOL: Info = Info {
     kind: Kind::Data(&SNOBOL_DATA),
 };
 
+#[cfg(feature = "lexers-dsls")]
+pub(crate) static SNOWBALL_DATA: Data = Data::new(rubricator_data_2::SNOWBALL);
+/// Pygments' `SnowballLexer`.
+#[cfg(feature = "lexers-dsls")]
+pub(crate) static SNOWBALL: Info = Info {
+    name: "Snowball",
+    aliases: &["snowball"],
+    kind: Kind::Data(&SNOWBALL_DATA),
+};
+
 #[cfg(feature = "lexers-solidity")]
 pub(crate) static SOLIDITY_DATA: Data = Data::new(rubricator_data_4::SOLIDITY);
 /// Pygments' `SolidityLexer`.
@@ -6622,6 +6642,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &HTML_UL4,
     #[cfg(feature = "lexers-templates")]
     &HTML_VELOCITY,
+    #[cfg(feature = "lexers-textfmts")]
+    &HTTP,
     #[cfg(feature = "lexers-scripting")]
     &HYBRIS,
     #[cfg(feature = "lexers-lisp")]
@@ -7108,6 +7130,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &SNBT,
     #[cfg(feature = "lexers-snobol")]
     &SNOBOL,
+    #[cfg(feature = "lexers-dsls")]
+    &SNOWBALL,
     #[cfg(feature = "lexers-solidity")]
     &SOLIDITY,
     #[cfg(feature = "lexers-sophia")]
@@ -7713,6 +7737,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("hspec", &HSPEC_DATA),
     #[cfg(any(feature = "html", feature = "lexers-html", feature = "lexers-modeling", feature = "lexers-templates"))]
     ("html", &HTML_DATA),
+    #[cfg(feature = "lexers-textfmts")]
+    ("http", &HTTP_DATA),
     #[cfg(feature = "lexers-scripting")]
     ("hybris", &HYBRIS_DATA),
     #[cfg(feature = "lexers-lisp")]
@@ -8153,6 +8179,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("snbt", &SNBT_DATA),
     #[cfg(feature = "lexers-snobol")]
     ("snobol", &SNOBOL_DATA),
+    #[cfg(feature = "lexers-dsls")]
+    ("snowball", &SNOWBALL_DATA),
     #[cfg(feature = "lexers-solidity")]
     ("solidity", &SOLIDITY_DATA),
     #[cfg(feature = "lexers-sophia")]
@@ -8806,6 +8834,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "html+ul4" => Some(&HTML_UL4),
         #[cfg(feature = "lexers-templates")]
         "html+velocity" => Some(&HTML_VELOCITY),
+        #[cfg(feature = "lexers-textfmts")]
+        "http" => Some(&HTTP),
         #[cfg(feature = "lexers-scripting")]
         "hybris" => Some(&HYBRIS),
         #[cfg(feature = "lexers-lisp")]
@@ -9292,6 +9322,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "snbt" => Some(&SNBT),
         #[cfg(feature = "lexers-snobol")]
         "snobol" => Some(&SNOBOL),
+        #[cfg(feature = "lexers-dsls")]
+        "snowball" => Some(&SNOWBALL),
         #[cfg(feature = "lexers-solidity")]
         "solidity" => Some(&SOLIDITY),
         #[cfg(feature = "lexers-sophia")]
@@ -9982,6 +10014,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "html+ul4" => Some(&HTML_UL4),
         #[cfg(feature = "lexers-templates")]
         "html+velocity" => Some(&HTML_VELOCITY),
+        #[cfg(feature = "lexers-textfmts")]
+        "http" => Some(&HTTP),
         #[cfg(feature = "lexers-scripting")]
         "hybris" => Some(&HYBRIS),
         #[cfg(feature = "lexers-lisp")]
@@ -10478,6 +10512,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "snbt" => Some(&SNBT),
         #[cfg(feature = "lexers-snobol")]
         "snobol" => Some(&SNOBOL),
+        #[cfg(feature = "lexers-dsls")]
+        "snowball" => Some(&SNOWBALL),
         #[cfg(feature = "lexers-solidity")]
         "solidity" => Some(&SOLIDITY),
         #[cfg(feature = "lexers-sophia")]

@@ -367,6 +367,9 @@ pub static SCAML: &[u8] = include_bytes!("scaml.bin");
 /// The data of Pygments' `SmaliLexer`.
 pub static SMALI: &[u8] = include_bytes!("smali.bin");
 
+/// The data of Pygments' `SnowballLexer`.
+pub static SNOWBALL: &[u8] = include_bytes!("snowball.bin");
+
 /// The data of Pygments' `RPMSpecLexer`.
 pub static SPEC: &[u8] = include_bytes!("spec.bin");
 

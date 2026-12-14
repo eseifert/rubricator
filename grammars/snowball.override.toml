@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' SnowballLexer does in Python: strings, whose escapes start
+# and end with the characters that `stringescapes` sets, which its own
+# get_tokens_unprocessed resets for each text (as the context starts).
+context = "snowball::Context"
+# Where the callback of strings goes on.
+entries = ["escape"]
+
+[callbacks]
+"pygments.lexers.dsls.SnowballLexer._string" = "snowball::string"
+"pygments.lexers.dsls.SnowballLexer._stringescapes" = "snowball::stringescapes"

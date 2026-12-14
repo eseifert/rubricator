@@ -432,6 +432,10 @@ MIME = ["Content-Type: multipart/mixed; boundary=\"B\"\n", "Content-Type: text/x
 FRAGMENTS["mime"] = MIME
 FRAGMENTS["email"] = MIME + ["Received: from x.example.com by 10.0.0.1\n", "Date: Mon, 1 Jan 2024 10:00:00 +0000\n"]
 
+FRAGMENTS["snowball"] = CALLBACKS + ["stringescapes {}\n", "stringescapes []\n", "'abc'", "'a{'}b'", "'x{", "}y'", "'[q]'", "define x as ( 'a' )", "routines ( r )", "//c\n", "'"]
+FRAGMENTS["http"] = ["GET / HTTP/1.1\n", "HTTP/1.1 200 OK\n", "Content-Type: application/json\n", "Content-Type: application/calendar+xml; charset=utf-8\n", "Content-Type: text/x-nolang\n", "Host: x\n",
+                      " folded\n", "\n", "\n", '{"a": 1}', "<a>b</a>", "text", " ", "é"]
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
