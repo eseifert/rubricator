@@ -22,17 +22,20 @@ import pygments
 from pygments.lexers import get_lexer_by_name
 from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
+from pygments.lexers.webmisc import XQueryLexer
 
 LANGUAGE = sys.argv[1] if len(sys.argv) > 1 else ""
 
 
 def tokens(code):
     merged = []
-    # Haxe and Csound keep what a file leaves (open #if, defined opcodes) in
+    # Haxe, Csound and XQuery keep what a file leaves (open #if, defined
+    # opcodes, states to go back to) in
     # attributes of their class, shared by all their lexers: as in a new
     # process.
     HaxeLexer.preproc_stack.clear()
     CsoundOrchestraLexer.user_defined_opcodes.clear()
+    XQueryLexer.xquery_parse_state.clear()
     for ttype, value in pygments.lex(code, get_lexer_by_name(LANGUAGE)):
         if merged and merged[-1][0] is ttype:
             merged[-1][1] += value

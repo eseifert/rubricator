@@ -655,6 +655,19 @@ impl Out {
 mod tests {
     use super::{Out, Token};
 
+    /// Every name Pygments knows a lexer by is a lexer's (with all of
+    /// them built).
+    #[cfg(feature = "all")]
+    #[test]
+    fn every_pygments_name_has_a_lexer() {
+        let missing: Vec<&str> = crate::tables::PYGMENTS_NAMES
+            .iter()
+            .copied()
+            .filter(|name| super::Lexer::by_name(name).is_none())
+            .collect();
+        assert!(missing.is_empty(), "no lexer for {missing:?}");
+    }
+
     fn ranges(out: &Out) -> Vec<(Token, usize, usize)> {
         out.ranges().map(|(t, r)| (t, r.start, r.end)).collect()
     }

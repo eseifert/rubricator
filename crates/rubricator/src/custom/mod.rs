@@ -111,6 +111,8 @@ pub(crate) mod textedit;
 pub(crate) mod tnt;
 #[cfg(feature = "lexers-urbi")]
 pub(crate) mod urbi;
+#[cfg(feature = "lexers-webmisc")]
+pub(crate) mod xquery;
 #[cfg(feature = "yaml")]
 pub(crate) mod yaml;
 
@@ -203,6 +205,8 @@ pub(crate) enum Context {
     Maple(maple::Context),
     #[cfg(feature = "lexers-mime")]
     Mime(mime::Context),
+    #[cfg(feature = "lexers-webmisc")]
+    XQuery(xquery::Context),
     #[cfg(feature = "lexers-dsls")]
     Snowball(snowball::Context),
     #[cfg(feature = "lexers-textfmts")]
@@ -257,6 +261,8 @@ pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
         "maple::Context" => Some(|| Context::Maple(maple::Context::default())),
         #[cfg(feature = "lexers-mime")]
         "mime::Context" => Some(|| Context::Mime(mime::Context::default())),
+        #[cfg(feature = "lexers-webmisc")]
+        "xquery::Context" => Some(|| Context::XQuery(xquery::Context::default())),
         #[cfg(feature = "lexers-dsls")]
         "snowball::Context" => Some(|| Context::Snowball(snowball::Context::default())),
         #[cfg(feature = "lexers-textfmts")]
@@ -330,6 +336,8 @@ pub(crate) fn callback(name: &str) -> Option<Callback> {
         "sql" => sql::callback(function),
         #[cfg(feature = "lexers-urbi")]
         "urbi" => urbi::callback(function),
+        #[cfg(feature = "lexers-webmisc")]
+        "xquery" => xquery::callback(function),
         #[cfg(feature = "yaml")]
         "yaml" => yaml::callback(function),
         _ => None,

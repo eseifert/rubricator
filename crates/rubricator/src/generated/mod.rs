@@ -2719,7 +2719,7 @@ pub(crate) static JAVA: Info = Info {
     kind: Kind::Data(&JAVA_DATA),
 };
 
-#[cfg(any(feature = "javascript", feature = "lexers-html", feature = "lexers-webmisc"))]
+#[cfg(any(feature = "javascript", feature = "lexers-html"))]
 pub(crate) static JAVASCRIPT_DATA: Data = Data::new(include_bytes!("javascript.bin"));
 /// Pygments' `JavascriptLexer`.
 #[cfg(feature = "javascript")]
@@ -6232,6 +6232,16 @@ pub(crate) static XPP: Info = Info {
     kind: Kind::Data(&XPP_DATA),
 };
 
+#[cfg(feature = "lexers-webmisc")]
+pub(crate) static XQUERY_DATA: Data = Data::new(rubricator_data_4::XQUERY);
+/// Pygments' `XQueryLexer`.
+#[cfg(feature = "lexers-webmisc")]
+pub(crate) static XQUERY: Info = Info {
+    name: "XQuery",
+    aliases: &["xquery", "xqy", "xq", "xql", "xqm"],
+    kind: Kind::Data(&XQUERY_DATA),
+};
+
 #[cfg(feature = "lexers-html")]
 pub(crate) static XSLT_DATA: Data = Data::new(rubricator_data_2::XSLT);
 /// Pygments' `XsltLexer`.
@@ -7524,6 +7534,8 @@ pub(crate) static LEXERS: &[&Info] = &[
     &XORG_CONF,
     #[cfg(feature = "lexers-dotnet")]
     &XPP,
+    #[cfg(feature = "lexers-webmisc")]
+    &XQUERY,
     #[cfg(feature = "lexers-html")]
     &XSLT,
     #[cfg(feature = "lexers-jvm")]
@@ -7977,7 +7989,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jasmin", &JASMIN_DATA),
     #[cfg(any(feature = "java", feature = "lexers-jvm"))]
     ("java", &JAVA_DATA),
-    #[cfg(any(feature = "javascript", feature = "lexers-html", feature = "lexers-webmisc"))]
+    #[cfg(any(feature = "javascript", feature = "lexers-html"))]
     ("javascript", &JAVASCRIPT_DATA),
     #[cfg(feature = "lexers-scripting")]
     ("jcl", &JCL_DATA),
@@ -8563,6 +8575,8 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("xorg.conf", &XORG_CONF_DATA),
     #[cfg(feature = "lexers-dotnet")]
     ("xpp", &XPP_DATA),
+    #[cfg(feature = "lexers-webmisc")]
+    ("xquery", &XQUERY_DATA),
     #[cfg(feature = "lexers-html")]
     ("xslt", &XSLT_DATA),
     #[cfg(feature = "lexers-jvm")]
@@ -9760,6 +9774,8 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         "xorg.conf" => Some(&XORG_CONF),
         #[cfg(feature = "lexers-dotnet")]
         "xpp" | "x++" => Some(&XPP),
+        #[cfg(feature = "lexers-webmisc")]
+        "xquery" | "xqy" | "xq" | "xql" | "xqm" => Some(&XQUERY),
         #[cfg(feature = "lexers-html")]
         "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]
@@ -10990,6 +11006,8 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "xorg.conf" => Some(&XORG_CONF),
         #[cfg(feature = "lexers-dotnet")]
         "xpp" => Some(&XPP),
+        #[cfg(feature = "lexers-webmisc")]
+        "xquery" => Some(&XQUERY),
         #[cfg(feature = "lexers-html")]
         "xslt" => Some(&XSLT),
         #[cfg(feature = "lexers-jvm")]

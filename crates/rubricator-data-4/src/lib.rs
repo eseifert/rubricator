@@ -502,6 +502,9 @@ pub static X10: &[u8] = include_bytes!("x10.bin");
 /// The data of Pygments' `XorgLexer`.
 pub static XORG_CONF: &[u8] = include_bytes!("xorg_conf.bin");
 
+/// The data of Pygments' `XQueryLexer`.
+pub static XQUERY: &[u8] = include_bytes!("xquery.bin");
+
 /// The data of Pygments' `YangLexer`.
 pub static YANG: &[u8] = include_bytes!("yang.bin");
 

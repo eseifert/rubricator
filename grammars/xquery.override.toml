@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# What Pygments' XQueryLexer does in Python: its callbacks change the stack of
+# states, and a second stack of states to go back to, by hand.
+context = "xquery::Context"
+# The states the callbacks go to.
+entries = ["operator", "element_content", "kindtest", "kindtestforpi", "occurrenceindicator", "start_tag", "processing_instruction", "cdata_section", "xml_comment"]
+
+[callbacks]
+"pygments.lexers.webmisc.XQueryLexer.punctuation_root_callback" = "xquery::punctuation_root_callback"
+"pygments.lexers.webmisc.XQueryLexer.operator_root_callback" = "xquery::operator_root_callback"
+"pygments.lexers.webmisc.XQueryLexer.popstate_tag_callback" = "xquery::popstate_tag_callback"
+"pygments.lexers.webmisc.XQueryLexer.popstate_xmlcomment_callback" = "xquery::popstate_xmlcomment_callback"
+"pygments.lexers.webmisc.XQueryLexer.popstate_kindtest_callback" = "xquery::popstate_kindtest_callback"
+"pygments.lexers.webmisc.XQueryLexer.popstate_callback" = "xquery::popstate_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_element_content_starttag_callback" = "xquery::pushstate_element_content_starttag_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_order_callback" = "xquery::pushstate_operator_order_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_map_callback" = "xquery::pushstate_operator_map_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_root_validate" = "xquery::pushstate_operator_root_validate"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_root_construct_callback" = "xquery::pushstate_operator_root_construct_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_root_validate_withmode" = "xquery::pushstate_operator_root_validate_withmode"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_processing_instruction_callback" = "xquery::pushstate_operator_processing_instruction_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_element_content_processing_instruction_callback" = "xquery::pushstate_element_content_processing_instruction_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_element_content_cdata_section_callback" = "xquery::pushstate_element_content_cdata_section_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_cdata_section_callback" = "xquery::pushstate_operator_cdata_section_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_element_content_xmlcomment_callback" = "xquery::pushstate_element_content_xmlcomment_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_xmlcomment_callback" = "xquery::pushstate_operator_xmlcomment_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_kindtest_callback" = "xquery::pushstate_kindtest_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_kindtestforpi_callback" = "xquery::pushstate_operator_kindtestforpi_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_kindtest_callback" = "xquery::pushstate_operator_kindtest_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_occurrenceindicator_kindtest_callback" = "xquery::pushstate_occurrenceindicator_kindtest_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_starttag_callback" = "xquery::pushstate_operator_starttag_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_operator_root_callback" = "xquery::pushstate_operator_root_callback"
+"pygments.lexers.webmisc.XQueryLexer.pushstate_root_callback" = "xquery::pushstate_root_callback"

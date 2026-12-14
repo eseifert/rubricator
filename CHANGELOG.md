@@ -10,6 +10,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Lexers: Text output (`output`, always built), JSON-LD, X++, Inform 7 and its templates.
 - Template lexers: ASP.NET, Cheetah, ColdFusion, Genshi, Gosu, JSP, Slash, Smarty, SSP, Tea and Treetop (also within HTML, ...).
 - Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, HTTP, Maple.
+- XQuery, the last of Pygments' lexers with a name: all 600 are here (two without one are left out, docs/compatibility.md).
 - More lexers with callbacks by hand: PostgreSQL, PL/pgSQL, REBOL, Red, Snowball, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext.
 - Lexers of messages: MIME, e-mail, notmuch.
 - Literate Haskell, Agda, Cryptol and Idris.

@@ -84,8 +84,7 @@ fn names() {
     assert!(Lexer::by_name("Python3").is_some());
     assert!(Lexer::by_name("LaTeX").is_some());
     assert!(Lexer::by_name("haskell").is_some());
-    // One of Pygments' lexers that rubricator does not have (yet).
-    assert!(Lexer::by_name("xquery").is_none() && is_pygments_name("xquery"));
+    assert!(Lexer::by_name("nolang").is_none());
     assert!(
         is_pygments_name("Haskell") && is_pygments_name("python") && !is_pygments_name("nolang")
     );

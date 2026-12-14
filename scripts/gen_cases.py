@@ -42,6 +42,7 @@ from re import _parser
 import pygments
 from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
+from pygments.lexers.webmisc import XQueryLexer
 from pygments.lexers import (
     LEXERS,
     _fn_matches,
@@ -465,6 +466,8 @@ FRAGMENTS["robotframework"] = ['\n', '\n', '*** Settings ***\n', 'Library    Ope
 FRAGMENTS["delphi"] = ['\n', ' ', 'procedure TForm.Foo;', 'function Bar(a: Integer): Integer;', 'constructor Create;', 'begin', 'end;', 'end.', 'property X: Integer read FX write FX;', 'label L1;', 'goto L1;', 'L1:', 'asm', ' mov eax, 1', ' @@a:', '{$IFDEF X}', '{ c }', '(* c *)', '// c\n', "'s''t'", "'", '#13', '#$0A', '$FF', '1.5e3', '12', '1..2', 'Result', 'Self.Foo', 'WriteLn(x);', 'virtual;', 'override;', 'stdcall;', 'var x: string;', '(', ')', '[', ']', ':=', 'x', 'é']
 FRAGMENTS["portugol"] = ['\n', ' ', 'algoritmo "x"', 'funcao f(): inteiro', 'procedimento p()', 'inicio', 'fimfuncao', 'fimalgoritmo', 'escreva("a")', '"s"', '<-', '>=', '<>', 'inteiro', 'real', 'x', '1', '1.5', '// c\n', 'é']
 
+FRAGMENTS["xquery"] = ['\n', ' ', 'xquery version "3.0";', 'declare namespace x = "u";', 'for $x in //a', 'let $y := 1', 'where $x > 1', 'order by $x', 'return', '<a b="1">', '</a>', '<a/>', '{', '}', '{$x}', 'element e {', 'attribute a {', 'text {', '<!-- c -->', '<?pi x?>', '<![CDATA[x]]>', '(: c :)', 'element(a)', 'document-node(', ')', '?', '*', '+', 'as xs:string*', 'instance of', 'validate {', 'validate lax {', 'ordered {', 'map {', '$x', '"s"', "'s'", '1', '1.5', 'x', 'é']
+
 # Here-documents, with and without their end.
 HEREDOC = ["\n", "\n", " ", "x", "é", "EOS\n", "  EOS\n", "EOS", "text\n"]
 FRAGMENTS["cr"] = HEREDOC + ["<<-EOS\n", "<<-'EOS'\n", "<<-EOS, <<-X\n", "X\n", "puts 1", "def f", "end", '"s#{x}"', ":sym", "@x", "# c"]
@@ -656,13 +659,14 @@ def lines(items):
 
 
 def new_lexer(language):
-    """A new lexer of the language, as in a new process: two of Pygments'
+    """A new lexer of the language, as in a new process: three of Pygments'
     lexers keep what a text leaves in attributes of their class, which all
     their lexers share (HaxeLexer the stacks of its open ``#if``,
     CsoundOrchestraLexer, also within Csound documents, the opcodes the
-    code defines); they are emptied."""
+    code defines, XQueryLexer the states to go back to); they are emptied."""
     HaxeLexer.preproc_stack.clear()
     CsoundOrchestraLexer.user_defined_opcodes.clear()
+    XQueryLexer.xquery_parse_state.clear()
     return get_lexer_by_name(language)
 
 
