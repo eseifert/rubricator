@@ -612,7 +612,7 @@ impl<'o> Emitter<'o> {
         if regex.groups == 0 {
             return Ok(model::Slots::Layout(Vec::new()));
         }
-        if let Some(pieces) = layout(&regex.node) {
+        if let Some((pieces, ascii)) = layout(&regex.node) {
             let mut list = Vec::new();
             for piece in pieces {
                 list.push(match piece {
@@ -624,6 +624,16 @@ impl<'o> Emitter<'o> {
                     Piece::Maybe(g) => model::Piece::Maybe(id(g as usize)?),
                     Piece::Span(g, n) => model::Piece::Span(id(g as usize)?, id(n as usize)?),
                 });
+            }
+            if ascii {
+                // The program, which has the layout for matches of ASCII
+                // characters.
+                let nfa = nfa::build(&[&regex.node], &mut self.looks, true)?;
+                let p = self.prog(&nfa, regex.groups)?;
+                if let Some(prog) = self.model.progs.get_mut(usize::from(p)) {
+                    prog.ascii = Some(list);
+                }
+                return Ok(model::Slots::Captures(p));
             }
             return Ok(model::Slots::Layout(list));
         }
@@ -815,6 +825,7 @@ impl<'o> Emitter<'o> {
             slots: id(2 * (groups as usize + 1))?,
             insts: out,
             settled,
+            ascii: None,
         });
         Ok(p)
     }
@@ -907,21 +918,38 @@ enum Piece {
 /// greedy runs that Python's regular expression takes whole: before what
 /// can match nothing anywhere, see [`always_empty`], or right before the
 /// rest, where it can do without their characters, see [`sheds`]); then at
-/// most one other piece; then pieces of
-/// fixed width and runs of a set that what comes before cannot end with
-/// (found from the end). Where that fails, any part is a run of the
-/// characters it can match, and then a group of such pieces before the rest
-/// is a span of them (only then: the rest costs nothing, a run or a span's
-/// pieces a look at each of their characters).
-fn layout(node: &Node) -> Option<Vec<Piece>> {
-    layout_with(node, false, false)
-        .or_else(|| layout_with(node, true, false))
-        .or_else(|| layout_with(node, true, true))
+/// most one other piece; then pieces of fixed width and runs of a set that
+/// what comes before cannot end with (found from the end). Where that
+/// fails, any part is a run of the characters it can match, and then a
+/// group of such pieces before the rest is a span of them (only then: the
+/// rest costs nothing, a run or a span's pieces a look at each of their
+/// characters). Where all that fails, the same for matches of ASCII
+/// characters only (true then): the sets of the runs and what is around
+/// them need to be apart only there (as `\s` and `\w` are).
+fn layout(node: &Node) -> Option<(Vec<Piece>, bool)> {
+    [false, true].into_iter().find_map(|ascii| {
+        let fit = |any, spread| layout_with(node, Fit { any, spread, ascii });
+        fit(false, false)
+            .or_else(|| fit(true, false))
+            .or_else(|| fit(true, true))
+            .map(|pieces| (pieces, ascii))
+    })
 }
 
-/// [`layout`], with any part a run of its characters if `any` (see
-/// [`as_run`]), and groups of simple pieces spread into them if `spread`.
-fn layout_with(node: &Node, any: bool, spread: bool) -> Option<Vec<Piece>> {
+/// What [`layout_with`] may do: any part is a run of its characters if
+/// `any` (see [`as_run`]); groups of simple pieces are spread into them if
+/// `spread`; the sets of runs need to be apart from what is around them only
+/// on ASCII characters if `ascii`.
+#[derive(Clone, Copy)]
+struct Fit {
+    any: bool,
+    spread: bool,
+    ascii: bool,
+}
+
+/// [`layout`], as `fit` allows.
+fn layout_with(node: &Node, fit: Fit) -> Option<Vec<Piece>> {
+    let Fit { any, spread, ascii } = fit;
     let items = match node {
         Node::Concat(items) => items.as_slice(),
         node => std::slice::from_ref(node),
@@ -997,7 +1025,11 @@ fn layout_with(node: &Node, any: bool, spread: bool) -> Option<Vec<Piece>> {
                 && (after.iter().all(|node| always_empty(node))
                     || nodes.get(i + 1).is_some_and(|next| sheds(next, &set))
                         && flat.get(i + 1).is_some_and(|f| f.span.is_none()));
-            if apart.intersect(&set).ranges().is_empty() || before_rest {
+            let mut common = apart.intersect(&set);
+            if ascii {
+                common = common.intersect(&CharSet::range(0, 0x7f));
+            }
+            if common.ranges().is_empty() || before_rest {
                 pieces.push(Piece::Run(group, set, max));
                 continue;
             }
@@ -1008,26 +1040,33 @@ fn layout_with(node: &Node, any: bool, spread: bool) -> Option<Vec<Piece>> {
         rest = true;
         pieces.push(Piece::Rest(group));
     }
-    // Without a rest, the last run with only fixed pieces after it (and not
-    // in a span) is the rest: that costs nothing, a run a look at each of
-    // its characters.
-    let spanned =
-        |k: usize| {
-            pieces.iter().take(k).enumerate().any(
-                |(j, piece)| matches!(*piece, Piece::Span(_, count) if k <= j + count as usize),
-            )
-        };
-    if !rest
-        && let Some(k) = pieces
-            .iter()
-            .rposition(|piece| !matches!(piece, Piece::Fixed(..)))
-        && !spanned(k)
+    if !rest {
+        last_run_as_rest(&mut pieces);
+    }
+    Some(pieces)
+}
+
+/// Makes the last run of a layout without a rest, with only fixed pieces
+/// after it (and not in a span), the rest: that costs nothing, a run a look
+/// at each of its characters.
+fn last_run_as_rest(pieces: &mut [Piece]) {
+    let Some(k) = pieces
+        .iter()
+        .rposition(|piece| !matches!(piece, Piece::Fixed(..)))
+    else {
+        return;
+    };
+    let in_span = pieces
+        .iter()
+        .take(k)
+        .enumerate()
+        .any(|(j, piece)| matches!(*piece, Piece::Span(_, count) if k <= j + count as usize));
+    if !in_span
         && let Some(last) = pieces.get_mut(k)
         && let Piece::Run(group, ..) = *last
     {
         *last = Piece::Rest(group);
     }
-    Some(pieces)
 }
 
 /// The set, the most characters (if limited) and the greediness of the run

@@ -1457,6 +1457,9 @@ pub(crate) struct Prog {
     /// (`u64::MAX` if not): once every thread is at such a step with the
     /// same slots, the rest of the slots are the end of the match.
     pub(crate) settled: Vec<u64>,
+    /// The layout of a match of ASCII characters only, if there is one (the
+    /// sets of its runs are apart from what is around them only there).
+    pub(crate) ascii: Option<Vec<Piece>>,
 }
 
 #[derive(Default)]
@@ -1484,8 +1487,9 @@ const BOUNDED_BITS: usize = 1 << 18;
 /// The positions of the groups of the match of `prog` from `start` to
 /// `end` (which the automaton of the state found) into `slots` (group i in
 /// slots 2i and 2i + 1, `usize::MAX` where a group took no part), as
-/// Python's backtracking sets them: by [`bounded`] for short matches, else
-/// by a Pike VM that keeps the threads in the order of preference.
+/// Python's backtracking sets them: by its layout for a match of ASCII
+/// characters only, by [`bounded`] for short matches, else by a Pike VM that
+/// keeps the threads in the order of preference.
 pub(crate) fn captures(
     g: &Grammar,
     prog: &Prog,
@@ -1495,6 +1499,12 @@ pub(crate) fn captures(
     cx: &mut Cx<'_>,
     slots: &mut [usize],
 ) -> bool {
+    if let Some(pieces) = &prog.ascii
+        && b.get(start..end).is_some_and(<[u8]>::is_ascii)
+    {
+        layout(&g.sets, pieces, b, (start, end), slots);
+        return true;
+    }
     if (end - start + 1).saturating_mul(prog.insts.len()) <= BOUNDED_BITS {
         bounded(g, prog, b, start, end, cx, slots)
     } else {
@@ -1859,6 +1869,7 @@ mod tests {
                 Inst::Match,
             ],
             settled: vec![u64::MAX; 19],
+            ascii: None,
         };
         (g, prog)
     }

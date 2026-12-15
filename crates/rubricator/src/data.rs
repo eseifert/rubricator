@@ -839,11 +839,13 @@ fn prog(r: &mut In<'_>) -> Result<Prog> {
         })
     })?;
     let settled = r.list(|r| Ok(r.uint()?.wrapping_sub(1)))?;
+    let ascii = if r.flag()? { Some(pieces(r)?) } else { None };
     Ok(Prog {
         start,
         slots,
         insts,
         settled,
+        ascii,
     })
 }
 
@@ -990,20 +992,24 @@ fn groups(r: &mut In<'_>) -> Result<Groups> {
     let slots = usize::from(r.id()?);
     let find = match r.byte()? {
         0 => Slots::Marks,
-        1 => Slots::Layout(r.list(|r| {
-            Ok(match r.byte()? {
-                0 => Piece::Fixed(r.id()?, r.id()?),
-                1 => Piece::Run(r.id()?, r.id()?, r.u32()?),
-                2 => Piece::Rest(r.id()?),
-                3 => Piece::Maybe(r.id()?),
-                4 => Piece::Span(r.id()?, r.id()?),
-                _ => return Err(Invalid("no such piece")),
-            })
-        })?),
+        1 => Slots::Layout(pieces(r)?),
         2 => Slots::Captures(r.id()?),
         _ => return Err(Invalid("no such way to find groups")),
     };
     Ok(Groups { slots, find })
+}
+
+fn pieces(r: &mut In<'_>) -> Result<Vec<Piece>> {
+    r.list(|r| {
+        Ok(match r.byte()? {
+            0 => Piece::Fixed(r.id()?, r.id()?),
+            1 => Piece::Run(r.id()?, r.id()?, r.u32()?),
+            2 => Piece::Rest(r.id()?),
+            3 => Piece::Maybe(r.id()?),
+            4 => Piece::Span(r.id()?, r.id()?),
+            _ => return Err(Invalid("no such piece")),
+        })
+    })
 }
 
 fn callback(r: &mut In<'_>) -> Result<Callback> {

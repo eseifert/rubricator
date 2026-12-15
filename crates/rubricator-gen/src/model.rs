@@ -102,6 +102,8 @@ pub(crate) struct Prog {
     pub(crate) slots: u16,
     pub(crate) insts: Vec<Inst>,
     pub(crate) settled: Vec<u64>,
+    /// The layout for matches of ASCII characters only, if there is one.
+    pub(crate) ascii: Option<Vec<Piece>>,
 }
 
 /// A step of a [`Prog`].
@@ -598,6 +600,13 @@ fn encode_prog(o: &mut Out, prog: &Prog) {
         // `u64::MAX` (nothing settled) the most common: as 0.
         o.uint(mask.wrapping_add(1));
     }
+    match &prog.ascii {
+        None => o.0.push(0),
+        Some(pieces) => {
+            o.0.push(1);
+            encode_pieces(o, pieces);
+        }
+    }
 }
 
 fn encode_look(o: &mut Out, look: &Look) {
@@ -726,39 +735,43 @@ fn encode_groups(o: &mut Out, groups: &Groups) {
         Slots::Marks => o.0.push(0),
         Slots::Layout(pieces) => {
             o.0.push(1);
-            o.len(pieces.len());
-            for piece in pieces {
-                match *piece {
-                    Piece::Fixed(group, width) => {
-                        o.0.push(0);
-                        o.id(group);
-                        o.id(width);
-                    }
-                    Piece::Run(group, set, max) => {
-                        o.0.push(1);
-                        o.id(group);
-                        o.id(set);
-                        o.uint(u64::from(max));
-                    }
-                    Piece::Rest(group) => {
-                        o.0.push(2);
-                        o.id(group);
-                    }
-                    Piece::Maybe(group) => {
-                        o.0.push(3);
-                        o.id(group);
-                    }
-                    Piece::Span(group, count) => {
-                        o.0.push(4);
-                        o.id(group);
-                        o.id(count);
-                    }
-                }
-            }
+            encode_pieces(o, pieces);
         }
         Slots::Captures(prog) => {
             o.0.push(2);
             o.id(*prog);
+        }
+    }
+}
+
+fn encode_pieces(o: &mut Out, pieces: &[Piece]) {
+    o.len(pieces.len());
+    for piece in pieces {
+        match *piece {
+            Piece::Fixed(group, width) => {
+                o.0.push(0);
+                o.id(group);
+                o.id(width);
+            }
+            Piece::Run(group, set, max) => {
+                o.0.push(1);
+                o.id(group);
+                o.id(set);
+                o.uint(u64::from(max));
+            }
+            Piece::Rest(group) => {
+                o.0.push(2);
+                o.id(group);
+            }
+            Piece::Maybe(group) => {
+                o.0.push(3);
+                o.id(group);
+            }
+            Piece::Span(group, count) => {
+                o.0.push(4);
+                o.id(group);
+                o.id(count);
+            }
         }
     }
 }
