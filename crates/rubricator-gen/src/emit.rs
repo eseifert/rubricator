@@ -903,9 +903,11 @@ enum Piece {
 
 /// The pieces of a pattern that is a sequence of groups and other pieces
 /// whose bounds follow from the match, if it is one: from the start, pieces
-/// of fixed width and runs of a set that what follows cannot start with (or,
-/// right before the rest, a greedy run whose characters the rest can do
-/// without, see [`sheds`]); then at most one other piece; then pieces of
+/// of fixed width and runs of a set that what follows cannot start with (or
+/// greedy runs that Python's regular expression takes whole: before what
+/// can match nothing anywhere, see [`always_empty`], or right before the
+/// rest, where it can do without their characters, see [`sheds`]); then at
+/// most one other piece; then pieces of
 /// fixed width and runs of a set that what comes before cannot end with
 /// (found from the end). Where that fails, any part is a run of the
 /// characters it can match, and then a group of such pieces before the rest
@@ -989,10 +991,12 @@ fn layout_with(node: &Node, any: bool, spread: bool) -> Option<Vec<Piece>> {
             } else {
                 first_of_seq(nodes.get(i + 1..).unwrap_or_default())
             };
+            let after = nodes.get(i + 1..).unwrap_or_default();
             let before_rest = !rest
                 && greedy
-                && nodes.get(i + 1).is_some_and(|next| sheds(next, &set))
-                && flat.get(i + 1).is_some_and(|f| f.span.is_none());
+                && (after.iter().all(|node| always_empty(node))
+                    || nodes.get(i + 1).is_some_and(|next| sheds(next, &set))
+                        && flat.get(i + 1).is_some_and(|f| f.span.is_none()));
             if apart.intersect(&set).ranges().is_empty() || before_rest {
                 pieces.push(Piece::Run(group, set, max));
                 continue;
@@ -1142,6 +1146,25 @@ fn sheds(node: &Node, set: &CharSet) -> bool {
         },
         Node::Repeat { node, min, .. } => *min >= 1 && sheds(node, set) && !first_of(node).1,
         _ => false,
+    }
+}
+
+/// Whether `node` can match nothing anywhere (with no test of what is
+/// around): after a greedy run, Python's regular expression takes all of
+/// it if what follows is such.
+fn always_empty(node: &Node) -> bool {
+    match node {
+        Node::Empty => true,
+        Node::Concat(items) => items.iter().all(always_empty),
+        Node::Alt(items) => items.iter().any(always_empty),
+        Node::Repeat { node, min, .. } => *min == 0 || always_empty(node),
+        Node::Group(_, node) => always_empty(node),
+        Node::Set(_)
+        | Node::Assert(_)
+        | Node::Look { .. }
+        | Node::Fail
+        | Node::Backref(..)
+        | Node::Cond { .. } => false,
     }
 }
 
