@@ -503,12 +503,15 @@ pub(crate) struct Words {
 /// The hash of a word: of its length and its first and last eight bytes.
 fn hash(text: &[u8]) -> u64 {
     let n = text.len();
-    let k = n.min(8);
-    let (mut head, mut tail) = (0u64, 0u64);
-    for i in 0..k {
-        head |= u64::from(text.get(i).copied().unwrap_or(0)) << (8 * i);
-        tail |= u64::from(text.get(n - k + i).copied().unwrap_or(0)) << (8 * i);
-    }
+    let (head, tail) = if let (Some(head), Some(tail)) = (text.first_chunk(), text.last_chunk()) {
+        (u64::from_le_bytes(*head), u64::from_le_bytes(*tail))
+    } else {
+        // Shorter than eight bytes: both are all of it.
+        let all = (0..)
+            .zip(text)
+            .fold(0, |all, (i, &c)| all | u64::from(c) << (8 * i));
+        (all, all)
+    };
     (head ^ tail.rotate_left(31) ^ n as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32
 }
 
