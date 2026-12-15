@@ -91,11 +91,21 @@ import ast
 import importlib
 import inspect
 import json
+import os
 import pathlib
 import re
 import sys
 import textwrap
 import tomllib
+
+# Some of Pygments' lexers join sets of words into patterns (Standard ML's
+# reserved words, wikitext's URL schemes), in the order of Python's string
+# hashes, so a fixed seed keeps their snapshots the same from run to run.
+# -I ignores PYTHONHASHSEED: the script runs itself again with the seed,
+# isolated as -I isolates it (-P -s, no PYTHON* variables).
+if sys.flags.hash_randomization:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+    os.execve(sys.executable, [sys.executable, "-P", "-s", *sys.argv], env | {"PYTHONHASHSEED": "0"})
 
 import pygments
 from pygments.lexer import DelegatingLexer, ExtendedRegexLexer, RegexLexer

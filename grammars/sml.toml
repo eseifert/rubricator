@@ -99,7 +99,7 @@ token = 'Keyword.Reserved'
 pop = 1
 
 [[states.core]]
-pattern = '(;|\]|\)|\}|\{|\(|_|\[|\.\.\.|,)'
+pattern = '(\]|\{|;|,|\)|\.\.\.|\(|_|\[|\})'
 token = 'Punctuation'
 
 [[states.core]]
@@ -260,7 +260,7 @@ token = 'Keyword.Reserved'
 pop = 1
 
 [[states.main]]
-pattern = '(;|\]|\)|\}|\{|\(|_|\[|\.\.\.|,)'
+pattern = '(\]|\{|;|,|\)|\.\.\.|\(|_|\[|\})'
 token = 'Punctuation'
 
 [[states.main]]
@@ -418,7 +418,7 @@ token = 'Keyword.Reserved'
 pop = 1
 
 [[states.main-fun]]
-pattern = '(;|\]|\)|\}|\{|\(|_|\[|\.\.\.|,)'
+pattern = '(\]|\{|;|,|\)|\.\.\.|\(|_|\[|\})'
 token = 'Punctuation'
 
 [[states.main-fun]]
@@ -571,7 +571,7 @@ token = 'Literal.String.Double'
 pop = 1
 
 [[states.breakout]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
@@ -585,7 +585,7 @@ token = 'Comment.Multiline'
 push = ['comment']
 
 [[states.sname]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
@@ -681,7 +681,7 @@ token = 'Comment.Multiline'
 push = ['comment']
 
 [[states.tname]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
@@ -727,12 +727,12 @@ token = 'Keyword.Reserved'
 push = ['#pop', 'tname']
 
 [[states.typbind]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
 [[states.typbind]]
-pattern = '(;|\]|\)|\}|\{|\(|_|\[|\.\.\.|,)'
+pattern = '(\]|\{|;|,|\)|\.\.\.|\(|_|\[|\})'
 token = 'Punctuation'
 
 [[states.typbind]]
@@ -837,7 +837,7 @@ token = 'Comment.Multiline'
 push = ['comment']
 
 [[states.dname]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
@@ -905,12 +905,12 @@ pattern = '(\|)(\s+)([!%&$#+\-/:<=>?@\\~`^|*]+)'
 groups = ['Punctuation', 'Text', 'Name.Class']
 
 [[states.datbind]]
-pattern = '''(?=\b(andalso|if|withtype|with|sharing|let|val|exception|op|while|eqtype|struct|sig|orelse|then|else|signature|end|do|and|infixr|datatype|local|handle|nonfix|rec|where|as|structure|fn|include|open|functor|in|fun|type|of|case|raise|infix|abstype)\b(?!\'))'''
+pattern = '''(?=\b(exception|of|as|case|functor|local|fun|sig|let|handle|structure|in|val|abstype|orelse|datatype|nonfix|and|else|andalso|if|fn|include|raise|type|infixr|while|with|op|withtype|signature|open|eqtype|struct|rec|where|infix|sharing|end|then|do)\b(?!\'))'''
 token = 'Text'
 pop = 1
 
 [[states.datbind]]
-pattern = '(;|\]|\)|\}|\{|\(|_|\[|\.\.\.|,)'
+pattern = '(\]|\{|;|,|\)|\.\.\.|\(|_|\[|\})'
 token = 'Punctuation'
 
 [[states.datbind]]
