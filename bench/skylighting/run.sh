@@ -12,12 +12,14 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 dir=$(cd "$2" && pwd)
 image=docker.io/library/haskell:9.10
+# Cabal's index is fetched once: tested by its cache, which an update that
+# was cut off has not written yet.
 podman run --rm \
 	-v "$here":/src:ro \
 	-v skylighting-bench:/root/.cabal \
 	-v "$dir":/corpus:ro \
 	-w /src "$image" \
-	sh -c '[ -d /root/.cabal/packages ] || cabal update -v0
+	sh -c '[ -f /root/.cabal/packages/hackage.haskell.org/01-index.cache ] || cabal update -v0
 cabal build -v0 --builddir=/root/.cabal/build exe:skylighting-bench >&2
 "$(cabal list-bin -v0 --builddir=/root/.cabal/build skylighting-bench)" "$@"' \
 	sh "$1" /corpus "$3" "${4:-3}"
