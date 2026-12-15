@@ -4,25 +4,27 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
+All of Pygments' 600 lexers with a name, Pygments' guess of a lexer from the code alone, and faster lexing of Makefiles, PHP, C#, Java and reStructuredText.
+
 ### Added
 
+- 78 more of Pygments' lexers: all 600 that have a name are here (two without one are left out, docs/compatibility.md).
+- Templates: ASP.NET, Cheetah, ColdFusion, Genshi, Gosu, JSP, Slash, Smarty, SSP, Tea and Treetop (also within HTML, ...), Inform 7 and its templates.
+- With callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, fixed-form Fortran, Haxe, HTTP, Maple, PostgreSQL, PL/pgSQL, REBOL, Red.
+- Also with callbacks by hand: Snowball, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext, XQuery; MIME, e-mail and notmuch.
+- Ported from Pygments' Python: Delphi, Portugol, Robot Framework, TNT, literate Haskell, Agda, Cryptol and Idris; by indentation: Sass, Haml, Pug, Scaml, Slim.
+- Sessions: DOS, tcsh, PowerShell, and the consoles of R, Ruby, Elixir, Erlang, Node.js, PsySH, Julia, MATLAB, Dylan, GAP, SQLite and psql.
+- Also: program output (`output`, always built), JSON-LD and X++.
 - `Lexer::guess`: Pygments' guess of a lexer from the code alone (`guess_lexer`), with Vim modelines and the analysers of all its lexers.
-- Lexers: Text output (`output`, always built), JSON-LD, X++, Inform 7 and its templates.
-- Template lexers: ASP.NET, Cheetah, ColdFusion, Genshi, Gosu, JSP, Slash, Smarty, SSP, Tea and Treetop (also within HTML, ...).
-- Lexers with callbacks by hand: Arturo, BibTeX, Crystal, Csound, DASM16, Fortran (fixed form), Haxe, HTTP, Maple.
-- XQuery, the last of Pygments' lexers with a name: all 600 are here (two without one are left out, docs/compatibility.md).
-- More lexers with callbacks by hand: PostgreSQL, PL/pgSQL, REBOL, Red, Snowball, Standard ML, Terraform, TiddlyWiki, UrbiScript, wikitext.
-- Lexers of messages: MIME, e-mail, notmuch.
-- Literate Haskell, Agda, Cryptol and Idris.
-- Lexers that Pygments writes in Python, ported: Delphi, Portugol, Robot Framework, Typographic Number Theory (TNT).
-- Lexers of languages by indentation: Sass, Haml, Pug, Scaml, Slim.
-- Lexers of sessions: DOS, tcsh and PowerShell sessions, and the consoles of R, Ruby, Elixir, Erlang, Node.js, PsySH, Julia, MATLAB, Dylan, GAP, SQLite and psql.
+- Token type `Literal.String.Name` (PostgreSQL), which moves the variants of `Token` after it.
 
 ### Changed
 
 - On by default also: Terraform, BibTeX and HTTP (docs/design.md says why).
 - Data format 8: lexers start where Pygments starts them (data of 0.5 is not read).
-- Faster: more rules find their groups from the bounds of the match. Makefiles take 37% less time, PHP 17%, C# 16%, Java 13%, reStructuredText 11%, Ruby 8%.
+- Faster: more rules find their groups from the bounds of the match. Makefiles lex 73% faster, PHP 26%, C# 23%, reStructuredText 22%, Java 17%, Ruby 10%.
 
 ## [0.5.0] - 2026-12-13
 
@@ -107,7 +109,8 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/eseifert/rubricator/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/eseifert/rubricator/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/eseifert/rubricator/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/eseifert/rubricator/compare/v0.2.0...v0.3.0

@@ -337,7 +337,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rubricator"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "rubricator-data-1",
  "rubricator-data-2",
@@ -364,19 +364,19 @@ dependencies = [
 
 [[package]]
 name = "rubricator-data-1"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "rubricator-data-2"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "rubricator-data-3"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "rubricator-data-4"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "rustc-demangle"
