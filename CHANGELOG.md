@@ -22,6 +22,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 - On by default also: Terraform, BibTeX and HTTP (docs/design.md says why).
 - Data format 8: lexers start where Pygments starts them (data of 0.5 is not read).
+- Faster: more rules find their groups from the bounds of the match. Makefiles take 37% less time, PHP 17%, C# 16%, Java 13%, reStructuredText 11%, Ruby 8%.
 
 ## [0.5.0] - 2026-12-13
 
