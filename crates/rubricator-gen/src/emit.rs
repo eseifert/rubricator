@@ -609,6 +609,9 @@ impl<'o> Emitter<'o> {
         if checked {
             return Ok(model::Slots::Marks);
         }
+        if regex.groups == 0 {
+            return Ok(model::Slots::Layout(Vec::new()));
+        }
         if let Some(pieces) = layout(&regex.node) {
             let mut list = Vec::new();
             for piece in pieces {
