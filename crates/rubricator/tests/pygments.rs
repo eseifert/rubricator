@@ -29,6 +29,8 @@ fn tokens(lexer: Lexer, code: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The tokens of a fixture: Pygments' names of their types (without
+/// `Token.`) and their texts, as Pygments' `get_tokens` gives them.
 fn expected(value: &serde_json::Value) -> Vec<(String, String)> {
     value
         .as_array()
@@ -39,6 +41,38 @@ fn expected(value: &serde_json::Value) -> Vec<(String, String)> {
                 t[0].as_str().unwrap().to_owned(),
                 t[1].as_str().unwrap().to_owned(),
             )
+        })
+        .collect()
+}
+
+/// Pygments' tokens as docutils' `code_analyzer` gives them: adjacent ones
+/// of the same type joined, the final line end removed (and the last token
+/// if that leaves it empty), with the long class names of their types.
+fn joined(tokens: &[(String, String)]) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (name, text) in tokens {
+        match out.last_mut() {
+            Some(last) if last.0 == *name => last.1.push_str(text),
+            _ => out.push((name.clone(), text.clone())),
+        }
+    }
+    if let Some(last) = out.last_mut() {
+        if let Some(text) = last.1.strip_suffix('\n') {
+            last.1 = text.to_owned();
+        }
+        if last.1.is_empty() {
+            out.pop();
+        }
+    }
+    out.into_iter()
+        .map(|(name, text)| {
+            let classes: Vec<String> = name
+                .to_lowercase()
+                .split('.')
+                .filter(|part| *part != "text" && *part != "token")
+                .map(str::to_owned)
+                .collect();
+            (classes.join(" "), text)
         })
         .collect()
 }
@@ -59,11 +93,8 @@ fn tokens_match_pygments() {
                     serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
                 for case in cases.as_array().unwrap() {
                     let code = case["code"].as_str().unwrap();
-                    assert_eq!(
-                        tokens(lexer, code),
-                        expected(&case["tokens"]),
-                        "{language}: {code:?}"
-                    );
+                    let want = expected(&case["tokens"]);
+                    assert_eq!(tokens(lexer, code), joined(&want), "{language}: {code:?}");
                     checked += 1;
                 }
             } else if !name.ends_with(".tokens") {
@@ -71,7 +102,8 @@ fn tokens_match_pygments() {
                 let tokens_path = path.with_file_name(format!("{name}.tokens"));
                 let want: serde_json::Value =
                     serde_json::from_slice(&fs::read(&tokens_path).unwrap()).unwrap();
-                assert_eq!(tokens(lexer, &code), expected(&want), "{}", path.display());
+                let want = expected(&want);
+                assert_eq!(tokens(lexer, &code), joined(&want), "{}", path.display());
                 checked += 1;
             }
         }

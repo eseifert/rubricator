@@ -7,11 +7,11 @@ Usage: python3 -I scripts/gen_cases.py [--analysers]
 
 Each directory of tests/corpus is named after a language (a name Pygments
 knows it by). For each source file NAME in it, NAME.tokens gets Pygments'
-tokens for it, adjacent tokens of the same type joined and without the line
-end Pygments adds at the end (as rubricator gives them, and as docutils'
-``utils.code_analyzer`` does): a JSON list of ``[classes, text]``, where the
-classes are the parts of the token type's name in lowercase, without
-``token`` and ``text``, joined by spaces. ``random.json`` gets snippets made of
+tokens for it as ``get_tokens`` gives them (not joined, with the line end
+Pygments adds at the end): a JSON list of ``[type, text]``, where the type is
+Pygments' name for it without ``Token.`` (``Literal.String.Double``); the
+test also joins them as docutils' ``utils.code_analyzer`` does, and compares
+both with rubricator's tokens. ``random.json`` gets snippets made of
 each language's FRAGMENTS (with a fixed seed), with their tokens, which try
 the lexers' corner cases. A lexer without FRAGMENTS gets fragments made from
 its grammar (grammars/NAME.toml): strings that its patterns match (made by
@@ -693,21 +693,11 @@ def keeps_text(code, language):
 
 
 def tokens(code, language):
-    merged = []
-    for ttype, value in pygments.lex(code, new_lexer(language)):
-        if merged and merged[-1][0] is ttype:
-            merged[-1][1] += value
-        else:
-            merged.append([ttype, value])
-    if merged:
-        merged[-1][1] = merged[-1][1].removesuffix("\n")
-        if not merged[-1][1]:
-            merged.pop()
-    out = []
-    for ttype, value in merged:
-        classes = [c for c in str(ttype).lower().split(".") if c not in ("token", "text", "")]
-        out.append([" ".join(classes), value])
-    return out
+    """Pygments' tokens of the code as ``get_tokens`` gives them (not
+    joined, with the line end it adds at the end): the name of each type
+    without ``Token.``, and its text. The test joins them as docutils'
+    ``code_analyzer`` does."""
+    return [[str(ttype).removeprefix("Token."), value] for ttype, value in pygments.lex(code, new_lexer(language))]
 
 
 def filename_for(pattern):
