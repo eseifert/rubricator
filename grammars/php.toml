@@ -3269,6 +3269,9 @@ functions = [
     'zookeeper_dispatch',
 ]
 
+[word_ends]
+functions = [3255]
+
 [[states.root]]
 pattern = '<\?(php)?'
 token = 'Comment.Preproc'

@@ -3,12 +3,12 @@
 
 //! Highlights arbitrary text with a lexer (chosen by the first two bytes:
 //! there are more than 256) and options (by the third: those all lexers
-//! take, and the lexers' own options that change where they start) and
-//! checks that the tokens, put together, are the text as the lexers
-//! prepare it (as the options say; without the final line end, but after
-//! an empty last token), and that the tokens as Pygments gives them are
-//! that text, and joined as docutils joins them, the highlighted tokens.
-//! Any panic, hang or excessive allocation is a bug.
+//! take, and some of the lexers' own) and checks that the tokens, put
+//! together, are the text as the lexers prepare it (as the options say;
+//! without the final line end, but after an empty last token), and that the
+//! tokens as Pygments gives them are that text, and joined as docutils
+//! joins them, the highlighted tokens. Any panic, hang or excessive
+//! allocation is a bug.
 
 #![no_main]
 
@@ -62,7 +62,14 @@ fuzz_target!(|data: &[u8]| {
         .tabsize(tabsize);
     let own: &[(&str, &str)] = match o >> 6 {
         0 => &[],
-        1 => &[("startinline", "1"), ("requiredelimiters", "1")],
+        1 => &[
+            ("startinline", "1"),
+            ("requiredelimiters", "1"),
+            ("funcnamehighlighting", "0"),
+            ("builtinshighlighting", "0"),
+            ("sourcemod", "0"),
+            ("c99highlighting", "0"),
+        ],
         2 => &[("start", "code")],
         _ => &[("start", "math")],
     };

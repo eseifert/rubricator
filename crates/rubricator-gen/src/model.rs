@@ -53,8 +53,9 @@ pub(crate) struct Grammar {
 
 /// A change of a token's type (see `grammar::Remap`): token types, the
 /// list of words (none: any text), whether the text is lowercased, the
-/// characters stripped from its end, the text it must contain, and the
-/// new type.
+/// characters stripped from its end, the text it must contain, the new
+/// type, and the lexer's own switches of the sources of the list: each
+/// switches the words up to its end (from the end of the one before).
 #[derive(Debug)]
 pub(crate) struct Remap {
     pub(crate) tokens: Vec<u16>,
@@ -63,6 +64,23 @@ pub(crate) struct Remap {
     pub(crate) strip: String,
     pub(crate) contains: String,
     pub(crate) to: u16,
+    pub(crate) switches: Vec<(String, u16)>,
+}
+
+impl Remap {
+    fn write(&self, o: &mut Out) {
+        o.ids(&self.tokens);
+        o.opt(self.words);
+        o.flag(self.lowercase);
+        o.str(&self.strip);
+        o.str(&self.contains);
+        o.id(self.to);
+        o.len(self.switches.len());
+        for (option, end) in &self.switches {
+            o.str(option);
+            o.id(*end);
+        }
+    }
 }
 
 /// A set of characters: a bit per ASCII character and sorted ranges of
@@ -458,12 +476,7 @@ impl Grammar {
         }
         o.len(self.remaps.len());
         for remap in &self.remaps {
-            o.ids(&remap.tokens);
-            o.opt(remap.words);
-            o.flag(remap.lowercase);
-            o.str(&remap.strip);
-            o.str(&remap.contains);
-            o.id(remap.to);
+            remap.write(&mut o);
         }
         o.len(self.sets.len());
         for set in &self.sets {

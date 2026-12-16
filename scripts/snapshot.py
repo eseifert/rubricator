@@ -54,8 +54,10 @@ tokens by lists of words has an override file with ``remap``, the changes in
 order (the first that applies to a token gives its type): ``tokens`` (the
 types it applies to; any if none), ``words`` (the name of a list of
 ``[words]``; any text if none), ``lowercase`` and ``strip`` (characters
-removed from the end) for the text, ``contains`` (text it must contain) and
-``to``, the new type. ``[words]`` may also name words themselves
+removed from the end) for the text, ``contains`` (text it must contain),
+``to``, the new type, and ``options``, the lexer's own switches (on by
+default) that each switch a source of the list on and off, in order (the
+snapshot then keeps the sources apart, ``[word_ends]``). ``[words]`` may also name words themselves
 (``literal:WORD``). Where such a lexer derives from one that is no
 RegexLexer (as JSON-LD from JSON), ``derive`` names that one: the lexer is
 it, with the changes.
@@ -300,17 +302,26 @@ def override(name):
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def word_lists(lexer, words):
+def word_lists(lexer, words, by_source):
     """The word lists the override file asks for, each sorted; pairs of
     words (as Vim's abbreviations and their commands, or the keys and values
     of a dict) as the two words with a space between them, sorted as
-    pairs."""
-    out = {}
+    pairs. The lists named in ``by_source`` (whose sources options switch
+    on and off) are sorted source by source instead, which must not share
+    words; for these, the second result has where each source ends."""
+    out, ends = {}, {}
     for name, sources in words.items():
         found = [source(lexer, s) for s in sources]
-        items = sorted(set().union(*(f.items() if isinstance(f, dict) else f for f in found)))
+        found = [sorted(f.items() if isinstance(f, dict) else set(f)) for f in found]
+        if name in by_source:
+            items = [w for f in found for w in f]
+            if len(set(items)) != len(items):
+                sys.exit(f"{name}: sources that options switch share words")
+            ends[name] = [sum(map(len, found[: i + 1])) for i in range(len(found))]
+        else:
+            items = sorted(set().union(*found))
         out[name] = [" ".join(w) if isinstance(w, tuple) else w for w in items]
-    return out
+    return out, ends
 
 
 def source(lexer, name):
@@ -433,6 +444,8 @@ def grammar(cls, extra):
         states = snapshot_states(cls, lexer, extra)
     finally:
         CURRENT.pop()
+    by_source = {r["words"] for r in extra.get("remap", []) if r.get("options")}
+    words, word_ends = word_lists(lexer, extra.get("words", {}), by_source)
     return {
         # Helpers that Pygments has no name for go by their class.
         "name": cls.name or cls.__name__,
@@ -443,7 +456,8 @@ def grammar(cls, extra):
         "flags": flags(getattr(cls, "flags", 0)),
         "extended": issubclass(cls, ExtendedRegexLexer),
         "delegate": None if "lexer" in extra else delegate(lexer, extra),
-        "words": word_lists(lexer, extra.get("words", {})),
+        "words": words,
+        "word_ends": word_ends,
         "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,
     }
@@ -500,6 +514,11 @@ def toml(g):
             lines.append(f"{key(name)} = [")
             lines.extend(f"    {value(w)}," for w in words)
             lines.append("]")
+    if g["word_ends"]:
+        lines.append("")
+        lines.append("[word_ends]")
+        for name, ends in g["word_ends"].items():
+            lines.append(f"{key(name)} = {value(ends)}")
     for name, pattern in g["patterns"].items():
         lines.append("")
         lines.append(f"[patterns.{key(name)}]")

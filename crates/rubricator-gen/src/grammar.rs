@@ -27,6 +27,10 @@ pub(crate) struct Grammar {
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// Where the sources of lists of words end, for lists whose sources
+    /// options switch (see `Remap::options`).
+    #[serde(default)]
+    pub(crate) word_ends: IndexMap<String, Vec<usize>>,
     /// Regular expressions of the lexer's Python code (see the override).
     #[serde(default)]
     pub(crate) patterns: IndexMap<String, Pattern>,
@@ -144,6 +148,10 @@ pub(crate) struct Remap {
     #[serde(default)]
     pub(crate) contains: String,
     pub(crate) to: String,
+    /// The lexer's own switches (on by default) that switch the sources of
+    /// the list `words` on and off, one each, in order.
+    #[serde(default)]
+    pub(crate) options: Vec<String>,
 }
 
 /// The lexers of a `DelegatingLexer`, by the names of their grammars, and

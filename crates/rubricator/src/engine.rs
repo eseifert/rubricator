@@ -74,7 +74,7 @@ impl Info {
                         filter: None,
                         words: Arc::clone(&g.words),
                         state: 0,
-                        remaps: g.remaps.clone(),
+                        remaps: g.remaps.as_ref().map(|r| r.under(cx.options)),
                     });
                     lexer.lex(t, base, stack, cx);
                     cx.leave();

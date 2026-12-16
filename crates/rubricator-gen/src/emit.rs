@@ -75,6 +75,24 @@ pub(crate) fn lexer(
             None => None,
         };
         let to = emitter.token(&remap.to)?;
+        let switches = match (&remap.words, remap.options.is_empty()) {
+            (_, true) => Vec::new(),
+            (Some(list), false) => {
+                let ends = grammar.word_ends.get(list).map_or(&[][..], Vec::as_slice);
+                if ends.len() != remap.options.len() {
+                    return Err(format!(
+                        "remap: {list} has {} sources, not one per option",
+                        ends.len()
+                    ));
+                }
+                let ends = ends
+                    .iter()
+                    .map(|&end| id(end))
+                    .collect::<Result<Vec<_>, _>>()?;
+                remap.options.iter().cloned().zip(ends).collect()
+            }
+            (None, false) => return Err("remap: options without a list of words".to_owned()),
+        };
         emitter.model.remaps.push(model::Remap {
             tokens,
             words,
@@ -82,6 +100,7 @@ pub(crate) fn lexer(
             strip: remap.strip.clone(),
             contains: remap.contains.clone(),
             to,
+            switches,
         });
     }
     let mut model = emitter.model;

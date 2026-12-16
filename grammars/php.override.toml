@@ -14,6 +14,7 @@ state = "php"
 tokens = ["Name.Other"]
 words = "functions"
 to = "Name.Builtin"
+options = ["funcnamehighlighting"]
 
 [words]
 functions = ["_functions"]

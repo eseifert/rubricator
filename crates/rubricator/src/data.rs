@@ -12,6 +12,7 @@
 //! fails is not used (the lexer gives the text as plain text).
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::sync::{Arc, OnceLock};
 
 use crate::Token;
@@ -87,7 +88,10 @@ pub(crate) struct Grammar {
 /// makes it: a token of one of `tokens` (any if none) whose text,
 /// lowercased if `lowercase` and without the characters of `strip` at its
 /// end, is in list `words` of the grammar (any text if none) and contains
-/// `contains` gets the type `to`.
+/// `contains` gets the type `to`. The lexer's own switches (on by default)
+/// switch the sources of `words` on and off: each the words up to its end,
+/// from the end of the one before.
+#[derive(Clone)]
 pub(crate) struct Remap {
     pub(crate) tokens: Vec<Token>,
     pub(crate) words: Option<u16>,
@@ -95,6 +99,9 @@ pub(crate) struct Remap {
     pub(crate) strip: String,
     pub(crate) contains: String,
     pub(crate) to: Token,
+    pub(crate) switches: Vec<(String, u16)>,
+    /// The words that are switched off, by their places in the list.
+    off: Vec<Range<u16>>,
 }
 
 /// A lexer's changes of token types, in order (the first that applies to a
@@ -105,6 +112,50 @@ pub(crate) struct Remaps {
 }
 
 impl Remaps {
+    /// The changes under these options: those whose switches the options
+    /// turn off leave out the words of those sources. (Called on every lex,
+    /// also of parts of the code, as with `using(this)`.)
+    #[inline]
+    pub(crate) fn under(self: &Arc<Remaps>, options: &crate::Options) -> Arc<Remaps> {
+        if options.has_own() {
+            self.switched(options)
+        } else {
+            Arc::clone(self)
+        }
+    }
+
+    /// [`Remaps::under`] with some of the lexers' own options set.
+    #[cold]
+    fn switched(self: &Arc<Remaps>, options: &crate::Options) -> Arc<Remaps> {
+        let off = |option: &str| options.is(option, "false");
+        if !self
+            .rules
+            .iter()
+            .any(|r| r.switches.iter().any(|(o, _)| off(o)))
+        {
+            return Arc::clone(self);
+        }
+        let rules = self
+            .rules
+            .iter()
+            .map(|rule| {
+                let mut rule = rule.clone();
+                let mut start = 0;
+                for (option, end) in &rule.switches {
+                    if off(option) {
+                        rule.off.push(start..*end);
+                    }
+                    start = *end;
+                }
+                rule
+            })
+            .collect();
+        Arc::new(Remaps {
+            rules,
+            words: Arc::clone(&self.words),
+        })
+    }
+
     /// The type of a token after the changes.
     pub(crate) fn remap(&self, token: Token, text: &str) -> Token {
         self.rules
@@ -144,7 +195,12 @@ impl Remap {
         if !self.strip.is_empty() {
             text = text.trim_end_matches(|c| self.strip.contains(c));
         }
-        list.contains(text.as_bytes())
+        // Most texts are none of the words: the sources switched off only
+        // matter for those that are.
+        list.position(text.as_bytes()).is_some_and(|i| {
+            self.off.is_empty()
+                || u16::try_from(i).is_ok_and(|i| !self.off.iter().any(|off| off.contains(&i)))
+        })
     }
 }
 
@@ -164,8 +220,20 @@ impl Grammar {
         }
     }
 
-    /// The stack of states it starts with under these options.
+    /// The stack of states it starts with under these options. (Called on
+    /// every lex, also of parts of the code, as with `using(this)`.)
+    #[inline]
     pub(crate) fn start_with(&self, options: &crate::Options) -> Vec<u16> {
+        if options.has_own() {
+            self.start_switched(options)
+        } else {
+            self.start()
+        }
+    }
+
+    /// [`Grammar::start_with`] with some of the lexers' own options set.
+    #[cold]
+    fn start_switched(&self, options: &crate::Options) -> Vec<u16> {
         let mut start = self.start();
         start.extend(
             self.start_options
@@ -465,6 +533,10 @@ fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
         .get(usize::from(r.id()?))
         .copied()
         .ok_or(Invalid("no such token type"))?;
+    let switches = r.list(|r| Ok((r.str()?, r.id()?)))?;
+    if !switches.is_empty() && (words.is_none() || !switches.is_sorted_by_key(|&(_, end)| end)) {
+        return Err(Invalid("switches of no list, or not in order"));
+    }
     Ok(Remap {
         tokens: types,
         words,
@@ -472,6 +544,8 @@ fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
         strip,
         contains,
         to,
+        switches,
+        off: Vec::new(),
     })
 }
 

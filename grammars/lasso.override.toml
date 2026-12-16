@@ -16,6 +16,7 @@ tokens = ["Name.Other"]
 words = "builtins"
 lowercase = true
 to = "Name.Builtin"
+options = ["builtinshighlighting"]
 
 [[remap]]
 tokens = ["Name.Other.Member"]
@@ -23,6 +24,7 @@ words = "members"
 lowercase = true
 strip = "="
 to = "Name.Builtin"
+options = ["builtinshighlighting"]
 
 [words]
 builtins = ["_builtins"]

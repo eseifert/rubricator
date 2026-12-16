@@ -4644,6 +4644,10 @@ members = [
     'zoneoffset',
 ]
 
+[word_ends]
+builtins = [2775]
+members = [1853]
+
 [[states.root]]
 pattern = '^#![ \S]+lasso9\b'
 token = 'Comment.Preproc'

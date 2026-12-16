@@ -80,9 +80,32 @@ OWN_OPTION_SETS = [
     ("lasso", {"requiredelimiters": True}),
     ("typst", {"start": "code"}),
     ("typst", {"start": "Math"}),
+    ("php", {"funcnamehighlighting": False}),
+    ("html+php", {"funcnamehighlighting": False}),
+    ("c", {"stdlibhighlighting": False}),
+    ("c", {"c99highlighting": False, "platformhighlighting": False}),
+    ("cpp", {"c11highlighting": False, "stdlibhighlighting": False}),
+    ("cuda", {"stdlibhighlighting": False}),
+    ("objective-c", {"c99highlighting": False}),
+    ("sp", {"sourcemod": False}),
+    ("lasso", {"builtinshighlighting": False}),
+    ("html+lasso", {"builtinshighlighting": False}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
+# Texts with words that the lexers' own options switch, besides the corpus'.
+C_TYPES = "FILE *f; size_t n; int8_t a; uint64_t b; atomic_bool c; dev_t d; cpu_set_t e;\n"
+OWN_OPTION_TEXTS = {
+    "c": C_TYPES,
+    "cpp": C_TYPES,
+    "cuda": C_TYPES,
+    "objective-c": C_TYPES,
+    "php": "<?php echo strlen($s) . array_map('f', $a); ?>\n",
+    "html+php": "<p><?php echo strlen($s); ?></p>\n",
+    "sp": "Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n",
+    "lasso": "[local(x = string_findregexp('a', -find='b')) #x->size]\n",
+    "html+lasso": "<p>[output(string_uppercase('a'))]</p>\n",
+}
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.
 GRAMMAR_SNIPPETS = 40
@@ -922,6 +945,7 @@ def options():
         codes = [source.read_text(encoding="utf-8") for source in sorted(directory.iterdir())
                  if source.suffix != ".tokens" and source.name != "random.json"]
         codes += [case["code"] for case in snippets[:OWN_OPTION_SNIPPETS]]
+        codes += [OWN_OPTION_TEXTS[language]] if language in OWN_OPTION_TEXTS else []
         for code in codes:
             found = tokens(code, language, **opts)
             text = new_lexer(language, **opts)._preprocess_lexer_input(code)

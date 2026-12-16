@@ -39,7 +39,7 @@ pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<
             filter: each,
             words: Arc::clone(&g.words),
             state: 0,
-            remaps: g.remaps.clone(),
+            remaps: g.remaps.as_ref().map(|r| r.under(cx.options)),
         });
     }
     match g.filter {

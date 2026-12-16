@@ -49,6 +49,16 @@ use crate::custom::is_space;
 /// | `startinline` | PHP | off | starts in PHP code, not in HTML before `<?php` |
 /// | `requiredelimiters` | Lasso | off | starts in HTML, with Lasso code only within its delimiters (`[...]`, `<?lasso ... ?>`) |
 /// | `start` | Typst | `markup` | starts in `markup`, `code` or `math` |
+/// | `funcnamehighlighting` | PHP | on | PHP's functions are builtins |
+/// | `builtinshighlighting` | Lasso | on | Lasso's builtins and members are builtins |
+/// | `sourcemod` | `SourcePawn` | on | the types and functions of `SourceMod` are types and builtins |
+/// | `stdlibhighlighting` | C and its kin | on | the C standard library's types (`size_t`) are types |
+/// | `c99highlighting` | C and its kin | on | C99's types (`int8_t`) are types |
+/// | `c11highlighting` | C and its kin | on | C11's atomic types (`atomic_int`) are types |
+/// | `platformhighlighting` | C and its kin | on | Linux's types (`cpu_set_t`) are types |
+///
+/// C's kin are the lexers derived from Pygments' C lexers: C++, CUDA,
+/// Arduino, Objective-C and others.
 ///
 /// ```
 /// use rubricator::{Lexer, Options, Token};
@@ -91,6 +101,13 @@ const OWN: &[(&str, Kind)] = &[
     ("startinline", Kind::Switch),
     ("requiredelimiters", Kind::Switch),
     ("start", Kind::Choice(&["markup", "code", "math"])),
+    ("funcnamehighlighting", Kind::Switch),
+    ("builtinshighlighting", Kind::Switch),
+    ("sourcemod", Kind::Switch),
+    ("stdlibhighlighting", Kind::Switch),
+    ("c99highlighting", Kind::Switch),
+    ("c11highlighting", Kind::Switch),
+    ("platformhighlighting", Kind::Switch),
 ];
 
 /// The default options, for lexers that Pygments makes without the options
@@ -203,6 +220,12 @@ impl Options {
             }
         }
         Ok(())
+    }
+
+    /// Whether any of the lexers' own options is set.
+    #[inline]
+    pub(crate) fn has_own(&self) -> bool {
+        !self.own.is_empty()
     }
 
     /// Whether a lexer's own option is set to this value (a switch `true`

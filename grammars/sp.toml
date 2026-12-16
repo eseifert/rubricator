@@ -1168,6 +1168,10 @@ functions = [
     'strncmp',
 ]
 
+[word_ends]
+types = [77]
+functions = [1075]
+
 [[states.root]]
 pattern = '^#if\s+0'
 token = 'Comment.Preproc'

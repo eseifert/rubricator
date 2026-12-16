@@ -28,6 +28,7 @@ to = "Name.Function"
 tokens = ["Name"]
 words = "ctypes"
 to = "Keyword.Type"
+options = ["stdlibhighlighting", "c99highlighting", "c11highlighting", "platformhighlighting"]
 
 [words]
 ctypes = ["stdlib_types", "c99_types", "c11_atomic_types", "linux_types"]

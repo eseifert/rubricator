@@ -561,6 +561,11 @@ impl Words {
 
     /// Whether the text is one of the words.
     pub(crate) fn contains(&self, text: &[u8]) -> bool {
+        self.position(text).is_some()
+    }
+
+    /// Where the text is in the list, if it is one of the words.
+    pub(crate) fn position(&self, text: &[u8]) -> Option<usize> {
         let mask = self.slots.len().wrapping_sub(1);
         let mut i = hash(text) as usize & mask;
         // At most as many probes as slots.
@@ -572,14 +577,14 @@ impl Words {
                         .get(usize::from(slot) - 1)
                         .is_some_and(|w| w.as_bytes() == text)
                     {
-                        return true;
+                        return Some(usize::from(slot) - 1);
                     }
                 }
-                _ => return false,
+                _ => return None,
             }
             i = (i + 1) & mask;
         }
-        false
+        None
     }
 }
 
