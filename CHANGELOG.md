@@ -19,6 +19,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - `HtmlFormatter::format`: HTML as Pygments' `HtmlFormatter` writes it, byte for byte, with its options (line numbers, anchors, ...).
 - `Formatter`: Pygments' formatters by name, with its terminal ones (`terminal`, `terminal256`, `terminal16m`), `raw`, `text`, and `json` (our own).
 - `Lexer::filenames`, `Lexer::mimetypes`, `Style::description`, `Formatter::all` and `for_filename`: what `pygmentize -L` lists.
+- `rubricator`, a command-line tool with pygmentize's options and output (crate `rubricator-cli`, not yet published).
 - `Lexer::scores`: the scores of Pygments' analysers for code, for applications that choose by their own thresholds.
 
 ### Changed

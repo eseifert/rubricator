@@ -28,8 +28,9 @@ options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
 ``tabsize``) set otherwise, and of snippets and sample files of lexers with
 their own options set otherwise; with ``--options``, only that is written.
 tests/html.json gets code as Pygments' HTML formatter writes it, with
-various options, and tests/formatters.json as its other formatters that
-rubricator has write it; it and tests/styles.json, which gets each of Pygments' styles as it resolves them (the
+various options, tests/formatters.json as its other formatters that
+rubricator has write it, and tests/cli.json what pygmentize writes for
+some command lines; it and tests/styles.json, which gets each of Pygments' styles as it resolves them (the
 style of each token type it has, ``style_for_token``, where it sets
 anything) and the style sheets
 ``HtmlFormatter.get_style_defs`` writes for them, with some selectors and
@@ -40,6 +41,8 @@ import ast
 import importlib
 import inspect
 import json
+import os
+import subprocess
 import pathlib
 import random
 import re
@@ -75,6 +78,40 @@ OPTIONS = pathlib.Path("tests/options.json")
 STYLES = pathlib.Path("tests/styles.json")
 HTML = pathlib.Path("tests/html.json")
 FORMATTERS = pathlib.Path("tests/formatters.json")
+CLI = pathlib.Path("tests/cli.json")
+# Command lines of pygmentize (args, standard input), run from the root of
+# the repository; the tool must write what it writes.
+PY = "tests/corpus/python/sample.py"
+C = "tests/corpus/c/sample.c"
+CLI_CASES = [
+    (["-l", "python", "-f", "html", PY], ""),
+    (["-f", "html", "-O", "linenos=inline,style=monokai,noclasses", C], ""),
+    (["-f", "terminal256", "-O", "style=monokai", PY], ""),
+    (["tests/corpus/html/sample.html"], ""),
+    (["-f", "raw", C], ""),
+    (["-f", "text", C], ""),
+    (["-f", "16m", "-P", "style=sas", C], ""),
+    (["-P", "title=a, b", "-O", "full", "-f", "html", PY], ""),
+    (["-S", "monokai", "-f", "html", "-a", ".highlight"], ""),
+    (["-S", "default", "-f", "html"], ""),
+    (["-S", "monokai", "-f", "terminal256"], ""),
+    (["-N", "foo.rs"], ""),
+    (["-N", "x.unknownext"], ""),
+    (["-N", "Makefile"], ""),
+    (["-C"], "#!/usr/bin/env python\nprint(1)\n"),
+    (["-C"], "hello\n"),
+    (["-l", "python", "-f", "terminal"], "def f(x):\n    return 'x' # c\n"),
+    (["-l", "python", "-f", "terminal", "-O", "bg=dark,linenos"], "def f(x):\n    return 1\n"),
+    (["-f", "raw"], "#!/usr/bin/env python\nprint(1)\n"),
+    (["-s", "-l", "python", "-f", "raw"], "x = 1\nif x:\n  pass\n"),
+    (["-O", "stripall=1,tabsize=4", "-l", "python", "-f", "raw"], "\n\tx\t= 1\n\n"),
+    (["-l", "php", "-O", "startinline", "-f", "raw"], "echo 1;"),
+    (["-g", "-f", "raw", "tests/corpus/python/sample.py.tokens"], ""),
+    (["-l", "nosuchlexer", "-f", "raw"], "x"),
+    (["-l", "python", "-f", "nosuchformatter"], "x"),
+    (["-f", "raw", "tests/corpus/python/nosuchfile.py"], ""),
+    (["-f", "raw", "tests/corpus/python/random.json"], ""),
+]
 # The other formatters, with their options (as pygmentize -O gives them).
 FORMATTER_OPTIONS = [
     ("terminal", {}),
@@ -1173,11 +1210,28 @@ def formatter_cases():
     return cases
 
 
+def cli_cases():
+    """The command lines of CLI_CASES as pygmentize (the pinned Pygments,
+    ``python -m pygments``) runs them: its output, its status, and its
+    message where it fails with 1."""
+    env = {"PATH": os.environ.get("PATH", ""), "TERM": "dumb", "LC_ALL": "C.UTF-8"}
+    cases = []
+    for args, stdin in CLI_CASES:
+        run = subprocess.run([sys.executable, "-I", "-m", "pygments", *args], input=stdin.encode(),
+                             capture_output=True, env=env, check=False)
+        case = {"args": args, "stdin": stdin, "status": run.returncode, "stdout": run.stdout.decode()}
+        if run.returncode == 1:
+            case["stderr"] = run.stderr.decode()
+        cases.append(case)
+    return cases
+
+
 def write_styles():
     found, css = styles()
     STYLES.write_text('{\n"styles": ' + lines(found) + ',\n"css": ' + lines(css) + "}\n", encoding="utf-8")
     HTML.write_text(lines(html_cases()), encoding="utf-8")
     FORMATTERS.write_text(lines(formatter_cases()), encoding="utf-8")
+    CLI.write_text(lines(cli_cases()), encoding="utf-8")
 
 
 def write_analysers():

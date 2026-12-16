@@ -128,7 +128,8 @@ jobs:
       - name: Package the crates (and build them from the packages)
         run: |
           # The library's package resolves the data crates to their packages.
-          cargo package --workspace --exclude rubricator-gen
+          # The command-line tool is not published yet.
+          cargo package --workspace --exclude rubricator-gen --exclude rubricator-cli
           mkdir -p dist && cp target/package/*.crate dist/
       - name: SBOM
         env:
