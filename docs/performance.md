@@ -158,6 +158,8 @@ bench/memory_and_size.sh memory.tsv
 # rubricator alone on a list of files (one path per line), and Pygments
 cargo run --release --example speed -- python 5 < files.txt
 python3 -I bench/pygments_speed.py python 4 < files.txt
+# choosing lexers by code (and file name) for files of each size, against highlighting them
+cargo run --release --all-features --example guess -- 5 < files.txt
 ```
 
 The figures in this document are measured again before each release.
