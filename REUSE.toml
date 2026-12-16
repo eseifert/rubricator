@@ -27,10 +27,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2006-2025 the Pygments team"
 SPDX-License-Identifier = "BSD-2-Clause"
 
-# Pygments' file name patterns and MIME types, with the lexers it picks, and
-# the scores of its analysers.
+# Pygments' file name patterns and MIME types, with the lexers it picks, the
+# scores of its analysers, and its styles with their style sheets.
 [[annotations]]
-path = ["tests/lookups.json", "tests/analysers.json"]
+path = ["tests/lookups.json", "tests/analysers.json", "tests/styles.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2006-2025 the Pygments team"
 SPDX-License-Identifier = "BSD-2-Clause"

@@ -50,6 +50,10 @@ let mut options = rubricator::Options::new().stripall(true).tabsize(4);
 let highlighted = lexer.highlight_with("\n\tpass\n", &options);
 options.set("startinline", "true").unwrap();
 let php = Lexer::by_name("php").unwrap().highlight_with("echo 1;", &options);
+// Pygments' styles, and their style sheets as `pygmentize -S monokai -f html -a .highlight`.
+let mut html = rubricator::HtmlFormatter::new();
+html.set("style", "monokai").unwrap();
+let css = html.style_defs(Some(&[".highlight"]));
 ```
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:

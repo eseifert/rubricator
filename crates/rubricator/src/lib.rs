@@ -57,12 +57,19 @@ mod engine;
 // Generated (by `rubricator-gen`), and kept as it is written.
 #[rustfmt::skip]
 mod generated;
+mod html;
 #[allow(dead_code)]
 mod interp;
 mod options;
+mod style;
+// Generated (by `scripts/gen_styles.py`).
+#[rustfmt::skip]
+mod styles;
 mod tables;
 
+pub use html::HtmlFormatter;
 pub use options::{OptionError, Options};
+pub use style::{Style, TokenStyle};
 
 macro_rules! tokens {
     ($($variant:ident, $name:literal, $long:literal, $short:literal;)*) => {

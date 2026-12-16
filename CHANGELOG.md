@@ -14,6 +14,8 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Own options of hand-written lexers: `handlecodeblocks`, Arturo's `handle_annotateds`, e-mail's `highlight-X-header`, pycon's `python3`, `litstyle`.
 - MIME's and e-mail's `Content_Type`, `Multipart-Boundary`, `Content_Transfer_Encoding` and `MIME-max-level`, notmuch's `body_lexer`.
 - C#'s and Nemerle's `unicodelevel` (`none` and `full` with the feature `lexers-dotnet`).
+- `Style` and `TokenStyle`: Pygments' 50 styles, resolved as Pygments resolves them.
+- `HtmlFormatter` with `style_defs`: style sheets as `get_style_defs` (`pygmentize -S STYLE -f html`) writes them.
 
 ### Changed
 

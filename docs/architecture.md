@@ -368,6 +368,10 @@ flowchart LR
     HT -->|"spliced back in place"| OUT
 ```
 
+### Styles
+
+Pygments' styles are kept as Pygments writes them: each style's colors and its rules, a token type and a definition such as `bold #f00 bg:#fff`, in a table that `scripts/gen_styles.py` generates. The library resolves them as Pygments' `StyleMeta` does, a type's rule added to its parent's unless it says `noinherit`, when a formatter asks; the table costs nothing in a program that does not use styles, as the linker leaves it out. The HTML formatter writes their style sheets as Pygments' `get_style_defs` does, byte for byte.
+
 ### Options
 
 `Options` holds the options all of Pygments' lexers take, which prepare the code before it is lexed, and those of the lexers' own options that rubricator takes, each checked as Pygments checks it. The lexers do not look up their own options by name: their data says what an option does (a state to start in, a list of words to switch off, a grammar of other rules), and the few hand-written lexers that take options read them where Pygments' code does. The options go where Pygments passes them, to the lexer chosen, both lexers of one that delegates, the code of a session and `using(this)`; lexers that Pygments makes anew (`using` with another lexer, code blocks) get the defaults. Where no own option is set, as almost always, checking for one costs a test per lex.

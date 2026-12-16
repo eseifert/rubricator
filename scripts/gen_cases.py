@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Regenerate the expected tokens of tests/corpus with Pygments.
 
-Usage: python3 -I scripts/gen_cases.py [--analysers | --options]
+Usage: python3 -I scripts/gen_cases.py [--analysers | --options | --styles]
 
 Each directory of tests/corpus is named after a language (a name Pygments
 knows it by). For each source file NAME in it, NAME.tokens gets Pygments'
@@ -27,6 +27,11 @@ tests/options.json gets the tokens of a snippet of each lexer with the
 options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
 ``tabsize``) set otherwise, and of snippets and sample files of lexers with
 their own options set otherwise; with ``--options``, only that is written.
+tests/styles.json gets each of Pygments' styles as it resolves them (the
+style of each token type it has, ``style_for_token``, where it sets
+anything) and the style sheets
+``HtmlFormatter.get_style_defs`` writes for them, with some selectors and
+options; with ``--styles``, only that is written.
 """
 
 import ast
@@ -44,9 +49,11 @@ from re import _constants as sre
 from re import _parser
 
 import pygments
+from pygments.formatters import HtmlFormatter
 from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
 from pygments.lexers.webmisc import XQueryLexer
+from pygments.styles import STYLE_MAP, get_style_by_name
 from pygments.lexers import (
     LEXERS,
     _fn_matches,
@@ -62,6 +69,14 @@ CORPUS = pathlib.Path("tests/corpus")
 LOOKUPS = pathlib.Path("tests/lookups.json")
 ANALYSERS = pathlib.Path("tests/analysers.json")
 OPTIONS = pathlib.Path("tests/options.json")
+STYLES = pathlib.Path("tests/styles.json")
+# The selectors of style sheets (get_style_defs' arg) of every style, and
+# options of the formatter with more selectors on some styles.
+CSS_SELECTORS = [".highlight"]
+CSS_MORE_SELECTORS = [None, "", ".highlight", [".a", "div .b"]]
+CSS_OPTIONS = [{"cssclass": "code"}, {"classprefix": "x-"}, {"nobackground": True},
+               {"cssclass": "code", "classprefix": "p"}]
+CSS_STYLES = ["default", "monokai"]
 # The options all lexers take, each set otherwise than by default, and some
 # together.
 OPTION_SETS = [
@@ -1014,6 +1029,47 @@ def options():
     return cases
 
 
+def styles():
+    """Each style as Pygments resolves it, and style sheets of them."""
+    out = []
+    for name in STYLE_MAP:
+        style = get_style_by_name(name)
+        types = {}
+        for ttype in style._styles:
+            d = style.style_for_token(ttype)
+            found = [
+                d["color"], d["bgcolor"], d["border"], d["bold"], d["italic"], d["underline"],
+                bool(d["roman"]), bool(d["sans"]), bool(d["mono"]),
+            ]
+            # Types with nothing set are left out.
+            if any(found):
+                types[str(ttype).removeprefix("Token.")] = found
+        out.append({
+            "name": name,
+            "background": style.background_color,
+            "highlight": style.highlight_color,
+            "line_numbers": [style.line_number_color, style.line_number_background_color,
+                             style.line_number_special_color, style.line_number_special_background_color],
+            "types": types,
+        })
+    css = []
+    for name in STYLE_MAP:
+        for selectors in CSS_SELECTORS:
+            css.append({"style": name, "options": {}, "selectors": selectors,
+                        "css": HtmlFormatter(style=name).get_style_defs(selectors)})
+    for name in CSS_STYLES:
+        for options in CSS_OPTIONS:
+            for selectors in CSS_MORE_SELECTORS:
+                css.append({"style": name, "options": options, "selectors": selectors,
+                            "css": HtmlFormatter(style=name, **options).get_style_defs(selectors)})
+    return out, css
+
+
+def write_styles():
+    found, css = styles()
+    STYLES.write_text('{\n"styles": ' + lines(found) + ',\n"css": ' + lines(css) + "}\n", encoding="utf-8")
+
+
 def write_analysers():
     found = analysers()
     ANALYSERS.write_text(
@@ -1040,6 +1096,9 @@ def main() -> None:
         return
     if sys.argv[1:] == ["--options"]:
         OPTIONS.write_text(lines(options()), encoding="utf-8")
+        return
+    if sys.argv[1:] == ["--styles"]:
+        write_styles()
         return
     found = lookups()
     LOOKUPS.write_text(
@@ -1084,6 +1143,7 @@ def main() -> None:
     # Last: they take snippets of the corpus.
     OPTIONS.write_text(lines(options()), encoding="utf-8")
     write_analysers()
+    write_styles()
 
 
 if __name__ == "__main__":

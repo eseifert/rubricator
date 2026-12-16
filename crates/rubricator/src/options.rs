@@ -167,7 +167,7 @@ impl Default for Options {
 
 /// Why [`Options::set`] did not take a value.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OptionError(String);
+pub struct OptionError(pub(crate) String);
 
 impl std::fmt::Display for OptionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -415,7 +415,7 @@ fn expand_tabs(text: &str, size: usize, out: &mut String) {
 }
 
 /// Pygments' `get_bool_opt` of a text.
-fn switch(name: &str, value: &str) -> Result<bool, OptionError> {
+pub(crate) fn switch(name: &str, value: &str) -> Result<bool, OptionError> {
     match value.to_lowercase().as_str() {
         "1" | "yes" | "true" | "on" => Ok(true),
         "0" | "no" | "false" | "off" => Ok(false),
