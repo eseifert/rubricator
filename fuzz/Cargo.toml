@@ -49,3 +49,10 @@ path = "fuzz_targets/choose.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "html"
+path = "fuzz_targets/html.rs"
+test = false
+doc = false
+bench = false

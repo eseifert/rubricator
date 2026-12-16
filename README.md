@@ -50,8 +50,11 @@ let mut options = rubricator::Options::new().stripall(true).tabsize(4);
 let highlighted = lexer.highlight_with("\n\tpass\n", &options);
 options.set("startinline", "true").unwrap();
 let php = Lexer::by_name("php").unwrap().highlight_with("echo 1;", &options);
-// Pygments' styles, and their style sheets as `pygmentize -S monokai -f html -a .highlight`.
+// HTML as Pygments' `HtmlFormatter` writes it, with its options (`-O linenos=inline`),
+// and the style sheets of Pygments' styles (`pygmentize -S monokai -f html -a .highlight`).
 let mut html = rubricator::HtmlFormatter::new();
+html.set("linenos", "inline").unwrap();
+let page = html.format(lexer.tokens("print('Hello')").iter());
 html.set("style", "monokai").unwrap();
 let css = html.style_defs(Some(&[".highlight"]));
 ```

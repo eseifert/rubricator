@@ -499,7 +499,7 @@ fn number(name: &str, value: &str) -> Result<usize, OptionError> {
 }
 
 /// Pygments' `get_int_opt` of a text, the closest 64-bit number to it.
-fn integer(name: &str, value: &str) -> Result<i64, OptionError> {
+pub(crate) fn integer(name: &str, value: &str) -> Result<i64, OptionError> {
     let (negative, digits) = digits(name, value)?;
     let n = magnitude(digits).map_or(i64::MAX, |n| i64::try_from(n).unwrap_or(i64::MAX));
     Ok(if negative { -n } else { n })

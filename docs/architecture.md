@@ -370,7 +370,7 @@ flowchart LR
 
 ### Styles
 
-Pygments' styles are kept as Pygments writes them: each style's colors and its rules, a token type and a definition such as `bold #f00 bg:#fff`, in a table that `scripts/gen_styles.py` generates. The library resolves them as Pygments' `StyleMeta` does, a type's rule added to its parent's unless it says `noinherit`, when a formatter asks; the table costs nothing in a program that does not use styles, as the linker leaves it out. The HTML formatter writes their style sheets as Pygments' `get_style_defs` does, byte for byte.
+Pygments' styles are kept as Pygments writes them: each style's colors and its rules, a token type and a definition such as `bold #f00 bg:#fff`, in a table that `scripts/gen_styles.py` generates. The library resolves them as Pygments' `StyleMeta` does, a type's rule added to its parent's unless it says `noinherit`, when a formatter asks; the table costs nothing in a program that does not use styles, as the linker leaves it out. The HTML formatter writes their style sheets as Pygments' `get_style_defs` does, byte for byte, and the tokens as its `HtmlFormatter` does: into one text, the lines of which it remembers by where they end, so that line numbers, highlighted lines and anchors wrap them in one pass each, and with the `span` of each token type made once.
 
 ### Options
 

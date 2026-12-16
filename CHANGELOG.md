@@ -16,6 +16,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - C#'s and Nemerle's `unicodelevel` (`none` and `full` with the feature `lexers-dotnet`).
 - `Style` and `TokenStyle`: Pygments' 50 styles, resolved as Pygments resolves them.
 - `HtmlFormatter` with `style_defs`: style sheets as `get_style_defs` (`pygmentize -S STYLE -f html`) writes them.
+- `HtmlFormatter::format`: HTML as Pygments' `HtmlFormatter` writes it, byte for byte, with its options (line numbers, anchors, ...).
 
 ### Changed
 

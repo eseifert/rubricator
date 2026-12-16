@@ -27,7 +27,8 @@ tests/options.json gets the tokens of a snippet of each lexer with the
 options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
 ``tabsize``) set otherwise, and of snippets and sample files of lexers with
 their own options set otherwise; with ``--options``, only that is written.
-tests/styles.json gets each of Pygments' styles as it resolves them (the
+tests/html.json gets code as Pygments' HTML formatter writes it, with
+various options; it and tests/styles.json, which gets each of Pygments' styles as it resolves them (the
 style of each token type it has, ``style_for_token``, where it sets
 anything) and the style sheets
 ``HtmlFormatter.get_style_defs`` writes for them, with some selectors and
@@ -70,6 +71,44 @@ LOOKUPS = pathlib.Path("tests/lookups.json")
 ANALYSERS = pathlib.Path("tests/analysers.json")
 OPTIONS = pathlib.Path("tests/options.json")
 STYLES = pathlib.Path("tests/styles.json")
+HTML = pathlib.Path("tests/html.json")
+# Code for the HTML formatter: the first lines of sample files, and text
+# with what it escapes, blank lines and lines without a line end.
+HTML_SAMPLES = [("python", 12), ("c", 12), ("html", 12)]
+HTML_TEXTS = [
+    ("python", 'if a < b and c > d & e:\n\n    s = "<\'&\'>"  # <!-- -->\n\tpass\n'),
+    ("html", '<a href="x?a=1&amp;b=2">&lt;é</a>\n<script>alert("</pre>")</script>'),
+    ("text", "a\n\n\nb"),
+    ("text", ""),
+    ("c", "/* multi\n   line\n   comment */ int x;\n"),
+]
+# Options of the HTML formatter, as pygmentize -O gives them (text).
+HTML_OPTIONS = [
+    {},
+    {"nowrap": "1"},
+    {"noclasses": "1"},
+    {"noclasses": "1", "style": "monokai", "nobackground": "1"},
+    {"linenos": "table"},
+    {"linenos": "inline"},
+    {"linenos": "table", "anchorlinenos": "1", "lineanchors": "L"},
+    {"linenos": "inline", "anchorlinenos": "1", "linespans": "S"},
+    {"linenos": "table", "linenostart": "8", "linenostep": "2", "linenospecial": "3"},
+    {"linenos": "inline", "linenostart": "99", "linenospecial": "2", "noclasses": "1"},
+    {"hl_lines": "1 3 x 40", "linenos": "inline"},
+    {"hl_lines": "2", "noclasses": "1"},
+    {"hl_lines": "1", "nowrap": "1"},
+    {"lineanchors": "a\"<", "linespans": "s"},
+    {"wrapcode": "1", "filename": "a<b>.py"},
+    {"filename": "x.py", "linenos": "table"},
+    {"cssclass": "code", "cssstyles": "margin: 0", "prestyles": "padding: 1px"},
+    {"classprefix": "p-"},
+    {"debug_token_types": "1"},
+    {"lineseparator": "<br>"},
+    {"full": "1", "title": "T"},
+    {"full": "1", "style": "monokai", "encoding": "utf-8"},
+    # A file that exists, which Pygments then does not write.
+    {"full": "1", "cssfile": "/dev/null", "noclobber_cssfile": "1"},
+]
 # The selectors of style sheets (get_style_defs' arg) of every style, and
 # options of the formatter with more selectors on some styles.
 CSS_SELECTORS = [".highlight"]
@@ -1065,9 +1104,29 @@ def styles():
     return out, css
 
 
+def html_cases():
+    """Code with the options of HTML_OPTIONS, as Pygments' HTML formatter
+    writes it (``highlight``)."""
+    codes = list(HTML_TEXTS)
+    for language, count in HTML_SAMPLES:
+        source = next(p for p in sorted((CORPUS / language).iterdir())
+                      if p.suffix != ".tokens" and p.name != "random.json")
+        codes.append((language, "".join(source.read_text(encoding="utf-8").splitlines(True)[:count])))
+    cases = []
+    for options in HTML_OPTIONS:
+        for language, code in codes:
+            lexer = get_lexer_by_name(language)
+            html = pygments.highlight(code, lexer, HtmlFormatter(**options))
+            if isinstance(html, bytes):
+                html = html.decode(options.get("encoding", "utf-8"))
+            cases.append({"language": language, "options": options, "code": code, "html": html})
+    return cases
+
+
 def write_styles():
     found, css = styles()
     STYLES.write_text('{\n"styles": ' + lines(found) + ',\n"css": ' + lines(css) + "}\n", encoding="utf-8")
+    HTML.write_text(lines(html_cases()), encoding="utf-8")
 
 
 def write_analysers():

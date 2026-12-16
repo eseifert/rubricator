@@ -130,6 +130,11 @@ pub(crate) fn parent(name: &str) -> Option<&str> {
     }
 }
 
+/// Whether a token type is one of Pygments' standard types.
+pub(crate) fn is_standard(name: &str) -> bool {
+    STANDARD_TYPES.iter().any(|(n, _)| *n == name)
+}
+
 /// The short class name of a token type: Pygments' for its standard types,
 /// else that of its nearest standard parent, then a hyphen and each further
 /// part of its name (`_get_ttype_class`).
@@ -223,7 +228,7 @@ impl Style {
     /// Whether the style resolves this type itself: one of the standard
     /// types, of the types of its rules or of their parents.
     fn has(self, name: &str) -> bool {
-        STANDARD_TYPES.iter().any(|(n, _)| *n == name)
+        is_standard(name)
             || self.0.rules.lines().any(|line| {
                 let ttype = line.split(' ').next().unwrap_or_default();
                 ttype == name
