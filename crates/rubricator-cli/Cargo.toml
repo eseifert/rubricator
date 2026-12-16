@@ -13,8 +13,8 @@ authors.workspace = true
 readme = "README.md"
 keywords = ["syntax-highlighting", "pygments", "pygmentize", "cli", "highlight"]
 categories = ["command-line-utilities", "text-processing"]
-# Not published until its name is reserved.
-publish = false
+# The tests need the fixtures of the repository.
+exclude = ["tests/"]
 
 [[bin]]
 name = "rubricator"
@@ -22,7 +22,7 @@ path = "src/main.rs"
 
 [dependencies]
 # Every lexer, as pygmentize has them all.
-rubricator = { path = "../rubricator", features = ["all"] }
+rubricator = { workspace = true, features = ["all"] }
 clap = { version = "4.6", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "derive"] }
 
 [lints]

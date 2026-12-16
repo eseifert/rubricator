@@ -127,9 +127,9 @@ jobs:
           rustup default stable
       - name: Package the crates (and build them from the packages)
         run: |
-          # The library's package resolves the data crates to their packages.
-          # The command-line tool is not published yet.
-          cargo package --workspace --exclude rubricator-gen --exclude rubricator-cli
+          # The library's package resolves the data crates to their packages,
+          # the command-line tool's the library's.
+          cargo package --workspace --exclude rubricator-gen
           mkdir -p dist && cp target/package/*.crate dist/
       - name: SBOM
         env:
@@ -179,9 +179,10 @@ jobs:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates-io.outputs.token }}
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          # The data crates first: the library requires exactly their version.
+          # The data crates first: the library requires exactly their version;
+          # then the library, which the command-line tool requires exactly.
           data=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[].name | select(startswith("rubricator-data-"))' | sort)
-          for crate in $data rubricator; do
+          for crate in $data rubricator rubricator-cli; do
             # Skip what an earlier attempt of this job published.
             if curl -sSf "https://index.crates.io/ru/br/$crate" | grep -q "\"vers\":\"$VERSION\""; then
               echo "$crate $VERSION is already published"

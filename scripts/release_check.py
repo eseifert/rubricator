@@ -7,7 +7,8 @@ Usage: python3 -I scripts/release_check.py VERSION [--notes]
 
 VERSION is the tag without its ``v`` (``X.Y.Z`` or ``X.Y.Z-rc.N``). Checks
 that the workspace version in Cargo.toml is VERSION, that the library
-requires exactly that version of the data crates, and that CHANGELOG.md has
+requires exactly that version of the data crates and the command-line tool
+exactly that of the library, and that CHANGELOG.md has
 a section ``## [VERSION]``. With ``--notes``, prints that section's text
 instead (the release notes).
 """
@@ -45,9 +46,10 @@ def main(argv: list[str]) -> int:
     workspace = cargo["workspace"]["package"]["version"]
     if workspace != version:
         problems.append(f"Cargo.toml has version {workspace}")
-    # The data crates are released with the library, in lockstep.
+    # The data crates, the library and the command-line tool are released
+    # in lockstep, each requiring exactly the version of the others.
     for name, dep in cargo["workspace"].get("dependencies", {}).items():
-        if name.startswith("rubricator-") and dep.get("version") != f"={version}":
+        if (name == "rubricator" or name.startswith("rubricator-")) and dep.get("version") != f"={version}":
             problems.append(f"Cargo.toml requires {name} {dep.get('version')}, not ={version}")
     if section is None:
         problems.append(f"CHANGELOG.md has no section [{version}]")
