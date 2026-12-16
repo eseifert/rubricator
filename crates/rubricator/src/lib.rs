@@ -57,6 +57,7 @@ mod engine;
 // Generated (by `rubricator-gen`), and kept as it is written.
 #[rustfmt::skip]
 mod generated;
+mod formatter;
 mod html;
 #[allow(dead_code)]
 mod interp;
@@ -66,7 +67,9 @@ mod style;
 #[rustfmt::skip]
 mod styles;
 mod tables;
+mod terminal;
 
+pub use formatter::Formatter;
 pub use html::HtmlFormatter;
 pub use options::{OptionError, Options};
 pub use style::{Style, TokenStyle};

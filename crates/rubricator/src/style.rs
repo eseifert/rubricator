@@ -155,6 +155,12 @@ pub(crate) fn class(name: &str) -> String {
     }
 }
 
+/// The style an option names (`style=monokai`), or Pygments' error.
+pub(crate) fn by_option(value: &str) -> Result<Style, crate::OptionError> {
+    Style::by_name(value)
+        .ok_or_else(|| crate::OptionError(format!("Could not find style module {value:?}.")))
+}
+
 impl Style {
     /// The style of this name (`get_style_by_name`): `default`, `monokai`,
     /// `friendly`, ... (all of [`Style::all`]).

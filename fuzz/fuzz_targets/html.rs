@@ -7,13 +7,14 @@
 //! of a name and attributes whose values are quoted and escaped, and the
 //! text between tags has no `<` or `>` and only the entities `&amp;`,
 //! `&lt;`, `&gt;`, `&quot;` and `&#x27;`. Without wrappers, the text of the
-//! HTML, unescaped, is the code as the lexer gives it. Any panic, hang or
-//! excessive allocation is a bug.
+//! HTML, unescaped, is the code as the lexer gives it. The other formatters
+//! write the same tokens too (the text formatter the code, the raw one a
+//! line per token). Any panic, hang or excessive allocation is a bug.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use rubricator::{HtmlFormatter, Lexer};
+use rubricator::{Formatter, HtmlFormatter, Lexer};
 
 /// The text of well-formed HTML (tags left out, entities resolved), or
 /// why it is not.
@@ -116,8 +117,26 @@ fuzz_target!(|data: &[u8]| {
         Ok(text) => text,
         Err(why) => panic!("{why}\n{written}"),
     };
+    let code: String = tokens.iter().map(|(_, text)| text).collect();
     if bare {
-        let code: String = tokens.iter().map(|(_, text)| text).collect();
         assert_eq!(text, code);
+    }
+    // The other formatters, with some of their options: the text formatter
+    // gives the code, the raw one a line per token (its text escaped).
+    for (name, aliases) in Formatter::all() {
+        let Some(mut formatter) = aliases.first().and_then(|a| Formatter::by_name(a)) else {
+            continue;
+        };
+        for (option, value) in [("linenos", "1"), ("bg", "dark"), ("style", "monokai"), ("error_color", "red")] {
+            if o & 4 != 0 {
+                let _ = formatter.set(option, value);
+            }
+        }
+        let written = formatter.format(tokens.iter());
+        match name {
+            "Text only" => assert_eq!(written, code),
+            "Raw tokens" => assert_eq!(written.matches('\n').count(), tokens.iter().count()),
+            _ => {}
+        }
     }
 });

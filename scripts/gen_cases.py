@@ -28,7 +28,8 @@ options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
 ``tabsize``) set otherwise, and of snippets and sample files of lexers with
 their own options set otherwise; with ``--options``, only that is written.
 tests/html.json gets code as Pygments' HTML formatter writes it, with
-various options; it and tests/styles.json, which gets each of Pygments' styles as it resolves them (the
+various options, and tests/formatters.json as its other formatters that
+rubricator has write it; it and tests/styles.json, which gets each of Pygments' styles as it resolves them (the
 style of each token type it has, ``style_for_token``, where it sets
 anything) and the style sheets
 ``HtmlFormatter.get_style_defs`` writes for them, with some selectors and
@@ -50,7 +51,7 @@ from re import _constants as sre
 from re import _parser
 
 import pygments
-from pygments.formatters import HtmlFormatter
+from pygments.formatters import HtmlFormatter, get_formatter_by_name
 from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
 from pygments.lexers.webmisc import XQueryLexer
@@ -72,6 +73,35 @@ ANALYSERS = pathlib.Path("tests/analysers.json")
 OPTIONS = pathlib.Path("tests/options.json")
 STYLES = pathlib.Path("tests/styles.json")
 HTML = pathlib.Path("tests/html.json")
+FORMATTERS = pathlib.Path("tests/formatters.json")
+# The other formatters, with their options (as pygmentize -O gives them).
+FORMATTER_OPTIONS = [
+    ("terminal", {}),
+    ("terminal", {"bg": "dark"}),
+    ("terminal", {"linenos": "1"}),
+    ("console", {"bg": "dark", "linenos": "True"}),
+    ("terminal256", {}),
+    ("terminal256", {"style": "monokai"}),
+    ("terminal256", {"linenos": "1"}),
+    ("256", {"nobold": "1", "noitalic": "1", "nounderline": "1"}),
+    ("terminal256", {"style": "lilypond"}),
+    ("terminal256", {"style": "sas", "linenos": "1"}),
+    ("terminal16m", {}),
+    ("terminal16m", {"style": "monokai"}),
+    ("16m", {"style": "bw", "linenos": "1"}),
+    ("raw", {}),
+    ("tokens", {"error_color": "yellow"}),
+    ("raw", {"error_color": "brightred"}),
+    ("text", {}),
+    ("null", {}),
+]
+# Texts with line ends of all kinds, control characters and errors.
+FORMATTER_TEXTS = [
+    ("python", "x = 'é\\t' $ ?\n\x0cy = 1\ry\u2028z\x1b[31m\n\n"),
+    ("text", "a\r\nb\x0bc\x1cd\x85e"),
+    ("text", ""),
+    ("c", "/* a\n   b */ int x; // 😀\n#include <x.h>"),
+]
 # Code for the HTML formatter: the first lines of sample files, and text
 # with what it escapes, blank lines and lines without a line end.
 HTML_SAMPLES = [("python", 12), ("c", 12), ("html", 12)]
@@ -1123,10 +1153,29 @@ def html_cases():
     return cases
 
 
+def formatter_cases():
+    """Code as the other formatters write it (``highlight``)."""
+    codes = list(FORMATTER_TEXTS)
+    for language, count in HTML_SAMPLES:
+        source = next(p for p in sorted((CORPUS / language).iterdir())
+                      if p.suffix != ".tokens" and p.name != "random.json")
+        codes.append((language, "".join(source.read_text(encoding="utf-8").splitlines(True)[:count])))
+    cases = []
+    for name, options in FORMATTER_OPTIONS:
+        for language, code in codes:
+            out = pygments.highlight(code, get_lexer_by_name(language), get_formatter_by_name(name, **options))
+            if isinstance(out, bytes):
+                out = out.decode("ascii")
+            cases.append({"formatter": name, "options": options, "language": language, "code": code,
+                          "output": out})
+    return cases
+
+
 def write_styles():
     found, css = styles()
     STYLES.write_text('{\n"styles": ' + lines(found) + ',\n"css": ' + lines(css) + "}\n", encoding="utf-8")
     HTML.write_text(lines(html_cases()), encoding="utf-8")
+    FORMATTERS.write_text(lines(formatter_cases()), encoding="utf-8")
 
 
 def write_analysers():

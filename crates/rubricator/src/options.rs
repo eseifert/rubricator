@@ -426,7 +426,7 @@ pub(crate) fn switch(name: &str, value: &str) -> Result<bool, OptionError> {
 }
 
 /// Pygments' `get_choice_opt` of a text.
-fn choice(
+pub(crate) fn choice(
     name: &str,
     value: &str,
     choices: &[&'static str],

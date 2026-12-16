@@ -168,11 +168,7 @@ impl HtmlFormatter {
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), OptionError> {
         let number = |value: &str| integer(name, value).map(i64::unsigned_abs);
         match name {
-            "style" => {
-                self.style = Style::by_name(value).ok_or_else(|| {
-                    OptionError(format!("Could not find style module {value:?}."))
-                })?;
-            }
+            "style" => self.style = crate::style::by_option(value)?,
             "cssclass" => {
                 self.cssclass = escape(value, true);
                 self.cssclass_given = true;
