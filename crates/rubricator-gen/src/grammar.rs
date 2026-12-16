@@ -63,6 +63,10 @@ pub(crate) struct Override {
     /// Inform 6 templates do).
     #[serde(default)]
     pub(crate) start: Vec<String>,
+    /// The states that the lexer's own options put on top of its start
+    /// (its own `get_tokens_unprocessed` pushes them).
+    #[serde(default)]
+    pub(crate) start_option: Vec<StartOption>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,
@@ -103,8 +107,24 @@ impl Override {
     /// The states that the lexer, or hand-written code, starts in besides
     /// `root`.
     pub(crate) fn entry_states(&self) -> Vec<String> {
-        self.start.iter().chain(&self.entries).cloned().collect()
+        self.start
+            .iter()
+            .chain(&self.entries)
+            .chain(self.start_option.iter().map(|o| &o.state))
+            .cloned()
+            .collect()
     }
+}
+
+/// A state that a lexer's own option puts on top of its start (see
+/// `Override::start_option`): where the option `option` is `value` (a
+/// switch `true` or `false`, a choice in lowercase), the state `state`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct StartOption {
+    pub(crate) option: String,
+    pub(crate) value: String,
+    pub(crate) state: String,
 }
 
 /// A change of a token's type (see `Override::remap`): a token of one of

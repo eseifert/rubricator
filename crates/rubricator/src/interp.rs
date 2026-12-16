@@ -18,10 +18,11 @@ use crate::engine::{self, Cx, NONE, Stage, span};
 const SLOTS: usize = 16;
 
 /// Lexes `t` (at `base` in the code) with the grammar from the states of
-/// `stack` on (from its start if it is empty).
+/// `stack` on (from its start if it is empty, with the state the lexer's
+/// options add).
 pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
     let mut stack = if stack.is_empty() {
-        g.start()
+        g.start_with(cx.options)
     } else {
         stack.to_vec()
     };

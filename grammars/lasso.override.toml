@@ -2,7 +2,14 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 
 # What Pygments' LassoLexer does in Python (with the default options):
-# builtins and members, lowercased (members without a final =).
+# builtins and members, lowercased (members without a final =); with the
+# option requiredelimiters, it starts in HTML, with Lasso code only within
+# its delimiters.
+
+[[start_option]]
+option = "requiredelimiters"
+value = "true"
+state = "delimiters"
 
 [[remap]]
 tokens = ["Name.Other"]

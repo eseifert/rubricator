@@ -18,6 +18,7 @@ use crate::Out;
 use crate::Token;
 use crate::custom::{Each, Words};
 use crate::data::{Data, Grammar, Remaps};
+use crate::options::Options;
 use crate::tables::ALNUM;
 
 /// A lexer: Pygments' name of it, its aliases and what it is.
@@ -649,6 +650,9 @@ pub(crate) struct Cx<'o> {
     pub(crate) out: &'o mut Out,
     /// The text that the tokens' ranges are in.
     text: &'o str,
+    /// The lexers' own options for the lexers that run (the defaults for
+    /// those that Pygments makes without them).
+    pub(crate) options: &'o Options,
     /// What the lexers running do to their tokens (outermost first): each
     /// stage applies to the tokens of the lexers it runs, as a subclass's
     /// `get_tokens_unprocessed` sees all that its base class yields.
@@ -681,6 +685,7 @@ impl<'o> Cx<'o> {
         Cx {
             out,
             text,
+            options: &crate::options::DEFAULT,
             stages: Vec::new(),
             watched: TokenSet::default(),
             saved: Vec::new(),
@@ -763,9 +768,25 @@ impl<'o> Cx<'o> {
         self.out.push(token, start, end);
     }
 
-    /// Lexes `t[start..end]` with `lexer` (Pygments' `using`), or makes it
-    /// plain text if that nests too deep.
+    /// Lexes `t[start..end]` with `lexer` (Pygments' `using`) with the
+    /// default options, or makes it plain text if that nests too deep.
     pub(crate) fn using(
+        &mut self,
+        lexer: &'static Info,
+        t: &str,
+        base: usize,
+        (start, end): (usize, usize),
+        stack: &[u16],
+    ) {
+        self.with_default_options(|cx| {
+            cx.using_with_options(lexer, t, base, (start, end), stack);
+        });
+    }
+
+    /// [`Cx::using`] with the options of the lexers that run, for a lexer
+    /// that Pygments makes with them (`get_lexer_by_name(name,
+    /// **self.options)`).
+    pub(crate) fn using_with_options(
         &mut self,
         lexer: &'static Info,
         t: &str,
@@ -776,6 +797,15 @@ impl<'o> Cx<'o> {
         self.nested(t, base, (start, end), |text, at, cx| {
             lexer.lex(text, at, stack, cx);
         });
+    }
+
+    /// `f` with the default options, for lexers that Pygments makes
+    /// without the options of the lexer that uses them.
+    pub(crate) fn with_default_options<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+        let options = std::mem::replace(&mut self.options, &crate::options::DEFAULT);
+        let result = f(self);
+        self.options = options;
+        result
     }
 
     /// Lexes `t[start..end]` with the grammar (Pygments' `using(this)`), or
@@ -813,7 +843,8 @@ impl<'o> Cx<'o> {
 
     /// The tokens `lex` makes of the whole of `text` (which need not be part
     /// of the code: their ranges are in `text`), not joined, or None if that
-    /// nests too deep. They take from this lexer's budget.
+    /// nests too deep. They take from this lexer's budget; the lexer has
+    /// the options of the lexers that run.
     pub(crate) fn tokens_of(
         &mut self,
         lexer: &'static Info,
@@ -828,6 +859,7 @@ impl<'o> Cx<'o> {
             ..Out::default()
         };
         let mut cx = Cx::new(&mut out, text);
+        cx.options = self.options;
         cx.fuel = self.fuel;
         cx.depth = self.depth + 1;
         cx.swap_scratch(self);

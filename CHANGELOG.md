@@ -9,6 +9,11 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - `Lexer::tokens` and `LoadedLexer::tokens`: the tokens as Pygments' `get_tokens` gives them, not joined, with the final line end.
 - `Token::name`: Pygments' name of a token type (`Literal.String.Double`).
 - `Options` with `Lexer::highlight_with` and `tokens_with`: the options all of Pygments' lexers take (`stripnl`, `stripall`, `ensurenl`, `tabsize`).
+- Lexers' own options that set where they start: PHP's `startinline`, Typst's `start`, Lasso's `requiredelimiters`.
+
+### Changed
+
+- Data format 9: the states lexers' own options start in (data of 0.6 is not read).
 
 ## [0.6.0] - 2026-12-16
 

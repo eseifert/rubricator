@@ -36,13 +36,66 @@ use crate::custom::is_space;
 /// let text: String = tokens.iter().map(|(_, text)| text).collect();
 /// assert_eq!(text, "\n    pass");
 /// ```
+///
+/// Some lexers take options of their own, which [`Options::set`] sets by
+/// name. They apply to the lexer chosen, to both lexers of one that
+/// delegates (`html+php`) and to the lexer of the code in a session, as in
+/// Pygments; not to the lexers that the rules of a lexer use for parts of
+/// the code, nor to code blocks in markup, which Pygments makes with their
+/// defaults.
+///
+/// | Option | Lexers | Default | What it does |
+/// |---|---|---|---|
+/// | `startinline` | PHP | off | starts in PHP code, not in HTML before `<?php` |
+/// | `requiredelimiters` | Lasso | off | starts in HTML, with Lasso code only within its delimiters (`[...]`, `<?lasso ... ?>`) |
+/// | `start` | Typst | `markup` | starts in `markup`, `code` or `math` |
+///
+/// ```
+/// use rubricator::{Lexer, Options, Token};
+///
+/// let php = Lexer::by_name("php").unwrap();
+/// let mut options = Options::new();
+/// options.set("startinline", "true").unwrap();
+/// let tokens = php.highlight_with("echo 1;", &options);
+/// assert_eq!(tokens.iter().next(), Some((Token::Keyword, "echo")));
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Options {
     stripnl: bool,
     stripall: bool,
     ensurenl: bool,
     tabsize: usize,
+    /// The lexers' own options that are set, in the order they were set
+    /// (each once).
+    own: Vec<(&'static str, Value)>,
 }
+
+/// The value of a lexer's own option.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Value {
+    Switch(bool),
+    /// One of the option's choices, in lowercase.
+    Choice(&'static str),
+}
+
+/// What a lexer's own option takes.
+enum Kind {
+    /// On or off (`get_bool_opt`).
+    Switch,
+    /// One of these, ignoring case (`get_choice_opt` with `normcase`).
+    Choice(&'static [&'static str]),
+}
+
+/// The lexers' own options rubricator takes.
+const OWN: &[(&str, Kind)] = &[
+    ("startinline", Kind::Switch),
+    ("requiredelimiters", Kind::Switch),
+    ("start", Kind::Choice(&["markup", "code", "math"])),
+];
+
+/// The default options, for lexers that Pygments makes without the options
+/// of the lexer that uses them.
+pub(crate) static DEFAULT: Options = Options::new();
 
 impl Default for Options {
     fn default() -> Options {
@@ -71,6 +124,7 @@ impl Options {
             stripall: false,
             ensurenl: true,
             tabsize: 0,
+            own: Vec::new(),
         }
     }
 
@@ -111,10 +165,12 @@ impl Options {
     /// Sets the option `name` to `value`, given as text as Pygments takes
     /// it from the command line (`-O name=value`): a switch as `1`/`0`,
     /// `yes`/`no`, `true`/`false` or `on`/`off` (ignoring case), a number
-    /// in decimal digits (a negative `tabsize` is 0). Options rubricator
-    /// does not know are ignored, as Pygments' lexers ignore options they
-    /// do not take (`encoding` and `inencoding` apply only to bytes, and
-    /// rubricator takes text).
+    /// in decimal digits (a negative `tabsize` is 0), a choice as one of
+    /// its values (ignoring case). Options rubricator does not know are
+    /// ignored, as Pygments' lexers ignore options they do not take
+    /// (`encoding` and `inencoding` apply only to bytes, and rubricator
+    /// takes text). A lexer's own option is checked whatever the lexer,
+    /// where Pygments checks it only when it makes a lexer that takes it.
     ///
     /// # Errors
     ///
@@ -134,9 +190,31 @@ impl Options {
             "stripall" => self.stripall = switch(name, value)?,
             "ensurenl" => self.ensurenl = switch(name, value)?,
             "tabsize" => self.tabsize = number(name, value)?,
-            _ => {}
+            _ => {
+                let Some((name, kind)) = OWN.iter().find(|(own, _)| *own == name) else {
+                    return Ok(());
+                };
+                let value = match kind {
+                    Kind::Switch => Value::Switch(switch(name, value)?),
+                    Kind::Choice(choices) => Value::Choice(choice(name, value, choices)?),
+                };
+                self.own.retain(|(own, _)| own != name);
+                self.own.push((name, value));
+            }
         }
         Ok(())
+    }
+
+    /// Whether a lexer's own option is set to this value (a switch `true`
+    /// or `false`, a choice in lowercase).
+    pub(crate) fn is(&self, name: &str, value: &str) -> bool {
+        self.own.iter().any(|(own, v)| {
+            *own == name
+                && match v {
+                    Value::Switch(on) => value == if *on { "true" } else { "false" },
+                    Value::Choice(choice) => *choice == value,
+                }
+        })
     }
 
     /// The options a lexer runs with: Robot Framework's lexer sets
@@ -233,6 +311,21 @@ fn switch(name: &str, value: &str) -> Result<bool, OptionError> {
     }
 }
 
+/// Pygments' `get_choice_opt` of a text, with `normcase`.
+fn choice(name: &str, value: &str, choices: &[&'static str]) -> Result<&'static str, OptionError> {
+    let lower = value.to_lowercase();
+    choices
+        .iter()
+        .copied()
+        .find(|&c| c == lower)
+        .ok_or_else(|| {
+            OptionError(format!(
+                "Value for option {name} must be one of {}",
+                choices.join(", ")
+            ))
+        })
+}
+
 /// Pygments' `get_int_opt` of a text (Python's `int()`, in ASCII digits),
 /// 0 if negative.
 fn number(name: &str, value: &str) -> Result<usize, OptionError> {
@@ -287,6 +380,22 @@ mod tests {
             options.set("ensurenl", "maybe").unwrap_err().to_string(),
             "Invalid value \"maybe\" for option ensurenl; use 1/0, yes/no, true/false, on/off"
         );
+    }
+
+    #[test]
+    fn own_options_as_pygments_takes_them() {
+        let mut options = Options::new();
+        options.set("start", "MATH").unwrap();
+        options.set("startinline", "yes").unwrap();
+        options.set("start", "Code").unwrap();
+        assert_eq!(options.own.len(), 2);
+        assert!(options.is("start", "code") && options.is("startinline", "true"));
+        assert!(!options.is("startinline", "false") && !options.is("requiredelimiters", "true"));
+        assert_eq!(
+            options.set("start", "text").unwrap_err().to_string(),
+            "Value for option start must be one of markup, code, math"
+        );
+        assert!(options.set("requiredelimiters", "2").is_err());
     }
 
     #[test]

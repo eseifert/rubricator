@@ -417,7 +417,9 @@ fn highlight<'a>(
         join,
         ..Out::default()
     };
-    lex(&text, &mut engine::Cx::new(&mut out, &text));
+    let mut cx = engine::Cx::new(&mut out, &text);
+    cx.options = options;
+    lex(&text, &mut cx);
     let end = if out.end == usize::MAX { 0 } else { out.end };
     let Out {
         mut tokens,

@@ -60,6 +60,9 @@ pub(crate) struct Grammar {
     pub(crate) context: Option<fn() -> Context>,
     /// The stack of states it starts with (`root` alone if empty).
     pub(crate) start: Vec<u16>,
+    /// The states its own options put on top of that: where the option (by
+    /// name) is the value (a switch `true` or `false`, a choice), the state.
+    pub(crate) start_options: Vec<(String, String, u16)>,
     /// The lists of words of its Python code (for the filter and the
     /// changes of token types).
     pub(crate) words: Arc<[Words]>,
@@ -159,6 +162,18 @@ impl Grammar {
         } else {
             self.start.clone()
         }
+    }
+
+    /// The stack of states it starts with under these options.
+    pub(crate) fn start_with(&self, options: &crate::Options) -> Vec<u16> {
+        let mut start = self.start();
+        start.extend(
+            self.start_options
+                .iter()
+                .filter(|(option, value, _)| options.is(option, value))
+                .map(|&(_, _, state)| state),
+        );
+        start
     }
 
     /// The pattern of this name.
@@ -289,7 +304,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 8;
+const VERSION: u8 = 9;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -486,6 +501,7 @@ impl Grammar {
             name => Some(custom::context(name).ok_or(Invalid("no such context"))?),
         };
         let start = r.list(In::str)?;
+        let start_options = r.list(|r| Ok((r.str()?, r.str()?, r.str()?)))?;
         let tokens: Vec<Token> =
             r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
         let words = r.list(|r| {
@@ -528,13 +544,15 @@ impl Grammar {
                 .ok_or(Invalid("no such token"))
         };
         let states = r.list(|r| state(r, &token))?;
-        g.start = start
-            .iter()
-            .map(|name| {
-                let i = states.iter().position(|(s, _)| s.name == *name);
-                i.and_then(|i| u16::try_from(i).ok())
-                    .ok_or(Invalid("no such state"))
-            })
+        let id = |name: &str| {
+            let i = states.iter().position(|(s, _)| s.name == name);
+            i.and_then(|i| u16::try_from(i).ok())
+                .ok_or(Invalid("no such state"))
+        };
+        g.start = start.iter().map(|name| id(name)).collect::<Result<_>>()?;
+        g.start_options = start_options
+            .into_iter()
+            .map(|(option, value, state)| Ok((option, value, id(&state)?)))
             .collect::<Result<_>>()?;
         g.patterns = r.list(|r| {
             Ok(Pattern {

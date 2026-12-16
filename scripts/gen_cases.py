@@ -25,7 +25,8 @@ such texts (``get_lexer_for_filename(name, code)``,
 alone (``guess_lexer``); with ``--analysers``, only that is written.
 tests/options.json gets the tokens of a snippet of each lexer with the
 options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
-``tabsize``) set otherwise; with ``--options``, only that is written.
+``tabsize``) set otherwise, and of snippets and sample files of lexers with
+their own options set otherwise; with ``--options``, only that is written.
 """
 
 import ast
@@ -70,6 +71,18 @@ OPTION_SETS = [
     {"tabsize": 4},
     {"stripnl": False, "ensurenl": False, "tabsize": 8},
 ]
+# The lexers' own options rubricator takes, each set otherwise than by
+# default on lexers that take them (also through a lexer that delegates to
+# one), with the corpus' sample files and snippets of the lexer.
+OWN_OPTION_SETS = [
+    ("php", {"startinline": True}),
+    ("html+php", {"startinline": True}),
+    ("lasso", {"requiredelimiters": True}),
+    ("typst", {"start": "code"}),
+    ("typst", {"start": "Math"}),
+]
+# Snippets of each lexer for its own options.
+OWN_OPTION_SNIPPETS = 40
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.
 GRAMMAR_SNIPPETS = 40
@@ -900,6 +913,17 @@ def options():
                 continue
             finally:
                 signal.alarm(0)
+            text = new_lexer(language, **opts)._preprocess_lexer_input(code)
+            if "".join(value for _, value in found) == text:
+                cases.append({"language": language, "options": opts, "code": code, "tokens": found})
+    for language, opts in OWN_OPTION_SETS:
+        directory = CORPUS / language
+        snippets = json.loads((directory / "random.json").read_text(encoding="utf-8"))
+        codes = [source.read_text(encoding="utf-8") for source in sorted(directory.iterdir())
+                 if source.suffix != ".tokens" and source.name != "random.json"]
+        codes += [case["code"] for case in snippets[:OWN_OPTION_SNIPPETS]]
+        for code in codes:
+            found = tokens(code, language, **opts)
             text = new_lexer(language, **opts)._preprocess_lexer_input(code)
             if "".join(value for _, value in found) == text:
                 cases.append({"language": language, "options": opts, "code": code, "tokens": found})

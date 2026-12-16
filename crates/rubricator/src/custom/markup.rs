@@ -66,7 +66,8 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
         code.push(t, from + cut, to);
         from = to;
     }
-    match cx.tokens_of(lexer, &code.code, &[]) {
+    // Pygments makes the lexer of a code block with its defaults.
+    match cx.with_default_options(|cx| cx.tokens_of(lexer, &code.code, &[])) {
         Some(found) => code.splice(found.ranges(), |token, range| {
             cx.push(token, base + range.start, base + range.end);
         }),

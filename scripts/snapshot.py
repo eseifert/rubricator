@@ -60,9 +60,12 @@ removed from the end) for the text, ``contains`` (text it must contain) and
 RegexLexer (as JSON-LD from JSON), ``derive`` names that one: the lexer is
 it, with the changes.
 
-A lexer whose own ``get_tokens_unprocessed`` only handles an option (as
-Typst's ``start``) is in ``OPTIONS_ONLY``: with the default options, it
-lexes as its rules do. One that only keeps the text for its callbacks (as
+Where a lexer's own option puts a state on top of the stack its own
+``get_tokens_unprocessed`` starts with (Typst's ``start``, PHP's
+``startinline``), its override file says so: ``[[start_option]]`` with
+``option``, ``value`` (a switch ``true`` or ``false``, a choice in
+lowercase) and ``state`` (which the snapshot checks); with the default
+options, the lexer lexes as its rules do. One that only keeps the text for its callbacks (as
 PostgreSQL's) is in ``KEEPS_TEXT``.
 
 A lexer whose Python code does more than its rules has an override file,
@@ -114,13 +117,6 @@ from pygments.token import _TokenType
 
 PYGMENTS_VERSION = "2.21.0"
 GRAMMARS = pathlib.Path("grammars")
-
-# Lexers whose own get_tokens_unprocessed only handles an option: with the
-# default options, they lex as their rules do.
-OPTIONS_ONLY = {
-    # Starts in "code" or "math" with the option "start"; "markup" is "root".
-    "pygments.lexers.typst.TypstLexer",
-}
 
 # get_tokens_unprocessed of lexers that only keep the text for their
 # callbacks (which get the text that a lexer lexes in rubricator).
@@ -544,8 +540,7 @@ def main() -> None:
             issubclass(cls, RegexLexer)
             and cls.get_tokens_unprocessed
             not in (RegexLexer.get_tokens_unprocessed, ExtendedRegexLexer.get_tokens_unprocessed)
-            and not {"filter", "lexer", "context", "remap", "start"} & extra.keys()
-            and f"{cls.__module__}.{cls.__qualname__}" not in OPTIONS_ONLY
+            and not {"filter", "lexer", "context", "remap", "start", "start_option"} & extra.keys()
             and f"{cls.get_tokens_unprocessed.__module__}.{cls.get_tokens_unprocessed.__qualname__}" not in KEEPS_TEXT
         ):
             sys.exit(f"{name}: {cls.__name__} has its own get_tokens_unprocessed (and no filter)")
@@ -554,8 +549,12 @@ def main() -> None:
             default = inspect.signature(cls.get_tokens_unprocessed).parameters["stack"].default
             if list(default) != extra["start"]:
                 sys.exit(f"{name}: starts with {list(default)}, not {extra['start']}")
+        g = grammar(cls, extra)
+        for option in extra.get("start_option", []):
+            if option["state"] not in cls.tokens:
+                sys.exit(f"{name}: no state {option['state']} for the option {option['option']}")
         out = GRAMMARS / f"{stem}.toml"
-        out.write_text(toml(grammar(cls, extra)), encoding="utf-8")
+        out.write_text(toml(g), encoding="utf-8")
 
 
 if __name__ == "__main__":

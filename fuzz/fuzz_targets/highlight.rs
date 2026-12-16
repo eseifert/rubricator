@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 //! Highlights arbitrary text with a lexer (chosen by the first two bytes:
-//! there are more than 256) and the options all lexers take (by the third)
-//! and checks that the tokens, put together, are the text as the lexers
+//! there are more than 256) and options (by the third: those all lexers
+//! take, and the lexers' own options that change where they start) and
+//! checks that the tokens, put together, are the text as the lexers
 //! prepare it (as the options say; without the final line end, but after
 //! an empty last token), and that the tokens as Pygments gives them are
 //! that text, and joined as docutils joins them, the highlighted tokens.
@@ -54,11 +55,20 @@ fuzz_target!(|data: &[u8]| {
     let lexer = lexers[usize::from(u16::from_le_bytes([*a, *b])) % lexers.len()];
     let (stripnl, stripall, ensurenl) = (o & 1 == 0, o & 2 != 0, o & 4 == 0);
     let tabsize = usize::from(o >> 3 & 7);
-    let options = Options::new()
+    let mut options = Options::new()
         .stripnl(stripnl)
         .stripall(stripall)
         .ensurenl(ensurenl)
         .tabsize(tabsize);
+    let own: &[(&str, &str)] = match o >> 6 {
+        0 => &[],
+        1 => &[("startinline", "1"), ("requiredelimiters", "1")],
+        2 => &[("start", "code")],
+        _ => &[("start", "math")],
+    };
+    for (name, value) in own {
+        options.set(name, value).unwrap();
+    }
     // Robot Framework's lexer sets its tab size itself (and keeps tabs).
     let tabsize = if lexer.name() == "RobotFramework" {
         0

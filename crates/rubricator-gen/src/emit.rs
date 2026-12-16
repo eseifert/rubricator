@@ -92,6 +92,11 @@ pub(crate) fn lexer(
     model.filter.clone_from(&extra.filter);
     model.context.clone_from(&extra.context);
     model.start.clone_from(&extra.start);
+    model.start_options = extra
+        .start_option
+        .iter()
+        .map(|o| (o.option.clone(), o.value.clone(), o.state.clone()))
+        .collect();
     model.words = grammar.words.values().cloned().collect();
     Ok((model, emitter.uses))
 }

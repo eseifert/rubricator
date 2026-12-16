@@ -135,7 +135,8 @@ pub(crate) fn language(c: &mut Call<'_, '_>) {
     group(c, 3, Token::String);
     if let Some((a, e)) = span(c.s, 4) {
         match lexer {
-            Some(lexer) => c.cx.using(lexer, t, c.base, (a, e), &[]),
+            // `get_lexer_by_name(name, **self.options)`.
+            Some(lexer) => c.cx.using_with_options(lexer, t, c.base, (a, e), &[]),
             None => c.cx.push(Token::String, c.base + a, c.base + e),
         }
     }

@@ -16,7 +16,10 @@ pub(crate) fn lex_fortran(c: &mut Call<'_, '_>) {
     };
     let mut code = c.t.get(start..end).unwrap_or_default().to_owned();
     code.push('\n');
-    let Some(tokens) = c.cx.tokens_of(&FORTRAN, &code, &[]) else {
+    // Pygments makes it with its defaults.
+    let Some(tokens) =
+        c.cx.with_default_options(|cx| cx.tokens_of(&FORTRAN, &code, &[]))
+    else {
         c.cx.push(crate::Token::Text, c.base + start, c.base + end);
         return;
     };
