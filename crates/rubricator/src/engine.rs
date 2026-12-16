@@ -799,6 +799,27 @@ impl<'o> Cx<'o> {
         });
     }
 
+    /// [`Cx::using`] with these options, for a lexer that Pygments makes
+    /// with options of its own choosing.
+    pub(crate) fn using_with(
+        &mut self,
+        lexer: &'static Info,
+        t: &str,
+        base: usize,
+        (start, end): (usize, usize),
+        options: &Options,
+    ) {
+        let text = t.get(start..end).unwrap_or_default();
+        match self.tokens_with(lexer, text, &[], options) {
+            Some(tokens) => {
+                for (token, range) in tokens.ranges() {
+                    self.push(token, base + start + range.start, base + start + range.end);
+                }
+            }
+            None => self.push(Token::Text, base + start, base + end),
+        }
+    }
+
     /// `f` with the default options, for lexers that Pygments makes
     /// without the options of the lexer that uses them.
     pub(crate) fn with_default_options<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
@@ -851,6 +872,17 @@ impl<'o> Cx<'o> {
         text: &str,
         stack: &[u16],
     ) -> Option<Out> {
+        self.tokens_with(lexer, text, stack, self.options)
+    }
+
+    /// [`Cx::tokens_of`] with these options.
+    fn tokens_with(
+        &mut self,
+        lexer: &'static Info,
+        text: &str,
+        stack: &[u16],
+        options: &Options,
+    ) -> Option<Out> {
         if self.depth >= MAX_DEPTH {
             return None;
         }
@@ -859,7 +891,7 @@ impl<'o> Cx<'o> {
             ..Out::default()
         };
         let mut cx = Cx::new(&mut out, text);
-        cx.options = self.options;
+        cx.options = options;
         cx.fuel = self.fuel;
         cx.depth = self.depth + 1;
         cx.swap_scratch(self);

@@ -3,22 +3,26 @@
 // SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
 
 //! The callback of Pygments' `NotmuchLexer`: the content of a message's
-//! part, lexed by the lexer Pygments guesses for it.
+//! part, lexed by the lexer its option names or Pygments guesses.
 
 use super::{Call, is_space};
 use crate::Token;
 use crate::engine::span;
+use crate::generated::by_alias;
 
-/// `_highlight_code` (without the option `body_lexer`): the content (group
-/// 1), lexed by the lexer `guess_lexer` picks for it without the space
-/// around it, if built; else plain text.
+/// `_highlight_code`: the content (group 1), lexed by the lexer the option
+/// `body_lexer` names, else by the lexer `guess_lexer` picks for it
+/// without the space around it, if built; else plain text.
 pub(crate) fn highlight_code(c: &mut Call<'_, '_>) {
     let Some((start, end)) = span(c.s, 1) else {
         return;
     };
     let code = c.t.get(start..end).unwrap_or_default();
-    let lexer =
-        crate::analyse::guess(code.trim_matches(is_space)).and_then(crate::generated::by_alias);
+    let named = c.cx.options.text("body_lexer");
+    let lexer = match named.filter(|name| !name.is_empty()) {
+        Some(name) => by_alias(&name.to_lowercase()),
+        None => crate::analyse::guess(code.trim_matches(is_space)).and_then(by_alias),
+    };
     match lexer {
         Some(lexer) => c.cx.using(lexer, c.t, c.base, (start, end), &[]),
         None => c.cx.push(Token::Text, c.base + start, c.base + end),

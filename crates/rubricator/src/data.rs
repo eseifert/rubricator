@@ -58,7 +58,7 @@ pub(crate) struct Grammar {
     /// The hand-written filter of its tokens, if any.
     pub(crate) filter: Option<Filter>,
     /// The context of its callbacks.
-    pub(crate) context: Option<fn() -> Context>,
+    pub(crate) context: Option<fn(&crate::Options) -> Context>,
     /// The stack of states it starts with (`root` alone if empty).
     pub(crate) start: Vec<u16>,
     /// The states its own options put on top of that: where the option (by

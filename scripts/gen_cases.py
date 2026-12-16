@@ -100,31 +100,60 @@ OWN_OPTION_SETS = [
     ("literate-haskell", {"litstyle": "latex"}),
     ("literate-cryptol", {"litstyle": "bird"}),
     ("literate-idris", {"litstyle": "any"}),
+    ("mime", {"Content_Type": "multipart/mixed", "Multipart-Boundary": "XX"}),
+    ("mime", {"Content_Type": "text/x-python"}),
+    ("mime", {"Content_Transfer_Encoding": "base64"}),
+    ("mime", {"MIME-max-level": 0}),
+    ("mime", {"MIME-max-level": 1}),
+    ("mime", {"MIME-max-level": 2}),
+    ("email", {"MIME-max-level": 1}),
+    ("notmuch", {"body_lexer": "Python"}),
+    ("notmuch", {"body_lexer": "nolexer"}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
 # Texts with what the lexers' own options change, besides the corpus'.
+MIME_NESTED = (
+    'Content-Type: multipart/mixed; boundary="A"\n\n--A\n'
+    'Content-Type: multipart/alternative; boundary="B"\n\n--B\n'
+    "Content-Type: text/x-python\n\nx = 1\n--B--\n--A--\n"
+)
 C_TYPES = "FILE *f; size_t n; int8_t a; uint64_t b; atomic_bool c; dev_t d; cpu_set_t e;\n"
 OWN_OPTION_TEXTS = {
-    "c": C_TYPES,
-    "cpp": C_TYPES,
-    "cuda": C_TYPES,
-    "objective-c": C_TYPES,
-    "php": "<?php echo strlen($s) . array_map('f', $a); ?>\n",
-    "html+php": "<p><?php echo strlen($s); ?></p>\n",
-    "sp": "Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n",
-    "lasso": "[local(x = string_findregexp('a', -find='b')) #x->size]\n",
-    "html+lasso": "<p>[output(string_uppercase('a'))]</p>\n",
-    "restructuredtext": "Code:\n\n.. code:: python\n\n   def f(x):\n       return x\n\nEnd.\n",
-    "markdown": "Code:\n\n```python\ndef f(x):\n    return x\n```\n",
-    "tid": "```python\ndef f(x): return x\n```\n\n<style>\np { color: red }\n</style>\n",
-    "arturo": "x: {!python def f(x): return x}\nprint x\n",
-    "email": "From: a@b.c\nX-Mailer: Mail <a@b.c> (Mon, 1 Jan 2024)\n  folded\nSubject: x\n\nBody\n",
-    "pycon": ">>> print 'a', 1L\na 1\n>>> raise E, 'x'\nTraceback (most recent call last):\n"
-             "  File \"<stdin>\", line 1, in <module>\nE: x\n",
-    "literate-haskell": "\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n",
-    "literate-cryptol": "\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n",
-    "literate-idris": "> f : Nat\n\\begin{code}\ng = 1\n\\end{code}\n",
+    "c": [C_TYPES],
+    "cpp": [C_TYPES],
+    "cuda": [C_TYPES],
+    "objective-c": [C_TYPES],
+    "php": ["<?php echo strlen($s) . array_map('f', $a); ?>\n"],
+    "html+php": ["<p><?php echo strlen($s); ?></p>\n"],
+    "sp": ["Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n"],
+    "lasso": ["[local(x = string_findregexp('a', -find='b')) #x->size]\n"],
+    "html+lasso": ["<p>[output(string_uppercase('a'))]</p>\n"],
+    "restructuredtext": ["Code:\n\n.. code:: python\n\n   def f(x):\n       return x\n\nEnd.\n"],
+    "markdown": ["Code:\n\n```python\ndef f(x):\n    return x\n```\n"],
+    "tid": ["```python\ndef f(x): return x\n```\n\n<style>\np { color: red }\n</style>\n"],
+    "arturo": ["x: {!python def f(x): return x}\nprint x\n"],
+    "mime": [
+        "\n--XX\nContent-Type: text/x-python\n\nx = 1\n--XX--\n",
+        "\nx = 1\n",
+        MIME_NESTED,
+    ],
+    "email": [
+        "From: a@b.c\nX-Mailer: Mail <a@b.c> (Mon, 1 Jan 2024)\n  folded\nSubject: x\n\nBody\n",
+        "From: a@b.c\n" + MIME_NESTED,
+    ],
+    "notmuch": [
+        "\fmessage{ id:1 depth:0 match:1 excluded:0 filename:/x\n\fheader{\nA <a@b> (1 day ago) (inbox)\n"
+        "Subject: x\n\fheader}\n\fbody{\n\fpart{ ID: 1, Content-type: text/plain\n"
+        "def f(x): return 1\n\fpart}\n\fbody}\n\fmessage}\n",
+    ],
+    "pycon": [
+        ">>> print 'a', 1L\na 1\n>>> raise E, 'x'\nTraceback (most recent call last):\n"
+        "  File \"<stdin>\", line 1, in <module>\nE: x\n",
+    ],
+    "literate-haskell": ["\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n"],
+    "literate-cryptol": ["\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n"],
+    "literate-idris": ["> f : Nat\n\\begin{code}\ng = 1\n\\end{code}\n"],
 }
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.
@@ -965,7 +994,7 @@ def options():
         codes = [source.read_text(encoding="utf-8") for source in sorted(directory.iterdir())
                  if source.suffix != ".tokens" and source.name != "random.json"]
         codes += [case["code"] for case in snippets[:OWN_OPTION_SNIPPETS]]
-        codes += [OWN_OPTION_TEXTS[language]] if language in OWN_OPTION_TEXTS else []
+        codes += OWN_OPTION_TEXTS.get(language, [])
         for code in codes:
             found = tokens(code, language, **opts)
             text = new_lexer(language, **opts)._preprocess_lexer_input(code)

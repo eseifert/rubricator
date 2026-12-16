@@ -15,6 +15,7 @@ use std::ops::Range;
 
 use crate::data::{Arg, Data, Grammar};
 use crate::engine::{Cx, Info, Spliced};
+use crate::options::Options;
 use crate::{Out, Token};
 
 #[cfg(feature = "lexers-arturo")]
@@ -240,35 +241,35 @@ pub(crate) fn filter(name: &str) -> Option<Filter> {
     }
 }
 
-/// A new context of this name.
-pub(crate) fn context(name: &str) -> Option<fn() -> Context> {
+/// A new context of this name, for a lex with these options.
+pub(crate) fn context(name: &str) -> Option<fn(&Options) -> Context> {
     match name {
         #[cfg(feature = "yaml")]
-        "yaml::Context" => Some(|| Context::Yaml(yaml::Context::default())),
+        "yaml::Context" => Some(|_| Context::Yaml(yaml::Context::default())),
         #[cfg(any(feature = "ruby", feature = "lexers-crystal"))]
-        "ruby::Context" => Some(|| Context::Ruby(ruby::Context::default())),
+        "ruby::Context" => Some(|_| Context::Ruby(ruby::Context::default())),
         #[cfg(feature = "lexers-perl")]
-        "perl::Context" => Some(|| Context::Perl(perl::Context::default())),
+        "perl::Context" => Some(|_| Context::Perl(perl::Context::default())),
         #[cfg(feature = "bibtex")]
-        "bibtex::Context" => Some(|| Context::Bibtex(bibtex::Context::default())),
+        "bibtex::Context" => Some(|_| Context::Bibtex(bibtex::Context::default())),
         #[cfg(feature = "lexers-haxe")]
-        "haxe::Context" => Some(|| Context::Haxe(haxe::Context::default())),
+        "haxe::Context" => Some(|_| Context::Haxe(haxe::Context::default())),
         #[cfg(feature = "lexers-maple")]
-        "maple::Context" => Some(|| Context::Maple(maple::Context::default())),
+        "maple::Context" => Some(|_| Context::Maple(maple::Context::default())),
         #[cfg(feature = "lexers-mime")]
-        "mime::Context" => Some(|| Context::Mime(mime::Context::default())),
+        "mime::Context" => Some(|options| Context::Mime(mime::Context::new(options))),
         #[cfg(feature = "lexers-webmisc")]
-        "xquery::Context" => Some(|| Context::XQuery(xquery::Context::default())),
+        "xquery::Context" => Some(|_| Context::XQuery(xquery::Context::default())),
         #[cfg(feature = "lexers-dsls")]
-        "snowball::Context" => Some(|| Context::Snowball(snowball::Context::default())),
+        "snowball::Context" => Some(|_| Context::Snowball(snowball::Context::default())),
         #[cfg(feature = "http")]
-        "http::Context" => Some(|| Context::Http(http::Context::default())),
+        "http::Context" => Some(|_| Context::Http(http::Context::default())),
         #[cfg(any(
             feature = "lexers-css",
             feature = "lexers-html",
             feature = "lexers-webmisc"
         ))]
-        "indent::Context" => Some(|| Context::Indent(indent::Context::default())),
+        "indent::Context" => Some(|_| Context::Indent(indent::Context::default())),
         _ => None,
     }
 }

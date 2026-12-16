@@ -73,9 +73,21 @@ fuzz_target!(|data: &[u8]| {
             ("handle_annotateds", "0"),
             ("highlight-X-header", "1"),
             ("python3", "0"),
+            ("MIME-max-level", "1"),
+            ("body_lexer", "python"),
         ],
-        2 => &[("start", "code"), ("litstyle", "bird")],
-        _ => &[("start", "math"), ("litstyle", "latex")],
+        2 => &[
+            ("start", "code"),
+            ("litstyle", "bird"),
+            ("Content_Type", "multipart/mixed"),
+            ("Multipart-Boundary", "a"),
+        ],
+        _ => &[
+            ("start", "math"),
+            ("litstyle", "latex"),
+            ("Content_Transfer_Encoding", "base64"),
+            ("MIME-max-level", "0"),
+        ],
     };
     for (name, value) in own {
         options.set(name, value).unwrap();

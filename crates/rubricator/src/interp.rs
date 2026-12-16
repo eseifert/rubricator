@@ -26,7 +26,7 @@ pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<
     } else {
         stack.to_vec()
     };
-    let mut ctx = g.context.map_or(Context::None, |new| new());
+    let mut ctx = g.context.map_or(Context::None, |new| new(cx.options));
     // The grammar's filter of single tokens and changes of token types
     // apply to all its tokens, also those of the lexers it uses.
     let each = match g.filter {

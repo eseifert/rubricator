@@ -11,22 +11,33 @@ use super::{Call, Context as Shared, is_space};
 use crate::Token;
 use crate::engine::span;
 use crate::interp;
+use crate::options::Options;
 
 /// What the lexer keeps from the headers (Pygments keeps it in the lexer):
 /// the content type, the boundary of a multipart message, and the content
-/// transfer encoding.
+/// transfer encoding; and how deep parts may still nest.
 pub(crate) struct Context {
     content_type: String,
     boundary: Option<String>,
     encoding: Option<String>,
+    /// Parts are lexed only if not 0, by a MIME lexer with one less (no
+    /// limit if negative).
+    levels: i64,
 }
 
-impl Default for Context {
-    fn default() -> Self {
+impl Context {
+    /// The context a lex starts with: what the options say (the lexer's
+    /// `Content_Type`, `Multipart-Boundary`, `Content_Transfer_Encoding`,
+    /// `MIME-max-level`), else `text/plain` and no limit.
+    pub(crate) fn new(options: &Options) -> Context {
         Context {
-            content_type: "text/plain".to_owned(),
-            boundary: None,
-            encoding: None,
+            content_type: options
+                .text("Content_Type")
+                .unwrap_or("text/plain")
+                .to_owned(),
+            boundary: options.text("Multipart-Boundary").map(str::to_owned),
+            encoding: options.text("Content_Transfer_Encoding").map(str::to_owned),
+            levels: options.int("MIME-max-level").unwrap_or(-1),
         }
     }
 }
@@ -214,23 +225,31 @@ pub(crate) fn body(c: &mut Call<'_, '_>) {
 
 /// `get_bodypart_tokens`: a part (`start..end` of the text), lexed by the
 /// lexer of the message's content type, unless it is blank, its transfer
-/// encoding is not readable, or there is no such lexer (built); then it is
-/// `Other`.
+/// encoding is not readable, parts may not nest deeper, or there is no
+/// such lexer (built); then it is `Other`. A MIME lexer for it may nest
+/// parts one level less deep.
 fn part(c: &mut Call<'_, '_>, start: usize, end: usize) {
     let text = c.t.get(start..end).unwrap_or_default();
-    let lexer = if let Shared::Mime(ctx) = &*c.ctx {
+    let (lexer, levels) = if let Shared::Mime(ctx) = &*c.ctx {
         let readable = ctx
             .encoding
             .as_deref()
             .is_none_or(|e| e.is_empty() || ["8bit", "7bit", "quoted-printable"].contains(&e));
         let blank = text.trim_matches(is_space).is_empty();
-        (readable && !blank && !ctx.content_type.is_empty())
+        let lexer = (readable && !blank && !ctx.content_type.is_empty() && ctx.levels != 0)
             .then(|| crate::Lexer::for_mimetype(&ctx.content_type))
-            .flatten()
+            .flatten();
+        (lexer, ctx.levels)
     } else {
-        None
+        (None, -1)
     };
     match lexer {
+        // Pygments makes the lexer with its defaults, then sets it one
+        // level less to nest; one less than no limit (negative) is none.
+        Some(lexer) if levels > 0 && std::ptr::eq(lexer.0, &raw const crate::generated::MIME) => {
+            let options = Options::new().with_int("MIME-max-level", levels - 1);
+            c.cx.using_with(lexer.0, c.t, c.base, (start, end), &options);
+        }
         Some(lexer) => c.cx.using(lexer.0, c.t, c.base, (start, end), &[]),
         None => c.cx.push(Token::Other, c.base + start, c.base + end),
     }

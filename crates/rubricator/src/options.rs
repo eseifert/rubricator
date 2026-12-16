@@ -61,6 +61,11 @@ use crate::custom::is_space;
 /// | `highlight-X-header` | e-mail | off | lexes `X-` headers as the others, not as comments |
 /// | `python3` | Python console sessions | on | lexes the code and tracebacks as Python 3's, not Python 2's (whose lexers need the feature `lexers-python`; without it, Python 3's lex them) |
 /// | `litstyle` | literate Haskell, Cryptol and Idris | as the text starts | `bird` takes code after `>`, any other value code between `\begin{code}` and `\end{code}` (Agda always does) |
+/// | `Content_Type` | MIME, e-mail | `text/plain` | the content type until a header sets it |
+/// | `Multipart-Boundary` | MIME, e-mail | none | the boundary of parts until a header sets it |
+/// | `Content_Transfer_Encoding` | MIME, e-mail | none | the transfer encoding until a header sets it (parts are lexed only in `7bit`, `8bit` or `quoted-printable`) |
+/// | `MIME-max-level` | MIME, e-mail | -1 | if not negative, how deep MIME parts in parts are lexed (0: none) |
+/// | `body_lexer` | notmuch | none | the name of the lexer of the bodies, which Pygments guesses without it (a name it has no lexer for makes them text) |
 ///
 /// C's kin are the lexers derived from Pygments' C lexers: C++, CUDA,
 /// Arduino, Objective-C and others.
@@ -93,6 +98,8 @@ enum Value {
     Choice(&'static str),
     /// Any text.
     Text(String),
+    /// A whole number.
+    Int(i64),
 }
 
 /// What a lexer's own option takes.
@@ -103,6 +110,8 @@ enum Kind {
     Choice(&'static [&'static str]),
     /// Any text (`options.get`).
     Text,
+    /// A whole number (`get_int_opt`; beyond 64 bits, the closest).
+    Int,
 }
 
 /// The lexers' own options rubricator takes.
@@ -122,6 +131,11 @@ const OWN: &[(&str, Kind)] = &[
     ("highlight-X-header", Kind::Switch),
     ("python3", Kind::Switch),
     ("litstyle", Kind::Text),
+    ("Content_Type", Kind::Text),
+    ("Multipart-Boundary", Kind::Text),
+    ("Content_Transfer_Encoding", Kind::Text),
+    ("MIME-max-level", Kind::Int),
+    ("body_lexer", Kind::Text),
 ];
 
 /// The default options, for lexers that Pygments makes without the options
@@ -229,6 +243,7 @@ impl Options {
                     Kind::Switch => Value::Switch(switch(name, value)?),
                     Kind::Choice(choices) => Value::Choice(choice(name, value, choices)?),
                     Kind::Text => Value::Text(value.to_owned()),
+                    Kind::Int => Value::Int(integer(name, value)?),
                 };
                 self.own.retain(|(own, _)| own != name);
                 self.own.push((name, value));
@@ -257,6 +272,7 @@ impl Options {
             Value::Switch(on) => value == if *on { "true" } else { "false" },
             Value::Choice(choice) => *choice == value,
             Value::Text(text) => text == value,
+            Value::Int(n) => value.parse() == Ok(*n),
         })
     }
 
@@ -275,6 +291,23 @@ impl Options {
     pub(crate) fn text(&self, name: &str) -> Option<&str> {
         match self.own(name) {
             Some(Value::Text(text)) => Some(text),
+            _ => None,
+        }
+    }
+
+    /// With a lexer's own option of a number set to `n`.
+    #[allow(dead_code)]
+    pub(crate) fn with_int(mut self, name: &'static str, n: i64) -> Options {
+        self.own.retain(|(own, _)| *own != name);
+        self.own.push((name, Value::Int(n)));
+        self
+    }
+
+    /// The number a lexer's own option of a number is set to, if set.
+    #[allow(dead_code)]
+    pub(crate) fn int(&self, name: &str) -> Option<i64> {
+        match self.own(name) {
+            Some(Value::Int(n)) => Some(*n),
             _ => None,
         }
     }
@@ -388,38 +421,60 @@ fn choice(name: &str, value: &str, choices: &[&'static str]) -> Result<&'static 
         })
 }
 
-/// Pygments' `get_int_opt` of a text (Python's `int()`, in ASCII digits),
-/// 0 if negative.
-fn number(name: &str, value: &str) -> Result<usize, OptionError> {
-    let error = || {
-        OptionError(format!(
-            "Invalid value {value:?} for option {name}; you must give an integer value"
-        ))
+/// The sign and the digits of a whole number as Pygments' `get_int_opt`
+/// takes it (Python's `int()` of a text, in ASCII digits with single
+/// underscores between them), or the error it gives.
+fn digits<'a>(name: &str, value: &'a str) -> Result<(bool, &'a str), OptionError> {
+    let trimmed = value.trim_matches(is_space);
+    let (negative, digits) = match trimmed.as_bytes().first() {
+        Some(b'-') => (true, trimmed.get(1..).unwrap_or_default()),
+        Some(b'+') => (false, trimmed.get(1..).unwrap_or_default()),
+        _ => (false, trimmed),
     };
-    let digits = value.trim_matches(is_space);
-    let (negative, digits) = match digits.as_bytes().first() {
-        Some(b'-') => (true, digits.get(1..).unwrap_or_default()),
-        Some(b'+') => (false, digits.get(1..).unwrap_or_default()),
-        _ => (false, digits),
-    };
-    // Digits with single underscores between them.
     let valid = !digits.is_empty()
         && digits
             .split('_')
             .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()));
-    if !valid {
-        return Err(error());
+    if valid {
+        Ok((negative, digits))
+    } else {
+        Err(not_a_number(name, value))
     }
-    if negative {
-        return Ok(0);
-    }
+}
+
+/// The error of Pygments' `get_int_opt`.
+fn not_a_number(name: &str, value: &str) -> OptionError {
+    OptionError(format!(
+        "Invalid value {value:?} for option {name}; you must give an integer value"
+    ))
+}
+
+/// The value of digits (with underscores), if it fits.
+fn magnitude(digits: &str) -> Option<u64> {
     digits
         .bytes()
         .filter(u8::is_ascii_digit)
-        .try_fold(0usize, |n, b| {
-            n.checked_mul(10)?.checked_add(usize::from(b - b'0'))
+        .try_fold(0u64, |n, b| {
+            n.checked_mul(10)?.checked_add(u64::from(b - b'0'))
         })
-        .ok_or_else(error)
+}
+
+/// Pygments' `get_int_opt` of a text, 0 if negative (for `tabsize`).
+fn number(name: &str, value: &str) -> Result<usize, OptionError> {
+    let (negative, digits) = digits(name, value)?;
+    if negative {
+        return Ok(0);
+    }
+    magnitude(digits)
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or_else(|| not_a_number(name, value))
+}
+
+/// Pygments' `get_int_opt` of a text, the closest 64-bit number to it.
+fn integer(name: &str, value: &str) -> Result<i64, OptionError> {
+    let (negative, digits) = digits(name, value)?;
+    let n = magnitude(digits).map_or(i64::MAX, |n| i64::try_from(n).unwrap_or(i64::MAX));
+    Ok(if negative { -n } else { n })
 }
 
 #[cfg(test)]
@@ -461,6 +516,13 @@ mod tests {
         assert!(options.switch("startinline", false) && options.switch("python3", true));
         options.set("python3", "0").unwrap();
         options.set("litstyle", "Bird").unwrap();
+        options.set("MIME-max-level", "-2").unwrap();
+        assert_eq!(options.int("MIME-max-level"), Some(-2));
+        options
+            .set("MIME-max-level", "99999999999999999999")
+            .unwrap();
+        assert_eq!(options.int("MIME-max-level"), Some(i64::MAX));
+        assert!(options.set("MIME-max-level", "1.5").is_err());
         assert!(!options.switch("python3", true));
         assert_eq!(options.text("litstyle"), Some("Bird"));
         assert_eq!(options.text("start"), None);
