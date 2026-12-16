@@ -95,6 +95,7 @@ pub(crate) static STYLE_ABAP: StyleData = StyleData {
     name: "abap",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #888888
@@ -113,6 +114,7 @@ pub(crate) static STYLE_ALGOL: StyleData = StyleData {
     name: "algol",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #888888
@@ -138,6 +140,7 @@ pub(crate) static STYLE_ALGOL_NU: StyleData = StyleData {
     name: "algol_nu",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #888888
@@ -163,6 +166,7 @@ pub(crate) static STYLE_ARDUINO: StyleData = StyleData {
     name: "arduino",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "The Arduino® language style. This style is designed to highlight the Arduino source code, so expect the best results with it.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Error #a61717
@@ -188,6 +192,7 @@ pub(crate) static STYLE_AUTUMN: StyleData = StyleData {
     name: "autumn",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "A colorful style, inspired by the terminal highlighting style.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -231,6 +236,7 @@ pub(crate) static STYLE_BW: StyleData = StyleData {
     name: "bw",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic
@@ -262,6 +268,7 @@ pub(crate) static STYLE_BORLAND: StyleData = StyleData {
     name: "borland",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style similar to the style used in the borland IDEs.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -295,6 +302,7 @@ pub(crate) static STYLE_COFFEE: StyleData = StyleData {
     name: "coffee",
     background: "#262220",
     highlight: "#ddd0c0",
+    description: "A warm and cozy theme based off gruvbox",
     line_numbers: ["#4e4e4e", "transparent", "#8f9494", "#ffffc0"],
     rules: "\
 Comment #70757A
@@ -353,6 +361,7 @@ pub(crate) static STYLE_COLORFUL: StyleData = StyleData {
     name: "colorful",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "A colorful style, inspired by CodeRay.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -412,6 +421,7 @@ pub(crate) static STYLE_DEFAULT: StyleData = StyleData {
     name: "default",
     background: "#f8f8f8",
     highlight: "#ffffcc",
+    description: "The default style (inspired by Emacs 22).",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -462,6 +472,7 @@ pub(crate) static STYLE_DRACULA: StyleData = StyleData {
     name: "dracula",
     background: "#282a36",
     highlight: "#44475a",
+    description: "",
     line_numbers: ["#f1fa8c", "#44475a", "#50fa7b", "#6272a4"],
     rules: "\
 Text.Whitespace #f8f8f2
@@ -504,6 +515,7 @@ pub(crate) static STYLE_EMACS: StyleData = StyleData {
     name: "emacs",
     background: "#f8f8f8",
     highlight: "#ffffcc",
+    description: "The default style (inspired by Emacs 22).",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -555,6 +567,7 @@ pub(crate) static STYLE_FRIENDLY_GRAYSCALE: StyleData = StyleData {
     name: "friendly_grayscale",
     background: "#f0f0f0",
     highlight: "#ffffcc",
+    description: "A modern grayscale style based on the friendly style.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -606,6 +619,7 @@ pub(crate) static STYLE_FRIENDLY: StyleData = StyleData {
     name: "friendly",
     background: "#f0f0f0",
     highlight: "#ffffcc",
+    description: "A modern style based on the VIM pyte theme.",
     line_numbers: ["#666666", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -657,6 +671,7 @@ pub(crate) static STYLE_FRUITY: StyleData = StyleData {
     name: "fruity",
     background: "#111111",
     highlight: "#333333",
+    description: "Pygments version of the \"native\" vim theme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #888888
@@ -684,6 +699,7 @@ pub(crate) static STYLE_GITHUB_DARK: StyleData = StyleData {
     name: "github-dark",
     background: "#0d1117",
     highlight: "#6e7681",
+    description: "Github's Dark-Colorscheme based theme for Pygments",
     line_numbers: ["#6e7681", "#0d1117", "#e6edf3", "#6e7681"],
     rules: "\
 Token #e6edf3
@@ -738,6 +754,7 @@ pub(crate) static STYLE_GRUVBOX_DARK: StyleData = StyleData {
     name: "gruvbox-dark",
     background: "#282828",
     highlight: "#ebdbb2",
+    description: "Pygments version of the \"gruvbox\" dark vim theme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #dddddd
@@ -779,6 +796,7 @@ pub(crate) static STYLE_GRUVBOX_LIGHT: StyleData = StyleData {
     name: "gruvbox-light",
     background: "#fbf1c7",
     highlight: "#3c3836",
+    description: "Pygments version of the \"gruvbox\" Light vim theme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #928374
@@ -818,6 +836,7 @@ pub(crate) static STYLE_IGOR: StyleData = StyleData {
     name: "igor",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Pygments version of the official colors for Igor Pro procedures.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #FF0000
@@ -834,6 +853,7 @@ pub(crate) static STYLE_INKPOT: StyleData = StyleData {
     name: "inkpot",
     background: "#1e1e27",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #cfbfad
@@ -883,6 +903,7 @@ pub(crate) static STYLE_LIGHTBULB: StyleData = StyleData {
     name: "lightbulb",
     background: "#1d2331",
     highlight: "#6e7681",
+    description: "A minimal dark theme based on the Lightbulb theme for VSCode.",
     line_numbers: ["#3c4354", "transparent", "#3c4354", "#ffffc0"],
     rules: "\
 Comment #7e8aa1
@@ -940,6 +961,7 @@ pub(crate) static STYLE_LILYPOND: StyleData = StyleData {
     name: "lilypond",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style for the LilyPond language.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Keyword bold
@@ -977,6 +999,7 @@ pub(crate) static STYLE_LOVELACE: StyleData = StyleData {
     name: "lovelace",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "The style used in Lovelace interactive learning environment. Tries to avoid the \"angry fruit salad\" effect with desaturated and dim colours.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #a89028
@@ -1037,6 +1060,7 @@ pub(crate) static STYLE_MANNI: StyleData = StyleData {
     name: "manni",
     background: "#f0f3f3",
     highlight: "#ffffcc",
+    description: "A colorful style, inspired by the terminal highlighting style.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -1088,6 +1112,7 @@ pub(crate) static STYLE_MATERIAL: StyleData = StyleData {
     name: "material",
     background: "#263238",
     highlight: "#2C3B41",
+    description: "This style mimics the Material Theme color scheme.",
     line_numbers: ["#37474F", "#263238", "#607A86", "#263238"],
     rules: "\
 Text #EEFFFF
@@ -1161,6 +1186,7 @@ pub(crate) static STYLE_MONOKAI: StyleData = StyleData {
     name: "monokai",
     background: "#272822",
     highlight: "#49483e",
+    description: "This style mimics the Monokai color scheme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #f8f8f2
@@ -1203,6 +1229,7 @@ pub(crate) static STYLE_MURPHY: StyleData = StyleData {
     name: "murphy",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Murphy's style from CodeRay.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -1262,6 +1289,7 @@ pub(crate) static STYLE_NATIVE: StyleData = StyleData {
     name: "native",
     background: "#202020",
     highlight: "#404040",
+    description: "Pygments version of the \"native\" vim theme.",
     line_numbers: ["#aaaaaa", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #d0d0d0
@@ -1305,6 +1333,7 @@ pub(crate) static STYLE_NIGHT_OWL: StyleData = StyleData {
     name: "night-owl",
     background: "#011627",
     highlight: "#1d3b53",
+    description: "Night Owl theme by Sarah Drasner.",
     line_numbers: ["#637777", "#011627", "#d6deeb", "#1d3b53"],
     rules: "\
 Token #d6deeb
@@ -1380,6 +1409,7 @@ pub(crate) static STYLE_NORD_DARKER: StyleData = StyleData {
     name: "nord-darker",
     background: "#242933",
     highlight: "#3B4252",
+    description: "Pygments version of a darker \"nord\" theme by Arctic Ice Studio",
     line_numbers: ["#D8DEE9", "#242933", "#242933", "#D8DEE9"],
     rules: "\
 Token #d8dee9
@@ -1432,6 +1462,7 @@ pub(crate) static STYLE_NORD: StyleData = StyleData {
     name: "nord",
     background: "#2E3440",
     highlight: "#3B4252",
+    description: "Pygments version of the \"nord\" theme by Arctic Ice Studio.",
     line_numbers: ["#D8DEE9", "#242933", "#242933", "#D8DEE9"],
     rules: "\
 Token #d8dee9
@@ -1485,6 +1516,7 @@ pub(crate) static STYLE_ONE_DARK: StyleData = StyleData {
     name: "one-dark",
     background: "#282C34",
     highlight: "#ffffcc",
+    description: "Theme inspired by One Dark Pro for Atom.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #ABB2BF
@@ -1526,6 +1558,7 @@ pub(crate) static STYLE_PARAISO_DARK: StyleData = StyleData {
     name: "paraiso-dark",
     background: "#2f1e2e",
     highlight: "#4f424c",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #e7e9db
@@ -1571,6 +1604,7 @@ pub(crate) static STYLE_PARAISO_LIGHT: StyleData = StyleData {
     name: "paraiso-light",
     background: "#e7e9db",
     highlight: "#a39e9b",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #2f1e2e
@@ -1616,6 +1650,7 @@ pub(crate) static STYLE_PASTIE: StyleData = StyleData {
     name: "pastie",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style similar to the pastie default style.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -1668,6 +1703,7 @@ pub(crate) static STYLE_PERLDOC: StyleData = StyleData {
     name: "perldoc",
     background: "#eeeedd",
     highlight: "#ffffcc",
+    description: "Style similar to the style used in the perldoc code blocks.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -1712,6 +1748,7 @@ pub(crate) static STYLE_RAINBOW_DASH: StyleData = StyleData {
     name: "rainbow_dash",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "A bright and colorful syntax highlighting theme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment italic #0080ff
@@ -1759,6 +1796,7 @@ pub(crate) static STYLE_RRT: StyleData = StyleData {
     name: "rrt",
     background: "#000000",
     highlight: "#0000ff",
+    description: "Minimalistic \"rrt\" theme, based on Zap and Emacs defaults.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #dddddd
@@ -1786,6 +1824,7 @@ pub(crate) static STYLE_SAS: StyleData = StyleData {
     name: "sas",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style inspired by SAS' enhanced program editor. Note This is not meant to be a complete style. It's merely meant to mimic SAS' program editor syntax highlighting.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -1811,6 +1850,7 @@ pub(crate) static STYLE_SOLARIZED_DARK: StyleData = StyleData {
     name: "solarized-dark",
     background: "#002b36",
     highlight: "#073642",
+    description: "The solarized style, dark.",
     line_numbers: ["#586e75", "#073642", "#000000", "#ffffc0"],
     rules: "\
 Token #839496
@@ -1866,6 +1906,7 @@ pub(crate) static STYLE_SOLARIZED_LIGHT: StyleData = StyleData {
     name: "solarized-light",
     background: "#fdf6e3",
     highlight: "#eee8d5",
+    description: "The solarized style, light.",
     line_numbers: ["#93a1a1", "#eee8d5", "#000000", "#ffffc0"],
     rules: "\
 Token #657b83
@@ -1921,6 +1962,7 @@ pub(crate) static STYLE_STAROFFICE: StyleData = StyleData {
     name: "staroffice",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style similar to StarOffice style, also in OpenOffice and LibreOffice.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #000080
@@ -1936,6 +1978,7 @@ pub(crate) static STYLE_STATA_DARK: StyleData = StyleData {
     name: "stata-dark",
     background: "#232629",
     highlight: "#49483e",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #cccccc
@@ -1958,6 +2001,7 @@ pub(crate) static STYLE_STATA_LIGHT: StyleData = StyleData {
     name: "stata-light",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Light mode style inspired by Stata's do-file editor. This is not meant to be a complete style, just for use with Stata.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #111111
@@ -1979,6 +2023,7 @@ pub(crate) static STYLE_TANGO: StyleData = StyleData {
     name: "tango",
     background: "#f8f8f8",
     highlight: "#ffffcc",
+    description: "The Crunchy default Style inspired from the color palette from the Tango Icon Theme Guidelines.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #f8f8f8
@@ -2058,6 +2103,7 @@ pub(crate) static STYLE_TRAC: StyleData = StyleData {
     name: "trac",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Port of the default trac highlighter design.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text.Whitespace #bbbbbb
@@ -2100,6 +2146,7 @@ pub(crate) static STYLE_VIM: StyleData = StyleData {
     name: "vim",
     background: "#000000",
     highlight: "#222222",
+    description: "Styles somewhat like vim 7.0",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #cccccc
@@ -2137,6 +2184,7 @@ pub(crate) static STYLE_VS: StyleData = StyleData {
     name: "vs",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment #008000
@@ -2161,6 +2209,7 @@ pub(crate) static STYLE_XCODE: StyleData = StyleData {
     name: "xcode",
     background: "#ffffff",
     highlight: "#ffffcc",
+    description: "Style similar to the Xcode default colouring theme.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Comment #177500
@@ -2190,6 +2239,7 @@ pub(crate) static STYLE_ZENBURN: StyleData = StyleData {
     name: "zenburn",
     background: "#3f3f3f",
     highlight: "#484848",
+    description: "Low contrast Zenburn style.",
     line_numbers: ["#5d6262", "#353535", "#7a8080", "#353535"],
     rules: "\
 Token #dcdccc

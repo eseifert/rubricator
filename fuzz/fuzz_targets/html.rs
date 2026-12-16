@@ -123,8 +123,8 @@ fuzz_target!(|data: &[u8]| {
     }
     // The other formatters, with some of their options: the text formatter
     // gives the code, the raw one a line per token (its text escaped).
-    for (name, aliases) in Formatter::all() {
-        let Some(mut formatter) = aliases.first().and_then(|a| Formatter::by_name(a)) else {
+    for info in Formatter::all() {
+        let Some(mut formatter) = info.aliases.first().and_then(|a| Formatter::by_name(a)) else {
             continue;
         };
         for (option, value) in [("linenos", "1"), ("bg", "dark"), ("style", "monokai"), ("error_color", "red")] {
@@ -133,7 +133,7 @@ fuzz_target!(|data: &[u8]| {
             }
         }
         let written = formatter.format(tokens.iter());
-        match name {
+        match info.name {
             "Text only" => assert_eq!(written, code),
             "Raw tokens" => assert_eq!(written.matches('\n').count(), tokens.iter().count()),
             _ => {}

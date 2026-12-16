@@ -14,6 +14,8 @@ pub(crate) struct StyleData {
     pub(crate) name: &'static str,
     pub(crate) background: &'static str,
     pub(crate) highlight: &'static str,
+    /// The headline of Pygments' documentation of the style.
+    pub(crate) description: &'static str,
     /// The colors of line numbers: color and background, then those of
     /// special line numbers.
     pub(crate) line_numbers: [&'static str; 4],
@@ -178,6 +180,12 @@ impl Style {
         self.0.name
     }
 
+    /// What the style is, in a sentence (Pygments' words: "The default
+    /// style (inspired by Emacs 22).").
+    pub fn description(self) -> &'static str {
+        self.0.description
+    }
+
     /// The color of the background (as the style has it: `#f8f8f8`).
     pub fn background_color(self) -> &'static str {
         self.0.background
@@ -314,6 +322,7 @@ mod tests {
         assert_eq!(styles.len(), Style::all().count());
         for (fixture, style) in styles.iter().zip(Style::all()) {
             assert_eq!(fixture["name"], style.name());
+            assert_eq!(fixture["description"], style.description());
             assert_eq!(fixture["background"], style.background_color());
             assert_eq!(fixture["highlight"], style.highlight_color());
             let numbers = [

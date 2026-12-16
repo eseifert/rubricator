@@ -208,6 +208,24 @@ fn tiddlywiki_blocks_keep_their_ends() {
 }
 
 #[test]
+fn file_names_and_mime_types_are_pygments() {
+    let python = Lexer::by_name("python").unwrap();
+    let filenames: Vec<&str> = python.filenames().collect();
+    assert_eq!(filenames[..4], ["*.py", "*.pyw", "*.pyi", "*.jy"]);
+    assert_eq!(filenames.len(), 15);
+    let mimetypes: Vec<&str> = python.mimetypes().collect();
+    assert_eq!(
+        mimetypes,
+        [
+            "application/x-python",
+            "application/x-python3",
+            "text/x-python",
+            "text/x-python3"
+        ]
+    );
+}
+
+#[test]
 fn names() {
     assert!(Lexer::by_name("Python3").is_some());
     assert!(Lexer::by_name("LaTeX").is_some());

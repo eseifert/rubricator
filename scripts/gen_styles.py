@@ -7,7 +7,8 @@ Usage: python3 -I scripts/gen_styles.py
 
 crates/rubricator/src/styles.rs gets Pygments' standard token types with
 their short class names (``STANDARD_TYPES``), and each of Pygments' styles
-(``pygments.styles.STYLE_MAP``, in its order): its name, its colors (of the
+(``pygments.styles.STYLE_MAP``, in its order): its name, the headline of
+its documentation, its colors (of the
 background, of highlighted lines, of line numbers), and its rules, a line
 each, the token type's name and the definition as the style writes it
 (``bold #f00``), with colors of three digits written with six, as Pygments'
@@ -24,6 +25,7 @@ import sys
 import pygments
 from pygments.styles import STYLE_MAP, get_style_by_name
 from pygments.token import STANDARD_TYPES, Token
+from pygments.util import docstring_headline
 
 PYGMENTS_VERSION = "2.21.0"
 OUT = pathlib.Path("crates/rubricator/src/styles.rs")
@@ -70,10 +72,10 @@ def ident(style_name):
 
 
 def rust(text):
-    """A Rust string literal of text that needs no escapes."""
-    if any(c in text for c in '"\\\t\n') or not text.isprintable():
-        sys.exit(f"{text!r} needs escapes")
-    return f'"{text}"'
+    """A Rust string literal of text (on one line, printable)."""
+    if any(c in text for c in '\t\n') or not text.isprintable():
+        sys.exit(f"{text!r} is not one printable line")
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def main():
@@ -117,10 +119,11 @@ def main():
             f"    name: {rust(style_name)},",
             f"    background: {rust(style.background_color)},",
             f"    highlight: {rust(style.highlight_color)},",
+            f"    description: {rust(docstring_headline(style))},",
             f"    line_numbers: [{', '.join(rust(c) for c in colors[2:])}],",
             '    rules: "\\',
         ]
-        # Each rule on a line of its own (checked to need no escapes).
+        # Each rule on a line of its own.
         out += [rust(rule)[1:-1] for rule in rules]
         out += ['",', "};"]
     out += ["", "/// Pygments' styles, in the order of `STYLE_MAP`.", "pub(crate) static STYLES: &[&StyleData] = &["]

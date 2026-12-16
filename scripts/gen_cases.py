@@ -56,6 +56,7 @@ from pygments.lexers.csound import CsoundOrchestraLexer
 from pygments.lexers.haxe import HaxeLexer
 from pygments.lexers.webmisc import XQueryLexer
 from pygments.styles import STYLE_MAP, get_style_by_name
+from pygments.util import docstring_headline
 from pygments.lexers import (
     LEXERS,
     _fn_matches,
@@ -1115,6 +1116,7 @@ def styles():
                 types[str(ttype).removeprefix("Token.")] = found
         out.append({
             "name": name,
+            "description": docstring_headline(style),
             "background": style.background_color,
             "highlight": style.highlight_color,
             "line_numbers": [style.line_number_color, style.line_number_background_color,

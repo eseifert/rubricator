@@ -12,27 +12,96 @@ use crate::html::HtmlFormatter;
 use crate::options::{OptionError, choice};
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
 
-/// The formatters: Pygments' name, aliases and kind.
-const FORMATTERS: &[(&str, &[&str], Which)] = &[
-    ("HTML", &["html"], Which::Html),
-    ("Text only", &["text", "null"], Which::Null),
-    ("Raw tokens", &["raw", "tokens"], Which::Raw),
-    ("Terminal", &["terminal", "console"], Which::Terminal),
+/// A formatter that rubricator has (see [`Formatter::all`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct FormatterInfo {
+    /// Pygments' name (`HTML`; for rubricator's own, `JSON`).
+    pub name: &'static str,
+    /// The names it is chosen by (`html`).
+    pub aliases: &'static [&'static str],
+    /// The patterns of the names of the files it writes (`*.html`).
+    pub filenames: &'static [&'static str],
+    /// What it writes, in a sentence or two (Pygments' words).
+    pub description: &'static str,
+}
+
+/// A formatter of [`FORMATTERS`] with its kind.
+const fn info(
+    name: &'static str,
+    aliases: &'static [&'static str],
+    filenames: &'static [&'static str],
+    description: &'static str,
+    which: Which,
+) -> (FormatterInfo, Which) {
     (
-        "Terminal256",
-        &["terminal256", "console256", "256"],
-        Which::Terminal256,
+        FormatterInfo {
+            name,
+            aliases,
+            filenames,
+            description,
+        },
+        which,
+    )
+}
+
+/// The formatters, in the order Pygments lists them by alias.
+const FORMATTERS: &[(FormatterInfo, Which)] = &[
+    info(
+        "HTML",
+        &["html"],
+        &["*.html", "*.htm"],
+        "Format tokens as HTML 4 ``<span>`` tags. By default, the content is enclosed in a ``<pre>`` tag, itself wrapped in a ``<div>`` tag (but see the `nowrap` option). The ``<div>``'s CSS class can be set by the `cssclass` option.",
+        Which::Html,
     ),
-    (
+    info(
+        "JSON",
+        &["json"],
+        &["*.json"],
+        "Format tokens as a JSON list of the name of each token's type and its text (rubricator's own; Pygments has none).",
+        Which::Json,
+    ),
+    info(
+        "Raw tokens",
+        &["raw", "tokens"],
+        &["*.raw"],
+        "Format tokens as a raw representation for storing token streams.",
+        Which::Raw,
+    ),
+    info(
+        "Terminal",
+        &["terminal", "console"],
+        &[],
+        "Format tokens with ANSI color sequences, for output in a text console. Color sequences are terminated at newlines, so that paging the output works correctly.",
+        Which::Terminal,
+    ),
+    info(
         "TerminalTrueColor",
         &["terminal16m", "console16m", "16m"],
+        &[],
+        "Format tokens with ANSI color sequences, for output in a true-color terminal or console.  Like in `TerminalFormatter` color sequences are terminated at newlines, so that paging the output works correctly.",
         Which::TrueColor,
+    ),
+    info(
+        "Terminal256",
+        &["terminal256", "console256", "256"],
+        &[],
+        "Format tokens with ANSI color sequences, for output in a 256-color terminal or console.  Like in `TerminalFormatter` color sequences are terminated at newlines, so that paging the output works correctly.",
+        Which::Terminal256,
+    ),
+    info(
+        "Text only",
+        &["text", "null"],
+        &["*.txt"],
+        "Output the text unchanged without any formatting.",
+        Which::Null,
     ),
 ];
 
 #[derive(Clone, Copy)]
 enum Which {
     Html,
+    Json,
     Null,
     Raw,
     Terminal,
@@ -48,13 +117,15 @@ enum Which {
 /// as they are; `nobold`, `noitalic`, `nounderline` leave those out);
 /// `raw` (each token's type and text, as Python writes them, a line each;
 /// `error_color=NAME` colors error tokens) and `text` (the text alone).
-/// Each writes what Pygments' writes, byte for byte.
+/// Each writes what Pygments' writes, byte for byte. `json`, which Pygments
+/// does not have, writes a JSON list of the tokens, each the name of its
+/// type and its text (`["Keyword", "def"]`), one a line.
 ///
 /// The terminal formatters, as Pygments', write the code's own control
 /// characters (an escape, a carriage return) as they are: code from an
 /// untrusted source can then change the terminal (its title, colors,
-/// what is shown), as `cat` of the file would. `raw` escapes them, and
-/// `html` keeps them as characters.
+/// what is shown), as `cat` of the file would. `raw` and `json` escape
+/// them, and `html` keeps them as characters.
 ///
 /// ```
 /// use rubricator::{Formatter, Lexer};
@@ -64,6 +135,8 @@ enum Which {
 /// let python = Lexer::by_name("python").unwrap();
 /// let colored = formatter.format(python.tokens("pass").iter());
 /// assert_eq!(colored, "\x1b[38;5;81mpass\x1b[39m\n");
+/// let json = Formatter::by_name("json").unwrap().format(python.tokens("pass").iter());
+/// assert_eq!(json, "[\n[\"Keyword\", \"pass\"],\n[\"Text.Whitespace\", \"\\n\"]\n]\n");
 /// ```
 #[derive(Debug, Clone)]
 pub struct Formatter(Kind);
@@ -71,6 +144,7 @@ pub struct Formatter(Kind);
 #[derive(Debug, Clone)]
 enum Kind {
     Html(Box<HtmlFormatter>),
+    Json,
     Null,
     Raw(Raw),
     Terminal(TerminalFormatter),
@@ -82,23 +156,46 @@ impl Formatter {
     /// its defaults; none for a formatter of Pygments that rubricator does
     /// not have (`latex`, `rtf`, `svg`, images, ...).
     pub fn by_name(name: &str) -> Option<Formatter> {
-        let &(_, _, which) = FORMATTERS
+        let &(_, which) = FORMATTERS
             .iter()
-            .find(|(_, aliases, _)| aliases.contains(&name))?;
-        Some(Formatter(match which {
+            .find(|(info, _)| info.aliases.contains(&name))?;
+        Some(Formatter::of(which))
+    }
+
+    /// The formatter for a file of this name (`get_formatter_for_filename`:
+    /// HTML for `*.html`), if there is one.
+    pub fn for_filename(path: &str) -> Option<Formatter> {
+        let name: Vec<char> = path
+            .rsplit(['/', '\\'])
+            .next()
+            .unwrap_or(path)
+            .chars()
+            .collect();
+        let &(_, which) = FORMATTERS.iter().find(|(info, _)| {
+            info.filenames.iter().any(|p| {
+                let p: Vec<char> = p.chars().collect();
+                crate::fnmatch(&p, &name)
+            })
+        })?;
+        Some(Formatter::of(which))
+    }
+
+    /// The formatter of a kind, with its defaults.
+    fn of(which: Which) -> Formatter {
+        Formatter(match which {
             Which::Html => Kind::Html(Box::default()),
+            Which::Json => Kind::Json,
             Which::Null => Kind::Null,
             Which::Raw => Kind::Raw(Raw::default()),
             Which::Terminal => Kind::Terminal(TerminalFormatter::default()),
             Which::Terminal256 => Kind::Terminal256(Terminal256Formatter::new(false)),
             Which::TrueColor => Kind::Terminal256(Terminal256Formatter::new(true)),
-        }))
+        })
     }
 
-    /// The formatters rubricator has: Pygments' name of each and its
-    /// aliases (`pygmentize -L formatters`).
-    pub fn all() -> impl Iterator<Item = (&'static str, &'static [&'static str])> {
-        FORMATTERS.iter().map(|&(name, aliases, _)| (name, aliases))
+    /// The formatters rubricator has (`pygmentize -L formatters`).
+    pub fn all() -> impl Iterator<Item = FormatterInfo> {
+        FORMATTERS.iter().map(|&(info, _)| info)
     }
 
     /// Sets the option `name` to `value`, given as text as `pygmentize -O`
@@ -111,7 +208,7 @@ impl Formatter {
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), OptionError> {
         match &mut self.0 {
             Kind::Html(f) => f.set(name, value),
-            Kind::Null => Ok(()),
+            Kind::Json | Kind::Null => Ok(()),
             Kind::Raw(f) => f.set(name, value),
             Kind::Terminal(f) => f.set(name, value),
             Kind::Terminal256(f) => f.set(name, value),
@@ -123,6 +220,7 @@ impl Formatter {
     pub fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
         match &self.0 {
             Kind::Html(f) => f.format(tokens),
+            Kind::Json => json(tokens),
             Kind::Null => tokens.into_iter().map(|(_, text)| text).collect(),
             Kind::Raw(f) => f.format(tokens),
             Kind::Terminal(f) => f.format(tokens),
@@ -138,6 +236,34 @@ impl Formatter {
             _ => String::new(),
         }
     }
+}
+
+/// The tokens as a JSON list, one a line: `["Keyword", "def"]`.
+fn json<'a>(tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
+    let mut out = String::from("[");
+    for (i, (token, text)) in tokens.into_iter().enumerate() {
+        out.push_str(if i == 0 { "\n[\"" } else { ",\n[\"" });
+        out.push_str(token.name());
+        out.push_str("\", \"");
+        for c in text.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                '\n' => out.push_str("\\n"),
+                '\r' => out.push_str("\\r"),
+                '\t' => out.push_str("\\t"),
+                // Other control characters, and the line ends that
+                // JavaScript does not take in strings.
+                c if c < ' ' || c == '\u{2028}' || c == '\u{2029}' => {
+                    let _ = write!(out, "\\u{:04x}", u32::from(c));
+                }
+                c => out.push(c),
+            }
+        }
+        out.push_str("\"]");
+    }
+    out.push_str("\n]\n");
+    out
 }
 
 /// Pygments' `RawTokenFormatter`.
@@ -229,7 +355,21 @@ fn python_ascii(text: &str, out: &mut String) {
 
 #[cfg(test)]
 mod tests {
-    use super::python_ascii;
+    use super::{json, python_ascii};
+    use crate::Token;
+
+    #[test]
+    fn json_escapes_what_it_must() {
+        let tokens = [
+            (Token::Text, "a\"\\\n\x1b\u{2028}é"),
+            (Token::Keyword, "if"),
+        ];
+        assert_eq!(
+            json(tokens),
+            "[\n[\"Text\", \"a\\\"\\\\\\n\\u001b\\u2028é\"],\n[\"Keyword\", \"if\"]\n]\n"
+        );
+        assert_eq!(json([]), "[\n]\n");
+    }
 
     #[test]
     fn as_python_writes_it() {

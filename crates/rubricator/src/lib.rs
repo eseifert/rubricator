@@ -353,6 +353,30 @@ impl Lexer {
             .collect()
     }
 
+    /// Pygments' patterns of the names of the files the lexer is for
+    /// (`filenames`: `*.py`, `SConstruct`), in its order.
+    pub fn filenames(self) -> impl Iterator<Item = &'static str> {
+        // The lexer's class in Pygments' table (by its first alias): class,
+        // alias, priority, file name patterns, alias patterns.
+        let alias = self.0.aliases.first().copied().unwrap_or_default();
+        let patterns = tables::CLASSES
+            .split('\n')
+            .find(|line| line.split('\t').nth(1) == Some(alias))
+            .and_then(|line| line.split('\t').nth(3))
+            .unwrap_or_default();
+        patterns.split('\x1f').filter(|p| !p.is_empty())
+    }
+
+    /// Pygments' MIME types of the lexer (`mimetypes`: `text/x-python`),
+    /// sorted.
+    pub fn mimetypes(self) -> impl Iterator<Item = &'static str> {
+        let alias = self.0.aliases.first().copied().unwrap_or_default();
+        tables::MIMETYPES
+            .iter()
+            .filter(move |&&(_, a)| a == alias)
+            .map(|&(mimetype, _)| mimetype)
+    }
+
     /// The lexer Pygments has for a MIME type (`get_lexer_for_mimetype`,
     /// `text/x-python`), if rubricator has it.
     pub fn for_mimetype(mimetype: &str) -> Option<Lexer> {
