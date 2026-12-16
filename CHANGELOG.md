@@ -21,6 +21,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Changed
 
+- Choosing a lexer by file name and code is 10 to 20 times as fast, guessing from code 2 to 4 times (docs/performance.md).
 - Data format 9: the states lexers' own options start in, their switches of words and the rules they give (data of 0.6 is not read).
 
 ## [0.6.0] - 2026-12-16

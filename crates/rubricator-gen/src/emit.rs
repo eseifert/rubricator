@@ -367,6 +367,11 @@ impl<'o> Emitter<'o> {
             let flags = Flags::from_letters(&pattern.flags)?;
             let mut regex = parse::parse(&pattern.pattern, flags)
                 .map_err(|e| format!("pattern {name} ({:?}): {e}", pattern.pattern))?;
+            let literal = if pattern.search {
+                literal(&regex.node)
+            } else {
+                String::new()
+            };
             if pattern.search {
                 // Any characters first, as few as may be: the first match
                 // from the position on, found in one pass.
@@ -381,9 +386,10 @@ impl<'o> Emitter<'o> {
                     node,
                 ]);
             }
-            let p = self
+            let mut p = self
                 .pattern(name, &regex)
                 .map_err(|e| format!("pattern {name}: {e}"))?;
+            p.literal = literal;
             self.model.patterns.push(p);
         }
         Ok(())
@@ -404,6 +410,7 @@ impl<'o> Emitter<'o> {
                 dfa,
                 prog: None,
                 groups: self.slots(regex, false)?,
+                literal: String::new(),
             });
         }
         check_backtracking(&regex.node)?;
@@ -415,6 +422,7 @@ impl<'o> Emitter<'o> {
             dfa,
             prog: Some(prog),
             groups: self.slots(regex, true)?,
+            literal: String::new(),
         })
     }
 
@@ -2359,6 +2367,42 @@ fn has_kernel(tree: &Tree) -> bool {
     }
 }
 
+/// The longest text that every match of `node` has, one character after
+/// the other (empty if none; of several as long, the last, as the later
+/// parts of a pattern tend to be rarer: `flash.` of `import\s+flash\.`):
+/// characters that are sets of one, as a case that is not ignored gives
+/// them, in sequences, groups and repeats of at least one; what matches
+/// nothing (assertions, lookarounds) keeps a run going, anything else ends
+/// it.
+fn literal(node: &parse::Node) -> String {
+    let mut runs = vec![String::new()];
+    runs_of(node, &mut runs);
+    runs.into_iter().max_by_key(String::len).unwrap_or_default()
+}
+
+/// Adds the characters of `node` to the last run, or starts new runs.
+fn runs_of(node: &parse::Node, runs: &mut Vec<String>) {
+    use parse::Node;
+    match node {
+        Node::Set(set) => match set.ranges() {
+            [(lo, hi)] if lo == hi => match char::from_u32(*lo) {
+                Some(c) => runs.last_mut().into_iter().for_each(|r| r.push(c)),
+                None => runs.push(String::new()),
+            },
+            _ => runs.push(String::new()),
+        },
+        Node::Concat(nodes) => nodes.iter().for_each(|n| runs_of(n, runs)),
+        Node::Group(_, inner) => runs_of(inner, runs),
+        // At least one: its text, which more of it may follow.
+        Node::Repeat { node, min, .. } if *min >= 1 => {
+            runs_of(node, runs);
+            runs.push(String::new());
+        }
+        Node::Empty | Node::Assert(_) | Node::Look { .. } => {}
+        _ => runs.push(String::new()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Node, finite, word_gate};
@@ -2421,5 +2465,20 @@ mod tests {
         assert_eq!(found, ["abx", "aby", "acdx", "acdy", "ax", "ay"]);
         assert!(finite(&node("a+")).is_none());
         assert!(finite(&node(r"a\b")).is_none());
+    }
+
+    #[test]
+    fn literals_that_every_match_has() {
+        let literal = |p: &str| {
+            let regex =
+                crate::parse::parse(p, crate::parse::Flags::from_letters(&[]).unwrap()).unwrap();
+            super::literal(&regex.node)
+        };
+        assert_eq!(literal(r"\bimport\s+flash\."), "flash.");
+        assert_eq!(literal(r#"^\s*#include [<"]"#), "#include ");
+        assert_eq!(literal(r"(?i)select\s+x"), "");
+        assert_eq!(literal(r"ab(?:c|d)ef+g"), "ef");
+        assert_eq!(literal(r"x(?=yz)w"), "xw");
+        assert_eq!(literal(r"(?:abc)?d"), "d");
     }
 }

@@ -395,6 +395,9 @@ pub(crate) struct Pattern {
     pub(crate) dfa: u16,
     pub(crate) prog: Option<u16>,
     pub(crate) groups: Groups,
+    /// Text that every match of a pattern searched for has (empty if none
+    /// is known): where the text lacks it, there is no match.
+    pub(crate) literal: String,
 }
 
 /// The start of every lexer's data.
@@ -672,6 +675,7 @@ impl Grammar {
                 dfa: r.id()?,
                 prog: r.opt()?,
                 groups: groups(r)?,
+                literal: r.str()?,
             })
         })?;
         if r.at != bytes.len() {

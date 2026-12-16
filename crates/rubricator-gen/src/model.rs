@@ -314,6 +314,9 @@ pub(crate) struct Pattern {
     pub(crate) dfa: u16,
     pub(crate) prog: Option<u16>,
     pub(crate) groups: Groups,
+    /// Text that every match of a pattern searched for has (none if it is
+    /// not searched for, or has no such text).
+    pub(crate) literal: String,
 }
 
 /// The encoder.
@@ -542,6 +545,7 @@ impl Grammar {
             o.id(p.dfa);
             o.opt(p.prog);
             encode_groups(&mut o, &p.groups);
+            o.str(&p.literal);
         }
         o.0
     }

@@ -15,6 +15,7 @@ mod lexers;
 
 use crate::Out;
 use crate::custom::is_space;
+use crate::data::{Grammar, Pattern};
 use crate::engine::Cx;
 use crate::tables;
 
@@ -30,7 +31,8 @@ fn clamp(v: f64) -> f64 {
 
 /// The score of the analyser of a lexer class for a text (0 if it has
 /// none, as Pygments' default).
-pub(crate) fn score(class: &str, text: &str) -> f64 {
+#[cfg(test)]
+fn score(class: &str, text: &str) -> f64 {
     lexers::analyser(class).map_or(0.0, |f| clamp(f(Text(text))))
 }
 
@@ -38,9 +40,9 @@ pub(crate) fn score(class: &str, text: &str) -> f64 {
 /// the order `guess` tries them (by class name): each class's first alias
 /// and its score.
 pub(crate) fn scores(text: &str) -> impl Iterator<Item = (&'static str, f64)> + '_ {
-    classes().filter_map(move |&(class, alias, ..)| {
-        let s = score(class, text);
-        (s > 0.0).then_some((alias, s))
+    classes().filter_map(move |class| {
+        let s = class.score(text);
+        (s > 0.0).then_some((class.alias, s))
     })
 }
 
@@ -125,16 +127,38 @@ fn words(s: &str) -> impl Iterator<Item = &str> {
     s.split(is_space).filter(|w| !w.is_empty())
 }
 
+/// The analysers' grammar and its pattern of this name, found by a search
+/// in their names, sorted once (there are hundreds).
+fn pattern(name: &str) -> Option<(&'static Grammar, &'static Pattern)> {
+    static SORTED: std::sync::OnceLock<Vec<(&'static str, &'static Pattern)>> =
+        std::sync::OnceLock::new();
+    let g = crate::generated::ANALYSERS.grammar()?;
+    let sorted = SORTED.get_or_init(|| {
+        let mut sorted: Vec<_> = g.patterns.iter().map(|p| (p.name.as_str(), p)).collect();
+        sorted.sort_unstable_by_key(|&(name, _)| name);
+        sorted
+    });
+    let i = sorted.binary_search_by_key(&name, |&(n, _)| n).ok()?;
+    sorted.get(i).map(|&(_, p)| (g, p))
+}
+
+/// Whether `s` lacks the text that every match of pattern `p` has (so that
+/// it does not match): one fast search instead of the pattern's automaton,
+/// as most texts lack most analysers' marks.
+fn lacks_literal(p: &Pattern, s: &str) -> bool {
+    !p.literal.is_empty() && !s.contains(p.literal.as_str())
+}
+
 /// Whether pattern `name` of the analysers matches `s` (from its start, or
 /// anywhere for a pattern searched for), with the bounds of its groups in
 /// `groups` (start and end of each, from group 0).
 fn find(s: &str, name: &str, groups: &mut [usize]) -> bool {
-    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+    let Some((g, p)) = pattern(name) else {
         return false;
     };
-    let Some(p) = g.pattern(name) else {
+    if lacks_literal(p, s) {
         return false;
-    };
+    }
     let mut out = Out::default();
     let mut cx = Cx::new(&mut out, s);
     if groups.is_empty() {
@@ -149,12 +173,12 @@ fn find(s: &str, name: &str, groups: &mut [usize]) -> bool {
 /// `s`, each after the last (as `re.findall` gives them for a pattern with
 /// one group).
 fn found_groups<'s>(s: &'s str, name: &str) -> Vec<&'s str> {
-    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+    let Some((g, p)) = pattern(name) else {
         return Vec::new();
     };
-    let Some(p) = g.pattern(name) else {
+    if lacks_literal(p, s) {
         return Vec::new();
-    };
+    }
     let mut out = Out::default();
     let mut cx = Cx::new(&mut out, s);
     let (mut found, mut at) = (Vec::new(), 0);
@@ -179,12 +203,12 @@ fn found_groups<'s>(s: &'s str, name: &str) -> Vec<&'s str> {
 /// The number of matches of pattern `name` (searched for) in `s`, each after
 /// the last (as `re.findall` finds them).
 fn count(s: &str, name: &str) -> usize {
-    let Some(g) = crate::generated::ANALYSERS.grammar() else {
+    let Some((g, p)) = pattern(name) else {
         return 0;
     };
-    let Some(p) = g.pattern(name) else {
+    if lacks_literal(p, s) {
         return 0;
-    };
+    }
     let mut out = Out::default();
     let mut cx = Cx::new(&mut out, s);
     let (mut n, mut at) = (0, 0);
@@ -248,9 +272,24 @@ fn base_name(path: &str) -> (&str, Vec<char>) {
     (name, name.chars().collect())
 }
 
-/// One of Pygments' lexer classes: its name, first alias, priority, file
-/// name patterns and alias patterns.
-type Class = (&'static str, &'static str, f64, Vec<Glob>, Vec<Glob>);
+/// One of Pygments' lexer classes.
+struct Class {
+    name: &'static str,
+    /// Its first alias (empty if it has none).
+    alias: &'static str,
+    priority: f64,
+    filenames: Vec<Glob>,
+    alias_filenames: Vec<Glob>,
+    analyser: Option<lexers::Analyser>,
+}
+
+impl Class {
+    /// The score of its analyser for a text (0 if it has none, as
+    /// Pygments' default).
+    fn score(&self, text: &str) -> f64 {
+        self.analyser.map_or(0.0, |f| clamp(f(Text(text))))
+    }
+}
 
 /// Pygments' lexer classes (`tables::CLASSES`), read once.
 fn classes() -> impl Iterator<Item = &'static Class> {
@@ -261,13 +300,15 @@ fn classes() -> impl Iterator<Item = &'static Class> {
                 .split('\n')
                 .filter_map(|line| {
                     let mut f = line.split('\t');
-                    Some((
-                        f.next()?,
-                        f.next()?,
-                        f.next()?.parse().ok()?,
-                        globs(f.next()?),
-                        globs(f.next()?),
-                    ))
+                    let name = f.next()?;
+                    Some(Class {
+                        name,
+                        alias: f.next()?,
+                        priority: f.next()?.parse().ok()?,
+                        filenames: globs(f.next()?),
+                        alias_filenames: globs(f.next()?),
+                        analyser: lexers::analyser(name),
+                    })
                 })
                 .collect()
         })
@@ -331,19 +372,19 @@ fn any_match(globs: &[Glob], name: &str, chars: &[char]) -> bool {
 pub(crate) fn for_filename(path: &str, code: &str) -> Option<&'static str> {
     let (name, chars) = base_name(path);
     let mut best: Option<(f64, &str, &str)> = None;
-    for &(class, alias, priority, ref filenames, _) in classes() {
-        for glob in filenames {
+    for class in classes() {
+        for glob in &class.filenames {
             if !glob.matches(name, &chars) {
                 continue;
             }
             let bonus = if glob.has_star() { 0.0 } else { 0.5 };
             let rating = if code.is_empty() {
-                priority + bonus
+                class.priority + bonus
             } else {
-                score(class, code) + bonus
+                class.score(code) + bonus
             };
-            if best.is_none_or(|(r, c, _)| (rating, class) >= (r, c)) {
-                best = Some((rating, class, alias));
+            if best.is_none_or(|(r, c, _)| (rating, class.name) >= (r, c)) {
+                best = Some((rating, class.name, class.alias));
             }
         }
     }
@@ -364,21 +405,21 @@ type Rank<'a> = (f64, bool, f64, &'a str);
 pub(crate) fn guess_for_filename(path: &str, code: &str) -> Option<&'static str> {
     let (name, chars) = base_name(path);
     let matching: Vec<_> = classes()
-        .filter_map(|(class, alias, priority, filenames, alias_filenames)| {
-            let primary = any_match(filenames, name, &chars);
-            let secondary = any_match(alias_filenames, name, &chars);
-            (primary || secondary).then_some((*class, *alias, *priority, primary && !secondary))
+        .filter_map(|class| {
+            let primary = any_match(&class.filenames, name, &chars);
+            let secondary = any_match(&class.alias_filenames, name, &chars);
+            (primary || secondary).then_some((class, primary && !secondary))
         })
         .collect();
-    if let [(_, alias, _, _)] = matching.as_slice() {
-        return Some(alias);
+    if let [(class, _)] = matching.as_slice() {
+        return Some(class.alias);
     }
     // The score, whether the pattern is primary, the priority, the class.
     let mut best: Option<(Rank<'_>, &str)> = None;
-    for (class, alias, priority, primary) in matching {
-        let rank = (score(class, code), primary, priority, class);
+    for (class, primary) in matching {
+        let rank = (class.score(code), primary, class.priority, class.name);
         if best.as_ref().is_none_or(|(r, _)| rank >= *r) {
-            best = Some((rank, alias));
+            best = Some((rank, class.alias));
         }
     }
     best.map(|(_, alias)| alias)
@@ -442,14 +483,14 @@ pub(crate) fn guess(code: &str) -> Option<&'static str> {
             .and_then(|info| info.aliases.first().copied());
     }
     let mut best: Option<(f64, &str)> = None;
-    for (class, alias, ..) in classes() {
-        let rv = score(class, code);
+    for class in classes() {
+        let rv = class.score(code);
         // Scores are at most 1 (Pygments compares `rv == 1.0`).
         if rv >= 1.0 {
-            return Some(alias);
+            return Some(class.alias);
         }
         if best.is_none_or(|(s, _)| rv > s) && rv > 0.0 {
-            best = Some((rv, alias));
+            best = Some((rv, class.alias));
         }
     }
     best.map(|(_, alias)| alias)
@@ -504,12 +545,12 @@ mod tests {
             if i % 10 == 0 {
                 let listed: Vec<(&str, f64)> = scores(text).collect();
                 let expected: Vec<(&str, f64)> = classes()
-                    .filter_map(|&(class, alias, ..)| want.get(&(i, class)).map(|&s| (alias, s)))
+                    .filter_map(|c| want.get(&(i, c.name)).map(|&s| (c.alias, s)))
                     .filter(|&(_, s)| s > 0.0)
                     .collect();
                 assert_eq!(listed, expected, "{text:?}");
             }
-            for (class, ..) in classes() {
+            for class in classes().map(|c| c.name) {
                 let expected = want.get(&(i, class)).copied().unwrap_or(0.0);
                 let got = score(class, text);
                 if got != expected {
@@ -575,7 +616,7 @@ mod tests {
             "## Interface: ",
         ];
         let mut slow = Vec::new();
-        for (class, ..) in classes() {
+        for class in classes().map(|c| c.name) {
             if super::lexers::analyser(class).is_none() {
                 continue;
             }
@@ -602,8 +643,8 @@ mod tests {
         let alias = |class: &serde_json::Value| {
             class.as_str().and_then(|c| {
                 classes()
-                    .find(|&&(name, ..)| name == c)
-                    .map(|&(_, alias, ..)| alias)
+                    .find(|class| class.name == c)
+                    .map(|class| class.alias)
             })
         };
         let mut wrong = Vec::new();
@@ -645,8 +686,8 @@ mod tests {
             let text = &texts[g[0].as_u64().unwrap() as usize];
             let want = built(g[1].as_str().and_then(|c| {
                 classes()
-                    .find(|&&(name, ..)| name == c)
-                    .map(|&(_, alias, ..)| alias)
+                    .find(|class| class.name == c)
+                    .map(|class| class.alias)
             }));
             let found = built(guess(text));
             if found != want {

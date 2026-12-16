@@ -79,6 +79,19 @@ The memory each takes beyond the files it reads, at its peak, in MiB: each highl
 - Skylighting (Haskell) is the highlighter of pandoc, with KDE's syntax definitions; built with GHC 9.10.3 in the official Haskell image, the versions of its dependencies pinned (`bench/skylighting/cabal.project.freeze`).
 - Pygments (Python 3.14) is measured as docutils uses it: `pygments.lex`, going through all of its tokens (`bench/pygments_bench.py`).
 
+## Choosing a lexer
+
+Choosing a lexer by file name and code (`Lexer::for_filename_and_code`, `Lexer::guess_for_filename`) runs only the analysers of the lexers whose patterns match the name, and costs little; guessing from the code alone (`Lexer::guess`) runs all of Pygments' analysers, about 180 with code, and costs more than highlighting the code, so choose by file name where there is one. Mean time per file on the laptop (AMD Ryzen 7 4800H), 464 files (the sample files of the fixtures and files under `/usr`), with `examples/guess.rs`:
+
+| Files | Count | Mean size | `guess` | `guess_for_filename` | `for_filename_and_code` | Highlighting |
+|---|---:|---:|---:|---:|---:|---:|
+| up to 1 KiB | 77 | 0.5 KiB | 96 µs | 13 µs | 9 µs | 24 µs |
+| 1 to 16 KiB | 268 | 5.3 KiB | 524 µs | 24 µs | 18 µs | 75 µs |
+| 16 to 256 KiB | 93 | 61 KiB | 5.6 ms | 152 µs | 99 µs | 712 µs |
+| over 256 KiB | 22 | 1043 KiB | 56 ms | 1.3 ms | 1.3 ms | 10.2 ms |
+
+The analysers' patterns are automata, each searched for in one pass, but only in texts that have the text every match of the pattern has (`#include ` for C's): most texts lack most analysers' marks, and a search for a short text is much faster than an automaton. In 0.6, the table of Pygments' lexer classes was read anew for each choice, which made choosing take 240 µs even for small files, and `guess` took 131 ms for files of a MiB.
+
 ## Memory and size
 
 Measured for 0.6 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).

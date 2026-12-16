@@ -22,7 +22,7 @@ use super::{
 };
 
 /// An analyser: what the Python function returns, as a float.
-type Analyser = fn(Text<'_>) -> f64;
+pub(super) type Analyser = fn(Text<'_>) -> f64;
 
 /// The analyser of a lexer class (that of the class it inherits it from).
 // A table.

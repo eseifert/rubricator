@@ -42,7 +42,7 @@ Many lexers are near-copies of another (CUDA, Arduino and SWIG of C++; NumPy of 
 | Programs | Per rule with groups: its first step, its number of slots, its steps (set, split, save, look, backreference, lookahead with a backreference, conditional group, match, fail), per step the slots that settle there, and a layout for matches of ASCII characters only, if it has one |
 | Looks | Assertions (start, line start, end, end or final line end, line end, `\b`), a character after or before in a set, an automaton ahead of or a number of characters behind the position, or a few short sequences (characters of sets, line and text ends) ahead of or behind it, each negated or not |
 | States | Per state: its name; how it finds its rule (an automaton, or one with gates, each checked by the backtracking matcher with its program or by a list of words, with the automaton of the rules after it); the rule that wins where the next character is none of a mask (Pygments' `default`); and per rule its action |
-| Patterns | Per pattern of the lexer's Python code that hand-written parts use: its name, its automaton, the program of the backtracking matcher if any, and how its groups are found |
+| Patterns | Per pattern of the lexer's Python code that hand-written parts use: its name, its automaton, the program of the backtracking matcher if any, how its groups are found, and for a pattern searched for, a text that every match has (empty if none), with which the library skips texts that lack it |
 
 An action:
 
