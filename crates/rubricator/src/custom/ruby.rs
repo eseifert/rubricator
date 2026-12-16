@@ -14,7 +14,7 @@
 //! Terraform's lexers in Pygments then lex them again (as Ruby's did before
 //! it was fixed), so that the text repeats: these go on after them.
 
-use super::Call;
+use super::{Call, lines};
 use crate::Token;
 use crate::engine::{Cx, span};
 #[cfg(any(feature = "ruby", feature = "lexers-crystal"))]
@@ -122,18 +122,6 @@ fn body(cx: &mut Cx<'_>, t: &str, base: usize, pos: &mut usize, tolerant: bool, 
         cx.push(Token::Error, base + start, base + end);
     }
     *pos = line_start;
-}
-
-/// The lines (each with its line end) from `start` to `end`, which is where
-/// one ends, as Pygments yields a here-document's lines one by one.
-fn lines(t: &str, start: usize, end: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
-    let mut at = start;
-    std::iter::from_fn(move || {
-        let next = at + t.get(at..end)?.find('\n')? + 1;
-        let line = (at, next);
-        at = next;
-        Some(line)
-    })
 }
 
 /// `RubyLexer.heredoc_callback`.

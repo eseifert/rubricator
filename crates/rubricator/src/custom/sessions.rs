@@ -13,6 +13,7 @@
 //! Julia help prompt while code is pending) after the output that follows
 //! it, these give the tokens in the order of the text.
 
+use super::lines;
 use crate::Token;
 use crate::engine::Cx;
 #[cfg(any(
@@ -30,33 +31,6 @@ use crate::engine::Cx;
     feature = "lexers-sql"
 ))]
 use crate::engine::{Info, Spliced};
-
-/// The lines of `t` as Pygments' `line_re` (`.*?\n`) finds them: their
-/// starts and ends (after the `\n`). The text after the last line end
-/// (which Pygments leaves out: only without the option `ensurenl` is there
-/// any) is a line too.
-#[cfg(any(
-    feature = "console",
-    feature = "lexers-dylan",
-    feature = "lexers-erlang",
-    feature = "lexers-javascript",
-    feature = "lexers-matlab",
-    feature = "lexers-php",
-    feature = "lexers-r",
-    feature = "lexers-ruby",
-    feature = "lexers-shell",
-    feature = "lexers-sql"
-))]
-fn lines(t: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
-    let mut start = 0;
-    std::iter::from_fn(move || {
-        let rest = t.get(start..).filter(|rest| !rest.is_empty())?;
-        let end = rest.find('\n').map_or(t.len(), |i| start + i + 1);
-        let line = (start, end);
-        start = end;
-        Some(line)
-    })
-}
 
 /// A session: its text, and the code (with the prompts to put in between)
 /// that waits for the inner lexer.
@@ -179,7 +153,7 @@ fn shell(
     let b = t.as_bytes();
     let mut s = Session::new(cx, t, base, inner);
     let mut continuation = false;
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let mut from = start;
         let mut slots = [usize::MAX; 8];
         let line = b.get(start..end).unwrap_or_default();
@@ -267,7 +241,7 @@ fn prompted(
     output: impl Fn(&str) -> Token,
 ) {
     let b = s.t.as_bytes();
-    for (start, end) in lines(s.t) {
+    for (start, end) in lines(s.t, 0, s.t.len()) {
         let line = b.get(start..end).unwrap_or_default();
         if let Some(e) = super::pattern(data, "prompt", line, 0, s.cx, &mut []) {
             s.insert(Token::GenericPrompt, start, start + e);
@@ -321,7 +295,7 @@ pub(crate) fn sqlite3(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::{SQL, SQLITE3_DATA};
     let mut s = Session::new(cx, t, base, &SQL);
     let b = t.as_bytes();
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = b.get(start..end).unwrap_or_default();
         if super::pattern(&SQLITE3_DATA, "prompt", line, 0, s.cx, &mut []).is_some() {
             // The prompt's seven characters, and the space after them.
@@ -428,7 +402,7 @@ impl PsqlCommand {
 pub(crate) fn psql(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::{CONSOLE, PSQL_REGEX};
     let mut s = Session::new(cx, t, base, &PSQL_REGEX);
-    let mut lines = lines(t).peekable();
+    let mut lines = lines(t, 0, t.len()).peekable();
     loop {
         let mut command = PsqlCommand::default();
         for (start, end) in lines.by_ref() {
@@ -480,7 +454,7 @@ pub(crate) fn iex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let mut s = Session::new(cx, t, base, &ELIXIR);
     let b = t.as_bytes();
     let mut error = false;
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = b.get(start..end).unwrap_or_default();
         if line.starts_with(b"** ") {
             error = true;
@@ -508,7 +482,7 @@ pub(crate) fn iex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
 pub(crate) fn rconsole(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::SPLUS;
     let mut s = Session::new(cx, t, base, &SPLUS);
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = s.text(start, end);
         if line.starts_with(['>', '+']) {
             let prompt = start + chars(line, 2);
@@ -527,7 +501,7 @@ pub(crate) fn rconsole(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
 pub(crate) fn nodejsrepl(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::JAVASCRIPT;
     let mut s = Session::new(cx, t, base, &JAVASCRIPT);
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = s.text(start, end);
         if line.starts_with("> ") {
             s.insert(Token::GenericPrompt, start, start + 1);
@@ -553,7 +527,7 @@ pub(crate) fn psysh(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let mut s = Session::new(cx, t, base, &PHP);
     // The option `startinline`.
     s.stack = PHP.states(&["root", "php"]);
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = s.text(start, end);
         if line.starts_with(">>> ") || line.starts_with("... ") {
             s.insert(Token::GenericPrompt, start, start + 4);
@@ -579,7 +553,7 @@ pub(crate) fn matlabsession(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_
     let mut continuation = false;
     // The length in characters of the last prompt or error put in between.
     let mut last = 0;
-    for (start, end) in lines(t) {
+    for (start, end) in lines(t, 0, t.len()) {
         let line = s.text(start, end);
         if let Some(prompt) = [">> ", ">>"].into_iter().find(|p| line.starts_with(p)) {
             s.insert(Token::GenericPrompt, start, start + prompt.len());

@@ -376,6 +376,21 @@ pub(crate) fn is_space(c: char) -> bool {
     c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
 }
 
+/// The lines of `t[start..end]` as Pygments' `line_re` (`.*?\n`) finds
+/// them: their starts and ends (after the `\n`) in `t`. The text after the
+/// last line end (which Pygments leaves out: only without the option
+/// `ensurenl` is there any) is a line too.
+fn lines(t: &str, start: usize, end: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
+    let mut at = start;
+    std::iter::from_fn(move || {
+        let rest = t.get(at..end).filter(|rest| !rest.is_empty())?;
+        let next = rest.find('\n').map_or(end, |i| at + i + 1);
+        let line = (at, next);
+        at = next;
+        Some(line)
+    })
+}
+
 /// Whether `c` ends a line for Python's `str.splitlines`.
 #[cfg(feature = "lexers-robotframework")]
 fn is_line_end(c: char) -> bool {

@@ -8,23 +8,9 @@
 //! line (Bird style, `>`), or as TeX outside `\begin{code}` and
 //! `\end{code}` (LaTeX style).
 
-use super::{is_space, splice_into};
+use super::{is_space, lines, splice_into};
 use crate::Token;
 use crate::engine::{Cx, Info, Spliced};
-
-/// The lines of `t` as `line_re` (`.*?\n`) finds them, and the text after
-/// the last line end (which Pygments leaves out: only without the option
-/// `ensurenl` is there any) as a line.
-fn lines(t: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
-    let mut start = 0;
-    std::iter::from_fn(move || {
-        let rest = t.get(start..).filter(|rest| !rest.is_empty())?;
-        let end = rest.find('\n').map_or(t.len(), |i| start + i + 1);
-        let line = (start, end);
-        start = end;
-        Some(line)
-    })
-}
 
 /// Puts the TeX lexer's tokens of `t[start..end]`, lexed alone, in between
 /// the code.
@@ -51,7 +37,7 @@ fn literate(t: &str, base: usize, cx: &mut Cx<'_>, inner: &'static Info, latex: 
         let mut in_code = false;
         // Where the TeX that waits starts, and where the last line ends.
         let (mut from, mut last) = (0, 0);
-        for (start, end) in lines(t) {
+        for (start, end) in lines(t, 0, t.len()) {
             let line = t
                 .get(start..end)
                 .unwrap_or_default()
@@ -73,7 +59,7 @@ fn literate(t: &str, base: usize, cx: &mut Cx<'_>, inner: &'static Info, latex: 
         let rest = if in_code { (last, last) } else { (from, last) };
         tex(cx, t, rest, &mut code);
     } else {
-        for (start, end) in lines(t) {
+        for (start, end) in lines(t, 0, t.len()) {
             let line = t.get(start..end).unwrap_or_default();
             match line.strip_prefix('>') {
                 // `(>[ \t]*)(.*\n)`: the `>` and the space after it.
