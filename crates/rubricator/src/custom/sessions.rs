@@ -13,7 +13,6 @@
 //! Julia help prompt while code is pending) after the output that follows
 //! it, these give the tokens in the order of the text.
 
-use super::lines;
 use crate::Token;
 use crate::engine::Cx;
 #[cfg(any(
@@ -30,7 +29,10 @@ use crate::engine::Cx;
     feature = "lexers-shell",
     feature = "lexers-sql"
 ))]
-use crate::engine::{Info, Spliced};
+use {
+    super::lines,
+    crate::engine::{Info, Spliced},
+};
 
 /// A session: its text, and the code (with the prompts to put in between)
 /// that waits for the inner lexer.
