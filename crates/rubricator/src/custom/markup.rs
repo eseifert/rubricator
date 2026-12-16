@@ -11,7 +11,7 @@
 use crate::Token;
 use crate::engine::{Cx, Spliced, span};
 
-use super::{lexer_of, line_ends};
+use super::{block_lexer, line_ends};
 
 /// The token of group `i`, as Pygments yields it (even if empty).
 fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
@@ -21,9 +21,11 @@ fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
 }
 
 /// `RstLexer._handle_sourcecode`: a `code` (`sourcecode`, `code-block`)
-/// directive. Its groups: 1 to 7 the directive's line (`..`, space, name,
-/// `::`, space, language, line ends), 8 the indentation of the first line
-/// of code, 9 its rest, 10 its line end, 11 the other lines.
+/// directive, whose code the lexer of its language lexes (unless the option
+/// `handlecodeblocks` is off, as in the other code blocks). Its groups: 1
+/// to 7 the directive's line (`..`, space, name, `::`, space, language,
+/// line ends), 8 the indentation of the first line of code, 9 its rest, 10
+/// its line end, 11 the other lines.
 pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize]) {
     let tokens = [
         Token::Punctuation,
@@ -44,7 +46,7 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
     let indent = span(s, 8)
         .and_then(|(a, e)| t.get(a..e))
         .map_or(0, |i| i.chars().count());
-    let Some(lexer) = lexer_of(t, language) else {
+    let Some(lexer) = block_lexer(cx, "handlecodeblocks", t, language) else {
         cx.push(Token::String, base + start, base + end);
         return;
     };
@@ -87,7 +89,7 @@ pub(crate) fn markdown_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usi
     }
     group(cx, base, s, 6, Token::Whitespace);
     if let Some((start, end)) = span(s, 7) {
-        match span(s, 2).and_then(|lang| lexer_of(t, lang)) {
+        match span(s, 2).and_then(|lang| block_lexer(cx, "handlecodeblocks", t, lang)) {
             Some(lexer) => cx.using(lexer, t, base, (start, end), &[]),
             None => cx.push(Token::String, base + start, base + end),
         }
@@ -105,7 +107,7 @@ pub(crate) fn tiddlywiki_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[u
     group(cx, base, s, 2, Token::String);
     group(cx, base, s, 3, Token::Text);
     if let Some((start, end)) = span(s, 4) {
-        match span(s, 2).and_then(|lang| lexer_of(t, lang)) {
+        match span(s, 2).and_then(|lang| block_lexer(cx, "handlecodeblocks", t, lang)) {
             Some(lexer) => cx.using(lexer, t, base, (start, end), &[]),
             None => cx.push(Token::String, base + start, base + end),
         }
@@ -114,13 +116,19 @@ pub(crate) fn tiddlywiki_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[u
 }
 
 /// `TiddlyWiki5Lexer._handle_cssblock`: a style block. Its groups: 1 the
-/// tag, 2 the line end, 3 the CSS, 4 the closing tag.
+/// tag, 2 the line end, 3 the CSS (a string if the option
+/// `handlecodeblocks` is off), 4 the closing tag (which Pygments loses
+/// then; it is kept here).
 #[cfg(feature = "lexers-markup")]
 pub(crate) fn tiddlywiki_cssblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize]) {
     group(cx, base, s, 1, Token::String);
     group(cx, base, s, 2, Token::String);
     if let Some((start, end)) = span(s, 3) {
-        cx.using(&crate::generated::CSS, t, base, (start, end), &[]);
+        if cx.options.switch("handlecodeblocks", true) {
+            cx.using(&crate::generated::CSS, t, base, (start, end), &[]);
+        } else {
+            cx.push(Token::String, base + start, base + end);
+        }
     }
     group(cx, base, s, 4, Token::String);
 }

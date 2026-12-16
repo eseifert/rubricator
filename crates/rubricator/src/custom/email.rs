@@ -9,14 +9,30 @@ use super::Call;
 use crate::Token;
 use crate::engine::span;
 
-/// `get_x_header_tokens` (without the option `highlight-X-header`): an
-/// `X-` header's field (group 1) and value (group 2), low-lighted.
+/// `get_x_header_tokens`: an `X-` header's field (group 1) and value
+/// (group 2), low-lighted, or with the option `highlight-X-header` as the
+/// other headers are (the value lexed alone from `root` and `header`).
 pub(crate) fn x_header(c: &mut Call<'_, '_>) {
+    let highlight = c.cx.options.switch("highlight-X-header", false);
+    let (field, value) = if highlight {
+        (Token::NameTag, None)
+    } else {
+        (Token::CommentSpecial, Some(Token::CommentMultiline))
+    };
     if let Some((a, e)) = span(c.s, 1) {
-        c.cx.push(Token::CommentSpecial, c.base + a, c.base + e);
+        c.cx.push(field, c.base + a, c.base + e);
     }
-    if let Some((a, e)) = span(c.s, 2) {
-        c.cx.push(Token::CommentMultiline, c.base + a, c.base + e);
+    let Some(range) = span(c.s, 2) else {
+        return;
+    };
+    if let Some(token) = value {
+        c.cx.push(token, c.base + range.0, c.base + range.1);
+    } else {
+        let stack: Vec<u16> = ["root", "header"]
+            .iter()
+            .filter_map(|s| c.g.state(s))
+            .collect();
+        c.cx.using_grammar(c.g, c.t, c.base, range, &stack);
     }
 }
 

@@ -659,18 +659,27 @@ pub(crate) fn gap_console(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>)
 
 /// `PythonConsoleLexer`: the code of the session (`Other.Code`, after
 /// `>>>` and `...`) goes to the Python lexer, the tracebacks
-/// (`Other.Traceback`) to the traceback lexer.
+/// (`Other.Traceback`) to the traceback lexer: Python 2's if the option
+/// `python3` is off and they are built.
 #[cfg(feature = "pycon")]
 pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     use crate::generated::{PYCON_BASE, PYTB, PYTHON};
 
+    #[cfg(feature = "lexers-python")]
+    let (python, traceback) = if cx.options.switch("python3", true) {
+        (&PYTHON, &PYTB)
+    } else {
+        (&crate::generated::PYTHON2, &crate::generated::PY2TB)
+    };
+    #[cfg(not(feature = "lexers-python"))]
+    let (python, traceback) = (&PYTHON, &PYTB);
     let Some(session) = cx.tokens_of(&PYCON_BASE, t, &[]) else {
         cx.push(Token::Text, base, base + t.len());
         return;
     };
-    let code = super::delegated(cx, t, &session, Token::OtherCode, &PYTHON);
+    let code = super::delegated(cx, t, &session, Token::OtherCode, python);
     drop(session);
-    let tokens = super::delegated(cx, t, &code, Token::OtherTraceback, &PYTB);
+    let tokens = super::delegated(cx, t, &code, Token::OtherTraceback, traceback);
     drop(code);
     for (token, range) in tokens.ranges() {
         cx.push(token, base + range.start, base + range.end);

@@ -69,9 +69,13 @@ fuzz_target!(|data: &[u8]| {
             ("builtinshighlighting", "0"),
             ("sourcemod", "0"),
             ("c99highlighting", "0"),
+            ("handlecodeblocks", "0"),
+            ("handle_annotateds", "0"),
+            ("highlight-X-header", "1"),
+            ("python3", "0"),
         ],
-        2 => &[("start", "code")],
-        _ => &[("start", "math")],
+        2 => &[("start", "code"), ("litstyle", "bird")],
+        _ => &[("start", "math"), ("litstyle", "latex")],
     };
     for (name, value) in own {
         options.set(name, value).unwrap();

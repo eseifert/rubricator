@@ -359,14 +359,24 @@ fn matches(cx: &mut Cx<'_>, g: &Grammar, name: &str, text: &str) -> bool {
         .is_some_and(|p| crate::interp::pattern(g, p, text.as_bytes(), 0, cx, &mut []).is_some())
 }
 
-/// The lexer of a name in `t` (Python's `get_lexer_by_name(name.strip())`),
-/// if it is built.
+/// The lexer of the language of a code block, named in `t`
+/// (`get_lexer_by_name(name.strip())`), if it is built and the lexer's own
+/// option `switch` (on by default) is not off: a code block without one
+/// is a string.
 #[cfg(any(
     feature = "markdown",
     feature = "restructuredtext",
     feature = "lexers-arturo"
 ))]
-fn lexer_of(t: &str, (start, end): (usize, usize)) -> Option<&'static Info> {
+fn block_lexer(
+    cx: &Cx<'_>,
+    switch: &str,
+    t: &str,
+    (start, end): (usize, usize),
+) -> Option<&'static Info> {
+    if !cx.options.switch(switch, true) {
+        return None;
+    }
     let name = t.get(start..end)?.trim_matches(is_space);
     crate::generated::by_alias(&name.to_lowercase())
 }

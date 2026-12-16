@@ -90,10 +90,20 @@ OWN_OPTION_SETS = [
     ("sp", {"sourcemod": False}),
     ("lasso", {"builtinshighlighting": False}),
     ("html+lasso", {"builtinshighlighting": False}),
+    ("restructuredtext", {"handlecodeblocks": False}),
+    ("markdown", {"handlecodeblocks": False}),
+    ("tid", {"handlecodeblocks": False}),
+    ("arturo", {"handle_annotateds": False}),
+    ("email", {"highlight-X-header": True}),
+    ("pycon", {"python3": False}),
+    ("literate-haskell", {"litstyle": "bird"}),
+    ("literate-haskell", {"litstyle": "latex"}),
+    ("literate-cryptol", {"litstyle": "bird"}),
+    ("literate-idris", {"litstyle": "any"}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
-# Texts with words that the lexers' own options switch, besides the corpus'.
+# Texts with what the lexers' own options change, besides the corpus'.
 C_TYPES = "FILE *f; size_t n; int8_t a; uint64_t b; atomic_bool c; dev_t d; cpu_set_t e;\n"
 OWN_OPTION_TEXTS = {
     "c": C_TYPES,
@@ -105,6 +115,16 @@ OWN_OPTION_TEXTS = {
     "sp": "Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n",
     "lasso": "[local(x = string_findregexp('a', -find='b')) #x->size]\n",
     "html+lasso": "<p>[output(string_uppercase('a'))]</p>\n",
+    "restructuredtext": "Code:\n\n.. code:: python\n\n   def f(x):\n       return x\n\nEnd.\n",
+    "markdown": "Code:\n\n```python\ndef f(x):\n    return x\n```\n",
+    "tid": "```python\ndef f(x): return x\n```\n\n<style>\np { color: red }\n</style>\n",
+    "arturo": "x: {!python def f(x): return x}\nprint x\n",
+    "email": "From: a@b.c\nX-Mailer: Mail <a@b.c> (Mon, 1 Jan 2024)\n  folded\nSubject: x\n\nBody\n",
+    "pycon": ">>> print 'a', 1L\na 1\n>>> raise E, 'x'\nTraceback (most recent call last):\n"
+             "  File \"<stdin>\", line 1, in <module>\nE: x\n",
+    "literate-haskell": "\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n",
+    "literate-cryptol": "\\section{A}\n> f x = x\n\\begin{code}\ng = 1\n\\end{code}\n",
+    "literate-idris": "> f : Nat\n\\begin{code}\ng = 1\n\\end{code}\n",
 }
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.

@@ -27,11 +27,17 @@ fn tex(cx: &mut Cx<'_>, t: &str, (start, end): (usize, usize), code: &mut Splice
 }
 
 /// `LiterateLexer.get_tokens_unprocessed` with `inner` as the base lexer,
-/// in LaTeX style if `latex` (else as the text starts: with `%` or `\`, or
-/// nothing but space).
+/// in LaTeX style if `latex`, else as the option `litstyle` says (Bird
+/// style if `bird`, LaTeX style if anything else) or, without it, as the
+/// text starts (LaTeX style with `%` or `\`, or nothing but space).
 fn literate(t: &str, base: usize, cx: &mut Cx<'_>, inner: &'static Info, latex: bool) {
-    let first = t.trim_start_matches(is_space).chars().next();
-    let latex = latex || first.is_none_or(|c| c == '%' || c == '\\');
+    let latex = latex
+        || if let Some(style) = cx.options.text("litstyle") {
+            style != "bird"
+        } else {
+            let first = t.trim_start_matches(is_space).chars().next();
+            first.is_none_or(|c| c == '%' || c == '\\')
+        };
     let mut code = Spliced::default();
     if latex {
         let mut in_code = false;
@@ -80,7 +86,8 @@ pub(crate) fn haskell(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     literate(t, base, cx, &crate::generated::HASKELL, false);
 }
 
-/// `LiterateAgdaLexer`, always in LaTeX style.
+/// `LiterateAgdaLexer`, always in LaTeX style (Pygments raises an error
+/// if the option `litstyle` is set).
 pub(crate) fn agda(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     literate(t, base, cx, &crate::generated::AGDA, true);
 }

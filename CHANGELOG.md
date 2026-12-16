@@ -11,6 +11,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - `Options` with `Lexer::highlight_with` and `tokens_with`: the options all of Pygments' lexers take (`stripnl`, `stripall`, `ensurenl`, `tabsize`).
 - Lexers' own options that set where they start: PHP's `startinline`, Typst's `start`, Lasso's `requiredelimiters`.
 - Lexers' own switches of names: C's `stdlibhighlighting` and the like (also C++, CUDA, ...), PHP's, Lasso's and SourcePawn's builtins.
+- Own options of hand-written lexers: `handlecodeblocks`, Arturo's `handle_annotateds`, e-mail's `highlight-X-header`, pycon's `python3`, `litstyle`.
 
 ### Changed
 

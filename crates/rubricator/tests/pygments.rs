@@ -191,6 +191,22 @@ fn last_lines_without_line_end_are_kept() {
     }
 }
 
+/// With `handlecodeblocks` off, `TiddlyWiki`'s code and style blocks are
+/// strings and keep their closing markers, which Pygments' lexer loses.
+#[test]
+fn tiddlywiki_blocks_keep_their_ends() {
+    let lexer = Lexer::by_name("tid").unwrap();
+    let mut options = Options::new();
+    options.set("handlecodeblocks", "off").unwrap();
+    let code = "```python\nx = 1\n```\n<style>\np {}\n</style>\n";
+    let got = raw(lexer, code, &options);
+    let text: String = got.iter().map(|(_, text)| text.as_str()).collect();
+    assert_eq!(text, code);
+    for block in ["x = 1\n", "p {}\n"] {
+        assert!(got.contains(&("Literal.String".to_owned(), block.to_owned())));
+    }
+}
+
 #[test]
 fn names() {
     assert!(Lexer::by_name("Python3").is_some());

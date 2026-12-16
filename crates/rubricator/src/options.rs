@@ -56,6 +56,11 @@ use crate::custom::is_space;
 /// | `c99highlighting` | C and its kin | on | C99's types (`int8_t`) are types |
 /// | `c11highlighting` | C and its kin | on | C11's atomic types (`atomic_int`) are types |
 /// | `platformhighlighting` | C and its kin | on | Linux's types (`cpu_set_t`) are types |
+/// | `handlecodeblocks` | reStructuredText, Markdown, `TiddlyWiki` | on | lexes code blocks with the lexer of their language (if built), not as strings |
+/// | `handle_annotateds` | Arturo | on | lexes strings annotated with a language with its lexer (if built), not as strings |
+/// | `highlight-X-header` | e-mail | off | lexes `X-` headers as the others, not as comments |
+/// | `python3` | Python console sessions | on | lexes the code and tracebacks as Python 3's, not Python 2's (whose lexers need the feature `lexers-python`; without it, Python 3's lex them) |
+/// | `litstyle` | literate Haskell, Cryptol and Idris | as the text starts | `bird` takes code after `>`, any other value code between `\begin{code}` and `\end{code}` (Agda always does) |
 ///
 /// C's kin are the lexers derived from Pygments' C lexers: C++, CUDA,
 /// Arduino, Objective-C and others.
@@ -86,6 +91,8 @@ enum Value {
     Switch(bool),
     /// One of the option's choices, in lowercase.
     Choice(&'static str),
+    /// Any text.
+    Text(String),
 }
 
 /// What a lexer's own option takes.
@@ -94,6 +101,8 @@ enum Kind {
     Switch,
     /// One of these, ignoring case (`get_choice_opt` with `normcase`).
     Choice(&'static [&'static str]),
+    /// Any text (`options.get`).
+    Text,
 }
 
 /// The lexers' own options rubricator takes.
@@ -108,6 +117,11 @@ const OWN: &[(&str, Kind)] = &[
     ("c99highlighting", Kind::Switch),
     ("c11highlighting", Kind::Switch),
     ("platformhighlighting", Kind::Switch),
+    ("handlecodeblocks", Kind::Switch),
+    ("handle_annotateds", Kind::Switch),
+    ("highlight-X-header", Kind::Switch),
+    ("python3", Kind::Switch),
+    ("litstyle", Kind::Text),
 ];
 
 /// The default options, for lexers that Pygments makes without the options
@@ -214,6 +228,7 @@ impl Options {
                 let value = match kind {
                     Kind::Switch => Value::Switch(switch(name, value)?),
                     Kind::Choice(choices) => Value::Choice(choice(name, value, choices)?),
+                    Kind::Text => Value::Text(value.to_owned()),
                 };
                 self.own.retain(|(own, _)| own != name);
                 self.own.push((name, value));
@@ -228,16 +243,40 @@ impl Options {
         !self.own.is_empty()
     }
 
+    /// The value of a lexer's own option, if set.
+    fn own(&self, name: &str) -> Option<&Value> {
+        self.own
+            .iter()
+            .find_map(|(own, value)| (*own == name).then_some(value))
+    }
+
     /// Whether a lexer's own option is set to this value (a switch `true`
-    /// or `false`, a choice in lowercase).
+    /// or `false`, a choice in lowercase, a text as it is).
     pub(crate) fn is(&self, name: &str, value: &str) -> bool {
-        self.own.iter().any(|(own, v)| {
-            *own == name
-                && match v {
-                    Value::Switch(on) => value == if *on { "true" } else { "false" },
-                    Value::Choice(choice) => *choice == value,
-                }
+        self.own(name).is_some_and(|v| match v {
+            Value::Switch(on) => value == if *on { "true" } else { "false" },
+            Value::Choice(choice) => *choice == value,
+            Value::Text(text) => text == value,
         })
+    }
+
+    /// Whether a lexer's own switch is on (`default` if it is not set).
+    // For hand-written lexers, which may be left out.
+    #[allow(dead_code)]
+    pub(crate) fn switch(&self, name: &str, default: bool) -> bool {
+        match self.own(name) {
+            Some(Value::Switch(on)) => *on,
+            _ => default,
+        }
+    }
+
+    /// The text a lexer's own option of any text is set to, if set.
+    #[allow(dead_code)]
+    pub(crate) fn text(&self, name: &str) -> Option<&str> {
+        match self.own(name) {
+            Some(Value::Text(text)) => Some(text),
+            _ => None,
+        }
     }
 
     /// The options a lexer runs with: Robot Framework's lexer sets
@@ -419,6 +458,12 @@ mod tests {
             "Value for option start must be one of markup, code, math"
         );
         assert!(options.set("requiredelimiters", "2").is_err());
+        assert!(options.switch("startinline", false) && options.switch("python3", true));
+        options.set("python3", "0").unwrap();
+        options.set("litstyle", "Bird").unwrap();
+        assert!(!options.switch("python3", true));
+        assert_eq!(options.text("litstyle"), Some("Bird"));
+        assert_eq!(options.text("start"), None);
     }
 
     #[test]
