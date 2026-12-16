@@ -386,6 +386,25 @@ fn slots<'s>(store: &'s mut [usize; SLOTS], heap: &'s mut Vec<usize>, n: usize) 
     }
 }
 
+/// The end of the match of pattern `p` at `pos` ([`pattern`] without its
+/// groups).
+pub(crate) fn pattern_end(
+    g: &Grammar,
+    p: &Pattern,
+    b: &[u8],
+    pos: usize,
+    cx: &mut Cx<'_>,
+) -> Option<usize> {
+    let (rule, end) = engine::run(g, p.dfa, b, pos, &mut cx.fuel);
+    if rule == NONE {
+        return None;
+    }
+    match p.prog {
+        Some(prog) => engine::backtrack(g, g.progs.get(usize::from(prog))?, b, pos, cx),
+        None => Some(end),
+    }
+}
+
 /// Pattern `p` of a lexer's Python code at `pos`, as `re.match` matches it:
 /// the end of the match, its groups in `out` (group i in `out[2 * i]` and
 /// `out[2 * i + 1]`).
@@ -397,13 +416,7 @@ pub(crate) fn pattern(
     cx: &mut Cx<'_>,
     out: &mut [usize],
 ) -> Option<usize> {
-    let (rule, mut end) = engine::run(g, p.dfa, b, pos, &mut cx.fuel);
-    if rule == NONE {
-        return None;
-    }
-    if let Some(prog) = p.prog {
-        end = engine::backtrack(g, g.progs.get(usize::from(prog))?, b, pos, cx)?;
-    }
+    let end = pattern_end(g, p, b, pos, cx)?;
     let mut store = [usize::MAX; SLOTS];
     let mut heap = Vec::new();
     let s = slots(&mut store, &mut heap, p.groups.slots);

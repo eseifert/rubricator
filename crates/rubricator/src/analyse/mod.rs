@@ -38,7 +38,7 @@ pub(crate) fn score(class: &str, text: &str) -> f64 {
 /// the order `guess` tries them (by class name): each class's first alias
 /// and its score.
 pub(crate) fn scores(text: &str) -> impl Iterator<Item = (&'static str, f64)> + '_ {
-    classes().filter_map(move |(class, alias, ..)| {
+    classes().filter_map(move |&(class, alias, ..)| {
         let s = score(class, text);
         (s > 0.0).then_some((alias, s))
     })
@@ -137,7 +137,12 @@ fn find(s: &str, name: &str, groups: &mut [usize]) -> bool {
     };
     let mut out = Out::default();
     let mut cx = Cx::new(&mut out, s);
-    crate::interp::pattern(g, p, s.as_bytes(), 0, &mut cx, groups).is_some()
+    if groups.is_empty() {
+        // Whether it matches: its groups are not needed.
+        crate::interp::pattern_end(g, p, s.as_bytes(), 0, &mut cx).is_some()
+    } else {
+        crate::interp::pattern(g, p, s.as_bytes(), 0, &mut cx, groups).is_some()
+    }
 }
 
 /// The text of group 1 of each match of pattern `name` (searched for) in
@@ -237,42 +242,85 @@ fn looks_like_xml(t: Text<'_>) -> bool {
 }
 
 /// The base name of a path (the last part after `/` or `\`), as
-/// `Lexer::for_filename` takes it.
-fn base_name(path: &str) -> Vec<char> {
-    path.rsplit(['/', '\\'])
-        .next()
-        .unwrap_or(path)
-        .chars()
-        .collect()
+/// `Lexer::for_filename` takes it, and its characters.
+fn base_name(path: &str) -> (&str, Vec<char>) {
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    (name, name.chars().collect())
 }
 
-/// Pygments' lexer classes (`tables::CLASSES`): the name, the first alias,
-/// the priority, the file name patterns and the alias patterns.
-fn classes() -> impl Iterator<Item = (&'static str, &'static str, f64, &'static str, &'static str)>
-{
-    tables::CLASSES.split('\n').filter_map(|line| {
-        let mut f = line.split('\t');
-        Some((
-            f.next()?,
-            f.next()?,
-            f.next()?.parse().ok()?,
-            f.next()?,
-            f.next()?,
-        ))
-    })
+/// One of Pygments' lexer classes: its name, first alias, priority, file
+/// name patterns and alias patterns.
+type Class = (&'static str, &'static str, f64, Vec<Glob>, Vec<Glob>);
+
+/// Pygments' lexer classes (`tables::CLASSES`), read once.
+fn classes() -> impl Iterator<Item = &'static Class> {
+    static CLASSES: std::sync::OnceLock<Vec<Class>> = std::sync::OnceLock::new();
+    CLASSES
+        .get_or_init(|| {
+            tables::CLASSES
+                .split('\n')
+                .filter_map(|line| {
+                    let mut f = line.split('\t');
+                    Some((
+                        f.next()?,
+                        f.next()?,
+                        f.next()?.parse().ok()?,
+                        globs(f.next()?),
+                        globs(f.next()?),
+                    ))
+                })
+                .collect()
+        })
+        .iter()
+}
+
+/// A file name pattern, sorted by what it takes to match it.
+enum Glob {
+    /// A name without wildcards: the name itself.
+    Name(&'static str),
+    /// `*` and a name without wildcards: names that end in it.
+    Suffix(&'static str),
+    /// Any other (`fnmatch`), with its pattern.
+    Other(&'static str, Vec<char>),
+}
+
+impl Glob {
+    /// Whether the pattern has a `*` (which `get_lexer_for_filename`
+    /// rates lower).
+    fn has_star(&self) -> bool {
+        match self {
+            Glob::Name(_) => false,
+            Glob::Suffix(_) => true,
+            Glob::Other(p, _) => p.contains('*'),
+        }
+    }
+
+    /// Whether it matches a base name (also given as characters).
+    fn matches(&self, name: &str, chars: &[char]) -> bool {
+        match self {
+            Glob::Name(p) => *p == name,
+            Glob::Suffix(rest) => name.ends_with(rest),
+            Glob::Other(_, p) => crate::fnmatch(p, chars),
+        }
+    }
 }
 
 /// The patterns of a list of `tables::CLASSES`.
-fn patterns(list: &str) -> impl Iterator<Item = &str> {
-    list.split('\x1f').filter(|p| !p.is_empty())
+fn globs(list: &'static str) -> Vec<Glob> {
+    let wild = |p: &str| p.contains(['*', '?', '[']);
+    list.split('\x1f')
+        .filter(|p| !p.is_empty())
+        .map(|p| match p.strip_prefix('*') {
+            _ if !wild(p) => Glob::Name(p),
+            Some(rest) if !wild(rest) => Glob::Suffix(rest),
+            _ => Glob::Other(p, p.chars().collect()),
+        })
+        .collect()
 }
 
-/// Whether one of the patterns matches the name.
-fn any_match(patterns: impl IntoIterator<Item = &'static str>, name: &[char]) -> bool {
-    patterns.into_iter().any(|p| {
-        let p: Vec<char> = p.chars().collect();
-        crate::fnmatch(&p, name)
-    })
+/// Whether one of the patterns matches the base name.
+fn any_match(globs: &[Glob], name: &str, chars: &[char]) -> bool {
+    globs.iter().any(|g| g.matches(name, chars))
 }
 
 /// The first alias of the lexer class Pygments picks for a file name and
@@ -281,14 +329,14 @@ fn any_match(patterns: impl IntoIterator<Item = &'static str>, name: &[char]) ->
 /// code (its priority if there is no code), plus a half for a pattern
 /// without `*`, then by class name.
 pub(crate) fn for_filename(path: &str, code: &str) -> Option<&'static str> {
-    let name = base_name(path);
+    let (name, chars) = base_name(path);
     let mut best: Option<(f64, &str, &str)> = None;
-    for (class, alias, priority, filenames, _) in classes() {
-        for pattern in patterns(filenames) {
-            if !any_match([pattern], &name) {
+    for &(class, alias, priority, ref filenames, _) in classes() {
+        for glob in filenames {
+            if !glob.matches(name, &chars) {
                 continue;
             }
-            let bonus = if pattern.contains('*') { 0.0 } else { 0.5 };
+            let bonus = if glob.has_star() { 0.0 } else { 0.5 };
             let rating = if code.is_empty() {
                 priority + bonus
             } else {
@@ -314,12 +362,12 @@ type Rank<'a> = (f64, bool, f64, &'a str);
 /// a set: of several, which one depends on the hashes of the classes; this
 /// takes the best of them.
 pub(crate) fn guess_for_filename(path: &str, code: &str) -> Option<&'static str> {
-    let name = base_name(path);
+    let (name, chars) = base_name(path);
     let matching: Vec<_> = classes()
         .filter_map(|(class, alias, priority, filenames, alias_filenames)| {
-            let primary = any_match(patterns(filenames), &name);
-            let secondary = any_match(patterns(alias_filenames), &name);
-            (primary || secondary).then_some((class, alias, priority, primary && !secondary))
+            let primary = any_match(filenames, name, &chars);
+            let secondary = any_match(alias_filenames, name, &chars);
+            (primary || secondary).then_some((*class, *alias, *priority, primary && !secondary))
         })
         .collect();
     if let [(_, alias, _, _)] = matching.as_slice() {
@@ -456,7 +504,7 @@ mod tests {
             if i % 10 == 0 {
                 let listed: Vec<(&str, f64)> = scores(text).collect();
                 let expected: Vec<(&str, f64)> = classes()
-                    .filter_map(|(class, alias, ..)| want.get(&(i, class)).map(|&s| (alias, s)))
+                    .filter_map(|&(class, alias, ..)| want.get(&(i, class)).map(|&s| (alias, s)))
                     .filter(|&(_, s)| s > 0.0)
                     .collect();
                 assert_eq!(listed, expected, "{text:?}");
@@ -554,8 +602,8 @@ mod tests {
         let alias = |class: &serde_json::Value| {
             class.as_str().and_then(|c| {
                 classes()
-                    .find(|&(name, ..)| name == c)
-                    .map(|(_, alias, ..)| alias)
+                    .find(|&&(name, ..)| name == c)
+                    .map(|&(_, alias, ..)| alias)
             })
         };
         let mut wrong = Vec::new();
@@ -597,8 +645,8 @@ mod tests {
             let text = &texts[g[0].as_u64().unwrap() as usize];
             let want = built(g[1].as_str().and_then(|c| {
                 classes()
-                    .find(|&(name, ..)| name == c)
-                    .map(|(_, alias, ..)| alias)
+                    .find(|&&(name, ..)| name == c)
+                    .map(|&(_, alias, ..)| alias)
             }));
             let found = built(guess(text));
             if found != want {
