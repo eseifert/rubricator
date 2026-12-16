@@ -4,13 +4,15 @@
 //! Highlights arbitrary text with a lexer (chosen by the first byte) and checks that the tokens,
 //! put together, are the text as the lexers prepare it (line ends turned
 //! into `\n`, without blank lines at the start and the end, but for the
-//! last line end after an empty last token). Any panic,
-//! hang or excessive allocation is a bug.
+//! last line end after an empty last token), and that the tokens as
+//! Pygments gives them are that text with its line end, and joined as
+//! docutils joins them, the highlighted tokens. Any panic, hang or
+//! excessive allocation is a bug.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use rubricator::Lexer;
+use rubricator::{Lexer, Token};
 
 fuzz_target!(|data: &[u8]| {
     let Some((&first, rest)) = data.split_first() else {
@@ -35,4 +37,29 @@ fuzz_target!(|data: &[u8]| {
         joined == trimmed || joined.strip_suffix('\n') == Some(trimmed),
         "{joined:?} is not {trimmed:?}"
     );
+
+    let tokens = lexer.tokens(code);
+    let mut whole = String::new();
+    let mut merged: Vec<(Token, String)> = Vec::new();
+    for (token, text) in tokens.iter() {
+        whole.push_str(text);
+        match merged.last_mut() {
+            Some((last, joined)) if *last == token => joined.push_str(text),
+            _ => merged.push((token, text.to_owned())),
+        }
+    }
+    assert_eq!(whole.strip_suffix('\n'), Some(trimmed));
+    if let Some((_, last)) = merged.last_mut() {
+        if last.ends_with('\n') {
+            last.pop();
+        }
+        if last.is_empty() {
+            merged.pop();
+        }
+    }
+    let want: Vec<(Token, String)> = highlighted
+        .iter()
+        .map(|(token, text)| (token, text.to_owned()))
+        .collect();
+    assert_eq!(merged, want);
 });

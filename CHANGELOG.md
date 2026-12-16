@@ -4,6 +4,11 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- `Lexer::tokens` and `LoadedLexer::tokens`: the tokens as Pygments' `get_tokens` gives them, not joined, with the final line end.
+- `Token::name`: Pygments' name of a token type (`Literal.String.Double`).
+
 ## [0.6.0] - 2026-12-16
 
 All of Pygments' 600 lexers with a name, Pygments' guess of a lexer from the code alone, and faster lexing of Makefiles, PHP, C#, Java and reStructuredText.

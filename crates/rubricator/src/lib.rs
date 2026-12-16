@@ -13,7 +13,9 @@
 //! a lexer for. [`Lexer::highlight`] prepares the code as Pygments does
 //! (line ends, blank lines at the start and the end) and returns its
 //! tokens, adjacent tokens of the same type joined, without the line end
-//! Pygments adds at the end (as docutils' `code_analyzer` gives them).
+//! Pygments adds at the end (as docutils' `code_analyzer` gives them);
+//! [`Lexer::tokens`] returns them as Pygments' `get_tokens` does, not
+//! joined and with that line end.
 //!
 //! The lexers are generated from Pygments' grammars: per state of a
 //! grammar, a deterministic automaton finds the rule that Pygments' regular
@@ -87,6 +89,15 @@ macro_rules! tokens {
                 }
             }
 
+            /// Pygments' name of the type without `Token.`
+            /// (`Literal.String.Double`, `Text` for plain text), as Python's
+            /// `str()` gives it after `Token.`.
+            pub fn name(self) -> &'static str {
+                match self {
+                    $(Token::$variant => $name,)*
+                }
+            }
+
             /// Pygments' short class name (`s2`), as its HTML formatter and
             /// docutils' `short` token names use it; empty for plain text.
             /// A type that is not one of Pygments' standard types (which some
@@ -128,35 +139,37 @@ impl Token {
     }
 }
 
-/// Code split into tokens (see [`Lexer::highlight`]).
+/// Code split into tokens (see [`Lexer::highlight`] and [`Lexer::tokens`]).
 #[derive(Debug, Clone)]
 pub struct Highlighted<'a> {
     text: Cow<'a, str>,
     /// The tokens: their types and lengths, one after the other from the
     /// start of the text.
     tokens: Vec<(Token, u32)>,
-    /// Whether a token longer than `u32::MAX` bytes has several entries of
-    /// its type (which go together again: adjacent tokens are of other
-    /// types).
-    split: bool,
+    /// The entries that continue the token of the entry before (a token
+    /// longer than `u32::MAX` bytes takes several), in order.
+    continued: Vec<usize>,
 }
 
 impl Highlighted<'_> {
     /// The tokens and their text, in order.
     pub fn iter(&self) -> impl Iterator<Item = (Token, &str)> {
-        let (mut i, mut at) = (0, 0usize);
+        let (mut i, mut at, mut c) = (0, 0usize, 0);
+        // Whether any entry continues a token (none but in code of more than
+        // 4 GiB): the test stays out of the loop otherwise.
+        let split = !self.continued.is_empty();
         std::iter::from_fn(move || {
             let &(token, len) = self.tokens.get(i)?;
             i += 1;
             let start = at;
             at += len as usize;
-            while self.split
-                && let Some(&(next, more)) = self.tokens.get(i)
-                && next == token
-                && more > 0
+            while split
+                && self.continued.get(c) == Some(&i)
+                && let Some(&(_, more)) = self.tokens.get(i)
             {
                 at += more as usize;
                 i += 1;
+                c += 1;
             }
             Some((token, self.text.get(start..at).unwrap_or_default()))
         })
@@ -324,38 +337,74 @@ impl Lexer {
     /// nothing gives an empty token, as in Pygments, which docutils keeps
     /// (unless it joins the token before).
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
-        highlight(code, |text, cx| self.0.lex(text, 0, &[], cx))
+        highlight(code, true, |text, cx| self.0.lex(text, 0, &[], cx))
+    }
+
+    /// Splits `code` into tokens as Pygments' `get_tokens` gives them.
+    ///
+    /// The code is prepared as for [`Lexer::highlight`], but the tokens are
+    /// those the lexer yields, one by one: adjacent tokens of the same type
+    /// are not joined, and the last ends with the line end that Pygments
+    /// adds. Joined, they are the tokens of [`Lexer::highlight`] (but for
+    /// that line end). Pygments' formatters take these tokens.
+    ///
+    /// ```
+    /// use rubricator::{Lexer, Token};
+    ///
+    /// let lexer = Lexer::by_name("python").unwrap();
+    /// let tokens = lexer.tokens("'a'");
+    /// let tokens: Vec<_> = tokens.iter().collect();
+    /// let quote = (Token::StringSingle, "'");
+    /// let a = (Token::StringSingle, "a");
+    /// assert_eq!(tokens, [quote, a, quote, (Token::Whitespace, "\n")]);
+    /// let joined = lexer.highlight("'a'");
+    /// assert_eq!(joined.iter().collect::<Vec<_>>(), [(Token::StringSingle, "'a'")]);
+    /// ```
+    pub fn tokens(self, code: &str) -> Highlighted<'_> {
+        highlight(code, false, |text, cx| self.0.lex(text, 0, &[], cx))
     }
 }
 
-/// The tokens `lex` makes of `code`, prepared and joined as
-/// [`Lexer::highlight`] says.
-fn highlight(code: &str, lex: impl FnOnce(&str, &mut engine::Cx<'_>)) -> Highlighted<'_> {
+/// The tokens `lex` makes of `code`, prepared as [`Lexer::highlight`] says,
+/// and joined as it says if `join`, else as Pygments gives them.
+fn highlight(
+    code: &str,
+    join: bool,
+    lex: impl FnOnce(&str, &mut engine::Cx<'_>),
+) -> Highlighted<'_> {
     let text = prepare(code);
     // Code has about one token per ten bytes (less often more than one per
     // five), each of 8 bytes; the list grows where it needs to.
     let mut out = Out {
         tokens: Vec::with_capacity(text.len() / 16 + 16),
+        join,
         ..Out::default()
     };
     lex(&text, &mut engine::Cx::new(&mut out, &text));
-    let (end, split) = (if out.end == usize::MAX { 0 } else { out.end }, out.split);
-    let mut tokens = out.tokens;
+    let end = if out.end == usize::MAX { 0 } else { out.end };
+    let Out {
+        mut tokens,
+        mut continued,
+        ..
+    } = out;
     // docutils removes the line end Pygments adds (`removesuffix`), and the
     // last token if that leaves it empty.
-    if let Some((_, len)) = tokens.last_mut() {
+    if join && let Some((_, len)) = tokens.last_mut() {
         if end > 0 && text.as_bytes().get(end - 1) == Some(&b'\n') && *len > 0 {
             *len -= 1;
         }
         if *len == 0 {
             tokens.pop();
+            if continued.last() == Some(&tokens.len()) {
+                continued.pop();
+            }
         }
     }
     tokens.shrink_to_fit();
     Highlighted {
         text,
         tokens,
-        split,
+        continued,
     }
 }
 
@@ -428,7 +477,15 @@ impl LoadedLexer {
 
     /// Splits `code` into tokens, as [`Lexer::highlight`] does.
     pub fn highlight<'a>(&self, code: &'a str) -> Highlighted<'a> {
-        highlight(code, |text, cx| {
+        highlight(code, true, |text, cx| {
+            interp::lex(&self.grammar, text, 0, &[], cx);
+        })
+    }
+
+    /// Splits `code` into tokens as Pygments' `get_tokens` gives them, as
+    /// [`Lexer::tokens`] does.
+    pub fn tokens<'a>(&self, code: &'a str) -> Highlighted<'a> {
+        highlight(code, false, |text, cx| {
             interp::lex(&self.grammar, text, 0, &[], cx);
         })
     }
@@ -449,7 +506,7 @@ impl Default for Out {
             start: 0,
             end: usize::MAX,
             join: true,
-            split: false,
+            continued: Vec::new(),
         }
     }
 }
@@ -556,8 +613,9 @@ struct Out {
     /// Whether adjacent tokens of the same type are joined (as docutils
     /// does with all of them in the end).
     join: bool,
-    /// Whether a token takes several entries.
-    split: bool,
+    /// The entries that continue the token of the entry before (one
+    /// longer than `u32::MAX` bytes), in order.
+    continued: Vec<usize>,
 }
 
 impl Out {
@@ -613,6 +671,7 @@ impl Out {
     fn add(&mut self, token: Token, len: usize) {
         self.end += len;
         let mut len = len;
+        let mut continues = false;
         if self.join
             && let Some((last, last_len)) = self.tokens.last_mut()
             && *last == token
@@ -623,16 +682,19 @@ impl Out {
             if len == 0 {
                 return;
             }
-            self.split = true;
+            continues = true;
         }
         loop {
             let part = len.min(u32::MAX as usize);
+            if continues {
+                self.continued.push(self.tokens.len());
+            }
             self.tokens.push((token, part as u32));
             len -= part;
             if len == 0 {
                 return;
             }
-            self.split = true;
+            continues = true;
         }
     }
 
@@ -695,6 +757,29 @@ mod tests {
         raw.push(Token::Name, 4, 6);
         raw.push(Token::Name, 6, 7);
         assert_eq!(ranges(&raw), [(Token::Name, 4, 6), (Token::Name, 6, 7)]);
+    }
+
+    /// A token longer than `u32::MAX` bytes takes several entries, which
+    /// are marked as continued (unjoined tokens of a type stay apart).
+    #[test]
+    fn long_tokens_continue_in_entries() {
+        let max = u32::MAX as usize;
+        let mut raw = Out {
+            join: false,
+            ..Out::default()
+        };
+        raw.push(Token::Name, 0, max + 5);
+        raw.push(Token::Name, max + 5, max + 8);
+        assert_eq!(
+            raw.tokens,
+            [(Token::Name, u32::MAX), (Token::Name, 5), (Token::Name, 3)]
+        );
+        assert_eq!(raw.continued, [1]);
+        let mut out = Out::default();
+        out.push(Token::Name, 0, 2);
+        out.push(Token::Name, 2, max + 3);
+        assert_eq!(out.tokens, [(Token::Name, u32::MAX), (Token::Name, 3)]);
+        assert_eq!(out.continued, [1]);
     }
 
     #[test]

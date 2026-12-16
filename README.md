@@ -38,6 +38,11 @@ let matlab = "function y = f(x)\n  y = x;\nend\n";
 assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
 // Without a file name, by the code alone.
 assert_eq!(Lexer::guess("#!/usr/bin/env python\nprint(1)\n").map(Lexer::name), Some("Python"));
+// The tokens as Pygments' `get_tokens` gives them: not joined, with the
+// final line end, and the type's name (`Literal.String.Single`).
+for (token, text) in lexer.tokens("print('Hello')").iter() {
+    println!("{} {text:?}", token.name());
+}
 ```
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:
@@ -76,7 +81,7 @@ Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.8 M
 
 ## Compatibility with Pygments
 
-rubricator gives what docutils' `code_analyzer` makes of `pygments.lex`: the input prepared as Pygments prepares it, Pygments' tokens with adjacent tokens of the same type joined, and the final line end removed. Each token has Pygments' type, its short class name and its long one. The lexers are generated from the pinned Pygments 2.21.0, and CI checks that the grammars, the generated lexers and the expected tokens are up to date with it.
+rubricator gives what docutils' `code_analyzer` makes of `pygments.lex`: the input prepared as Pygments prepares it, Pygments' tokens with adjacent tokens of the same type joined, and the final line end removed (`Lexer::highlight`); and Pygments' tokens as `get_tokens` gives them, as its formatters take them (`Lexer::tokens`). Each token has Pygments' type, its short class name and its long one. The lexers are generated from the pinned Pygments 2.21.0, and CI checks that the grammars, the generated lexers and the expected tokens are up to date with it.
 
 Where rubricator differs:
 
@@ -95,7 +100,7 @@ rubricator compiles Pygments' lexers rather than porting them by hand:
 1. **Snapshots** (`grammars/NAME.toml`): `scripts/snapshot.py` writes each lexer's rules as Pygments processes them, so that a Pygments update shows as a diff of rules.
 2. **Overrides** (`grammars/NAME.override.toml`): where a lexer does more in Python than its rules, they name hand-written Rust for it (`crates/rubricator/src/custom`): filters of tokens, callbacks, whole lexers.
 3. **Generator** (`crates/rubricator-gen`, not published): parses each pattern as Python's `re` does, builds one deterministic automaton per state that finds the rule Python's backtracking would match, and writes each lexer's automata and rules as compact data (`NAME.bin`, in the library for the lexers on by default and in data crates for the others).
-4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and joins the tokens as docutils does.
+4. **Library** (`crates/rubricator`): decodes a lexer's data when it is first used, runs its automata, follows Pygments' states, and gives the tokens as Pygments yields them or joined as docutils joins them.
 
 Since 0.2, lexers are data rather than compiled Rust tables: against 0.1, the library builds in 2 seconds instead of 16, a binary with the same lexers is a quarter of the size, lexers can be loaded at run time, and most languages lex faster ([why](docs/architecture.md#from-compiled-tables-to-data)).
 

@@ -35,7 +35,7 @@ flowchart LR
 | **Snapshots** | a script writes each lexer's processed rules (includes expanded, `words()` as expressions, combined states made) to `grammars/NAME.toml`; a Pygments update shows as a diff of rules |
 | **Overrides** | written by hand where a lexer's Python code does more than its rules: changes of token types by lists of words (as data), or Rust code (`src/custom`) for filters of tokens, callbacks with their context, or whole lexers, and ask the snapshot for the words and patterns that code uses |
 | **Generator** | parses each pattern as Python's `re` does, builds one automaton per state that finds the rule and match Python's backtracking finds, and writes each lexer as compact data |
-| **Library** | decodes a lexer's data when it is first used, runs it with one interpreter of Pygments' `RegexLexer`, joins the tokens as docutils does, and finds lexers by Pygments' names, file names and MIME types |
+| **Library** | decodes a lexer's data when it is first used, runs it with one interpreter of Pygments' `RegexLexer`, gives the tokens as Pygments does or joined as docutils does, and finds lexers by Pygments' names, file names and MIME types |
 
 ### The generator
 
@@ -84,7 +84,7 @@ flowchart LR
     CO --> DIFF["Differential check"]
 ```
 
-Every lexer is checked against Pygments. The expected tokens of its fixtures (sample files, real code and snippets of its corner cases) are generated with the pinned Pygments and committed, and CI checks that regenerating them changes nothing and that rubricator's tokens are identical. Large corpora of real code (CPython, Go, Linux, ...) are compared token for token before changes that could affect the tokens. Hostile input checks linear time for every lexer, and fuzzing covers highlighting, lookups, hand-written parts and the loading of data.
+Every lexer is checked against Pygments. The expected tokens of its fixtures (sample files, real code and snippets of its corner cases) are generated with the pinned Pygments and committed, as Pygments' `get_tokens` gives them, and CI checks that regenerating them changes nothing and that rubricator's tokens are identical, both as Pygments gives them and joined as docutils joins them. Large corpora of real code (CPython, Go, Linux, ...) are compared token for token before changes that could affect the tokens. Hostile input checks linear time for every lexer, and fuzzing covers highlighting, lookups, hand-written parts and the loading of data.
 
 ## Performance and safety
 

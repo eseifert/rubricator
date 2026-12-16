@@ -59,7 +59,7 @@ Pygments extends this model in ways that rubricator must follow as well:
 | `do_insertions` | splices tokens of one lexer into another's stream | console sessions: prompts, then Python code |
 | Hand-written lexers | Python code of their own | JSON, Makefile, sessions |
 
-The tokens are what Pygments yields, then joined as docutils joins them: adjacent tokens of the same type become one, and the line end that Pygments adds at the end goes again.
+The tokens are what Pygments yields (`Lexer::tokens`), or joined as docutils joins them (`Lexer::highlight`): adjacent tokens of the same type become one, and the line end that Pygments adds at the end goes again. Joining happens as tokens are added, so the joined stream takes no second pass.
 
 ## Snapshots: Pygments' rules as data
 
@@ -311,7 +311,7 @@ sequenceDiagram
     end
     Data-->>Lexer: &Grammar
     Lexer->>Interp: lex(grammar, text)
-    Interp-->>Lexer: tokens, joined as docutils joins them
+    Interp-->>Lexer: tokens, joined as docutils joins them (or not, for tokens(code))
     Lexer-->>Host: Highlighted
 ```
 
