@@ -12,12 +12,14 @@ use super::{is_space, splice_into};
 use crate::Token;
 use crate::engine::{Cx, Info, Spliced};
 
-/// The lines of `t` as `line_re` (`.*?\n`) finds them (text after the last
-/// line end is left out, as Pygments leaves it out).
+/// The lines of `t` as `line_re` (`.*?\n`) finds them, and the text after
+/// the last line end (which Pygments leaves out: only without the option
+/// `ensurenl` is there any) as a line.
 fn lines(t: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
     let mut start = 0;
     std::iter::from_fn(move || {
-        let end = start + t.get(start..)?.find('\n')? + 1;
+        let rest = t.get(start..).filter(|rest| !rest.is_empty())?;
+        let end = rest.find('\n').map_or(t.len(), |i| start + i + 1);
         let line = (start, end);
         start = end;
         Some(line)

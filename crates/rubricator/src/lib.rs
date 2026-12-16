@@ -15,7 +15,9 @@
 //! tokens, adjacent tokens of the same type joined, without the line end
 //! Pygments adds at the end (as docutils' `code_analyzer` gives them);
 //! [`Lexer::tokens`] returns them as Pygments' `get_tokens` does, not
-//! joined and with that line end.
+//! joined and with that line end. [`Lexer::highlight_with`] and
+//! [`Lexer::tokens_with`] take the [`Options`] all of Pygments' lexers take
+//! (`stripnl`, `stripall`, `ensurenl`, `tabsize`).
 //!
 //! The lexers are generated from Pygments' grammars: per state of a
 //! grammar, a deterministic automaton finds the rule that Pygments' regular
@@ -57,7 +59,10 @@ mod engine;
 mod generated;
 #[allow(dead_code)]
 mod interp;
+mod options;
 mod tables;
+
+pub use options::{OptionError, Options};
 
 macro_rules! tokens {
     ($($variant:ident, $name:literal, $long:literal, $short:literal;)*) => {
@@ -337,7 +342,17 @@ impl Lexer {
     /// nothing gives an empty token, as in Pygments, which docutils keeps
     /// (unless it joins the token before).
     pub fn highlight(self, code: &str) -> Highlighted<'_> {
-        highlight(code, true, |text, cx| self.0.lex(text, 0, &[], cx))
+        self.highlight_with(code, &Options::new())
+    }
+
+    /// Splits `code` into tokens as [`Lexer::highlight`] does, with the
+    /// code prepared as the options say (with the default options, the
+    /// same).
+    pub fn highlight_with<'a>(self, code: &'a str, options: &Options) -> Highlighted<'a> {
+        let options = options.of(self.0.name);
+        highlight(code, &options, true, |text, cx| {
+            self.0.lex(text, 0, &[], cx);
+        })
     }
 
     /// Splits `code` into tokens as Pygments' `get_tokens` gives them.
@@ -361,18 +376,40 @@ impl Lexer {
     /// assert_eq!(joined.iter().collect::<Vec<_>>(), [(Token::StringSingle, "'a'")]);
     /// ```
     pub fn tokens(self, code: &str) -> Highlighted<'_> {
-        highlight(code, false, |text, cx| self.0.lex(text, 0, &[], cx))
+        self.tokens_with(code, &Options::new())
+    }
+
+    /// Splits `code` into tokens as [`Lexer::tokens`] does, with the code
+    /// prepared as the options say (with the default options, the same).
+    /// Without `ensurenl`, the last token ends with a line end only if the
+    /// code does.
+    ///
+    /// ```
+    /// use rubricator::{Lexer, Options, Token};
+    ///
+    /// let lexer = Lexer::by_name("python").unwrap();
+    /// let tokens = lexer.tokens_with("x\n\n", &Options::new().stripnl(false));
+    /// let tokens: Vec<_> = tokens.iter().collect();
+    /// assert_eq!(tokens, [(Token::Name, "x"), (Token::Whitespace, "\n"), (Token::Whitespace, "\n")]);
+    /// ```
+    pub fn tokens_with<'a>(self, code: &'a str, options: &Options) -> Highlighted<'a> {
+        let options = options.of(self.0.name);
+        highlight(code, &options, false, |text, cx| {
+            self.0.lex(text, 0, &[], cx);
+        })
     }
 }
 
-/// The tokens `lex` makes of `code`, prepared as [`Lexer::highlight`] says,
-/// and joined as it says if `join`, else as Pygments gives them.
-fn highlight(
-    code: &str,
+/// The tokens `lex` makes of `code`, prepared as the options say, and
+/// joined as [`Lexer::highlight`] says if `join`, else as Pygments gives
+/// them.
+fn highlight<'a>(
+    code: &'a str,
+    options: &Options,
     join: bool,
     lex: impl FnOnce(&str, &mut engine::Cx<'_>),
-) -> Highlighted<'_> {
-    let text = prepare(code);
+) -> Highlighted<'a> {
+    let text = options.prepare(code);
     // Code has about one token per ten bytes (less often more than one per
     // five), each of 8 bytes; the list grows where it needs to.
     let mut out = Out {
@@ -477,7 +514,13 @@ impl LoadedLexer {
 
     /// Splits `code` into tokens, as [`Lexer::highlight`] does.
     pub fn highlight<'a>(&self, code: &'a str) -> Highlighted<'a> {
-        highlight(code, true, |text, cx| {
+        self.highlight_with(code, &Options::new())
+    }
+
+    /// Splits `code` into tokens with options, as
+    /// [`Lexer::highlight_with`] does.
+    pub fn highlight_with<'a>(&self, code: &'a str, options: &Options) -> Highlighted<'a> {
+        highlight(code, options, true, |text, cx| {
             interp::lex(&self.grammar, text, 0, &[], cx);
         })
     }
@@ -485,7 +528,13 @@ impl LoadedLexer {
     /// Splits `code` into tokens as Pygments' `get_tokens` gives them, as
     /// [`Lexer::tokens`] does.
     pub fn tokens<'a>(&self, code: &'a str) -> Highlighted<'a> {
-        highlight(code, false, |text, cx| {
+        self.tokens_with(code, &Options::new())
+    }
+
+    /// Splits `code` into tokens as Pygments' `get_tokens` gives them, with
+    /// options, as [`Lexer::tokens_with`] does.
+    pub fn tokens_with<'a>(&self, code: &'a str, options: &Options) -> Highlighted<'a> {
+        highlight(code, options, false, |text, cx| {
             interp::lex(&self.grammar, text, 0, &[], cx);
         })
     }
@@ -576,27 +625,6 @@ fn class(pattern: &[char], p: usize, name: &[char], n: usize) -> Option<usize> {
         }
     }
     (found != negate).then_some(i + 1)
-}
-
-/// Pygments' `_preprocess_lexer_input` with its default options
-/// (`stripnl` and `ensurenl`).
-fn prepare(code: &str) -> Cow<'_, str> {
-    let code = code.strip_prefix('\u{feff}').unwrap_or(code);
-    let mut text = if code.contains('\r') {
-        Cow::Owned(code.replace("\r\n", "\n").replace('\r', "\n"))
-    } else {
-        Cow::Borrowed(code)
-    };
-    let trimmed = text.trim_matches('\n');
-    // Borrowed if it starts with no line end and ends with exactly one.
-    let prepared = !text.starts_with('\n') && text.len() == trimmed.len() + 1;
-    if !prepared {
-        let mut owned = String::with_capacity(trimmed.len() + 1);
-        owned.push_str(trimmed);
-        owned.push('\n');
-        text = Cow::Owned(owned);
-    }
-    text
 }
 
 /// The tokens a lexer makes, adjacent ones of the same type joined (as

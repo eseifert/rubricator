@@ -14,6 +14,7 @@ path = [
     "LICENSE-APACHE",
     "**.md",
     "tests/corpus/**",
+    "tests/options.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Erich Seifert <dev@erichseifert.de>"

@@ -32,8 +32,9 @@ use crate::engine::Cx;
 use crate::engine::{Info, Spliced};
 
 /// The lines of `t` as Pygments' `line_re` (`.*?\n`) finds them: their
-/// starts and ends (after the `\n`). Text after the last line end is left
-/// out, as Pygments leaves it out.
+/// starts and ends (after the `\n`). The text after the last line end
+/// (which Pygments leaves out: only without the option `ensurenl` is there
+/// any) is a line too.
 #[cfg(any(
     feature = "console",
     feature = "lexers-dylan",
@@ -49,7 +50,8 @@ use crate::engine::{Info, Spliced};
 fn lines(t: &str) -> impl Iterator<Item = (usize, usize)> + '_ {
     let mut start = 0;
     std::iter::from_fn(move || {
-        let end = start + t.get(start..)?.find('\n')? + 1;
+        let rest = t.get(start..).filter(|rest| !rest.is_empty())?;
+        let end = rest.find('\n').map_or(t.len(), |i| start + i + 1);
         let line = (start, end);
         start = end;
         Some(line)
@@ -482,9 +484,11 @@ pub(crate) fn iex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         let line = b.get(start..end).unwrap_or_default();
         if line.starts_with(b"** ") {
             error = true;
-            // The line without its line end, which goes to the code.
-            s.insert(Token::GenericError, start, end - 1);
-            s.code(end - 1, end);
+            // The line without its line end, which goes to the code (a
+            // last line may have none).
+            let body = end - usize::from(line.ends_with(b"\n"));
+            s.insert(Token::GenericError, start, body);
+            s.code(body, end);
         } else if let Some(e) = super::pattern(&IEX_DATA, "prompt", line, 0, s.cx, &mut []) {
             error = false;
             s.insert(Token::GenericPrompt, start, start + e);

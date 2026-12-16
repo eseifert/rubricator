@@ -43,6 +43,10 @@ assert_eq!(Lexer::guess("#!/usr/bin/env python\nprint(1)\n").map(Lexer::name), S
 for (token, text) in lexer.tokens("print('Hello')").iter() {
     println!("{} {text:?}", token.name());
 }
+// The options all of Pygments' lexers take (`stripnl`, `stripall`,
+// `ensurenl`, `tabsize`), as types or as text (`-O tabsize=4`).
+let options = rubricator::Options::new().stripall(true).tabsize(4);
+let highlighted = lexer.highlight_with("\n\tpass\n", &options);
 ```
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:
@@ -89,7 +93,7 @@ Where rubricator differs:
 |---|---|
 | Lexers built | code blocks in Markdown, reStructuredText and other markup are highlighted only in the languages built (Pygments has all) |
 | Hostile input | where Pygments' regular expressions would take quadratic time, the rest of the code is plain text after a budget of steps |
-| Options | lexers run with Pygments' default options only |
+| Options | lexers take the options all of Pygments' lexers take, not yet their own (such as PHP's `startinline`) |
 
 [docs/compatibility.md](docs/compatibility.md) lists the corpora it is checked on, file by file, and the differences in detail.
 

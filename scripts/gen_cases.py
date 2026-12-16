@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 """Regenerate the expected tokens of tests/corpus with Pygments.
 
-Usage: python3 -I scripts/gen_cases.py [--analysers]
+Usage: python3 -I scripts/gen_cases.py [--analysers | --options]
 
 Each directory of tests/corpus is named after a language (a name Pygments
 knows it by). For each source file NAME in it, NAME.tokens gets Pygments'
@@ -23,6 +23,9 @@ and texts made for them, and the lexers Pygments picks for file names with
 such texts (``get_lexer_for_filename(name, code)``,
 ``guess_lexer_for_filename``), and the lexers it guesses for the texts
 alone (``guess_lexer``); with ``--analysers``, only that is written.
+tests/options.json gets the tokens of a snippet of each lexer with the
+options all lexers take (``stripnl``, ``stripall``, ``ensurenl``,
+``tabsize``) set otherwise; with ``--options``, only that is written.
 """
 
 import ast
@@ -57,6 +60,16 @@ PYGMENTS_VERSION = "2.21.0"
 CORPUS = pathlib.Path("tests/corpus")
 LOOKUPS = pathlib.Path("tests/lookups.json")
 ANALYSERS = pathlib.Path("tests/analysers.json")
+OPTIONS = pathlib.Path("tests/options.json")
+# The options all lexers take, each set otherwise than by default, and some
+# together.
+OPTION_SETS = [
+    {"stripnl": False},
+    {"stripall": True},
+    {"ensurenl": False},
+    {"tabsize": 4},
+    {"stripnl": False, "ensurenl": False, "tabsize": 8},
+]
 SNIPPETS = 200
 # Snippets per lexer whose fragments are made from its grammar.
 GRAMMAR_SNIPPETS = 40
@@ -658,7 +671,7 @@ def lines(items):
     return "[\n" + ",\n".join(json.dumps(item, ensure_ascii=False) for item in items) + "\n]\n"
 
 
-def new_lexer(language):
+def new_lexer(language, **options):
     """A new lexer of the language, as in a new process: three of Pygments'
     lexers keep what a text leaves in attributes of their class, which all
     their lexers share (HaxeLexer the stacks of its open ``#if``,
@@ -667,7 +680,7 @@ def new_lexer(language):
     HaxeLexer.preproc_stack.clear()
     CsoundOrchestraLexer.user_defined_opcodes.clear()
     XQueryLexer.xquery_parse_state.clear()
-    return get_lexer_by_name(language)
+    return get_lexer_by_name(language, **options)
 
 
 def time_out(*_):
@@ -692,12 +705,13 @@ def keeps_text(code, language):
         signal.alarm(0)
 
 
-def tokens(code, language):
+def tokens(code, language, **options):
     """Pygments' tokens of the code as ``get_tokens`` gives them (not
     joined, with the line end it adds at the end): the name of each type
     without ``Token.``, and its text. The test joins them as docutils'
     ``code_analyzer`` does."""
-    return [[str(ttype).removeprefix("Token."), value] for ttype, value in pygments.lex(code, new_lexer(language))]
+    lexer = new_lexer(language, **options)
+    return [[str(ttype).removeprefix("Token."), value] for ttype, value in pygments.lex(code, lexer)]
 
 
 def filename_for(pattern):
@@ -862,6 +876,36 @@ def analysers():
     return {"files": files, "texts": texts, "scores": scores, "choices": choices, "guesses": guesses}
 
 
+def options():
+    """Cases of the options all lexers take: for each directory of the
+    corpus, its first snippet with blank lines, spaces and tabs around it
+    and a line end of \\r\\n in it, with each set of OPTION_SETS. Robot
+    Framework's lexer sets ``tabsize`` itself (rubricator keeps its tabs);
+    snippets where Pygments' tokens are not the text it prepares are left
+    out, as in ``random.json``."""
+    cases = []
+    for directory in sorted(p for p in CORPUS.iterdir() if p.is_dir()):
+        language = directory.name
+        snippets = directory / "random.json"
+        if language == "robotframework" or not snippets.exists():
+            continue
+        code = json.loads(snippets.read_text(encoding="utf-8"))[0]["code"]
+        code = "\n \n\t" + code + "\r\nx\ty \t\n\n "
+        for opts in OPTION_SETS:
+            signal.signal(signal.SIGALRM, time_out)
+            signal.alarm(10)
+            try:
+                found = tokens(code, language, **opts)
+            except Exception:
+                continue
+            finally:
+                signal.alarm(0)
+            text = new_lexer(language, **opts)._preprocess_lexer_input(code)
+            if "".join(value for _, value in found) == text:
+                cases.append({"language": language, "options": opts, "code": code, "tokens": found})
+    return cases
+
+
 def write_analysers():
     found = analysers()
     ANALYSERS.write_text(
@@ -885,6 +929,9 @@ def main() -> None:
         sys.exit(f"needs Pygments {PYGMENTS_VERSION}, not {pygments.__version__}")
     if sys.argv[1:] == ["--analysers"]:
         write_analysers()
+        return
+    if sys.argv[1:] == ["--options"]:
+        OPTIONS.write_text(lines(options()), encoding="utf-8")
         return
     found = lookups()
     LOOKUPS.write_text(
@@ -926,7 +973,8 @@ def main() -> None:
                 if keeps_text(code, language):
                     cases.append({"code": code, "tokens": tokens(code, language)})
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")
-    # Last: the analysers' texts include the corpus' files and snippets.
+    # Last: they take snippets of the corpus.
+    OPTIONS.write_text(lines(options()), encoding="utf-8")
     write_analysers()
 
 
