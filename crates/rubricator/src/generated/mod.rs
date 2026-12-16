@@ -1174,6 +1174,26 @@ pub(crate) static CSHARP: Info = Info {
     kind: Kind::Data(&CSHARP_DATA),
 };
 
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static CSHARP_UNICODELEVEL_FULL_DATA: Data = Data::new(rubricator_data_2::CSHARP_UNICODELEVEL_FULL);
+/// Pygments' `CSharpLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static CSHARP_UNICODELEVEL_FULL: Info = Info {
+    name: "C#",
+    aliases: &["csharp", "c#", "cs"],
+    kind: Kind::Data(&CSHARP_UNICODELEVEL_FULL_DATA),
+};
+
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static CSHARP_UNICODELEVEL_NONE_DATA: Data = Data::new(rubricator_data_2::CSHARP_UNICODELEVEL_NONE);
+/// Pygments' `CSharpLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static CSHARP_UNICODELEVEL_NONE: Info = Info {
+    name: "C#",
+    aliases: &["csharp", "c#", "cs"],
+    kind: Kind::Data(&CSHARP_UNICODELEVEL_NONE_DATA),
+};
+
 #[cfg(feature = "lexers-csound")]
 pub(crate) static CSOUND_DATA: Data = Data::new(rubricator_data_1::CSOUND);
 /// Pygments' `CsoundOrchestraLexer`.
@@ -3692,6 +3712,26 @@ pub(crate) static NEMERLE: Info = Info {
     name: "Nemerle",
     aliases: &["nemerle"],
     kind: Kind::Data(&NEMERLE_DATA),
+};
+
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static NEMERLE_UNICODELEVEL_FULL_DATA: Data = Data::new(rubricator_data_2::NEMERLE_UNICODELEVEL_FULL);
+/// Pygments' `NemerleLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static NEMERLE_UNICODELEVEL_FULL: Info = Info {
+    name: "Nemerle",
+    aliases: &["nemerle"],
+    kind: Kind::Data(&NEMERLE_UNICODELEVEL_FULL_DATA),
+};
+
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static NEMERLE_UNICODELEVEL_NONE_DATA: Data = Data::new(rubricator_data_2::NEMERLE_UNICODELEVEL_NONE);
+/// Pygments' `NemerleLexer`.
+#[cfg(feature = "lexers-dotnet")]
+pub(crate) static NEMERLE_UNICODELEVEL_NONE: Info = Info {
+    name: "Nemerle",
+    aliases: &["nemerle"],
+    kind: Kind::Data(&NEMERLE_UNICODELEVEL_NONE_DATA),
 };
 
 #[cfg(feature = "lexers-c_like")]
@@ -7755,6 +7795,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("cryptol", &CRYPTOL_DATA),
     #[cfg(any(feature = "csharp", feature = "lexers-dotnet"))]
     ("csharp", &CSHARP_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("csharp-unicodelevel-full", &CSHARP_UNICODELEVEL_FULL_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("csharp-unicodelevel-none", &CSHARP_UNICODELEVEL_NONE_DATA),
     #[cfg(feature = "lexers-csound")]
     ("csound", &CSOUND_DATA),
     #[cfg(feature = "lexers-csound")]
@@ -8141,6 +8185,10 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("ncl", &NCL_DATA),
     #[cfg(feature = "lexers-dotnet")]
     ("nemerle", &NEMERLE_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("nemerle-unicodelevel-full", &NEMERLE_UNICODELEVEL_FULL_DATA),
+    #[cfg(feature = "lexers-dotnet")]
+    ("nemerle-unicodelevel-none", &NEMERLE_UNICODELEVEL_NONE_DATA),
     #[cfg(feature = "lexers-c_like")]
     ("nesc", &NESC_DATA),
     #[cfg(feature = "lexers-configs")]
@@ -10026,6 +10074,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "cryptol" => Some(&CRYPTOL),
         #[cfg(feature = "csharp")]
         "csharp" => Some(&CSHARP),
+        #[cfg(feature = "lexers-dotnet")]
+        "csharp-unicodelevel-full" => Some(&CSHARP_UNICODELEVEL_FULL),
+        #[cfg(feature = "lexers-dotnet")]
+        "csharp-unicodelevel-none" => Some(&CSHARP_UNICODELEVEL_NONE),
         #[cfg(feature = "lexers-csound")]
         "csound" => Some(&CSOUND),
         #[cfg(feature = "lexers-csound")]
@@ -10510,6 +10562,10 @@ pub(crate) fn by_grammar(name: &str) -> Option<&'static Info> {
         "ncl" => Some(&NCL),
         #[cfg(feature = "lexers-dotnet")]
         "nemerle" => Some(&NEMERLE),
+        #[cfg(feature = "lexers-dotnet")]
+        "nemerle-unicodelevel-full" => Some(&NEMERLE_UNICODELEVEL_FULL),
+        #[cfg(feature = "lexers-dotnet")]
+        "nemerle-unicodelevel-none" => Some(&NEMERLE_UNICODELEVEL_NONE),
         #[cfg(feature = "lexers-c_like")]
         "nesc" => Some(&NESC),
         #[cfg(feature = "lexers-configs")]

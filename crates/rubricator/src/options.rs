@@ -66,6 +66,7 @@ use crate::custom::is_space;
 /// | `Content_Transfer_Encoding` | MIME, e-mail | none | the transfer encoding until a header sets it (parts are lexed only in `7bit`, `8bit` or `quoted-printable`) |
 /// | `MIME-max-level` | MIME, e-mail | -1 | if not negative, how deep MIME parts in parts are lexed (0: none) |
 /// | `body_lexer` | notmuch | none | the name of the lexer of the bodies, which Pygments guesses without it (a name it has no lexer for makes them text) |
+/// | `unicodelevel` | C#, Nemerle | `basic` | the characters of names: `none` ASCII's only, `basic` Unicode's but the letters of category `Lo` (as CJK's), `full` those too (`none` and `full` need the feature `lexers-dotnet`; without it, `basic`) |
 ///
 /// C's kin are the lexers derived from Pygments' C lexers: C++, CUDA,
 /// Arduino, Objective-C and others.
@@ -94,7 +95,7 @@ pub struct Options {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Value {
     Switch(bool),
-    /// One of the option's choices, in lowercase.
+    /// One of the option's choices (in lowercase if case is ignored).
     Choice(&'static str),
     /// Any text.
     Text(String),
@@ -106,8 +107,11 @@ enum Value {
 enum Kind {
     /// On or off (`get_bool_opt`).
     Switch,
-    /// One of these, ignoring case (`get_choice_opt` with `normcase`).
-    Choice(&'static [&'static str]),
+    /// One of these (`get_choice_opt`), ignoring case if `normcase`.
+    Choice {
+        choices: &'static [&'static str],
+        normcase: bool,
+    },
     /// Any text (`options.get`).
     Text,
     /// A whole number (`get_int_opt`; beyond 64 bits, the closest).
@@ -118,7 +122,13 @@ enum Kind {
 const OWN: &[(&str, Kind)] = &[
     ("startinline", Kind::Switch),
     ("requiredelimiters", Kind::Switch),
-    ("start", Kind::Choice(&["markup", "code", "math"])),
+    (
+        "start",
+        Kind::Choice {
+            choices: &["markup", "code", "math"],
+            normcase: true,
+        },
+    ),
     ("funcnamehighlighting", Kind::Switch),
     ("builtinshighlighting", Kind::Switch),
     ("sourcemod", Kind::Switch),
@@ -136,6 +146,13 @@ const OWN: &[(&str, Kind)] = &[
     ("Content_Transfer_Encoding", Kind::Text),
     ("MIME-max-level", Kind::Int),
     ("body_lexer", Kind::Text),
+    (
+        "unicodelevel",
+        Kind::Choice {
+            choices: &["none", "basic", "full"],
+            normcase: false,
+        },
+    ),
 ];
 
 /// The default options, for lexers that Pygments makes without the options
@@ -241,7 +258,9 @@ impl Options {
                 };
                 let value = match kind {
                     Kind::Switch => Value::Switch(switch(name, value)?),
-                    Kind::Choice(choices) => Value::Choice(choice(name, value, choices)?),
+                    Kind::Choice { choices, normcase } => {
+                        Value::Choice(choice(name, value, choices, *normcase)?)
+                    }
                     Kind::Text => Value::Text(value.to_owned()),
                     Kind::Int => Value::Int(integer(name, value)?),
                 };
@@ -406,13 +425,22 @@ fn switch(name: &str, value: &str) -> Result<bool, OptionError> {
     }
 }
 
-/// Pygments' `get_choice_opt` of a text, with `normcase`.
-fn choice(name: &str, value: &str, choices: &[&'static str]) -> Result<&'static str, OptionError> {
-    let lower = value.to_lowercase();
+/// Pygments' `get_choice_opt` of a text.
+fn choice(
+    name: &str,
+    value: &str,
+    choices: &[&'static str],
+    normcase: bool,
+) -> Result<&'static str, OptionError> {
+    let value = if normcase {
+        Cow::Owned(value.to_lowercase())
+    } else {
+        Cow::Borrowed(value)
+    };
     choices
         .iter()
         .copied()
-        .find(|&c| c == lower)
+        .find(|&c| c == value)
         .ok_or_else(|| {
             OptionError(format!(
                 "Value for option {name} must be one of {}",
@@ -523,6 +551,9 @@ mod tests {
             .unwrap();
         assert_eq!(options.int("MIME-max-level"), Some(i64::MAX));
         assert!(options.set("MIME-max-level", "1.5").is_err());
+        assert!(options.set("unicodelevel", "None").is_err());
+        options.set("unicodelevel", "none").unwrap();
+        assert!(options.is("unicodelevel", "none"));
         assert!(!options.switch("python3", true));
         assert_eq!(options.text("litstyle"), Some("Bird"));
         assert_eq!(options.text("start"), None);

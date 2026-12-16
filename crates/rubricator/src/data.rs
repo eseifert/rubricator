@@ -64,6 +64,10 @@ pub(crate) struct Grammar {
     /// The states its own options put on top of that: where the option (by
     /// name) is the value (a switch `true` or `false`, a choice), the state.
     pub(crate) start_options: Vec<(String, String, u16)>,
+    /// The grammars of the rules its own options give it in place of its
+    /// own: where the option (by name) is the value, the grammar (by name;
+    /// none if it is not built).
+    pub(crate) variants: Vec<(String, String, String)>,
     /// The lists of words of its Python code (for the filter and the
     /// changes of token types).
     pub(crate) words: Arc<[Words]>,
@@ -242,6 +246,30 @@ impl Grammar {
                 .map(|&(_, _, state)| state),
         );
         start
+    }
+
+    /// The grammar of the rules that the lexers' own options give the
+    /// lexer in place of these, if any (and built).
+    #[inline]
+    pub(crate) fn variant(&self, options: &crate::Options) -> Option<&'static Grammar> {
+        if self.variants.is_empty() || !options.has_own() {
+            None
+        } else {
+            self.variant_of(options)
+        }
+    }
+
+    /// [`Grammar::variant`] with some of the lexers' own options set.
+    #[cold]
+    fn variant_of(&self, options: &crate::Options) -> Option<&'static Grammar> {
+        let (_, _, name) = self
+            .variants
+            .iter()
+            .find(|(option, value, _)| options.is(option, value))?;
+        match crate::generated::by_grammar(name)?.kind {
+            crate::engine::Kind::Data(data) => data.grammar(),
+            _ => None,
+        }
     }
 
     /// The pattern of this name.
@@ -549,6 +577,20 @@ fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
     })
 }
 
+/// The hand-written part of this name that `find` finds (none if the name
+/// is empty).
+fn named<T>(
+    name: &str,
+    find: impl Fn(&str) -> Option<T>,
+    missing: &'static str,
+) -> Result<Option<T>> {
+    if name.is_empty() {
+        Ok(None)
+    } else {
+        find(name).map(Some).ok_or(Invalid(missing))
+    }
+}
+
 impl Grammar {
     /// Decodes and checks a lexer's data.
     pub(crate) fn decode(bytes: &[u8]) -> Result<Grammar> {
@@ -566,16 +608,11 @@ impl Grammar {
         let name = r.str()?;
         let aliases = r.list(In::str)?;
         let extended = r.flag()?;
-        let filter = match r.str()?.as_str() {
-            "" => None,
-            name => Some(custom::filter(name).ok_or(Invalid("no such filter"))?),
-        };
-        let context = match r.str()?.as_str() {
-            "" => None,
-            name => Some(custom::context(name).ok_or(Invalid("no such context"))?),
-        };
+        let filter = named(&r.str()?, custom::filter, "no such filter")?;
+        let context = named(&r.str()?, custom::context, "no such context")?;
         let start = r.list(In::str)?;
         let start_options = r.list(|r| Ok((r.str()?, r.str()?, r.str()?)))?;
+        let variants = r.list(|r| Ok((r.str()?, r.str()?, r.str()?)))?;
         let tokens: Vec<Token> =
             r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
         let words = r.list(|r| {
@@ -600,6 +637,7 @@ impl Grammar {
             extended,
             filter,
             context,
+            variants,
             words,
             remaps,
             sets,

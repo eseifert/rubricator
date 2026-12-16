@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' CSharpLexer made with the option `unicodelevel = "none"`, which
+# changes its rules (the characters of names): C# lexes with these where
+# the option says so.
+class = "pygments.lexers.dotnet.CSharpLexer"
+feature = "lexers-dotnet"
+options = { unicodelevel = "none" }

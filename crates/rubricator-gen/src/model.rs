@@ -35,6 +35,9 @@ pub(crate) struct Grammar {
     /// The states its own options put on top of that: the option, its
     /// value, the state's name.
     pub(crate) start_options: Vec<(String, String, String)>,
+    /// The grammars of the rules its own options give it in place of its
+    /// own: the option, its value, the grammar's name.
+    pub(crate) variants: Vec<(String, String, String)>,
     /// The token types it gives (variants of `rubricator::Token`).
     pub(crate) tokens: Vec<String>,
     /// The lists of words of its Python code (for the filter).
@@ -462,6 +465,12 @@ impl Grammar {
             o.str(option);
             o.str(value);
             o.str(state);
+        }
+        o.len(self.variants.len());
+        for (option, value, grammar) in &self.variants {
+            o.str(option);
+            o.str(value);
+            o.str(grammar);
         }
         o.len(self.tokens.len());
         for t in &self.tokens {

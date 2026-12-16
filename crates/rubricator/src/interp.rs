@@ -19,8 +19,16 @@ const SLOTS: usize = 16;
 
 /// Lexes `t` (at `base` in the code) with the grammar from the states of
 /// `stack` on (from its start if it is empty, with the state the lexer's
-/// options add).
+/// options add), or with the rules its options give it in place of its own.
 pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
+    match g.variant(cx.options) {
+        Some(variant) => lex_variant(g, variant, t, base, stack, cx),
+        None => lex_rules(g, t, base, stack, cx),
+    }
+}
+
+/// [`lex`] with the grammar's own rules.
+fn lex_rules(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) {
     let mut stack = if stack.is_empty() {
         g.start_with(cx.options)
     } else {
@@ -56,6 +64,30 @@ pub(crate) fn lex(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<
     if staged {
         cx.leave();
     }
+}
+
+/// [`lex`] with the rules of `variant`, which the options give the lexer
+/// of `g` in place of its own: the states of the stack by name.
+#[cold]
+fn lex_variant(
+    g: &Grammar,
+    variant: &Grammar,
+    t: &str,
+    base: usize,
+    stack: &[u16],
+    cx: &mut Cx<'_>,
+) {
+    let stack: Vec<u16> = stack
+        .iter()
+        .map(|&s| {
+            g.states
+                .get(usize::from(s))
+                .and_then(|s| variant.state(&s.name))
+                .unwrap_or(0)
+        })
+        .collect();
+    // A variant's own variants are not followed.
+    lex_rules(variant, t, base, &stack, cx);
 }
 
 /// The loop of `get_tokens_unprocessed` on a context: lexes `t` from `*at`

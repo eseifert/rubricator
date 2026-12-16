@@ -109,6 +109,11 @@ OWN_OPTION_SETS = [
     ("email", {"MIME-max-level": 1}),
     ("notmuch", {"body_lexer": "Python"}),
     ("notmuch", {"body_lexer": "nolexer"}),
+    ("csharp", {"unicodelevel": "none"}),
+    ("csharp", {"unicodelevel": "full"}),
+    ("nemerle", {"unicodelevel": "none"}),
+    ("nemerle", {"unicodelevel": "full"}),
+    ("aspx-cs", {"unicodelevel": "none"}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
@@ -142,6 +147,12 @@ OWN_OPTION_TEXTS = {
         "From: a@b.c\nX-Mailer: Mail <a@b.c> (Mon, 1 Jan 2024)\n  folded\nSubject: x\n\nBody\n",
         "From: a@b.c\n" + MIME_NESTED,
     ],
+    "csharp": [
+        "class Ünï { void 方法(int été) { var 名前 = été; } }\nusing Ns.Тест;\n",
+        "  string 名前 方法()\n  {\n  }\n",
+    ],
+    "nemerle": ["def été = 1;\ndef 名前(x) { x }\nusing Ns.Тест;\n"],
+    "aspx-cs": ["<%@ Page Language=\"C#\" %>\n<% var été = 1; var 名前 = été; %>\n"],
     "notmuch": [
         "\fmessage{ id:1 depth:0 match:1 excluded:0 filename:/x\n\fheader{\nA <a@b> (1 day ago) (inbox)\n"
         "Subject: x\n\fheader}\n\fbody{\n\fpart{ ID: 1, Content-type: text/plain\n"

@@ -13,10 +13,11 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Lexers' own switches of names: C's `stdlibhighlighting` and the like (also C++, CUDA, ...), PHP's, Lasso's and SourcePawn's builtins.
 - Own options of hand-written lexers: `handlecodeblocks`, Arturo's `handle_annotateds`, e-mail's `highlight-X-header`, pycon's `python3`, `litstyle`.
 - MIME's and e-mail's `Content_Type`, `Multipart-Boundary`, `Content_Transfer_Encoding` and `MIME-max-level`, notmuch's `body_lexer`.
+- C#'s and Nemerle's `unicodelevel` (`none` and `full` with the feature `lexers-dotnet`).
 
 ### Changed
 
-- Data format 9: the states lexers' own options start in, and their switches of words (data of 0.6 is not read).
+- Data format 9: the states lexers' own options start in, their switches of words and the rules they give (data of 0.6 is not read).
 
 ## [0.6.0] - 2026-12-16
 

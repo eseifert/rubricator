@@ -71,6 +71,10 @@ pub(crate) struct Override {
     /// (its own `get_tokens_unprocessed` pushes them).
     #[serde(default)]
     pub(crate) start_option: Vec<StartOption>,
+    /// The grammars of the rules that the lexer's own options give it in
+    /// place of these (C#'s `unicodelevel`).
+    #[serde(default)]
+    pub(crate) variant: Vec<Variant>,
     /// The hand-written filter of the tokens of the rules (a function of
     /// `crate::custom`), in place of the lexer's `get_tokens_unprocessed`.
     pub(crate) filter: Option<String>,
@@ -129,6 +133,18 @@ pub(crate) struct StartOption {
     pub(crate) option: String,
     pub(crate) value: String,
     pub(crate) state: String,
+}
+
+/// Other rules that a lexer's own option gives it (see
+/// `Override::variant`): where the option `option` is `value` (a switch
+/// `true` or `false`, a choice in lowercase), those of the grammar
+/// `grammar` (a helper of the same class made with that option).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Variant {
+    pub(crate) option: String,
+    pub(crate) value: String,
+    pub(crate) grammar: String,
 }
 
 /// A change of a token's type (see `Override::remap`): a token of one of

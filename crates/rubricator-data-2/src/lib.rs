@@ -70,6 +70,12 @@ pub static CROC: &[u8] = include_bytes!("croc.bin");
 /// The data of Pygments' `CryptolLexer`.
 pub static CRYPTOL: &[u8] = include_bytes!("cryptol.bin");
 
+/// The data of Pygments' `CSharpLexer`.
+pub static CSHARP_UNICODELEVEL_FULL: &[u8] = include_bytes!("csharp_unicodelevel_full.bin");
+
+/// The data of Pygments' `CSharpLexer`.
+pub static CSHARP_UNICODELEVEL_NONE: &[u8] = include_bytes!("csharp_unicodelevel_none.bin");
+
 /// The data of Pygments' `CypherLexer`.
 pub static CYPHER: &[u8] = include_bytes!("cypher.bin");
 
@@ -318,6 +324,12 @@ pub static MSCGEN: &[u8] = include_bytes!("mscgen.bin");
 
 /// The data of Pygments' `NemerleLexer`.
 pub static NEMERLE: &[u8] = include_bytes!("nemerle.bin");
+
+/// The data of Pygments' `NemerleLexer`.
+pub static NEMERLE_UNICODELEVEL_FULL: &[u8] = include_bytes!("nemerle_unicodelevel_full.bin");
+
+/// The data of Pygments' `NemerleLexer`.
+pub static NEMERLE_UNICODELEVEL_NONE: &[u8] = include_bytes!("nemerle_unicodelevel_none.bin");
 
 /// The data of Pygments' `NSISLexer`.
 pub static NSIS: &[u8] = include_bytes!("nsis.bin");

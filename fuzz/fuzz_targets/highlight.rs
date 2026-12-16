@@ -75,12 +75,14 @@ fuzz_target!(|data: &[u8]| {
             ("python3", "0"),
             ("MIME-max-level", "1"),
             ("body_lexer", "python"),
+            ("unicodelevel", "none"),
         ],
         2 => &[
             ("start", "code"),
             ("litstyle", "bird"),
             ("Content_Type", "multipart/mixed"),
             ("Multipart-Boundary", "a"),
+            ("unicodelevel", "full"),
         ],
         _ => &[
             ("start", "math"),

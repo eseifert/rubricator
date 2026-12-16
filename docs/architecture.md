@@ -72,6 +72,7 @@ Where a lexer does more in Python than its rules say, an *override* (`grammars/N
 | Override | Example |
 |---|---|
 | changes of token types by lists of words (data) | C and C++ make known type names `Keyword.Type`; PHP, Swift, Common Lisp, Elixir and others mark builtins and keywords; JSON-LD is the JSON lexer with its keywords as decorators |
+| what the lexer's own options do (data) | PHP's `startinline` starts in PHP code, C's `stdlibhighlighting` switches a list of type names, C#'s `unicodelevel` gives other rules (snapshot as helpers made with the option) |
 | a filter of the tokens (Rust) | Lua splits dotted names that are not builtins, Vim takes abbreviations of its commands, Modula-2 follows the dialect a comment names |
 | callbacks, with the context they share | Ruby's here-documents, YAML's indentation |
 | a whole lexer | JSON, Makefile, ERB, sessions |
@@ -366,6 +367,10 @@ flowchart LR
     CODE --> HT["HTML lexer"]
     HT -->|"spliced back in place"| OUT
 ```
+
+### Options
+
+`Options` holds the options all of Pygments' lexers take, which prepare the code before it is lexed, and those of the lexers' own options that rubricator takes, each checked as Pygments checks it. The lexers do not look up their own options by name: their data says what an option does (a state to start in, a list of words to switch off, a grammar of other rules), and the few hand-written lexers that take options read them where Pygments' code does. The options go where Pygments passes them, to the lexer chosen, both lexers of one that delegates, the code of a session and `using(this)`; lexers that Pygments makes anew (`using` with another lexer, code blocks) get the defaults. Where no own option is set, as almost always, checking for one costs a test per lex.
 
 Because a lexer is data, a host can also leave lexers out of its build and load their data when needed (`LoadedLexer::from_bytes`). The data must be of the same version of rubricator, and may only name hand-written parts and lexers that are built in.
 

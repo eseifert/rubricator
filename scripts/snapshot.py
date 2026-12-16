@@ -68,7 +68,10 @@ Where a lexer's own option puts a state on top of the stack its own
 ``option``, ``value`` (a switch ``true`` or ``false``, a choice in
 lowercase) and ``state`` (which the snapshot checks); with the default
 options, the lexer lexes as its rules do. One that only keeps the text for its callbacks (as
-PostgreSQL's) is in ``KEEPS_TEXT``.
+PostgreSQL's) is in ``KEEPS_TEXT``. Where a lexer's own option gives it
+other rules (C#'s ``unicodelevel``), its override file has
+``[[variant]]`` with ``option``, ``value`` and ``grammar``, a helper of the
+same class made with that option (which the snapshot checks).
 
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
@@ -572,6 +575,13 @@ def main() -> None:
         for option in extra.get("start_option", []):
             if option["state"] not in cls.tokens:
                 sys.exit(f"{name}: no state {option['state']} for the option {option['option']}")
+        for variant in extra.get("variant", []):
+            helper = helpers().get(variant["grammar"], {})
+            options = {variant["option"]: variant["value"]}
+            if helper.get("class") != f"{cls.__module__}.{cls.__qualname__}" or helper.get("options") != options:
+                sys.exit(f"{name}: {variant['grammar']} is not a helper of {cls.__name__} with {options}")
+            if processed_rules(cls(stripnl=False, **options)) == processed_rules(cls(stripnl=False)):
+                sys.exit(f"{name}: {options} does not change the rules")
         out = GRAMMARS / f"{stem}.toml"
         out.write_text(toml(g), encoding="utf-8")
 

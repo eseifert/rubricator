@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
+# SPDX-License-Identifier: MIT OR Apache-2.0
+
+# Pygments' CSharpLexer has rules for each value of its option `unicodelevel`
+# (which characters names may have); these are those of `basic`, the
+# default, and the helpers have the others.
+[[variant]]
+option = "unicodelevel"
+value = "none"
+grammar = "csharp-unicodelevel-none"
+
+[[variant]]
+option = "unicodelevel"
+value = "full"
+grammar = "csharp-unicodelevel-full"
