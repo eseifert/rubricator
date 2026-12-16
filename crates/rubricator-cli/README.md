@@ -12,13 +12,13 @@ rubricator -l python -f json < script.py                # the tokens, for script
 tail -f server.log | rubricator -s -l sql
 ```
 
-It takes pygmentize's options: `-l` (lexer), `-g` (guess it from the code), `-f` (formatter: `html`, `terminal`, `terminal256`, `terminal16m`, `raw`, `text`, and `json`, its own), `-O` and `-P` (options of the lexer and the formatter), `-o` (output file, whose name may choose the formatter), `-s` (line by line), `-S` and `-a` (style sheets), `-L` (lists, also `--json`), `-N` and `-C` (the lexer for a file name or for code), `-H`.
+It takes pygmentize's options: `-l` (lexer), `-g` (guess it from the code), `-f` (formatter: `html`, `latex`, `terminal`, `terminal256`, `terminal16m`, `raw`, `text`, and `json`, its own), `-O` and `-P` (options of the lexer and the formatter), `-o` (output file, whose name may choose the formatter), `-s` (line by line), `-S` and `-a` (style sheets), `-L` (lists, also `--json`), `-N` and `-C` (the lexer for a file name or for code), `-H`.
 
 Where it differs from `pygmentize`:
 
 | | |
 |---|---|
-| Formatters | not yet LaTeX, RTF, SVG, BBCode, IRC, groff, Pango, images, testcase |
+| Formatters | not yet RTF, SVG, BBCode, IRC, groff, Pango, images, testcase |
 | Filters (`-F`) | not yet |
 | Custom lexers (`-x`) | no: they are Python files |
 | Encodings | UTF-8 and Latin-1 (input is UTF-8 if it is valid UTF-8, else Latin-1) |

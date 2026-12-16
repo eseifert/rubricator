@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 
 use crate::Token;
 use crate::html::HtmlFormatter;
+use crate::latex::LatexFormatter;
 use crate::options::{OptionError, choice};
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
 
@@ -62,6 +63,13 @@ const FORMATTERS: &[(FormatterInfo, Which)] = &[
         Which::Json,
     ),
     info(
+        "LaTeX",
+        &["latex", "tex"],
+        &["*.tex"],
+        "Format tokens as LaTeX code. This needs the `fancyvrb` and `color` standard packages.",
+        Which::Latex,
+    ),
+    info(
         "Raw tokens",
         &["raw", "tokens"],
         &["*.raw"],
@@ -101,6 +109,7 @@ const FORMATTERS: &[(FormatterInfo, Which)] = &[
 #[derive(Clone, Copy)]
 enum Which {
     Html,
+    Latex,
     Json,
     Null,
     Raw,
@@ -111,7 +120,8 @@ enum Which {
 
 /// One of Pygments' formatters, chosen by name as `pygmentize -f NAME`
 /// chooses it, with its options set as `-O NAME=VALUE` sets them: `html`
-/// ([`HtmlFormatter`]); `terminal` (16 colors, by a fixed table of token
+/// ([`HtmlFormatter`]); `latex` (a `Verbatim` environment of fancyvrb with
+/// `\PY` commands, its definitions as the style sheet); `terminal` (16 colors, by a fixed table of token
 /// types; `bg=dark` for a dark background), `terminal256` and
 /// `terminal16m` (the colors of a style, as the nearest of xterm's 256 or
 /// as they are; `nobold`, `noitalic`, `nounderline` leave those out);
@@ -139,11 +149,15 @@ enum Which {
 /// assert_eq!(json, "[\n[\"Keyword\", \"pass\"],\n[\"Text.Whitespace\", \"\\n\"]\n]\n");
 /// ```
 #[derive(Debug, Clone)]
-pub struct Formatter(Kind);
+pub struct Formatter {
+    kind: Kind,
+    info: FormatterInfo,
+}
 
 #[derive(Debug, Clone)]
 enum Kind {
     Html(Box<HtmlFormatter>),
+    Latex(Box<LatexFormatter>),
     Json,
     Null,
     Raw(Raw),
@@ -156,10 +170,10 @@ impl Formatter {
     /// its defaults; none for a formatter of Pygments that rubricator does
     /// not have (`latex`, `rtf`, `svg`, images, ...).
     pub fn by_name(name: &str) -> Option<Formatter> {
-        let &(_, which) = FORMATTERS
+        let &(info, which) = FORMATTERS
             .iter()
             .find(|(info, _)| info.aliases.contains(&name))?;
-        Some(Formatter::of(which))
+        Some(Formatter::of(info, which))
     }
 
     /// The formatter for a file of this name (`get_formatter_for_filename`:
@@ -171,26 +185,33 @@ impl Formatter {
             .unwrap_or(path)
             .chars()
             .collect();
-        let &(_, which) = FORMATTERS.iter().find(|(info, _)| {
+        let &(info, which) = FORMATTERS.iter().find(|(info, _)| {
             info.filenames.iter().any(|p| {
                 let p: Vec<char> = p.chars().collect();
                 crate::fnmatch(&p, &name)
             })
         })?;
-        Some(Formatter::of(which))
+        Some(Formatter::of(info, which))
     }
 
     /// The formatter of a kind, with its defaults.
-    fn of(which: Which) -> Formatter {
-        Formatter(match which {
+    fn of(info: FormatterInfo, which: Which) -> Formatter {
+        let kind = match which {
             Which::Html => Kind::Html(Box::default()),
+            Which::Latex => Kind::Latex(Box::default()),
             Which::Json => Kind::Json,
             Which::Null => Kind::Null,
             Which::Raw => Kind::Raw(Raw::default()),
             Which::Terminal => Kind::Terminal(TerminalFormatter::default()),
             Which::Terminal256 => Kind::Terminal256(Terminal256Formatter::new(false)),
             Which::TrueColor => Kind::Terminal256(Terminal256Formatter::new(true)),
-        })
+        };
+        Formatter { kind, info }
+    }
+
+    /// Which formatter it is: its name, aliases and the like.
+    pub fn info(&self) -> FormatterInfo {
+        self.info
     }
 
     /// The formatters rubricator has (`pygmentize -L formatters`).
@@ -206,8 +227,9 @@ impl Formatter {
     ///
     /// If the value is not one the option takes.
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), OptionError> {
-        match &mut self.0 {
+        match &mut self.kind {
             Kind::Html(f) => f.set(name, value),
+            Kind::Latex(f) => f.set(name, value),
             Kind::Json | Kind::Null => Ok(()),
             Kind::Raw(f) => f.set(name, value),
             Kind::Terminal(f) => f.set(name, value),
@@ -218,8 +240,9 @@ impl Formatter {
     /// The tokens (as [`crate::Lexer::tokens`] gives them) as the formatter
     /// writes them.
     pub fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
-        match &self.0 {
+        match &self.kind {
             Kind::Html(f) => f.format(tokens),
+            Kind::Latex(f) => f.format(tokens),
             Kind::Json => json(tokens),
             Kind::Null => tokens.into_iter().map(|(_, text)| text).collect(),
             Kind::Raw(f) => f.format(tokens),
@@ -229,10 +252,12 @@ impl Formatter {
     }
 
     /// The style sheet of the formatter (`get_style_defs`): the HTML
-    /// formatter's ([`HtmlFormatter::style_defs`]), none for the others.
+    /// formatter's ([`HtmlFormatter::style_defs`]), the LaTeX formatter's
+    /// commands (which take no selectors), none for the others.
     pub fn style_defs(&self, selectors: Option<&[&str]>) -> String {
-        match &self.0 {
+        match &self.kind {
             Kind::Html(f) => f.style_defs(selectors),
+            Kind::Latex(f) => f.style_defs(),
             _ => String::new(),
         }
     }

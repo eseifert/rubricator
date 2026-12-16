@@ -276,17 +276,31 @@ impl Style {
         style
     }
 
-    /// The types the style resolves (Pygments' `_styles`): the standard
-    /// types, then those of its rules and their parents, each once.
+    /// The types the style resolves, in the order of Pygments' `_styles`:
+    /// those of its own rules in their order, then the standard types it
+    /// has no rule for, each after its parents (that are not before it).
     pub(crate) fn types(self) -> Vec<&'static str> {
-        let mut types: Vec<&'static str> = STANDARD_TYPES.iter().map(|(n, _)| *n).collect();
-        for line in self.0.rules.lines() {
-            let mut name = line.split(' ').next().unwrap_or_default();
-            while !types.contains(&name) {
-                types.push(name);
-                match parent(name) {
-                    Some(p) => name = p,
-                    None => break,
+        let own = self
+            .0
+            .rules
+            .lines()
+            .map(|line| line.split(' ').next().unwrap_or_default());
+        let own_names: Vec<&'static str> = own.clone().collect();
+        let rest = STANDARD_TYPES
+            .iter()
+            .map(|(n, _)| *n)
+            .filter(|n| !own_names.contains(n));
+        let mut types: Vec<&'static str> = Vec::new();
+        for name in own.chain(rest) {
+            // The root, then each part longer, then the type itself.
+            let mut chain = vec!["Token"];
+            if name != "Token" {
+                chain.extend(name.match_indices('.').filter_map(|(i, _)| name.get(..i)));
+                chain.push(name);
+            }
+            for part in chain {
+                if !types.contains(&part) {
+                    types.push(part);
                 }
             }
         }

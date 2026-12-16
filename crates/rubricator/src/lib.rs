@@ -61,6 +61,7 @@ mod formatter;
 mod html;
 #[allow(dead_code)]
 mod interp;
+mod latex;
 mod options;
 mod style;
 // Generated (by `scripts/gen_styles.py`).
@@ -143,7 +144,6 @@ impl Token {
     }
 }
 
-#[cfg(any(feature = "lexers-int_fiction", feature = "lexers-modula2"))]
 impl Token {
     /// Whether the type is `parent` (Pygments' name in lowercase, without
     /// `token.`) or one of its subtypes, as Python's `token in parent`.

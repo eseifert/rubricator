@@ -169,21 +169,70 @@ pub(crate) static STYLE_ARDUINO: StyleData = StyleData {
     description: "The Arduino® language style. This style is designed to highlight the Arduino source code, so expect the best results with it.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
+Text.Whitespace
 Error #a61717
 Comment #95a5a6
+Comment.Multiline
 Comment.Preproc #728E00
+Comment.Single
+Comment.Special
 Keyword #728E00
 Keyword.Constant #00979D
+Keyword.Declaration
+Keyword.Namespace
 Keyword.Pseudo #00979D
 Keyword.Reserved #00979D
 Keyword.Type #00979D
 Operator #728E00
+Operator.Word
 Name #434f54
+Name.Attribute
 Name.Builtin #728E00
+Name.Builtin.Pseudo
+Name.Class
+Name.Constant
+Name.Decorator
+Name.Entity
+Name.Exception
 Name.Function #D35400
+Name.Property
+Name.Label
+Name.Namespace
 Name.Other #728E00
+Name.Tag
+Name.Variable
+Name.Variable.Class
+Name.Variable.Global
+Name.Variable.Instance
 Literal.Number #8A7B52
+Literal.Number.Float
+Literal.Number.Hex
+Literal.Number.Integer
+Literal.Number.Integer.Long
+Literal.Number.Oct
 Literal.String #7F8C8D
+Literal.String.Backtick
+Literal.String.Char
+Literal.String.Doc
+Literal.String.Double
+Literal.String.Escape
+Literal.String.Heredoc
+Literal.String.Interpol
+Literal.String.Other
+Literal.String.Regex
+Literal.String.Single
+Literal.String.Symbol
+Generic
+Generic.Deleted
+Generic.Emph
+Generic.Error
+Generic.Heading
+Generic.Inserted
+Generic.Output
+Generic.Prompt
+Generic.Strong
+Generic.Subheading
+Generic.Traceback
 ",
 };
 
@@ -964,6 +1013,7 @@ pub(crate) static STYLE_LILYPOND: StyleData = StyleData {
     description: "Style for the LilyPond language.",
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
+Text
 Keyword bold
 Comment italic #A3AAB2
 Literal.String #AB0909
@@ -1190,30 +1240,68 @@ pub(crate) static STYLE_MONOKAI: StyleData = StyleData {
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #f8f8f2
+Text.Whitespace
 Error #ed007e bg:#1e0010
+Other
 Comment #959077
+Comment.Multiline
+Comment.Preproc
+Comment.Single
+Comment.Special
 Keyword #66d9ef
+Keyword.Constant
+Keyword.Declaration
 Keyword.Namespace #ff4689
+Keyword.Pseudo
+Keyword.Reserved
+Keyword.Type
 Operator #ff4689
+Operator.Word
 Punctuation #f8f8f2
 Name #f8f8f2
 Name.Attribute #a6e22e
 Name.Builtin #a6e22e
+Name.Builtin.Pseudo
 Name.Class #a6e22e
 Name.Constant #66d9ef
 Name.Decorator #a6e22e
+Name.Entity
 Name.Exception #a6e22e
 Name.Function #a6e22e
+Name.Property
+Name.Label
+Name.Namespace
 Name.Other #a6e22e
 Name.Tag #ff4689
+Name.Variable
+Name.Variable.Class
+Name.Variable.Global
+Name.Variable.Instance
 Literal.Number #ae81ff
+Literal.Number.Float
+Literal.Number.Hex
+Literal.Number.Integer
+Literal.Number.Integer.Long
+Literal.Number.Oct
 Literal #ae81ff
 Literal.Date #e6db74
 Literal.String #e6db74
+Literal.String.Backtick
+Literal.String.Char
+Literal.String.Doc
+Literal.String.Double
 Literal.String.Escape #ae81ff
+Literal.String.Heredoc
+Literal.String.Interpol
+Literal.String.Other
+Literal.String.Regex
+Literal.String.Single
+Literal.String.Symbol
+Generic
 Generic.Deleted #ff4689
 Generic.Emph italic
 Generic.Error #ff4689
+Generic.Heading
 Generic.Inserted #a6e22e
 Generic.Output #66d9ef
 Generic.Prompt bold #ff4689
@@ -1537,6 +1625,7 @@ Name.Function.Magic bold #56B6C2
 Name.Other #E06C75
 Name.Tag #E06C75
 Name.Decorator #61AFEF
+Name.Variable.Class
 Literal.String #98C379
 Literal.Number #D19A66
 Operator #56B6C2
@@ -1562,40 +1651,75 @@ pub(crate) static STYLE_PARAISO_DARK: StyleData = StyleData {
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #e7e9db
+Text.Whitespace
 Error #ef6155
+Other
 Comment #776e71
+Comment.Multiline
+Comment.Preproc
+Comment.Single
+Comment.Special
 Keyword #815ba4
+Keyword.Constant
+Keyword.Declaration
 Keyword.Namespace #5bc4bf
+Keyword.Pseudo
+Keyword.Reserved
 Keyword.Type #fec418
 Operator #5bc4bf
+Operator.Word
 Punctuation #e7e9db
 Name #e7e9db
 Name.Attribute #06b6ef
+Name.Builtin
+Name.Builtin.Pseudo
 Name.Class #fec418
 Name.Constant #ef6155
 Name.Decorator #5bc4bf
+Name.Entity
 Name.Exception #ef6155
 Name.Function #06b6ef
+Name.Property
+Name.Label
 Name.Namespace #fec418
 Name.Other #06b6ef
 Name.Tag #5bc4bf
 Name.Variable #ef6155
+Name.Variable.Class
+Name.Variable.Global
+Name.Variable.Instance
 Literal.Number #f99b15
+Literal.Number.Float
+Literal.Number.Hex
+Literal.Number.Integer
+Literal.Number.Integer.Long
+Literal.Number.Oct
 Literal #f99b15
 Literal.Date #48b685
 Literal.String #48b685
+Literal.String.Backtick
 Literal.String.Char #e7e9db
 Literal.String.Doc #776e71
+Literal.String.Double
 Literal.String.Escape #f99b15
+Literal.String.Heredoc
 Literal.String.Interpol #f99b15
+Literal.String.Other
+Literal.String.Regex
+Literal.String.Single
+Literal.String.Symbol
+Generic
 Generic.Deleted #ef6155
 Generic.Emph italic
+Generic.Error
 Generic.Heading bold #e7e9db
 Generic.Inserted #48b685
+Generic.Output
 Generic.Prompt bold #776e71
 Generic.Strong bold
 Generic.EmphStrong bold italic
 Generic.Subheading bold #5bc4bf
+Generic.Traceback
 ",
 };
 
@@ -1608,40 +1732,75 @@ pub(crate) static STYLE_PARAISO_LIGHT: StyleData = StyleData {
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Text #2f1e2e
+Text.Whitespace
 Error #ef6155
+Other
 Comment #8d8687
+Comment.Multiline
+Comment.Preproc
+Comment.Single
+Comment.Special
 Keyword #815ba4
+Keyword.Constant
+Keyword.Declaration
 Keyword.Namespace #5bc4bf
+Keyword.Pseudo
+Keyword.Reserved
 Keyword.Type #fec418
 Operator #5bc4bf
+Operator.Word
 Punctuation #2f1e2e
 Name #2f1e2e
 Name.Attribute #06b6ef
+Name.Builtin
+Name.Builtin.Pseudo
 Name.Class #fec418
 Name.Constant #ef6155
 Name.Decorator #5bc4bf
+Name.Entity
 Name.Exception #ef6155
 Name.Function #06b6ef
+Name.Property
+Name.Label
 Name.Namespace #fec418
 Name.Other #06b6ef
 Name.Tag #5bc4bf
 Name.Variable #ef6155
+Name.Variable.Class
+Name.Variable.Global
+Name.Variable.Instance
 Literal.Number #f99b15
+Literal.Number.Float
+Literal.Number.Hex
+Literal.Number.Integer
+Literal.Number.Integer.Long
+Literal.Number.Oct
 Literal #f99b15
 Literal.Date #48b685
 Literal.String #48b685
+Literal.String.Backtick
 Literal.String.Char #2f1e2e
 Literal.String.Doc #8d8687
+Literal.String.Double
 Literal.String.Escape #f99b15
+Literal.String.Heredoc
 Literal.String.Interpol #f99b15
+Literal.String.Other
+Literal.String.Regex
+Literal.String.Single
+Literal.String.Symbol
+Generic
 Generic.Deleted #ef6155
 Generic.Emph italic
+Generic.Error
 Generic.Heading bold #2f1e2e
 Generic.Inserted #48b685
+Generic.Output
 Generic.Prompt bold #8d8687
 Generic.Strong bold
 Generic.EmphStrong bold italic
 Generic.Subheading bold #5bc4bf
+Generic.Traceback
 ",
 };
 
@@ -1986,9 +2145,11 @@ Text.Whitespace #bbbbbb
 Error bg:#e3d2d2 #a61717
 Literal.String #51cc99
 Literal.Number #4FB8CC
+Operator
 Name.Function #6a6aff
 Name.Other #e2828e
 Keyword bold #7686bb
+Keyword.Constant
 Comment italic #777777
 Name.Variable bold #7AB4DB
 Name.Variable.Global bold #BE646C
@@ -2009,9 +2170,11 @@ Text.Whitespace #bbbbbb
 Error bg:#e3d2d2 #a61717
 Literal.String #7a2424
 Literal.Number #2c2cff
+Operator
 Name.Function #2c2cff
 Name.Other #be646c
 Keyword bold #353580
+Keyword.Constant
 Comment italic #008800
 Name.Variable bold #35baba
 Name.Variable.Global bold #b5565e
@@ -2150,14 +2313,18 @@ pub(crate) static STYLE_VIM: StyleData = StyleData {
     line_numbers: ["inherit", "transparent", "#000000", "#ffffc0"],
     rules: "\
 Token #cccccc
+Text.Whitespace
 Comment #000080
+Comment.Preproc
 Comment.Special bold #cd0000
 Keyword #cdcd00
 Keyword.Declaration #00cd00
 Keyword.Namespace #cd00cd
+Keyword.Pseudo
 Keyword.Type #00cd00
 Operator #3399cc
 Operator.Word #cdcd00
+Name
 Name.Class #00cdcd
 Name.Builtin #cd00cd
 Name.Exception bold #666699

@@ -13,9 +13,10 @@ background, of highlighted lines, of line numbers), and its rules, a line
 each, the token type's name and the definition as the style writes it
 (``bold #f00``), with colors of three digits written with six, as Pygments'
 ``colorformat`` reads them (in one string, so that the table holds no
-pointer per rule). Rules with an empty definition are left out
-where their type is a standard one (Pygments' styles have all of those).
-The library resolves the rules as Pygments' ``StyleMeta`` does.
+pointer per rule), in the style's order, also those with an empty
+definition (but not the standard types that ``StyleMeta`` adds after
+them). The library resolves the rules as Pygments' ``StyleMeta`` does, in
+its order.
 """
 
 import pathlib
@@ -71,6 +72,22 @@ def ident(style_name):
     return "STYLE_" + re.sub(r"\W", "_", style_name).upper()
 
 
+def own_rules(style):
+    """The rules the style has itself, in its order (also those of nothing):
+    its ``styles`` without what ``StyleMeta`` added at their end, the
+    standard types it lacked, as ``''``. The order matters: Pygments
+    resolves the types in it (each after its parents), and the LaTeX
+    formatter defines its commands so."""
+    items = list(style.styles.items())
+    # The shortest list after which the rest is what StyleMeta adds.
+    for k in range(len(items) + 1):
+        own = {t for t, _ in items[:k]}
+        added = [(t, "") for t in STANDARD_TYPES if t not in own]
+        if items[k:] == added:
+            return items[:k]
+    sys.exit(f"{style}: its rules do not end in the standard types")
+
+
 def rust(text):
     """A Rust string literal of text (on one line, printable)."""
     if any(c in text for c in '\t\n') or not text.isprintable():
@@ -102,11 +119,8 @@ def main():
     out += ["];"]
     for style_name in STYLE_MAP:
         style = get_style_by_name(style_name)
-        rules = [
-            f"{name(ttype)} {definition(text)}".rstrip()
-            for ttype, text in style.styles.items()
-            if text.strip() or ttype not in STANDARD_TYPES
-        ]
+        own = own_rules(style)
+        rules = [f"{name(ttype)} {definition(text)}".rstrip() for ttype, text in own]
         colors = [style.background_color, style.highlight_color, style.line_number_color,
                   style.line_number_background_color, style.line_number_special_color,
                   style.line_number_special_background_color]

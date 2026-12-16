@@ -10,6 +10,8 @@ use std::io::{BufRead, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+mod escapes;
+
 use clap::{ArgGroup, Parser};
 use rubricator::{Formatter, Lexer, Options, Style};
 
@@ -281,8 +283,19 @@ fn run(args: &Args) -> Result<(), Failure> {
             Ok(()) => Ok(()),
         }
     };
+    // pygmentize lets escapes out of the code for LaTeX
+    // (`LatexEmbeddedLexer`).
+    let escapes = escapes::delimiters(get(&opts, "escapeinside"))
+        .filter(|_| formatter.info().name == "LaTeX");
+    let format = |code: &str| match escapes {
+        Some(delimiters) => {
+            let tokens = escapes::tokens(lexer, code, &lexer_options, delimiters);
+            formatter.format(tokens.iter().map(|(t, s)| (*t, s.as_str())))
+        }
+        None => formatter.format(lexer.tokens_with(code, &lexer_options).iter()),
+    };
     let result = if let Some(code) = code {
-        write(formatter.format(lexer.tokens_with(&code, &lexer_options).iter()))
+        write(format(&code))
     } else {
         // Line by line (for `tail -f`).
         let mut lock = std::io::stdin().lock();
@@ -292,8 +305,7 @@ fn run(args: &Args) -> Result<(), Failure> {
                 break Ok(());
             }
             let (text, _) = decode(std::mem::take(&mut line), inencoding)?;
-            if let Err(e) = write(formatter.format(lexer.tokens_with(&text, &lexer_options).iter()))
-            {
+            if let Err(e) = write(format(&text)) {
                 break Err(e);
             }
         }

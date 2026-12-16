@@ -111,6 +111,14 @@ CLI_CASES = [
     (["-l", "python", "-f", "nosuchformatter"], "x"),
     (["-f", "raw", "tests/corpus/python/nosuchfile.py"], ""),
     (["-f", "raw", "tests/corpus/python/random.json"], ""),
+    (["-f", "latex", C], ""),
+    (["-S", "default", "-f", "latex"], ""),
+    (["-S", "monokai", "-f", "tex", "-O", "commandprefix=C"], ""),
+    (["-l", "python", "-f", "latex", "-O", "escapeinside=||"],
+     "x = |\\alpha| + 'a|b|c' # |c| more\ny = |open\nz = 1 | 2\n"),
+    (["-l", "python", "-f", "latex", "-O", "escapeinside=||,texcomments"], "x = |y| # $a$ |b|\n"),
+    (["-s", "-l", "python", "-f", "latex", "-O", "escapeinside=[]"], "a = [x]\nb = [1]\n"),
+    (["-l", "c", "-f", "latex", "-O", "escapeinside=@@,linenos,full"], "int @\\x@ = 1; /* @c@ */\n"),
 ]
 # The other formatters, with their options (as pygmentize -O gives them).
 FORMATTER_OPTIONS = [
@@ -132,6 +140,16 @@ FORMATTER_OPTIONS = [
     ("raw", {"error_color": "brightred"}),
     ("text", {}),
     ("null", {}),
+    ("latex", {}),
+    ("tex", {"linenos": "1", "linenostart": "5", "linenostep": "2"}),
+    ("latex", {"texcomments": "1"}),
+    ("latex", {"mathescape": "1"}),
+    ("latex", {"escapeinside": "||"}),
+    ("latex", {"nowrap": "1", "commandprefix": "C"}),
+    ("latex", {"commandprefix": "P_Y"}),
+    ("latex", {"envname": "BVerbatim", "verboptions": "frame=single"}),
+    ("latex", {"full": "1", "title": "T", "style": "monokai", "preamble": "\\usepackage{x}"}),
+    ("latex", {"full": "1", "docclass": "report", "encoding": "latin-1"}),
 ]
 # Texts with line ends of all kinds, control characters and errors.
 FORMATTER_TEXTS = [
@@ -139,6 +157,7 @@ FORMATTER_TEXTS = [
     ("text", "a\r\nb\x0bc\x1cd\x85e"),
     ("text", ""),
     ("c", "/* a\n   b */ int x; // 😀\n#include <x.h>"),
+    ("python", "x = '$|a|' # see $x_1$ and |\\emph{y}| or |open\n## {a} ~b^c\n"),
 ]
 # Code for the HTML formatter: the first lines of sample files, and text
 # with what it escapes, blank lines and lines without a line end.
@@ -1165,6 +1184,12 @@ def styles():
         for selectors in CSS_SELECTORS:
             css.append({"style": name, "options": {}, "selectors": selectors,
                         "css": HtmlFormatter(style=name).get_style_defs(selectors)})
+    for name in STYLE_MAP:
+        css.append({"style": name, "formatter": "latex", "options": {},
+                    "css": get_formatter_by_name("latex", style=name).get_style_defs()})
+    for options in [{"commandprefix": "C"}, {"commandprefix": "P_Y"}]:
+        css.append({"style": "default", "formatter": "latex", "options": options,
+                    "css": get_formatter_by_name("latex", style="default", **options).get_style_defs()})
     for name in CSS_STYLES:
         for options in CSS_OPTIONS:
             for selectors in CSS_MORE_SELECTORS:
@@ -1202,9 +1227,13 @@ def formatter_cases():
     cases = []
     for name, options in FORMATTER_OPTIONS:
         for language, code in codes:
-            out = pygments.highlight(code, get_lexer_by_name(language), get_formatter_by_name(name, **options))
+            try:
+                out = pygments.highlight(code, get_lexer_by_name(language), get_formatter_by_name(name, **options))
+            except UnicodeEncodeError:
+                # Text the encoding of the output has no characters for.
+                continue
             if isinstance(out, bytes):
-                out = out.decode("ascii")
+                out = out.decode(options.get("encoding", "ascii"))
             cases.append({"formatter": name, "options": options, "language": language, "code": code,
                           "output": out})
     return cases
