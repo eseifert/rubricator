@@ -188,6 +188,17 @@ impl Highlighted<'_> {
     }
 }
 
+/// How much one of Pygments' analysers says code looks like its language
+/// (see [`Lexer::scores`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+pub struct Score {
+    /// Pygments' first alias of the lexer (`python`).
+    pub alias: &'static str,
+    /// The score: more than 0, at most 1.
+    pub score: f64,
+}
+
 /// A lexer of a language.
 ///
 /// [`Lexer::all`] lists the lexers rubricator has; each is behind the Cargo
@@ -312,6 +323,31 @@ impl Lexer {
         analyse::guess(code)
             .and_then(generated::by_alias)
             .map(Lexer)
+    }
+
+    /// The scores that Pygments' analysers (`analyse_text`) give the code,
+    /// those above 0, in the order [`Lexer::guess`] tries them (that of
+    /// Pygments' lexer classes by name), for applications that choose by
+    /// their own thresholds. They name lexers rubricator may not have built
+    /// ([`Lexer::by_name`] finds those it has).
+    ///
+    /// Scores are Pygments' values, not probabilities: most lexers have no
+    /// analyser (and score 0, so they are not listed), many analysers give
+    /// a fixed value when a pattern or a word is found, and `guess` takes
+    /// the first that scores 1 at once. A Vim modeline, which `guess`
+    /// follows first, is no score.
+    ///
+    /// ```
+    /// use rubricator::Lexer;
+    ///
+    /// let scores = Lexer::scores("#!/usr/bin/env python3\nprint(1)\n");
+    /// let python = scores.iter().find(|s| s.alias == "python").unwrap();
+    /// assert_eq!(python.score, 1.0);
+    /// ```
+    pub fn scores(code: &str) -> Vec<Score> {
+        analyse::scores(code)
+            .map(|(alias, score)| Score { alias, score })
+            .collect()
     }
 
     /// The lexer Pygments has for a MIME type (`get_lexer_for_mimetype`,

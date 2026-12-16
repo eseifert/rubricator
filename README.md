@@ -36,8 +36,9 @@ assert_eq!(Lexer::for_filename("src/main.rs").map(Lexer::name), Some("Rust"));
 // `*.m` is Objective-C, MATLAB, Mason, ...: Pygments' analysers tell them apart.
 let matlab = "function y = f(x)\n  y = x;\nend\n";
 assert_eq!(Lexer::for_filename_and_code("f.m", matlab).map(Lexer::name), Some("Matlab"));
-// Without a file name, by the code alone.
+// Without a file name, by the code alone; or the analysers' scores, to choose by one's own threshold.
 assert_eq!(Lexer::guess("#!/usr/bin/env python\nprint(1)\n").map(Lexer::name), Some("Python"));
+let scores = Lexer::scores("#!/usr/bin/env python\nprint(1)\n");
 // The tokens as Pygments' `get_tokens` gives them: not joined, with the
 // final line end, and the type's name (`Literal.String.Single`).
 for (token, text) in lexer.tokens("print('Hello')").iter() {

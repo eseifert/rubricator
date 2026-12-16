@@ -34,6 +34,16 @@ pub(crate) fn score(class: &str, text: &str) -> f64 {
     lexers::analyser(class).map_or(0.0, |f| clamp(f(Text(text))))
 }
 
+/// The scores above 0 of the analysers of all lexer classes for a text, in
+/// the order `guess` tries them (by class name): each class's first alias
+/// and its score.
+pub(crate) fn scores(text: &str) -> impl Iterator<Item = (&'static str, f64)> + '_ {
+    classes().filter_map(move |(class, alias, ..)| {
+        let s = score(class, text);
+        (s > 0.0).then_some((alias, s))
+    })
+}
+
 /// A text as analysers see it.
 #[derive(Clone, Copy)]
 struct Text<'a>(&'a str);
@@ -403,7 +413,7 @@ mod tests {
     use std::collections::HashMap;
     use std::path::Path;
 
-    use super::{classes, for_filename, guess, guess_for_filename, score};
+    use super::{classes, for_filename, guess, guess_for_filename, score, scores};
 
     /// Pygments' fixtures (`scripts/gen_cases.py`): texts (corpus files and
     /// strings), the analysers' scores above 0, and the lexer classes it
@@ -442,6 +452,15 @@ mod tests {
         }
         let mut wrong = Vec::new();
         for (i, text) in texts.iter().enumerate() {
+            // The scores above 0, of every tenth text.
+            if i % 10 == 0 {
+                let listed: Vec<(&str, f64)> = scores(text).collect();
+                let expected: Vec<(&str, f64)> = classes()
+                    .filter_map(|(class, alias, ..)| want.get(&(i, class)).map(|&s| (alias, s)))
+                    .filter(|&(_, s)| s > 0.0)
+                    .collect();
+                assert_eq!(listed, expected, "{text:?}");
+            }
             for (class, ..) in classes() {
                 let expected = want.get(&(i, class)).copied().unwrap_or(0.0);
                 let got = score(class, text);
