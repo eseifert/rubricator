@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Erich Seifert <dev@erichseifert.de>
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-//! Highlights arbitrary text with a lexer (chosen by the first byte) and checks that the tokens,
-//! put together, are the text as the lexers prepare it (line ends turned
-//! into `\n`, without blank lines at the start and the end, but for the
-//! last line end after an empty last token), and that the tokens as
-//! Pygments gives them are that text with its line end, and joined as
-//! docutils joins them, the highlighted tokens. Any panic, hang or
-//! excessive allocation is a bug.
+//! Highlights arbitrary text with a lexer (chosen by the first two bytes:
+//! there are more than 256) and checks that the tokens, put together, are
+//! the text as the lexers prepare it (line ends turned into `\n`, without
+//! blank lines at the start and the end, but for the last line end after an
+//! empty last token), and that the tokens as Pygments gives them are that
+//! text with its line end, and joined as docutils joins them, the
+//! highlighted tokens. Any panic, hang or excessive allocation is a bug.
 
 #![no_main]
 
@@ -15,14 +15,14 @@ use libfuzzer_sys::fuzz_target;
 use rubricator::{Lexer, Token};
 
 fuzz_target!(|data: &[u8]| {
-    let Some((&first, rest)) = data.split_first() else {
+    let Some(([a, b], rest)) = data.split_first_chunk() else {
         return;
     };
     let Ok(code) = std::str::from_utf8(rest) else {
         return;
     };
     let lexers: Vec<Lexer> = Lexer::all().collect();
-    let lexer = lexers[usize::from(first) % lexers.len()];
+    let lexer = lexers[usize::from(u16::from_le_bytes([*a, *b])) % lexers.len()];
     let highlighted = lexer.highlight(code);
     let mut joined = String::new();
     for (_, text) in highlighted.iter() {
