@@ -96,8 +96,8 @@ fn heredocs(c: &mut Call<'_, '_>, tolerant: &[&str]) {
 
 /// The body of a here-document from `*pos` on, which it moves past it: the
 /// lines up to one that is its name (stripped at both ends if `tolerant`,
-/// else at the end), and that line as its delimiter; without such a line,
-/// the lines are errors.
+/// else at the end), each a token, and that line as its delimiter; without
+/// such a line, the lines are errors.
 fn body(cx: &mut Cx<'_>, t: &str, base: usize, pos: &mut usize, tolerant: bool, name: &str) {
     let first = *pos;
     let mut line_start = first;
@@ -107,9 +107,8 @@ fn body(cx: &mut Cx<'_>, t: &str, base: usize, pos: &mut usize, tolerant: bool, 
         cx.fuel = cx.fuel.saturating_sub(next - line_start);
         let line = t.get(line_start..next).unwrap_or_default();
         if strip(line, tolerant) == name {
-            if line_start > first {
-                cx.out
-                    .push(Token::StringHeredoc, base + first, base + line_start);
+            for (start, end) in lines(t, first, line_start) {
+                cx.out.push(Token::StringHeredoc, base + start, base + end);
             }
             cx.out
                 .push(Token::StringDelimiter, base + line_start, base + next);
@@ -118,11 +117,23 @@ fn body(cx: &mut Cx<'_>, t: &str, base: usize, pos: &mut usize, tolerant: bool, 
         }
         line_start = next;
     }
-    if line_start > first {
-        // No end: the lines are errors.
-        cx.push(Token::Error, base + first, base + line_start);
-        *pos = line_start;
+    // No end: the lines are errors.
+    for (start, end) in lines(t, first, line_start) {
+        cx.push(Token::Error, base + start, base + end);
     }
+    *pos = line_start;
+}
+
+/// The lines (each with its line end) from `start` to `end`, which is where
+/// one ends, as Pygments yields a here-document's lines one by one.
+fn lines(t: &str, start: usize, end: usize) -> impl Iterator<Item = (usize, usize)> + '_ {
+    let mut at = start;
+    std::iter::from_fn(move || {
+        let next = at + t.get(at..end)?.find('\n')? + 1;
+        let line = (at, next);
+        at = next;
+        Some(line)
+    })
 }
 
 /// `RubyLexer.heredoc_callback`.
