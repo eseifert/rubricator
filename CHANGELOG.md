@@ -30,7 +30,8 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ### Changed
 
-- Choosing a lexer by file name and code is 10 to 20 times as fast, guessing from code 2 to 4 times (docs/performance.md).
+- Choosing a lexer by file name and code is 10 to 20 times as fast, guessing from code about 3 to 4 times (docs/performance.md).
+- Makefiles lex 18 to 19% faster: code spliced between lines (also in sessions and reStructuredText) finds its place in the text without a search.
 - Data format 9: the states lexers' own options start in, how they change lists of words and the rules they give (data of 0.6 is not read).
 
 ## [0.6.0] - 2026-12-16

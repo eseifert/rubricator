@@ -86,17 +86,17 @@ All of Pygments' 600 lexers that have a name ([two more](docs/compatibility.md#w
 
 ## Performance
 
-| Language | rubricator | Pygments 2.21 | Ratio |
-|---|---:|---:|---:|
-| Python (CPython 3.14 standard library) | 106 MiB/s | 0.49 MiB/s | 216× |
-| Go (Go 1.27 standard library) | 104 MiB/s | 0.56 MiB/s | 185× |
-| Rust (Rust 1.100 standard library) | 131 MiB/s | 0.86 MiB/s | 153× |
-| Java (JDK 25) | 143 MiB/s | 1.23 MiB/s | 117× |
-| JavaScript (npm) | 75 MiB/s | 0.63 MiB/s | 118× |
-| C (Linux 7.3) | 62 MiB/s | 0.41 MiB/s | 152× |
-| TeX/LaTeX (PGF/TikZ) | 161 MiB/s | 2.15 MiB/s | 75× |
+| Language | rubricator, Xeon | Pygments, Xeon | Ratio | rubricator, Ryzen | Pygments, Ryzen | Ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Python (CPython 3.14 standard library) | 107 MiB/s | 0.48 MiB/s | 222× | 133 MiB/s | 0.60 MiB/s | 222× |
+| Go (Go 1.27 standard library) | 104 MiB/s | 0.56 MiB/s | 186× | 137 MiB/s | 0.67 MiB/s | 205× |
+| Rust (Rust 1.100 standard library) | 132 MiB/s | 0.86 MiB/s | 153× | 169 MiB/s | 0.98 MiB/s | 173× |
+| Java (JDK 25) | 145 MiB/s | 1.24 MiB/s | 117× | 181 MiB/s | 1.40 MiB/s | 129× |
+| JavaScript (npm) | 75 MiB/s | 0.63 MiB/s | 119× | 93 MiB/s | 0.73 MiB/s | 128× |
+| C (Linux 7.3) | 62 MiB/s | 0.41 MiB/s | 152× | 78 MiB/s | 0.47 MiB/s | 166× |
+| TeX/LaTeX (PGF/TikZ) | 162 MiB/s | 2.15 MiB/s | 75× | 217 MiB/s | 2.36 MiB/s | 92× |
 
-One core of an Intel Xeon E5-2640 v4 at 2.4 GHz, whole files in memory, on public corpora at pinned versions that `bench/corpora.sh` fetches. [docs/performance.md](docs/performance.md) has the figures for 23 languages, the comparison of speed and memory with tree-sitter, syntect, Chroma, Skylighting and Pygments, the corpora, and how to measure them again.
+One core of an Intel Xeon E5-2640 v4 at 2.4 GHz (a server) and of an AMD Ryzen 7 4800H (a laptop), whole files in memory, on public corpora at pinned versions that `bench/corpora.sh` fetches. [docs/performance.md](docs/performance.md) has the figures for 23 languages, the comparison of speed and memory with tree-sitter, syntect, Chroma, Skylighting and Pygments, the corpora, and how to measure them again.
 
 Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.8 MiB stripped with the 60 lexers on by default, 9.0 MiB with all 600), and decodes it when first used (90 KiB in the median, at most 6.1 MiB); lexing takes about 2 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
 
