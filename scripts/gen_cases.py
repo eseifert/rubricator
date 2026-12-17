@@ -276,6 +276,11 @@ OWN_OPTION_SETS = [
     ("luau", {"include_luau_builtins": False}),
     ("luau", {"include_roblox_builtins": True}),
     ("luau", {"additional_builtins": "foo bar.baz math", "disabled_builtins": "string table.x"}),
+    ("delphi", {"turbopascal": False}),
+    ("delphi", {"delphi": False, "freepascal": False}),
+    ("delphi", {"units": "System Math"}),
+    ("delphi", {"units": ""}),
+    ("delphi", {"portugol": True}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
@@ -293,6 +298,11 @@ OWN_OPTION_TEXTS = {
     "objective-c": [C_TYPES],
     "php": ["<?php echo strlen($s) . array_map('f', $a) . abs(-1) . bcadd('1', '2'); ?>\n"],
     "html+php": ["<p><?php echo strlen($s) . array_keys($a); ?></p>\n"],
+    "delphi": [
+        "program p;\nuses SysUtils, Math;\nbegin\n  try\n    x := IntToStr(Abs(1)) + Max(1, 2);\n"
+        "  except\n    on E: Exception do raise;\n  end;\n  if x is TObject then exit(true);\n  Dispose(p);\nend.\n",
+        "algoritmo \"a\"\nvar x: inteiro\ninicio\n  escreva(\"oi\")\nfimalgoritmo\n",
+    ],
     "lua": ["print(string.byte(s), table.insert(t, 1), math.abs(x), io.write('x'))\n"],
     "luau": ["local v = Vector3.new(1, 2, 3)\nprint(math.abs(x), string.len(s), foo, bar.baz.qux)\nlocal c = CFrame.new()\n"],
     "sp": ["Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n"],

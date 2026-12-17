@@ -12,9 +12,36 @@ test = { matches = "get_tokens_unprocessed", callee = "scanner.test", flags = ["
 
 # In the order the hand-written lexer reads them (Portugol's too, which uses
 # this data).
+[[word_option]]
+words = "keywords"
+option = "turbopascal"
+kind = "switch"
+default = true
+sources = ["TURBO_PASCAL_KEYWORDS"]
+
+[[word_option]]
+words = "keywords"
+option = "delphi"
+kind = "switch"
+default = true
+sources = ["DELPHI_KEYWORDS"]
+
+[[word_option]]
+words = "keywords"
+option = "freepascal"
+kind = "switch"
+default = true
+sources = ["FREE_PASCAL_KEYWORDS"]
+
+[[word_option]]
+words = "builtins"
+option = "units"
+kind = "only"
+default = ["System", "SysUtils", "Classes", "Math"]
+
 [words]
-keywords = ["keywords"]
-builtins = ["builtins"]
+keywords = ["TURBO_PASCAL_KEYWORDS", "DELPHI_KEYWORDS", "FREE_PASCAL_KEYWORDS"]
+builtins = ["sources:BUILTIN_UNITS"]
 block_keywords = ["BLOCK_KEYWORDS"]
 function_modifiers = ["FUNCTION_MODIFIERS"]
 builtin_types = ["BUILTIN_TYPES"]
@@ -23,3 +50,7 @@ asm_instructions = ["ASM_INSTRUCTIONS"]
 asm_registers = ["ASM_REGISTERS"]
 portugol_keywords = ["PORTUGOL_KEYWORDS"]
 portugol_builtin_types = ["PORTUGOL_BUILTIN_TYPES"]
+
+[word_defaults]
+keywords = "keywords"
+builtins = "builtins"

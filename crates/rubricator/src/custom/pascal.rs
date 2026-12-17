@@ -13,6 +13,8 @@
 //! `MULTILINE` and `IGNORECASE`; `test_1` the look ahead for a dot), and its
 //! lists of words, in the order of `Words`.
 
+use std::sync::Arc;
+
 use crate::Token;
 use crate::data::Data;
 use crate::engine::Cx;
@@ -134,18 +136,12 @@ impl Scanner<'_, '_> {
     }
 }
 
-/// Whether the list of words has `word`.
-fn has(data: &Data, list: Words, word: &str) -> bool {
-    data.grammar()
-        .and_then(|g| g.words.get(list as usize))
-        .is_some_and(|w| w.contains(word.as_bytes()))
-}
-
 /// What the scanner keeps from token to token (Pygments' local variables,
 /// one for one).
 #[allow(clippy::struct_excessive_bools)]
 struct Delphi {
-    data: &'static Data,
+    /// The lists of words, as the lexer's own options make them.
+    words: Arc<[crate::custom::Words]>,
     portugol: bool,
     stack: Vec<State>,
     in_function_block: bool,
@@ -159,8 +155,11 @@ struct Delphi {
 }
 
 impl Delphi {
+    /// Whether the list of words has `word`.
     fn has(&self, list: Words, word: &str) -> bool {
-        has(self.data, list, word)
+        self.words
+            .get(list as usize)
+            .is_some_and(|w| w.contains(word.as_bytes()))
     }
 
     /// The state `initial`.
@@ -384,6 +383,9 @@ fn comment(matched: &str) -> Token {
 
 /// `DelphiLexer.get_tokens_unprocessed` (Portugol's if `portugol`).
 fn lex(t: &str, base: usize, cx: &mut Cx<'_>, portugol: bool) {
+    let words = crate::generated::DELPHI_DATA
+        .grammar()
+        .map_or_else(|| Arc::from(Vec::new()), |g| cx.words_of(g));
     let mut s = Scanner {
         data: &crate::generated::DELPHI_DATA,
         cx,
@@ -393,7 +395,7 @@ fn lex(t: &str, base: usize, cx: &mut Cx<'_>, portugol: bool) {
         matched: "",
     };
     let mut d = Delphi {
-        data: &crate::generated::DELPHI_DATA,
+        words,
         portugol,
         stack: vec![State::Initial],
         in_function_block: false,
@@ -426,7 +428,8 @@ fn lex(t: &str, base: usize, cx: &mut Cx<'_>, portugol: bool) {
 
 /// `DelphiLexer`.
 pub(crate) fn delphi(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
-    lex(t, base, cx, false);
+    let portugol = cx.options.switch("portugol", false);
+    lex(t, base, cx, portugol);
 }
 
 /// `PortugolLexer`: `DelphiLexer` with the option `portugol`.
