@@ -268,6 +268,14 @@ OWN_OPTION_SETS = [
     ("nemerle", {"unicodelevel": "none"}),
     ("nemerle", {"unicodelevel": "full"}),
     ("aspx-cs", {"unicodelevel": "none"}),
+    ("php", {"disabledmodules": "Array Math"}),
+    ("html+php", {"disabledmodules": "Array"}),
+    ("php", {"disabledmodules": "Strings", "funcnamehighlighting": False}),
+    ("lua", {"func_name_highlighting": False}),
+    ("lua", {"disabled_modules": "string table"}),
+    ("luau", {"include_luau_builtins": False}),
+    ("luau", {"include_roblox_builtins": True}),
+    ("luau", {"additional_builtins": "foo bar.baz math", "disabled_builtins": "string table.x"}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
@@ -283,8 +291,10 @@ OWN_OPTION_TEXTS = {
     "cpp": [C_TYPES],
     "cuda": [C_TYPES],
     "objective-c": [C_TYPES],
-    "php": ["<?php echo strlen($s) . array_map('f', $a); ?>\n"],
-    "html+php": ["<p><?php echo strlen($s); ?></p>\n"],
+    "php": ["<?php echo strlen($s) . array_map('f', $a) . abs(-1) . bcadd('1', '2'); ?>\n"],
+    "html+php": ["<p><?php echo strlen($s) . array_keys($a); ?></p>\n"],
+    "lua": ["print(string.byte(s), table.insert(t, 1), math.abs(x), io.write('x'))\n"],
+    "luau": ["local v = Vector3.new(1, 2, 3)\nprint(math.abs(x), string.len(s), foo, bar.baz.qux)\nlocal c = CFrame.new()\n"],
     "sp": ["Handle h; Action a = Plugin_Continue; PrintToServer(\"x\");\n"],
     "lasso": ["[local(x = string_findregexp('a', -find='b')) #x->size]\n"],
     "html+lasso": ["<p>[output(string_uppercase('a'))]</p>\n"],

@@ -75,24 +75,6 @@ pub(crate) fn lexer(
             None => None,
         };
         let to = emitter.token(&remap.to)?;
-        let switches = match (&remap.words, remap.options.is_empty()) {
-            (_, true) => Vec::new(),
-            (Some(list), false) => {
-                let ends = grammar.word_ends.get(list).map_or(&[][..], Vec::as_slice);
-                if ends.len() != remap.options.len() {
-                    return Err(format!(
-                        "remap: {list} has {} sources, not one per option",
-                        ends.len()
-                    ));
-                }
-                let ends = ends
-                    .iter()
-                    .map(|&end| id(end))
-                    .collect::<Result<Vec<_>, _>>()?;
-                remap.options.iter().cloned().zip(ends).collect()
-            }
-            (None, false) => return Err("remap: options without a list of words".to_owned()),
-        };
         emitter.model.remaps.push(model::Remap {
             tokens,
             words,
@@ -100,9 +82,9 @@ pub(crate) fn lexer(
             strip: remap.strip.clone(),
             contains: remap.contains.clone(),
             to,
-            switches,
         });
     }
+    emitter.model.sourced = sourced(grammar, extra)?;
     let mut model = emitter.model;
     name.clone_into(&mut model.name);
     model.title.clone_from(&grammar.name);
@@ -123,6 +105,86 @@ pub(crate) fn lexer(
         .collect();
     model.words = grammar.words.values().cloned().collect();
     Ok((model, emitter.uses))
+}
+
+/// The lists of words that the lexer's own options change, with their
+/// sources and the options (see `grammar::WordOption`).
+fn sourced(grammar: &Grammar, extra: &Override) -> Result<Vec<model::Sourced>, String> {
+    let mut out: Vec<model::Sourced> = Vec::new();
+    for o in &extra.word_option {
+        let list = grammar
+            .words
+            .get_index_of(&o.words)
+            .ok_or(format!("word_option: no list of words {}", o.words))?;
+        let sources = grammar.word_sources.get(&o.words).ok_or(format!(
+            "word_option: {} has no sources (snapshot it again)",
+            o.words
+        ))?;
+        let kind = model::WordOption::KINDS
+            .iter()
+            .position(|k| *k == o.kind)
+            .ok_or(format!("word_option: no kind {}", o.kind))?;
+        let (on, names) = match (&o.default, o.kind.as_str()) {
+            (toml::Value::Boolean(on), "switch") => (*on, Vec::new()),
+            (toml::Value::Array(list), "off" | "only" | "add" | "remove") => (
+                false,
+                list.iter()
+                    .map(|v| {
+                        v.as_str()
+                            .map(str::to_owned)
+                            .ok_or("word_option: a default not text")
+                    })
+                    .collect::<Result<_, _>>()?,
+            ),
+            _ => {
+                return Err(format!(
+                    "word_option {}: a default of the wrong kind",
+                    o.option
+                ));
+            }
+        };
+        let ids = o
+            .sources
+            .iter()
+            .map(|s| {
+                let i = sources.names.iter().position(|n| n == s);
+                id(i.ok_or(format!("word_option {}: no source {s}", o.option))?)
+            })
+            .collect::<Result<_, _>>()?;
+        let option = model::WordOption {
+            option: o.option.clone(),
+            kind: u8::try_from(kind).map_err(|e| e.to_string())?,
+            invert: o.invert,
+            on,
+            list: names,
+            sources: ids,
+        };
+        let list = id(list)?;
+        if let Some(entry) = out.iter_mut().find(|s| s.list == list) {
+            entry.options.push(option);
+            continue;
+        }
+        let pieces = sources
+            .pieces
+            .iter()
+            .map(|p| {
+                Ok((
+                    id(p.end)?,
+                    p.sources
+                        .iter()
+                        .map(|&s| id(s))
+                        .collect::<Result<_, String>>()?,
+                ))
+            })
+            .collect::<Result<_, String>>()?;
+        out.push(model::Sourced {
+            list,
+            names: sources.names.clone(),
+            pieces,
+            options: vec![option],
+        });
+    }
+    Ok(out)
 }
 
 /// The values of a callback's closure, in order: a string is a state of

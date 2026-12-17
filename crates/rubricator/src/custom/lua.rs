@@ -9,7 +9,7 @@ use crate::Token;
 use crate::custom::Words;
 
 /// A builtin name that is not a function of Lua's standard modules
-/// (`words[0]`, with Pygments' default options) is a name; if it has a dot,
+/// (`words[0]`, as the lexer's own options make it) is a name; if it has a dot,
 /// it is a name, the dot (punctuation) and a name. (Pygments' rules make
 /// builtin names of at most one dot; with more, Pygments fails, and this
 /// splits at the first.)
@@ -23,7 +23,9 @@ pub(crate) fn functions(
     if token != Token::NameBuiltin || super::is_word(words.first(), text) {
         return Some(token);
     }
-    let dot = text.find('.')?;
+    let Some(dot) = text.find('.') else {
+        return Some(Token::Name);
+    };
     parts.extend([
         (Token::Name, dot),
         (Token::Punctuation, 1),

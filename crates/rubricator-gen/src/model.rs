@@ -42,6 +42,8 @@ pub(crate) struct Grammar {
     pub(crate) tokens: Vec<String>,
     /// The lists of words of its Python code (for the filter).
     pub(crate) words: Vec<Vec<String>>,
+    /// The lists of words its own options change.
+    pub(crate) sourced: Vec<Sourced>,
     /// The changes of token types by lists of words, in order.
     pub(crate) remaps: Vec<Remap>,
     pub(crate) sets: Vec<Set>,
@@ -54,11 +56,67 @@ pub(crate) struct Grammar {
     pub(crate) patterns: Vec<Pattern>,
 }
 
+/// A list of words (by its place) that the lexer's own options change: the
+/// names of its sources, its pieces (where each ends, from the end of the
+/// one before, and the sources it is of) and the options.
+#[derive(Debug)]
+pub(crate) struct Sourced {
+    pub(crate) list: u16,
+    pub(crate) names: Vec<String>,
+    pub(crate) pieces: Vec<(u16, Vec<u16>)>,
+    pub(crate) options: Vec<WordOption>,
+}
+
+/// How an option changes a list of words (see `grammar::WordOption`): its
+/// name, its kind (see [`WordOption::KINDS`]), whether a switch is
+/// inverted, its default (a switch's value, or a list of names or words)
+/// and the sources it has a say on (none: all).
+#[derive(Debug)]
+pub(crate) struct WordOption {
+    pub(crate) option: String,
+    pub(crate) kind: u8,
+    pub(crate) invert: bool,
+    pub(crate) on: bool,
+    pub(crate) list: Vec<String>,
+    pub(crate) sources: Vec<u16>,
+}
+
+impl WordOption {
+    /// The kinds, by their numbers in the data.
+    pub(crate) const KINDS: [&str; 5] = ["switch", "off", "only", "add", "remove"];
+}
+
+impl Sourced {
+    fn write(&self, o: &mut Out) {
+        o.id(self.list);
+        o.len(self.names.len());
+        for name in &self.names {
+            o.str(name);
+        }
+        o.len(self.pieces.len());
+        for (end, sources) in &self.pieces {
+            o.id(*end);
+            o.ids(sources);
+        }
+        o.len(self.options.len());
+        for option in &self.options {
+            o.str(&option.option);
+            o.0.push(option.kind);
+            o.flag(option.invert);
+            o.flag(option.on);
+            o.len(option.list.len());
+            for w in &option.list {
+                o.str(w);
+            }
+            o.ids(&option.sources);
+        }
+    }
+}
+
 /// A change of a token's type (see `grammar::Remap`): token types, the
 /// list of words (none: any text), whether the text is lowercased, the
-/// characters stripped from its end, the text it must contain, the new
-/// type, and the lexer's own switches of the sources of the list: each
-/// switches the words up to its end (from the end of the one before).
+/// characters stripped from its end, the text it must contain and the new
+/// type.
 #[derive(Debug)]
 pub(crate) struct Remap {
     pub(crate) tokens: Vec<u16>,
@@ -67,7 +125,6 @@ pub(crate) struct Remap {
     pub(crate) strip: String,
     pub(crate) contains: String,
     pub(crate) to: u16,
-    pub(crate) switches: Vec<(String, u16)>,
 }
 
 impl Remap {
@@ -78,11 +135,6 @@ impl Remap {
         o.str(&self.strip);
         o.str(&self.contains);
         o.id(self.to);
-        o.len(self.switches.len());
-        for (option, end) in &self.switches {
-            o.str(option);
-            o.id(*end);
-        }
     }
 }
 
@@ -448,6 +500,21 @@ fn uint(data: &[u8], at: &mut usize) -> Option<u64> {
 
 impl Grammar {
     /// The data after the header, not compressed.
+    /// Writes the lists of words and those of them its options change.
+    fn write_words(&self, o: &mut Out) {
+        o.len(self.words.len());
+        for list in &self.words {
+            o.len(list.len());
+            for w in list {
+                o.str(w);
+            }
+        }
+        o.len(self.sourced.len());
+        for sourced in &self.sourced {
+            sourced.write(o);
+        }
+    }
+
     pub(crate) fn body(&self) -> Vec<u8> {
         let mut o = Out(Vec::new());
         o.str(&self.name);
@@ -479,13 +546,7 @@ impl Grammar {
         for t in &self.tokens {
             o.str(t);
         }
-        o.len(self.words.len());
-        for list in &self.words {
-            o.len(list.len());
-            for w in list {
-                o.str(w);
-            }
-        }
+        self.write_words(&mut o);
         o.len(self.remaps.len());
         for remap in &self.remaps {
             remap.write(&mut o);

@@ -4644,9 +4644,17 @@ members = [
     'zoneoffset',
 ]
 
-[word_ends]
-builtins = [2775]
-members = [1853]
+[word_sources.builtins]
+names = ['_builtins']
+pieces = [
+    { end = 2775, sources = [0] },
+]
+
+[word_sources.members]
+names = ['_members']
+pieces = [
+    { end = 1853, sources = [0] },
+]
 
 [[states.root]]
 pattern = '^#![ \S]+lasso9\b'

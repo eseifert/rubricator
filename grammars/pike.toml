@@ -119,8 +119,14 @@ ctypes = [
     'uid_t',
 ]
 
-[word_ends]
-ctypes = [20, 48, 85, 105]
+[word_sources.ctypes]
+names = ['stdlib_types', 'c99_types', 'c11_atomic_types', 'linux_types']
+pieces = [
+    { end = 20, sources = [0] },
+    { end = 48, sources = [1] },
+    { end = 85, sources = [2] },
+    { end = 105, sources = [3] },
+]
 
 [[states.statements]]
 pattern = '(_(?:Pragma|_(?:(?:AUTO_BIGNUM|BUILD|D(?:ATE|IR)|FILE|LINE|M(?:(?:AJ|IN)OR)|NT|PIKE|REAL_(?:BUILD|M(?:(?:AJ|IN)OR)|VERSION)|TIME|VERSION|amigaos)__))|a(?:bstract|s)|break|c(?:a(?:se|tch)|lass|on(?:stant|tinue))|d(?:efined|o)|e(?:lse|xte(?:nds|rn))|f(?:alse|inal|or|rom)|gauge|i(?:mp(?:(?:lemen|or)t)|n(?:(?:lin|terfac)e)|[fn])|n(?:ew|ull)|p(?:r(?:ivate|ot(?:ected|o))|ublic)|return|s(?:scanf|tatic(?:(?:_assert)?)|uper|witch)|t(?:h(?:is|row(?:(?:s)?))|rue)|use|version|while)\b'

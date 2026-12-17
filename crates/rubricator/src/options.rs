@@ -101,6 +101,8 @@ enum Value {
     Text(String),
     /// A whole number.
     Int(i64),
+    /// A list of words.
+    List(Vec<String>),
 }
 
 /// What a lexer's own option takes.
@@ -116,6 +118,9 @@ enum Kind {
     Text,
     /// A whole number (`get_int_opt`; beyond 64 bits, the closest).
     Int,
+    /// A list of words, given as text with spaces between them
+    /// (`get_list_opt`).
+    List,
 }
 
 /// The lexers' own options rubricator takes.
@@ -130,6 +135,13 @@ const OWN: &[(&str, Kind)] = &[
         },
     ),
     ("funcnamehighlighting", Kind::Switch),
+    ("disabledmodules", Kind::List),
+    ("func_name_highlighting", Kind::Switch),
+    ("disabled_modules", Kind::List),
+    ("include_luau_builtins", Kind::Switch),
+    ("include_roblox_builtins", Kind::Switch),
+    ("additional_builtins", Kind::List),
+    ("disabled_builtins", Kind::List),
     ("builtinshighlighting", Kind::Switch),
     ("sourcemod", Kind::Switch),
     ("stdlibhighlighting", Kind::Switch),
@@ -263,6 +275,9 @@ impl Options {
                     }
                     Kind::Text => Value::Text(value.to_owned()),
                     Kind::Int => Value::Int(integer(name, value)?),
+                    Kind::List => {
+                        Value::List(value.split_whitespace().map(str::to_owned).collect())
+                    }
                 };
                 self.own.retain(|(own, _)| own != name);
                 self.own.push((name, value));
@@ -292,6 +307,7 @@ impl Options {
             Value::Choice(choice) => *choice == value,
             Value::Text(text) => text == value,
             Value::Int(n) => value.parse() == Ok(*n),
+            Value::List(_) => false,
         })
     }
 
@@ -302,6 +318,19 @@ impl Options {
         match self.own(name) {
             Some(Value::Switch(on)) => *on,
             _ => default,
+        }
+    }
+
+    /// Whether a lexer's own option is set.
+    pub(crate) fn has(&self, name: &str) -> bool {
+        self.own(name).is_some()
+    }
+
+    /// The words a lexer's own option of a list is set to, if set.
+    pub(crate) fn list(&self, name: &str) -> Option<&[String]> {
+        match self.own(name) {
+            Some(Value::List(words)) => Some(words),
+            _ => None,
         }
     }
 

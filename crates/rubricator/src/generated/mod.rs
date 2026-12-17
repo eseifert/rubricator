@@ -4467,7 +4467,7 @@ pub(crate) static PYTB: Info = Info {
     kind: Kind::Data(&PYTB_DATA),
 };
 
-#[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
+#[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "python"))]
 pub(crate) static PYTHON_DATA: Data = Data::new(include_bytes!("python.bin"));
 /// Pygments' `PythonLexer`.
 #[cfg(feature = "python")]
@@ -8325,7 +8325,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("pypylog", &PYPYLOG_DATA),
     #[cfg(any(feature = "lexers-python", feature = "pytb"))]
     ("pytb", &PYTB_DATA),
-    #[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "lexers-ul4", feature = "python"))]
+    #[cfg(any(feature = "lexers-csound", feature = "lexers-python", feature = "lexers-textedit", feature = "python"))]
     ("python", &PYTHON_DATA),
     #[cfg(feature = "lexers-python")]
     ("python2", &PYTHON2_DATA),

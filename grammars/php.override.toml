@@ -14,7 +14,21 @@ state = "php"
 tokens = ["Name.Other"]
 words = "functions"
 to = "Name.Builtin"
-options = ["funcnamehighlighting"]
+
+[[word_option]]
+words = "functions"
+option = "funcnamehighlighting"
+kind = "switch"
+default = true
+
+[[word_option]]
+words = "functions"
+option = "disabledmodules"
+kind = "off"
+default = ["unknown"]
 
 [words]
-functions = ["_functions"]
+functions = ["sources:pygments.lexers._php_builtins.MODULES"]
+
+[word_defaults]
+functions = "_functions"

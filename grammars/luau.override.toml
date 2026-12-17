@@ -7,5 +7,34 @@
 # if a call follows).
 filter = "lua::luau"
 
+[[word_option]]
+words = "builtins"
+option = "include_luau_builtins"
+kind = "switch"
+default = true
+sources = ["LUAU_BUILTINS"]
+
+[[word_option]]
+words = "builtins"
+option = "include_roblox_builtins"
+kind = "switch"
+default = false
+sources = ["ROBLOX_BUILTINS"]
+
+[[word_option]]
+words = "builtins"
+option = "additional_builtins"
+kind = "add"
+default = []
+
+[[word_option]]
+words = "builtins"
+option = "disabled_builtins"
+kind = "remove"
+default = []
+
 [words]
-builtins = ["_builtins"]
+builtins = ["pygments.lexers._luau_builtins.LUAU_BUILTINS", "pygments.lexers._luau_builtins.ROBLOX_BUILTINS"]
+
+[word_defaults]
+builtins = "_builtins"

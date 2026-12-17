@@ -12,7 +12,7 @@
 //! fails is not used (the lexer gives the text as plain text).
 
 use std::collections::HashMap;
-use std::ops::Range;
+use std::collections::HashSet;
 use std::sync::{Arc, OnceLock};
 
 use crate::Token;
@@ -71,6 +71,9 @@ pub(crate) struct Grammar {
     /// The lists of words of its Python code (for the filter and the
     /// changes of token types).
     pub(crate) words: Arc<[Words]>,
+    /// The lists of words that the lexer's own options change (`words` has
+    /// them as the defaults make them).
+    pub(crate) sourced: Vec<Sourced>,
     /// The changes of token types by lists of words, if any.
     pub(crate) remaps: Option<Arc<Remaps>>,
     pub(crate) sets: Vec<Set>,
@@ -92,9 +95,7 @@ pub(crate) struct Grammar {
 /// makes it: a token of one of `tokens` (any if none) whose text,
 /// lowercased if `lowercase` and without the characters of `strip` at its
 /// end, is in list `words` of the grammar (any text if none) and contains
-/// `contains` gets the type `to`. The lexer's own switches (on by default)
-/// switch the sources of `words` on and off: each the words up to its end,
-/// from the end of the one before.
+/// `contains` gets the type `to`.
 #[derive(Clone)]
 pub(crate) struct Remap {
     pub(crate) tokens: Vec<Token>,
@@ -103,9 +104,6 @@ pub(crate) struct Remap {
     pub(crate) strip: String,
     pub(crate) contains: String,
     pub(crate) to: Token,
-    pub(crate) switches: Vec<(String, u16)>,
-    /// The words that are switched off, by their places in the list.
-    off: Vec<Range<u16>>,
 }
 
 /// A lexer's changes of token types, in order (the first that applies to a
@@ -116,48 +114,18 @@ pub(crate) struct Remaps {
 }
 
 impl Remaps {
-    /// The changes under these options: those whose switches the options
-    /// turn off leave out the words of those sources. (Called on every lex,
-    /// also of parts of the code, as with `using(this)`.)
+    /// The changes with these lists of words (those the options of a lex
+    /// make, see [`crate::engine::Cx::words_of`]).
     #[inline]
-    pub(crate) fn under(self: &Arc<Remaps>, options: &crate::Options) -> Arc<Remaps> {
-        if options.has_own() {
-            self.switched(options)
-        } else {
+    pub(crate) fn with(self: &Arc<Remaps>, words: &Arc<[Words]>) -> Arc<Remaps> {
+        if Arc::ptr_eq(words, &self.words) {
             Arc::clone(self)
-        }
-    }
-
-    /// [`Remaps::under`] with some of the lexers' own options set.
-    #[cold]
-    fn switched(self: &Arc<Remaps>, options: &crate::Options) -> Arc<Remaps> {
-        let off = |option: &str| options.is(option, "false");
-        if !self
-            .rules
-            .iter()
-            .any(|r| r.switches.iter().any(|(o, _)| off(o)))
-        {
-            return Arc::clone(self);
-        }
-        let rules = self
-            .rules
-            .iter()
-            .map(|rule| {
-                let mut rule = rule.clone();
-                let mut start = 0;
-                for (option, end) in &rule.switches {
-                    if off(option) {
-                        rule.off.push(start..*end);
-                    }
-                    start = *end;
-                }
-                rule
+        } else {
+            Arc::new(Remaps {
+                rules: self.rules.clone(),
+                words: Arc::clone(words),
             })
-            .collect();
-        Arc::new(Remaps {
-            rules,
-            words: Arc::clone(&self.words),
-        })
+        }
     }
 
     /// The type of a token after the changes.
@@ -199,12 +167,7 @@ impl Remap {
         if !self.strip.is_empty() {
             text = text.trim_end_matches(|c| self.strip.contains(c));
         }
-        // Most texts are none of the words: the sources switched off only
-        // matter for those that are.
-        list.position(text.as_bytes()).is_some_and(|i| {
-            self.off.is_empty()
-                || u16::try_from(i).is_ok_and(|i| !self.off.iter().any(|off| off.contains(&i)))
-        })
+        list.contains(text.as_bytes())
     }
 }
 
@@ -544,6 +507,203 @@ impl In<'_> {
     }
 }
 
+/// A list of words that a lexer's own options change: the words of all its
+/// sources, piece by piece; the names of the sources; the pieces (where each
+/// ends, from the end of the one before, and the sources it is of); and the
+/// options. A source is on if each option that has a say on it lets it be;
+/// a piece is on if one of its sources is; the list has the words of the
+/// pieces that are on, the words options add, but those options remove.
+pub(crate) struct Sourced {
+    list: u16,
+    all: Vec<String>,
+    names: Vec<String>,
+    pieces: Vec<(u16, Vec<u16>)>,
+    options: Vec<WordOption>,
+}
+
+/// How an option changes a list of words (see [`Sourced`]): `default` is
+/// Pygments' value, a switch's or a list (of names of sources or of words).
+struct WordOption {
+    option: String,
+    kind: WordKind,
+    invert: bool,
+    on: bool,
+    default: Vec<String>,
+    /// The sources it has a say on (none: all).
+    sources: Vec<u16>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum WordKind {
+    /// On or off (`invert`: off where it is on).
+    Switch,
+    /// The names of the sources to leave out.
+    Off,
+    /// The names of the sources to keep.
+    Only,
+    /// Words added.
+    Add,
+    /// Words removed.
+    Remove,
+}
+
+impl WordOption {
+    /// Whether it lets the source of this name be on, under the options.
+    fn lets(&self, name: &str, options: &crate::Options) -> bool {
+        match self.kind {
+            WordKind::Switch => options.switch(&self.option, self.on) != self.invert,
+            WordKind::Off => !self.list(options).iter().any(|n| n == name),
+            WordKind::Only => self.list(options).iter().any(|n| n == name),
+            WordKind::Add | WordKind::Remove => true,
+        }
+    }
+
+    /// Its list under the options.
+    fn list<'a>(&'a self, options: &'a crate::Options) -> &'a [String] {
+        options.list(&self.option).unwrap_or(&self.default)
+    }
+}
+
+impl Sourced {
+    /// Whether the options set one of those that change the list.
+    pub(crate) fn changed_by(&self, options: &crate::Options) -> bool {
+        self.options.iter().any(|o| options.has(&o.option))
+    }
+
+    /// The place of the list among the grammar's.
+    pub(crate) fn list(&self) -> usize {
+        usize::from(self.list)
+    }
+
+    /// The words of the list under the options, of `all`, the words of
+    /// all its sources.
+    pub(crate) fn words(&self, all: &[String], options: &crate::Options) -> Vec<String> {
+        let on: Vec<bool> = self
+            .names
+            .iter()
+            .enumerate()
+            .map(|(i, name)| {
+                self.options.iter().all(|o| {
+                    (!o.sources.is_empty() && !o.sources.iter().any(|&s| usize::from(s) == i))
+                        || o.lets(name, options)
+                })
+            })
+            .collect();
+        let mut words = Vec::new();
+        let mut start = 0;
+        for (end, sources) in &self.pieces {
+            let end = usize::from(*end);
+            if sources
+                .iter()
+                .any(|&s| on.get(usize::from(s)) == Some(&true))
+            {
+                words.extend(all.get(start..end).unwrap_or_default().iter().cloned());
+            }
+            start = end;
+        }
+        for o in &self.options {
+            match o.kind {
+                WordKind::Add => {
+                    let mut seen: HashSet<String> = words.iter().cloned().collect();
+                    for w in o.list(options) {
+                        if seen.insert(w.clone()) {
+                            words.push(w.clone());
+                        }
+                    }
+                }
+                WordKind::Remove => {
+                    let removed: HashSet<&str> =
+                        o.list(options).iter().map(String::as_str).collect();
+                    words.retain(|w| !removed.contains(w.as_str()));
+                }
+                _ => {}
+            }
+        }
+        words
+    }
+
+    /// The words of all sources.
+    pub(crate) fn all(&self) -> &[String] {
+        &self.all
+    }
+}
+
+/// The lists of words of a grammar (those that its own options change made
+/// with their defaults), and those that its options change.
+fn words(r: &mut In<'_>) -> Result<(Vec<Words>, Vec<Sourced>)> {
+    let lists = r.list(|r| r.list(In::str))?;
+    let sourced = r.list(|r| self::sourced(r, &lists))?;
+    let words = lists
+        .into_iter()
+        .enumerate()
+        .map(|(i, list)| {
+            // The table of the words (and the words of all sources, kept
+            // for options that change the list).
+            r.charge(4 * list.len() + 4)?;
+            match sourced.iter().find(|s| usize::from(s.list) == i) {
+                Some(s) => {
+                    r.charge(list.iter().map(|w| w.len() + 24).sum())?;
+                    Ok(Words::new(s.words(&list, &crate::options::DEFAULT)))
+                }
+                None => Ok(Words::new(list)),
+            }
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok((words, sourced))
+}
+
+/// A list of words that a lexer's own options change, with the grammar's
+/// lists of words (whose `list` it takes the words of all sources of).
+fn sourced(r: &mut In<'_>, lists: &[Vec<String>]) -> Result<Sourced> {
+    let list = r.id()?;
+    let all = lists
+        .get(usize::from(list))
+        .cloned()
+        .ok_or(Invalid("no such list of words"))?;
+    let names = r.list(In::str)?;
+    let pieces = r.list(|r| Ok((r.id()?, r.ids()?)))?;
+    let sources_ok = |ids: &[u16]| ids.iter().all(|&s| usize::from(s) < names.len());
+    if !pieces.is_sorted_by_key(|(end, _)| *end)
+        || pieces.last().map_or(0, |(end, _)| usize::from(*end)) != all.len()
+        || !pieces.iter().all(|(_, ids)| sources_ok(ids))
+    {
+        return Err(Invalid("pieces of a list of words out of order"));
+    }
+    let options = r.list(|r| {
+        let option = r.str()?;
+        let kind = match r.byte()? {
+            0 => WordKind::Switch,
+            1 => WordKind::Off,
+            2 => WordKind::Only,
+            3 => WordKind::Add,
+            4 => WordKind::Remove,
+            _ => return Err(Invalid("no such kind of option")),
+        };
+        let invert = r.flag()?;
+        let on = r.flag()?;
+        let default = r.list(In::str)?;
+        let sources = r.ids()?;
+        if !sources_ok(&sources) {
+            return Err(Invalid("no such source"));
+        }
+        Ok(WordOption {
+            option,
+            kind,
+            invert,
+            on,
+            default,
+            sources,
+        })
+    })?;
+    Ok(Sourced {
+        list,
+        all,
+        names,
+        pieces,
+        options,
+    })
+}
+
 /// A change of token types, with the grammar's token types and the number
 /// of its lists of words.
 fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
@@ -564,10 +724,6 @@ fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
         .get(usize::from(r.id()?))
         .copied()
         .ok_or(Invalid("no such token type"))?;
-    let switches = r.list(|r| Ok((r.str()?, r.id()?)))?;
-    if !switches.is_empty() && (words.is_none() || !switches.is_sorted_by_key(|&(_, end)| end)) {
-        return Err(Invalid("switches of no list, or not in order"));
-    }
     Ok(Remap {
         tokens: types,
         words,
@@ -575,8 +731,6 @@ fn remap(r: &mut In<'_>, tokens: &[Token], lists: usize) -> Result<Remap> {
         strip,
         contains,
         to,
-        switches,
-        off: Vec::new(),
     })
 }
 
@@ -618,12 +772,7 @@ impl Grammar {
         let variants = r.list(|r| Ok((r.str()?, r.str()?, r.str()?)))?;
         let tokens: Vec<Token> =
             r.list(|r| Token::from_variant(&r.str()?).ok_or(Invalid("no such token type")))?;
-        let words = r.list(|r| {
-            let list = r.list(In::str)?;
-            // The table of the words.
-            r.charge(4 * list.len() + 4)?;
-            Ok(Words::new(list))
-        })?;
+        let (words, sourced) = words(&mut r)?;
         let rules = r.list(|r| remap(r, &tokens, words.len()))?;
         let words: Arc<[Words]> = words.into();
         let remaps = (!rules.is_empty()).then(|| {
@@ -642,6 +791,7 @@ impl Grammar {
             context,
             variants,
             words,
+            sourced,
             remaps,
             sets,
             atoms,

@@ -106,7 +106,7 @@ pub(crate) fn grammar(text: &str) -> Result<grammar::Grammar, String> {
         extended: false,
         delegate: None,
         words: file.words,
-        word_ends: IndexMap::new(),
+        word_sources: IndexMap::new(),
         patterns,
         states: IndexMap::new(),
     })

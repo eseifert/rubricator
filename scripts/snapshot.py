@@ -55,10 +55,20 @@ order (the first that applies to a token gives its type): ``tokens`` (the
 types it applies to; any if none), ``words`` (the name of a list of
 ``[words]``; any text if none), ``lowercase`` and ``strip`` (characters
 removed from the end) for the text, ``contains`` (text it must contain),
-``to``, the new type, and ``options``, the lexer's own switches (on by
-default) that each switch a source of the list on and off, in order (the
-snapshot then keeps the sources apart, ``[word_ends]``). ``[words]`` may also name words themselves
-(``literal:WORD``). Where such a lexer derives from one that is no
+and ``to``, the new type. ``[words]`` may also name words themselves
+(``literal:WORD``). Where the lexer's own options change a list of words
+(the sources it is made of: C's ``stdlibhighlighting``, PHP's
+``disabledmodules``, Luau's ``additional_builtins``), the override file has
+``[[word_option]]``, one per list and option: ``words``, ``option``,
+``kind`` (``switch``: on or off, ``invert`` for the other way round;
+``off``: a list of the names of sources to leave out; ``only``: of those to
+keep; ``add``, ``remove``: of words), ``default`` (Pygments') and
+``sources``, the names of the sources it has a say on (all if none). Such a
+list has named sources (each entry by its last part, or the keys of a dict
+named as ``sources:MODULE.DICT``), kept apart in pieces of the words of the
+same sources (``[word_sources]``); ``[word_defaults]`` names the attribute
+of the lexer with the list Pygments makes with the default options, which
+the snapshot checks. Where such a lexer derives from one that is no
 RegexLexer (as JSON-LD from JSON), ``derive`` names that one: the lexer is
 it, with the changes.
 
@@ -305,26 +315,93 @@ def override(name):
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def word_lists(lexer, words, by_source):
+def word_lists(lexer, words, word_options, word_defaults):
     """The word lists the override file asks for, each sorted; pairs of
     words (as Vim's abbreviations and their commands, or the keys and values
     of a dict) as the two words with a space between them, sorted as
-    pairs. The lists named in ``by_source`` (whose sources options switch
-    on and off) are sorted source by source instead, which must not share
-    words; for these, the second result has where each source ends."""
-    out, ends = {}, {}
-    for name, sources in words.items():
-        found = [source(lexer, s) for s in sources]
-        found = [sorted(f.items() if isinstance(f, dict) else set(f)) for f in found]
-        if name in by_source:
-            items = [w for f in found for w in f]
-            if len(set(items)) != len(items):
-                sys.exit(f"{name}: sources that options switch share words")
-            ends[name] = [sum(map(len, found[: i + 1])) for i in range(len(found))]
-        else:
+    pairs. A list that the lexer's own options change (``word_option``) has
+    named sources instead: each entry of the list, named by its last part,
+    or each key of a dict an entry names as ``sources:MODULE.DICT``. Its
+    words are kept in pieces, each the words of the same sources, sorted
+    piece by piece; the second result has, for each such list, the names
+    of its sources and the pieces (where each ends and the sources it is
+    of). With the options' defaults, a list must have the words of the
+    attribute ``word_defaults`` names for it, if any."""
+    out, sourced = {}, {}
+    changed = {o["words"] for o in word_options}
+    for name, entries in words.items():
+        if name not in changed:
+            found = [source(lexer, s) for s in entries]
+            found = [sorted(f.items() if isinstance(f, dict) else set(f)) for f in found]
             items = sorted(set().union(*found))
-        out[name] = [" ".join(w) if isinstance(w, tuple) else w for w in items]
-    return out, ends
+            out[name] = [" ".join(w) if isinstance(w, tuple) else w for w in items]
+            continue
+        named = []
+        for entry in entries:
+            if entry.startswith("sources:"):
+                named += [(k, set(v)) for k, v in source(lexer, entry.removeprefix("sources:")).items()]
+            else:
+                named.append((entry.rpartition(".")[2], set(source(lexer, entry))))
+        names = [n for n, _ in named]
+        if len(set(names)) != len(names):
+            sys.exit(f"{name}: sources of the same name")
+        # The words grouped by the sources that have them.
+        of = {}
+        for i, (_, ws) in enumerate(named):
+            for w in ws:
+                of.setdefault(w, []).append(i)
+        groups = {}
+        for w, ids in of.items():
+            groups.setdefault(tuple(ids), []).append(w)
+        items, pieces = [], []
+        for ids in sorted(groups):
+            items += sorted(groups[ids])
+            pieces.append({"end": len(items), "sources": list(ids)})
+        out[name] = items
+        sourced[name] = {"names": names, "pieces": pieces}
+        options = [o for o in word_options if o["words"] == name]
+        for o in options:
+            unknown = set(o.get("sources", [])) - set(names)
+            if unknown:
+                sys.exit(f"{name}: no sources {sorted(unknown)} for {o['option']}")
+        if name in word_defaults:
+            want = set(source(lexer, word_defaults[name]))
+            got = default_words(names, pieces, items, options)
+            if got != want:
+                sys.exit(f"{name}: the options' defaults give {len(got)} words, not those of "
+                         f"{word_defaults[name]} ({len(want)}; {sorted(got ^ want)[:5]})")
+    return out, sourced
+
+
+def default_words(names, pieces, items, options):
+    """The words of a list with named sources under the defaults of the
+    options that change it, as rubricator makes them: a source is on if
+    each option that has a say on it lets it be (a switch, maybe inverted,
+    that is on; a list of sources to leave out that does not name it, or of
+    sources to keep that does); a piece is on if one of its sources is;
+    then the words of ``add`` are added and those of ``remove`` removed."""
+    def on(src):
+        for o in options:
+            if "sources" in o and src not in o["sources"]:
+                continue
+            kind, default = o["kind"], o["default"]
+            if kind == "switch" and default == o.get("invert", False):
+                return False
+            if kind == "off" and src in default or kind == "only" and src not in default:
+                return False
+        return True
+    flags = [on(n) for n in names]
+    words, start = set(), 0
+    for piece in pieces:
+        if any(flags[i] for i in piece["sources"]):
+            words.update(items[start:piece["end"]])
+        start = piece["end"]
+    for o in options:
+        if o["kind"] == "add":
+            words.update(o["default"])
+        elif o["kind"] == "remove":
+            words.difference_update(o["default"])
+    return words
 
 
 def source(lexer, name):
@@ -447,8 +524,9 @@ def grammar(cls, extra):
         states = snapshot_states(cls, lexer, extra)
     finally:
         CURRENT.pop()
-    by_source = {r["words"] for r in extra.get("remap", []) if r.get("options")}
-    words, word_ends = word_lists(lexer, extra.get("words", {}), by_source)
+    words, word_sources = word_lists(
+        lexer, extra.get("words", {}), extra.get("word_option", []), extra.get("word_defaults", {})
+    )
     return {
         # Helpers that Pygments has no name for go by their class.
         "name": cls.name or cls.__name__,
@@ -460,7 +538,7 @@ def grammar(cls, extra):
         "extended": issubclass(cls, ExtendedRegexLexer),
         "delegate": None if "lexer" in extra else delegate(lexer, extra),
         "words": words,
-        "word_ends": word_ends,
+        "word_sources": word_sources,
         "patterns": patterns(lexer, extra.get("patterns", {})),
         "states": states,
     }
@@ -517,11 +595,13 @@ def toml(g):
             lines.append(f"{key(name)} = [")
             lines.extend(f"    {value(w)}," for w in words)
             lines.append("]")
-    if g["word_ends"]:
+    for name, sourced in g["word_sources"].items():
         lines.append("")
-        lines.append("[word_ends]")
-        for name, ends in g["word_ends"].items():
-            lines.append(f"{key(name)} = {value(ends)}")
+        lines.append(f"[word_sources.{key(name)}]")
+        lines.append(f"names = {value(sourced['names'])}")
+        lines.append("pieces = [")
+        lines.extend(f"    {value(p)}," for p in sourced["pieces"])
+        lines.append("]")
     for name, pattern in g["patterns"].items():
         lines.append("")
         lines.append(f"[patterns.{key(name)}]")

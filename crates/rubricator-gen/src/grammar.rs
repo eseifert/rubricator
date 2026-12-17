@@ -27,10 +27,10 @@ pub(crate) struct Grammar {
     /// Lists of words the lexer's Python code uses (see the override).
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
-    /// Where the sources of lists of words end, for lists whose sources
-    /// options switch (see `Remap::options`).
+    /// The named sources of the lists of words that the lexer's own options
+    /// change (see `Override::word_option`).
     #[serde(default)]
-    pub(crate) word_ends: IndexMap<String, Vec<usize>>,
+    pub(crate) word_sources: IndexMap<String, WordSources>,
     /// Regular expressions of the lexer's Python code (see the override).
     #[serde(default)]
     pub(crate) patterns: IndexMap<String, Pattern>,
@@ -82,6 +82,14 @@ pub(crate) struct Override {
     #[allow(dead_code)]
     #[serde(default)]
     pub(crate) words: IndexMap<String, Vec<String>>,
+    /// How the lexer's own options change its lists of words.
+    #[serde(default)]
+    pub(crate) word_option: Vec<WordOption>,
+    /// The attributes with the lists Pygments makes with the default
+    /// options (for the snapshot, which checks them).
+    #[allow(dead_code)]
+    #[serde(default)]
+    pub(crate) word_defaults: IndexMap<String, String>,
     /// Where the snapshot's patterns come from (for the snapshot): an
     /// attribute, or a pattern put together from attributes.
     #[allow(dead_code)]
@@ -135,6 +143,41 @@ pub(crate) struct StartOption {
     pub(crate) state: String,
 }
 
+/// The named sources of a list of words, and its pieces: where each ends
+/// (from the end of the one before) and the sources it is of.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct WordSources {
+    pub(crate) names: Vec<String>,
+    pub(crate) pieces: Vec<Piece>,
+}
+
+/// A piece of a list of words (see `WordSources`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Piece {
+    pub(crate) end: usize,
+    pub(crate) sources: Vec<usize>,
+}
+
+/// How one of a lexer's own options changes a list of words (see
+/// `Override::word_option`): `kind` `switch` (on or off; `invert` for the
+/// other way round), `off` (a list of the sources to leave out), `only` (of
+/// the sources to keep), `add` or `remove` (of words); `default` is
+/// Pygments'; `sources` are those it has a say on (all if none).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct WordOption {
+    pub(crate) words: String,
+    pub(crate) option: String,
+    pub(crate) kind: String,
+    pub(crate) default: toml::Value,
+    #[serde(default)]
+    pub(crate) sources: Vec<String>,
+    #[serde(default)]
+    pub(crate) invert: bool,
+}
+
 /// Other rules that a lexer's own option gives it (see
 /// `Override::variant`): where the option `option` is `value` (a switch
 /// `true` or `false`, a choice in lowercase), those of the grammar
@@ -164,10 +207,6 @@ pub(crate) struct Remap {
     #[serde(default)]
     pub(crate) contains: String,
     pub(crate) to: String,
-    /// The lexer's own switches (on by default) that switch the sources of
-    /// the list `words` on and off, one each, in order.
-    #[serde(default)]
-    pub(crate) options: Vec<String>,
 }
 
 /// The lexers of a `DelegatingLexer`, by the names of their grammars, and

@@ -70,11 +70,12 @@ impl Info {
             Kind::Native(lex) => lex(t, base, stack, cx),
             Kind::Remapped { lexer, data } => match data.grammar() {
                 Some(g) => {
+                    let words = cx.words_of(g);
                     cx.enter(Stage {
                         filter: None,
-                        words: Arc::clone(&g.words),
+                        remaps: g.remaps.as_ref().map(|r| r.with(&words)),
+                        words,
                         state: 0,
-                        remaps: g.remaps.as_ref().map(|r| r.under(cx.options)),
                     });
                     lexer.lex(t, base, stack, cx);
                     cx.leave();
@@ -678,9 +679,51 @@ pub(crate) struct Cx<'o> {
     /// in its class.
     #[cfg(feature = "lexers-csound")]
     pub(crate) csound_opcodes: std::collections::HashSet<String>,
+    /// The lists of words of grammars (by their addresses) under options
+    /// that change them, made once for all the lexes of a text.
+    words: Vec<(usize, Options, Arc<[Words]>)>,
 }
 
 impl<'o> Cx<'o> {
+    /// The lists of words of a grammar under the options of this lex: its
+    /// own (made with the defaults) unless the options set one that
+    /// changes them. (Called on every lex, also of parts of the code, as
+    /// with `using(this)`.)
+    #[inline]
+    pub(crate) fn words_of(&mut self, g: &Grammar) -> Arc<[Words]> {
+        if g.sourced.is_empty() || !self.options.has_own() {
+            Arc::clone(&g.words)
+        } else {
+            self.changed_words(g)
+        }
+    }
+
+    /// [`Cx::words_of`] with some of the lexers' own options set.
+    #[cold]
+    fn changed_words(&mut self, g: &Grammar) -> Arc<[Words]> {
+        if !g.sourced.iter().any(|s| s.changed_by(self.options)) {
+            return Arc::clone(&g.words);
+        }
+        let key = std::ptr::from_ref(g) as usize;
+        if let Some((.., words)) = self
+            .words
+            .iter()
+            .find(|(k, options, _)| *k == key && options == self.options)
+        {
+            return Arc::clone(words);
+        }
+        let mut lists: Vec<Words> = g.words.to_vec();
+        for s in &g.sourced {
+            if let Some(list) = lists.get_mut(s.list()) {
+                *list = Words::new(s.words(s.all(), self.options));
+            }
+        }
+        let words: Arc<[Words]> = lists.into();
+        self.words
+            .push((key, self.options.clone(), Arc::clone(&words)));
+        words
+    }
+
     pub(crate) fn new(out: &'o mut Out, text: &'o str) -> Cx<'o> {
         Cx {
             out,
@@ -697,6 +740,7 @@ impl<'o> Cx<'o> {
             visited: Vec::new(),
             #[cfg(feature = "lexers-csound")]
             csound_opcodes: std::collections::HashSet::new(),
+            words: Vec::new(),
         }
     }
 

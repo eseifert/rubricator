@@ -5,5 +5,20 @@
 # the functions of Lua's standard modules is a name, split at its dot.
 filter = "lua::functions"
 
+[[word_option]]
+words = "functions"
+option = "func_name_highlighting"
+kind = "switch"
+default = true
+
+[[word_option]]
+words = "functions"
+option = "disabled_modules"
+kind = "off"
+default = []
+
 [words]
-functions = ["_functions"]
+functions = ["sources:pygments.lexers._lua_builtins.MODULES"]
+
+[word_defaults]
+functions = "_functions"

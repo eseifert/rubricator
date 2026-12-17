@@ -8,13 +8,23 @@
 tokens = ["Name"]
 words = "types"
 to = "Keyword.Type"
-options = ["sourcemod"]
 
 [[remap]]
 tokens = ["Name"]
 words = "functions"
 to = "Name.Builtin"
-options = ["sourcemod"]
+
+[[word_option]]
+words = "types"
+option = "sourcemod"
+kind = "switch"
+default = true
+
+[[word_option]]
+words = "functions"
+option = "sourcemod"
+kind = "switch"
+default = true
 
 [words]
 types = ["SM_TYPES"]

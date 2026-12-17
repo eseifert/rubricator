@@ -5,8 +5,6 @@
 //! The lexers from their data: Pygments' `RegexLexer.get_tokens_unprocessed`
 //! (and `ExtendedRegexLexer`'s) over the states of a [`Grammar`].
 
-use std::sync::Arc;
-
 use crate::Token;
 use crate::custom::{Call, Context, Filter};
 use crate::data::{
@@ -43,11 +41,12 @@ fn lex_rules(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) 
     };
     let staged = each.is_some() || g.remaps.is_some();
     if staged {
+        let words = cx.words_of(g);
         cx.enter(Stage {
             filter: each,
-            words: Arc::clone(&g.words),
+            remaps: g.remaps.as_ref().map(|r| r.with(&words)),
+            words,
             state: 0,
-            remaps: g.remaps.as_ref().map(|r| r.under(cx.options)),
         });
     }
     match g.filter {

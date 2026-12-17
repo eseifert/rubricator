@@ -1168,9 +1168,17 @@ functions = [
     'strncmp',
 ]
 
-[word_ends]
-types = [77]
-functions = [1075]
+[word_sources.types]
+names = ['SM_TYPES']
+pieces = [
+    { end = 77, sources = [0] },
+]
+
+[word_sources.functions]
+names = ['_functions']
+pieces = [
+    { end = 1075, sources = [0] },
+]
 
 [[states.root]]
 pattern = '^#if\s+0'

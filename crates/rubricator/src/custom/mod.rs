@@ -519,6 +519,7 @@ pub(crate) fn delegate(
 }
 
 /// A list of words of a lexer's Python code, with a hash table of them.
+#[derive(Clone)]
 pub(crate) struct Words {
     list: Vec<String>,
     /// A power of two of slots, each 0 or 1 + the index of a word in `list`
