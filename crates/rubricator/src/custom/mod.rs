@@ -118,8 +118,8 @@ pub(crate) mod yaml;
 #[derive(Clone, Copy)]
 pub(crate) enum Filter {
     /// Changes each token of these types (all if none) as it comes, maybe
-    /// with some state.
-    Each(Each, &'static [Token]),
+    /// with some state, which starts as the options of the lex make it.
+    Each(Each, &'static [Token], Start),
     /// Gets all the tokens at once (for filters that look ahead or match
     /// the lexer's patterns).
     All(All),
@@ -131,6 +131,15 @@ pub(crate) enum Filter {
 /// lengths in `parts`, in order).
 pub(crate) type Each =
     fn(&[Words], &mut u32, Token, &str, &mut Vec<(Token, usize)>) -> Option<Token>;
+
+/// The state a filter of single tokens starts with, from the options of the
+/// lex (as a lexer's constructor sets its attributes from its options).
+pub(crate) type Start = fn(&crate::Options) -> u32;
+
+/// The start of filters whose state does not depend on the options.
+fn zero(_: &crate::Options) -> u32 {
+    0
+}
 
 /// A filter of all the tokens of a lexer at once (their ranges in
 /// [`Cx::source`]), with the lexer's lists of words and patterns: it adds
@@ -220,23 +229,27 @@ pub(crate) enum Context {
 pub(crate) fn filter(name: &str) -> Option<Filter> {
     match name {
         #[cfg(any(feature = "lua", feature = "lexers-scripting"))]
-        "lua::functions" => Some(Filter::Each(lua::functions, &[Token::NameBuiltin])),
+        "lua::functions" => Some(Filter::Each(lua::functions, &[Token::NameBuiltin], zero)),
         #[cfg(feature = "lexers-html")]
-        "html::xslt" => Some(Filter::Each(html::xslt, &[Token::NameTag])),
+        "html::xslt" => Some(Filter::Each(html::xslt, &[Token::NameTag], zero)),
         #[cfg(feature = "lexers-int_fiction")]
         "int_fiction::inform6" => Some(Filter::All(int_fiction::inform6)),
         #[cfg(feature = "lexers-int_fiction")]
         "int_fiction::tads3" => Some(Filter::All(int_fiction::tads3)),
         #[cfg(feature = "lexers-jvm")]
-        "jvm::aspectj" => Some(Filter::Each(jvm::aspectj, &[Token::NameLabel])),
+        "jvm::aspectj" => Some(Filter::Each(jvm::aspectj, &[Token::NameLabel], zero)),
         #[cfg(feature = "lexers-lisp")]
         "lisp::shen" => Some(Filter::All(lisp::shen)),
         #[cfg(feature = "lexers-modula2")]
-        "modula2::modula2" => Some(Filter::Each(modula2::modula2, &[])),
+        "modula2::modula2" => Some(Filter::Each(modula2::modula2, &[], modula2::start)),
         #[cfg(feature = "lexers-scripting")]
-        "lua::luau" => Some(Filter::Each(lua::luau, &[Token::Name, Token::NameOther])),
+        "lua::luau" => Some(Filter::Each(
+            lua::luau,
+            &[Token::Name, Token::NameOther],
+            zero,
+        )),
         #[cfg(feature = "lexers-textedit")]
-        "textedit::vim" => Some(Filter::Each(textedit::vim, &[Token::NameOther])),
+        "textedit::vim" => Some(Filter::Each(textedit::vim, &[Token::NameOther], zero)),
         _ => None,
     }
 }

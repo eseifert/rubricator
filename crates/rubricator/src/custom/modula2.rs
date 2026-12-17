@@ -2,8 +2,10 @@
 // SPDX-FileCopyrightText: 2006-2025 the Pygments team
 // SPDX-License-Identifier: (MIT OR Apache-2.0) AND BSD-2-Clause
 
-//! Pygments' `Modula2Lexer.get_tokens_unprocessed` (with the default
-//! options).
+//! Pygments' `Modula2Lexer.get_tokens_unprocessed`, with its options
+//! `dialect` and `treat_stdlib_adts_as_builtins`. Its option `style`
+//! (`algol`, `algol_nu`) only changes the text (reserved words lowercased,
+//! `#` as `≠`), which rubricator keeps as it is.
 
 use crate::Token;
 use crate::custom::Words;
@@ -44,7 +46,9 @@ const NAMES: [Token; 9] = [
 /// Names get their types from the dialect's lists, lexemes it rejects are
 /// errors, and so are numbers and comments it does not have; the first
 /// special comment that names a dialect (`(*!m2pim*)`) sets it. The state
-/// is the dialect, plus [`SET_BY_TAG`] once a comment has set it.
+/// is the dialect, plus [`SET_BY_TAG`] once a comment has set it and
+/// [`ADTS_AS_NAMESPACES`] where the standard library's ADTs are not
+/// builtins (see [`start`]).
 #[allow(clippy::unnecessary_wraps)] // The signature of a filter.
 pub(crate) fn modula2(
     words: &[Words],
@@ -57,9 +61,10 @@ pub(crate) fn modula2(
         && token == Token::CommentSpecial
         && let Some(d) = tag(text)
     {
-        *state = d | SET_BY_TAG;
+        *state = d | SET_BY_TAG | *state & ADTS_AS_NAMESPACES;
     }
-    let dialect = (*state & !SET_BY_TAG) as usize;
+    let dialect = (*state & !(SET_BY_TAG | ADTS_AS_NAMESPACES)) as usize;
+    let adts_as_namespaces = *state & ADTS_AS_NAMESPACES != 0;
     let name = DIALECTS.get(dialect).copied().unwrap_or_default();
     let list = |i: usize| words.get(dialect * LISTS + i);
     Some(if token == Token::Name {
@@ -67,7 +72,13 @@ pub(crate) fn modula2(
             .iter()
             .enumerate()
             .find(|&(i, _)| super::is_word(list(REJECT + 1 + i), text))
-            .map_or(token, |(_, &t)| t)
+            .map_or(token, |(i, &t)| {
+                if i == ADTS && adts_as_namespaces {
+                    Token::NameNamespace
+                } else {
+                    t
+                }
+            })
     } else if token.is_in("literal.number") {
         number(name, token, text)
     } else if token.is_in("comment") {
@@ -81,6 +92,33 @@ pub(crate) fn modula2(
 
 /// The bit of the state that a comment has set the dialect.
 const SET_BY_TAG: u32 = 1 << 31;
+
+/// The bit of the state that the ADTs of the standard library are
+/// namespaces, not builtins (`treat_stdlib_adts_as_builtins` off).
+const ADTS_AS_NAMESPACES: u32 = 1 << 30;
+
+/// The place of the ADTs in [`NAMES`].
+const ADTS: usize = 3;
+
+/// The state the filter starts in (Pygments' `__init__`): the first
+/// dialect of the option `dialect` that is one of Pygments' but the
+/// unknown one and the last (Pygments takes `dialects[1:-1]`), else the
+/// unknown one; and whether ADTs are namespaces.
+pub(crate) fn start(options: &crate::Options) -> u32 {
+    let last = DIALECTS.len() - 1;
+    let dialect = options
+        .list("dialect")
+        .unwrap_or_default()
+        .iter()
+        .find_map(|d| (1..last).find(|&i| DIALECTS.get(i) == Some(&d.as_str())))
+        .unwrap_or(0);
+    let adts = if options.switch("treat_stdlib_adts_as_builtins", true) {
+        0
+    } else {
+        ADTS_AS_NAMESPACES
+    };
+    u32::try_from(dialect).unwrap_or(0) | adts
+}
 
 /// The dialect a special comment names (`(*!m2pim*)`), if it names one but
 /// the unknown dialect.

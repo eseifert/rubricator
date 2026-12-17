@@ -36,17 +36,17 @@ fn lex_rules(g: &Grammar, t: &str, base: usize, stack: &[u16], cx: &mut Cx<'_>) 
     // The grammar's filter of single tokens and changes of token types
     // apply to all its tokens, also those of the lexers it uses.
     let each = match g.filter {
-        Some(Filter::Each(each, types)) => Some((each, types)),
+        Some(Filter::Each(each, types, start)) => Some((each, types, start(cx.options))),
         _ => None,
     };
     let staged = each.is_some() || g.remaps.is_some();
     if staged {
         let words = cx.words_of(g);
         cx.enter(Stage {
-            filter: each,
+            filter: each.map(|(each, types, _)| (each, types)),
             remaps: g.remaps.as_ref().map(|r| r.with(&words)),
             words,
-            state: 0,
+            state: each.map_or(0, |(.., state)| state),
         });
     }
     match g.filter {

@@ -147,6 +147,8 @@ const OWN: &[(&str, Kind)] = &[
     ("freepascal", Kind::Switch),
     ("units", Kind::List),
     ("portugol", Kind::Switch),
+    ("dialect", Kind::List),
+    ("treat_stdlib_adts_as_builtins", Kind::Switch),
     ("builtinshighlighting", Kind::Switch),
     ("sourcemod", Kind::Switch),
     ("stdlibhighlighting", Kind::Switch),

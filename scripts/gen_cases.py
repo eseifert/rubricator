@@ -281,6 +281,11 @@ OWN_OPTION_SETS = [
     ("delphi", {"units": "System Math"}),
     ("delphi", {"units": ""}),
     ("delphi", {"portugol": True}),
+    ("modula2", {"dialect": "m2pim"}),
+    ("modula2", {"dialect": "nonsense m2r10 m2iso"}),
+    ("modula2", {"dialect": "m2iso+xds"}),
+    ("modula2", {"treat_stdlib_adts_as_builtins": False}),
+    ("modula2", {"dialect": "m2r10", "treat_stdlib_adts_as_builtins": False}),
 ]
 # Snippets of each lexer for its own options.
 OWN_OPTION_SNIPPETS = 40
@@ -302,6 +307,11 @@ OWN_OPTION_TEXTS = {
         "program p;\nuses SysUtils, Math;\nbegin\n  try\n    x := IntToStr(Abs(1)) + Max(1, 2);\n"
         "  except\n    on E: Exception do raise;\n  end;\n  if x is TObject then exit(true);\n  Dispose(p);\nend.\n",
         "algoritmo \"a\"\nvar x: inteiro\ninicio\n  escreva(\"oi\")\nfimalgoritmo\n",
+    ],
+    "modula2": [
+        "MODULE M;\nIMPORT Terminal;\nVAR x : BCD; y : LONGBCD; c : CHAR;\nBEGIN\n  x := 0x1F + 0FFH + 1.5E3 + 017B; // c\n"
+        "  (*$ pragma *) <* pragma *>\n  WriteString(\"x\")\nEND M.\n",
+        "(*!m2iso*)\nMODULE M; VAR x : BCD; BEGIN x := 0FFH END M.\n",
     ],
     "lua": ["print(string.byte(s), table.insert(t, 1), math.abs(x), io.write('x'))\n"],
     "luau": ["local v = Vector3.new(1, 2, 3)\nprint(math.abs(x), string.len(s), foo, bar.baz.qux)\nlocal c = CFrame.new()\n"],
