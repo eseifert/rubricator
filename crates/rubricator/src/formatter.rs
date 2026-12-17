@@ -14,6 +14,7 @@ use crate::output::Output;
 use crate::rtf::RtfFormatter;
 use crate::svg::SvgFormatter;
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
+use crate::typst::TypstFormatter;
 use crate::{Highlighted, Token};
 
 /// A formatter that rubricator has (see [`Formatter::all`]).
@@ -87,6 +88,13 @@ const FORMATTERS: &[(FormatterInfo, Which)] = &[
         Which::Svg,
     ),
     info(
+        "Typst",
+        &["typst", "typ"],
+        &["*.typ"],
+        "Format tokens as Typst code: inline ``raw`` text in the colors of the style, a line break after each line (rubricator's own; Pygments has none).",
+        Which::Typst,
+    ),
+    info(
         "Raw tokens",
         &["raw", "tokens"],
         &["*.raw"],
@@ -135,6 +143,7 @@ enum Which {
     Terminal,
     Terminal256,
     TrueColor,
+    Typst,
 }
 
 /// One of Pygments' formatters, chosen by name as `pygmentize -f NAME`
@@ -150,7 +159,10 @@ enum Which {
 /// (the text alone).
 /// Each writes what Pygments' writes, byte for byte. `json`, which Pygments
 /// does not have, writes a JSON list of the tokens, each the name of its
-/// type and its text (`["Keyword", "def"]`), one a line.
+/// type and its text (`["Keyword", "def"]`), one a line; `typst`, which it
+/// does not have either, writes Typst code: the tokens as inline `raw`
+/// text in the colors of a style, with `style`, `full` (a page as large as
+/// the code), `nobackground`, `linenos`, `linenostart` and `tabsize`.
 ///
 /// The terminal formatters, as Pygments', write the code's own control
 /// characters (an escape, a carriage return) as they are: code from an
@@ -186,6 +198,7 @@ enum Kind {
     Svg(Box<SvgFormatter>),
     Terminal(TerminalFormatter),
     Terminal256(Terminal256Formatter),
+    Typst(Box<TypstFormatter>),
 }
 
 impl Formatter {
@@ -230,6 +243,7 @@ impl Formatter {
             Which::Terminal => Kind::Terminal(TerminalFormatter::default()),
             Which::Terminal256 => Kind::Terminal256(Terminal256Formatter::new(false)),
             Which::TrueColor => Kind::Terminal256(Terminal256Formatter::new(true)),
+            Which::Typst => Kind::Typst(Box::default()),
         };
         Formatter { kind, info }
     }
@@ -261,6 +275,7 @@ impl Formatter {
             Kind::Svg(f) => f.set(name, value),
             Kind::Terminal(f) => f.set(name, value),
             Kind::Terminal256(f) => f.set(name, value),
+            Kind::Typst(f) => f.set(name, value),
         }
     }
 
@@ -277,6 +292,7 @@ impl Formatter {
             Kind::Svg(f) => f.format(tokens),
             Kind::Terminal(f) => f.format(tokens),
             Kind::Terminal256(f) => f.format(tokens),
+            Kind::Typst(f) => f.format(tokens),
         }
     }
 

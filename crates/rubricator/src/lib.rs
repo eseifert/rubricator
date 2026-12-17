@@ -72,6 +72,7 @@ mod styles;
 mod svg;
 mod tables;
 mod terminal;
+mod typst;
 
 pub use formatter::Formatter;
 pub use html::HtmlFormatter;

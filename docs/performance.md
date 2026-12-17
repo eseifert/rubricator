@@ -94,7 +94,7 @@ The analysers' patterns are automata, each searched for in one pass, but only in
 
 ## Formatting
 
-Each formatter writes what Pygments' formatter of the same name writes, byte for byte (but `json`, which is rubricator's own), and takes the same options. Formatting the tokens of 100 Python files from `/usr` (3.3 MiB, the largest 227 KiB) on the laptop (AMD Ryzen 7 4800H), with `bench/formatters.sh`: both lex all files first, then format the tokens of each, rubricator from what `Lexer::tokens` gives (`Formatter::format_highlighted`), Pygments from the lists of `get_tokens` (`pygments.format`). Speed is MiB of code per second, the best of five rounds; memory is the most heap formatting one file took, its output included (dhat for rubricator, `tracemalloc` for Pygments, both counting a block that grows at its new size).
+Each formatter writes what Pygments' formatter of the same name writes, byte for byte (but `json` and `typst`, which are rubricator's own), and takes the same options. Formatting the tokens of 100 Python files from `/usr` (3.3 MiB, the largest 227 KiB) on the laptop (AMD Ryzen 7 4800H), with `bench/formatters.sh`: both lex all files first, then format the tokens of each, rubricator from what `Lexer::tokens` gives (`Formatter::format_highlighted`), Pygments from the lists of `get_tokens` (`pygments.format`). Speed is MiB of code per second, the best of five rounds; memory is the most heap formatting one file took, its output included (dhat for rubricator, `tracemalloc` for Pygments, both counting a block that grows at its new size).
 
 | Formatter | rubricator | Pygments | × | Memory, rubricator | Memory, Pygments |
 |---|---:|---:|---:|---:|---:|

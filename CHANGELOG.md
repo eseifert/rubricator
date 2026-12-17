@@ -18,6 +18,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - `HtmlFormatter` with `style_defs`: style sheets as `get_style_defs` (`pygmentize -S STYLE -f html`) writes them.
 - `HtmlFormatter::format`: HTML as Pygments' `HtmlFormatter` writes it, byte for byte, with its options (line numbers, anchors, ...).
 - `Formatter`: Pygments' formatters by name, with its terminal ones (`terminal`, `terminal256`, `terminal16m`), `latex`, `rtf`, `svg`, `raw`, `text`, and `json` (our own).
+- Formatter `typst` (our own; Pygments has none): Typst code, the tokens as inline `raw` text in the colors of a style, with line numbers if asked.
 - `Formatter::format_highlighted`: formats what `Lexer::tokens` gives, the same as `format`, faster where it helps (the text formatter copies the code whole).
 - `Lexer::filenames`, `Lexer::mimetypes`, `Style::description`, `Formatter::all` and `for_filename`: what `pygmentize -L` lists.
 - `rubricator`, a command-line tool with pygmentize's options and output: crate `rubricator-cli`, released with the library.

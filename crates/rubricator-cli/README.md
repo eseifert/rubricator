@@ -12,7 +12,7 @@ rubricator -l python -f json < script.py                # the tokens, for script
 tail -f server.log | rubricator -s -l sql
 ```
 
-It takes pygmentize's options: `-l` (lexer), `-g` (guess it from the code), `-f` (formatter: `html`, `latex`, `rtf`, `svg`, `terminal`, `terminal256`, `terminal16m`, `raw`, `text`, and `json`, its own), `-O` and `-P` (options of the lexer and the formatter), `-o` (output file, whose name may choose the formatter), `-s` (line by line), `-S` and `-a` (style sheets), `-L` (lists, also `--json`), `-N` and `-C` (the lexer for a file name or for code), `-H`.
+It takes pygmentize's options: `-l` (lexer), `-g` (guess it from the code), `-f` (formatter: `html`, `latex`, `rtf`, `svg`, `terminal`, `terminal256`, `terminal16m`, `raw`, `text`, and its own `json` and `typst`), `-O` and `-P` (options of the lexer and the formatter), `-o` (output file, whose name may choose the formatter), `-s` (line by line), `-S` and `-a` (style sheets), `-L` (lists, also `--json`), `-N` and `-C` (the lexer for a file name or for code), `-H`.
 
 Where it differs from `pygmentize`:
 
