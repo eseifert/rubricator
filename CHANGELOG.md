@@ -4,24 +4,20 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-17
+
+Pygments' token stream, the options of all lexers, Pygments' styles and formatters (HTML byte for byte), `rubricator`, a command-line tool as pygmentize, and faster choosing of lexers.
+
 ### Added
 
 - `Lexer::tokens` and `LoadedLexer::tokens`: the tokens as Pygments' `get_tokens` gives them, not joined, with the final line end.
 - `Token::name`: Pygments' name of a token type (`Literal.String.Double`).
 - `Options` with `Lexer::highlight_with` and `tokens_with`: the options all of Pygments' lexers take (`stripnl`, `stripall`, `ensurenl`, `tabsize`).
-- Lexers' own options that set where they start: PHP's `startinline`, Typst's `start`, Lasso's `requiredelimiters`.
-- Lexers' own switches of names: C's `stdlibhighlighting` and the like (also C++, CUDA, ...), PHP's, Lasso's and SourcePawn's builtins.
-- Own options of hand-written lexers: `handlecodeblocks`, Arturo's `handle_annotateds`, e-mail's `highlight-X-header`, pycon's `python3`, `litstyle`.
-- Options that change lists of builtins: PHP's `disabledmodules`, Lua's `func_name_highlighting` and `disabled_modules`, Luau's four.
-- Delphi's own options: `turbopascal`, `delphi`, `freepascal`, `units`, and `portugol` (it lexes as Portugol's lexer).
-- Modula-2's `dialect` and `treat_stdlib_adts_as_builtins`; filters start in a state their lexer's options give.
-- MIME's and e-mail's `Content_Type`, `Multipart-Boundary`, `Content_Transfer_Encoding` and `MIME-max-level`, notmuch's `body_lexer`.
-- C#'s and Nemerle's `unicodelevel` (`none` and `full` with the feature `lexers-dotnet`).
+- All lexers' own options: where they start (PHP's `startinline`), names and builtins (C's `stdlibhighlighting`, Lua's `disabled_modules`), rules (C#'s `unicodelevel`).
+- Own options of the hand-written lexers: `handlecodeblocks`, pycon's `python3`, `litstyle`, Delphi's, Modula-2's, MIME's, e-mail's, notmuch's, ...
 - `Style` and `TokenStyle`: Pygments' 50 styles, resolved as Pygments resolves them.
-- `HtmlFormatter` with `style_defs`: style sheets as `get_style_defs` (`pygmentize -S STYLE -f html`) writes them.
-- `HtmlFormatter::format`: HTML as Pygments' `HtmlFormatter` writes it, byte for byte, with its options (line numbers, anchors, ...).
-- `Formatter`: Pygments' formatters by name, with its terminal ones (`terminal`, `terminal256`, `terminal16m`), `latex`, `rtf`, `svg`, `raw`, `text`, and `json` (our own).
-- Formatter `typst` (our own; Pygments has none): Typst code, the tokens as inline `raw` text in the colors of a style, with line numbers if asked.
+- `HtmlFormatter`: HTML and style sheets as Pygments' `HtmlFormatter` writes them, byte for byte, with its options (line numbers, anchors, ...).
+- `Formatter`: Pygments' formatters by name: `html`, `terminal`, `terminal256`, `terminal16m`, `latex`, `rtf`, `svg`, `raw`, `text`; and our own `json` and `typst`.
 - `Formatter::format_highlighted`: formats what `Lexer::tokens` gives, the same as `format`, faster where it helps (the text formatter copies the code whole).
 - `Lexer::filenames`, `Lexer::mimetypes`, `Style::description`, `Formatter::all` and `for_filename`: what `pygmentize -L` lists.
 - `rubricator`, a command-line tool with pygmentize's options and output: crate `rubricator-cli`, released with the library.
@@ -139,7 +135,8 @@ The first release: 48 of Pygments' lexers (languages, sessions and templates), g
 - `Lexer::for_filename` and `Lexer::for_mimetype` pick the lexer Pygments picks for a file name (without looking at the code) or a MIME type.
 - A Cargo feature per lexer, all on by default; `Lexer::all`, `Lexer::name` and `Lexer::aliases`.
 
-[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/eseifert/rubricator/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/eseifert/rubricator/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/eseifert/rubricator/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/eseifert/rubricator/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/eseifert/rubricator/compare/v0.3.0...v0.4.0

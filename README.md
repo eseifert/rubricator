@@ -15,7 +15,7 @@ rubricator splits source code into tokens of [Pygments](https://pygments.org)' t
 - **Small to embed.** No dependencies and no regular expression engine at run time; Cargo features to build only the lexers needed.
 - **Pygments' names.** Lexers by Pygments' names and aliases, and by file name (with the code, by Pygments' analysers) and MIME type as Pygments picks them.
 
-> **Status:** version 0.6. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
+> **Status:** version 0.7. The interfaces may still change before 1.0; changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
 
@@ -70,7 +70,7 @@ The mainstream languages are on by default, each behind a Cargo feature named af
 
 ```toml
 [dependencies]
-rubricator = { version = "0.6", default-features = false, features = ["python", "rust", "lexers-haskell"] }
+rubricator = { version = "0.7", default-features = false, features = ["python", "rust", "lexers-haskell"] }
 ```
 
 Lexers left out can also be loaded at run time from their data (the files `NAME.bin` of the same version, in `crates/rubricator/src/generated` and `crates/rubricator-data-*/src`), which the library checks, so that it can come from anywhere; the data of a near-copy of another lexer (CUDA of C++) needs that lexer built in ([docs/format.md](docs/format.md#compression)):
