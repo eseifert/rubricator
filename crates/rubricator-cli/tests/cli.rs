@@ -54,15 +54,19 @@ fn command_lines_as_pygmentize_runs_them() {
             "{args:?}"
         );
         if let Some(stderr) = case.get("stderr").and_then(|s| s.as_str()) {
-            // The system's own words for a missing file differ from Python's.
+            // The system's own words for a missing file differ from Python's
+            // (and between systems): the message up to them, without
+            // Python's `[Errno N] ...` and Rust's `... (os error N)`.
             let first = |s: &str| {
-                s.split(": [Errno")
-                    .next()
-                    .unwrap_or(s)
-                    .split(": No such")
-                    .next()
-                    .unwrap_or(s)
-                    .to_owned()
+                let s = s.split(": [Errno").next().unwrap_or(s);
+                let s = match s.find(" (os error") {
+                    Some(i) => s
+                        .get(..i)
+                        .and_then(|s| s.rsplit_once(": "))
+                        .map_or(s, |(before, _)| before),
+                    None => s,
+                };
+                s.trim_end().to_owned()
             };
             assert_eq!(
                 first(&String::from_utf8_lossy(&out.stderr)),
