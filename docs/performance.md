@@ -92,6 +92,25 @@ Choosing a lexer by file name and code (`Lexer::for_filename_and_code`, `Lexer::
 
 The analysers' patterns are automata, each searched for in one pass, but only in texts that have the text every match of the pattern has (`#include ` for C's): most texts lack most analysers' marks, and a search for a short text is much faster than an automaton. In 0.6, the table of Pygments' lexer classes was read anew for each choice, which made choosing take 240 µs even for small files, and `guess` took 131 ms for files of a MiB.
 
+## Formatting
+
+Each formatter writes what Pygments' formatter of the same name writes, byte for byte (but `json`, which is rubricator's own), and takes the same options. Formatting the tokens of 100 Python files from `/usr` (3.3 MiB, the largest 227 KiB) on the laptop (AMD Ryzen 7 4800H), with `bench/formatters.sh`: both lex all files first, then format the tokens of each, rubricator from what `Lexer::tokens` gives (`Formatter::format_highlighted`), Pygments from the lists of `get_tokens` (`pygments.format`). Speed is MiB of code per second, the best of five rounds; memory is the most heap formatting one file took, its output included (dhat for rubricator, `tracemalloc` for Pygments, both counting a block that grows at its new size).
+
+| Formatter | rubricator | Pygments | × | Memory, rubricator | Memory, Pygments |
+|---|---:|---:|---:|---:|---:|
+| `html` | 94 MiB/s | 7.1 MiB/s | 13 | 843 KiB | 1726 KiB |
+| `html`, `noclasses`, `linenos=inline` | 68 MiB/s | 6.0 MiB/s | 11 | 2431 KiB | 3260 KiB |
+| `terminal` | 136 MiB/s | 5.4 MiB/s | 25 | 482 KiB | 1028 KiB |
+| `terminal256` | 96 MiB/s | 3.5 MiB/s | 28 | 522 KiB | 1052 KiB |
+| `terminal16m` | 101 MiB/s | 3.6 MiB/s | 28 | 606 KiB | 1250 KiB |
+| `latex` | 74 MiB/s | 1.0 MiB/s | 74 | 620 KiB | 1222 KiB |
+| `rtf` | 57 MiB/s | 1.4 MiB/s | 41 | 403 KiB | 888 KiB |
+| `svg` | 50 MiB/s | 3.2 MiB/s | 16 | 1820 KiB | 3807 KiB |
+| `raw` | 119 MiB/s | 4.7 MiB/s | 25 | 975 KiB | 1000 KiB |
+| `text` | 6787 MiB/s | 76 MiB/s | 89 | 228 KiB | 512 KiB |
+
+A formatter's memory is mostly its output: rubricator's grows by an eighth once it is large, as Pygments' buffers do, and is not copied once more at the end (Pygments' `StringIO` is, by `getvalue`). The raw formatter writes bytes in Pygments, into a `BytesIO` that is not copied, hence the near tie. Lexing is not included; it is [faster still](#by-language-compared-with-pygments) than Pygments' by more than formatting is.
+
 ## Memory and size
 
 Measured for 0.6 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
@@ -171,6 +190,8 @@ bench/memory_and_size.sh memory.tsv
 # rubricator alone on a list of files (one path per line), and Pygments
 cargo run --release --example speed -- python 5 < files.txt
 python3 -I bench/pygments_speed.py python 4 < files.txt
+# the formatters against Pygments' on the tokens of a list of files
+bench/formatters.sh python 5 < files.txt
 # choosing lexers by code (and file name) for files of each size, against highlighting them
 cargo run --release --all-features --example guess -- 5 < files.txt
 ```
