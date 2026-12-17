@@ -15,6 +15,21 @@
 
 use crate::Token;
 use crate::engine::Cx;
+// The sessions of Algebra's and Julia's lexers split lines as `splitlines`
+// does, the others as Pygments' `line_re`.
+#[cfg(any(
+    feature = "console",
+    feature = "lexers-dylan",
+    feature = "lexers-erlang",
+    feature = "lexers-javascript",
+    feature = "lexers-matlab",
+    feature = "lexers-php",
+    feature = "lexers-r",
+    feature = "lexers-ruby",
+    feature = "lexers-shell",
+    feature = "lexers-sql"
+))]
+use super::lines;
 #[cfg(any(
     feature = "console",
     feature = "lexers-algebra",
@@ -29,10 +44,7 @@ use crate::engine::Cx;
     feature = "lexers-shell",
     feature = "lexers-sql"
 ))]
-use {
-    super::lines,
-    crate::engine::{Info, Spliced},
-};
+use crate::engine::{Info, Spliced};
 
 /// A session: its text, and the code (with the prompts to put in between)
 /// that waits for the inner lexer.
