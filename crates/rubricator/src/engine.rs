@@ -1275,7 +1275,12 @@ pub(crate) struct Spliced {
 impl Spliced {
     /// Adds `t[start..end]` to the code.
     pub(crate) fn push(&mut self, t: &str, start: usize, end: usize) {
-        self.runs.push((self.code.len(), start));
+        // A piece that goes on where the last one ended in the text extends
+        // its run (as lines of a Makefile do between directives).
+        let len = self.code.len();
+        if !matches!(self.runs.last(), Some(&(c, s)) if s + (len - c) == start) {
+            self.runs.push((len, start));
+        }
         self.code.push_str(t.get(start..end).unwrap_or_default());
     }
 
@@ -1299,15 +1304,22 @@ impl Spliced {
         mut add: impl FnMut(Token, Range<usize>),
     ) {
         // Where in the text a place in the code is: the pieces between
-        // insertions are runs of the text.
-        let at = |p: usize| {
-            let i = self
-                .runs
-                .partition_point(|&(c, _)| c <= p)
-                .saturating_sub(1);
-            self.runs.get(i).map_or(p, |&(c, t)| t + (p - c))
+        // insertions are runs of the text. The places come in order, so the
+        // run moves only forward.
+        let mut run = 0;
+        let mut at = |p: usize| {
+            if self.runs.get(run).is_some_and(|&(c, _)| c > p) {
+                run = self
+                    .runs
+                    .partition_point(|&(c, _)| c <= p)
+                    .saturating_sub(1);
+            }
+            while self.runs.get(run + 1).is_some_and(|&(c, _)| c <= p) {
+                run += 1;
+            }
+            self.runs.get(run).map_or(p, |&(c, t)| t + (p - c))
         };
-        let piece = |token: Token, from: usize, to: usize| {
+        let mut piece = |token: Token, from: usize, to: usize| {
             let start = at(from);
             (token, start..start + (to - from))
         };

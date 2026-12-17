@@ -357,7 +357,7 @@ sequenceDiagram
 
 ### Lexers that use lexers
 
-`using` lexes a part of the match with another lexer, one level deeper; nesting has a limit of 32 levels, beyond which the text is plain. Delegating lexers and sessions put the tokens of several lexers together as Pygments' `do_insertions` does: the code is collected into one text, lexed in one go, and the other tokens are spliced back in where they were.
+`using` lexes a part of the match with another lexer, one level deeper; nesting has a limit of 32 levels, beyond which the text is plain. Delegating lexers and sessions put the tokens of several lexers together as Pygments' `do_insertions` does: the code is collected into one text, lexed in one go, and the other tokens are spliced back in where they were. Pieces of code that follow each other in the text (a Makefile's lines between its directives) stay one run, and as the tokens come in order, each finds its place in the text by moving forward over the runs, not by a search.
 
 ```mermaid
 flowchart LR
