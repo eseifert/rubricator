@@ -369,9 +369,11 @@ impl Terminal256Formatter {
                 out.push_str(value);
                 continue;
             };
-            let mut parts = value.split('\n');
-            let last = parts.next_back().unwrap_or_default();
-            for part in parts {
+            // The parts between `\n`, each followed by a line end but the
+            // last.
+            let mut rest = value;
+            while let Some((part, after)) = rest.split_once('\n') {
+                rest = after;
                 if !part.is_empty() {
                     out.push_str(on);
                     out.push_str(part);
@@ -383,9 +385,9 @@ impl Terminal256Formatter {
                     out.push('\n');
                 }
             }
-            if !last.is_empty() {
+            if !rest.is_empty() {
                 out.push_str(on);
-                out.push_str(last);
+                out.push_str(rest);
                 out.push_str(off);
             }
         }
