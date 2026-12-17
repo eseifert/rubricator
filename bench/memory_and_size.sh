@@ -33,9 +33,9 @@ packages=$(cargo package --workspace --exclude rubricator-gen --no-verify --allo
     paste - - | sort)
 
 # A program that uses a lexer: the speed example, stripped.
-cargo build --release --quiet --example speed
+cargo build --release --quiet -p rubricator --example speed
 strip -o "$tmp/default" target/release/examples/speed
-cargo build --release --quiet --all-features --example speed
+cargo build --release --quiet -p rubricator --all-features --example speed
 strip -o "$tmp/all" target/release/examples/speed
 
 printf '| Size | |\n|---|---:|\n'
