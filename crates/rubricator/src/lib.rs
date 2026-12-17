@@ -170,6 +170,12 @@ pub struct Highlighted<'a> {
 }
 
 impl Highlighted<'_> {
+    /// The text of all tokens, one after the other.
+    pub(crate) fn covered(&self) -> &str {
+        let len: usize = self.tokens.iter().map(|&(_, len)| len as usize).sum();
+        self.text.get(..len).unwrap_or_default()
+    }
+
     /// The tokens and their text, in order.
     pub fn iter(&self) -> impl Iterator<Item = (Token, &str)> {
         let (mut i, mut at, mut c) = (0, 0usize, 0);

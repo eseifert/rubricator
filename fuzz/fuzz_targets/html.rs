@@ -122,7 +122,8 @@ fuzz_target!(|data: &[u8]| {
         assert_eq!(text, code);
     }
     // The other formatters, with some of their options: the text formatter
-    // gives the code, the raw one a line per token (its text escaped).
+    // gives the code, the raw one a line per token (its text escaped); all
+    // write the same from the tokens as from what the lexer gave.
     for info in Formatter::all() {
         let Some(mut formatter) = info.aliases.first().and_then(|a| Formatter::by_name(a)) else {
             continue;
@@ -133,6 +134,7 @@ fuzz_target!(|data: &[u8]| {
             }
         }
         let written = formatter.format(tokens.iter());
+        assert_eq!(formatter.format_highlighted(&tokens), written);
         match info.name {
             "Text only" => assert_eq!(written, code),
             "Raw tokens" => assert_eq!(written.matches('\n').count(), tokens.iter().count()),

@@ -14,7 +14,7 @@ use crate::output::Output;
 use crate::rtf::RtfFormatter;
 use crate::svg::SvgFormatter;
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
-use crate::Token;
+use crate::{Highlighted, Token};
 
 /// A formatter that rubricator has (see [`Formatter::all`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -277,6 +277,16 @@ impl Formatter {
             Kind::Svg(f) => f.format(tokens),
             Kind::Terminal(f) => f.format(tokens),
             Kind::Terminal256(f) => f.format(tokens),
+        }
+    }
+
+    /// The output of [`Formatter::format`] for code as [`crate::Lexer::tokens`]
+    /// gives it: the same, written faster where knowing the tokens are
+    /// pieces of one text helps (the plain formatter copies the text whole).
+    pub fn format_highlighted(&self, highlighted: &Highlighted<'_>) -> String {
+        match &self.kind {
+            Kind::Null => highlighted.covered().to_owned(),
+            _ => self.format(highlighted.iter()),
         }
     }
 

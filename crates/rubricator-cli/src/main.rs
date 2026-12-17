@@ -292,7 +292,7 @@ fn run(args: &Args) -> Result<(), Failure> {
             let tokens = escapes::tokens(lexer, code, &lexer_options, delimiters);
             formatter.format(tokens.iter().map(|(t, s)| (*t, s.as_str())))
         }
-        None => formatter.format(lexer.tokens_with(code, &lexer_options).iter()),
+        None => formatter.format_highlighted(&lexer.tokens_with(code, &lexer_options)),
     };
     let result = if let Some(code) = code {
         write(format(&code))

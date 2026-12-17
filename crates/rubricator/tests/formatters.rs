@@ -21,13 +21,16 @@ fn formatters_match_pygments() {
         }
         let lexer = Lexer::by_name(case["language"].as_str().unwrap()).unwrap();
         let code = case["code"].as_str().unwrap();
+        let highlighted = lexer.tokens(code);
+        let output = formatter.format(highlighted.iter());
         assert_eq!(
-            formatter.format(lexer.tokens(code).iter()),
+            output,
             case["output"].as_str().unwrap(),
             "{}, {}: {code:?}",
             case["formatter"],
             case["options"]
         );
+        assert_eq!(formatter.format_highlighted(&highlighted), output);
     }
     assert!(cases.len() > 100);
 }
