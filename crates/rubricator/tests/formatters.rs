@@ -40,5 +40,5 @@ fn options_pygments_refuses_are_refused() {
     raw.set("error_color", "True").unwrap();
     let mut terminal = Formatter::by_name("terminal").unwrap();
     assert!(terminal.set("bg", "Dark").is_err());
-    assert!(Formatter::by_name("rtf").is_none());
+    assert!(Formatter::by_name("bbcode").is_none());
 }

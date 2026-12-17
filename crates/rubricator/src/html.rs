@@ -610,13 +610,10 @@ impl HtmlFormatter {
     /// `DOC_HEADER_EXTERNALCSS` with `cssfile`).
     fn document_header(&self) -> String {
         let title = &self.title;
-        let encoding = [&self.outencoding, &self.encoding]
-            .into_iter()
-            .find(|e| !e.is_empty())
-            .map_or("None", |e| match e.as_str() {
-                "guess" | "chardet" if self.outencoding.is_empty() => "utf-8",
-                e => e,
-            });
+        let encoding = match crate::formatter::output_encoding(&self.encoding, &self.outencoding) {
+            "" => "None",
+            e => e,
+        };
         let doctype = "<!DOCTYPE html PUBLIC \"-//W3C//DTD HTML 4.01//EN\"\n   \"http://www.w3.org/TR/html4/strict.dtd\">\n";
         let head = format!(
             "<html>\n<head>\n  <title>{title}</title>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset={encoding}\">\n"

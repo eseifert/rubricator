@@ -119,6 +119,8 @@ CLI_CASES = [
     (["-l", "python", "-f", "latex", "-O", "escapeinside=||,texcomments"], "x = |y| # $a$ |b|\n"),
     (["-s", "-l", "python", "-f", "latex", "-O", "escapeinside=[]"], "a = [x]\nb = [1]\n"),
     (["-l", "c", "-f", "latex", "-O", "escapeinside=@@,linenos,full"], "int @\\x@ = 1; /* @c@ */\n"),
+    (["-f", "svg", C], ""),
+    (["-f", "rtf", "-O", "linenos,style=monokai", PY], ""),
 ]
 # The other formatters, with their options (as pygmentize -O gives them).
 FORMATTER_OPTIONS = [
@@ -150,6 +152,16 @@ FORMATTER_OPTIONS = [
     ("latex", {"envname": "BVerbatim", "verboptions": "frame=single"}),
     ("latex", {"full": "1", "title": "T", "style": "monokai", "preamble": "\\usepackage{x}"}),
     ("latex", {"full": "1", "docclass": "report", "encoding": "latin-1"}),
+    ("svg", {}),
+    ("svg", {"nowrap": "1"}),
+    ("svg", {"linenos": "1", "linenostart": "3", "linenostep": "2", "style": "monokai"}),
+    ("svg", {"fontsize": "10px", "xoffset": "4", "spacehack": "0", "fontfamily": "Fira Code"}),
+    ("svg", {"fontsize": "large", "encoding": "utf-8", "linenos": "1", "linenowidth": "7"}),
+    ("rtf", {}),
+    ("rtf", {"linenos": "1", "fontsize": "20", "lineno_fontsize": "16", "style": "monokai"}),
+    ("rtf", {"hl_lines": "1 3 x", "fontface": "Courier {New}"}),
+    ("rtf", {"linenos": "1", "linenostart": "9", "linenostep": "3", "hl_lines": "10", "hl_linenostart": "1",
+             "hl_color": "#ff0000", "lineno_color": "00ff00", "lineno_padding": "4"}),
 ]
 # Texts with line ends of all kinds, control characters and errors.
 FORMATTER_TEXTS = [
@@ -158,6 +170,7 @@ FORMATTER_TEXTS = [
     ("text", ""),
     ("c", "/* a\n   b */ int x; // 😀\n#include <x.h>"),
     ("python", "x = '$|a|' # see $x_1$ and |\\emph{y}| or |open\n## {a} ~b^c\n"),
+    ("python", "\tif a <\tb:\n\t\tpass  # 'q' \"d\" & \\\n"),
 ]
 # Code for the HTML formatter: the first lines of sample files, and text
 # with what it escapes, blank lines and lines without a line end.

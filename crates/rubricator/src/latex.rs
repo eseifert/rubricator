@@ -374,12 +374,10 @@ impl LatexFormatter {
         if !self.full {
             return out;
         }
-        // `outencoding` over `encoding` (`guess` and `chardet` are UTF-8),
-        // else UTF-8.
-        let encoding = match (self.outencoding.as_str(), self.encoding.as_str()) {
-            ("", "") => "utf8",
-            ("", "guess" | "chardet") => "utf-8",
-            ("", e) | (e, _) => e,
+        // UTF-8 where none is given.
+        let encoding = match crate::formatter::output_encoding(&self.encoding, &self.outencoding) {
+            "" => "utf8",
+            e => e,
         };
         let encoding = match encoding.replace('-', "_").as_str() {
             "utf_8" => "utf8".to_owned(),

@@ -11,6 +11,8 @@ use crate::Token;
 use crate::html::HtmlFormatter;
 use crate::latex::LatexFormatter;
 use crate::options::{OptionError, choice};
+use crate::rtf::RtfFormatter;
+use crate::svg::SvgFormatter;
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
 
 /// A formatter that rubricator has (see [`Formatter::all`]).
@@ -70,6 +72,20 @@ const FORMATTERS: &[(FormatterInfo, Which)] = &[
         Which::Latex,
     ),
     info(
+        "RTF",
+        &["rtf"],
+        &["*.rtf"],
+        "Format tokens as RTF markup. This formatter automatically outputs full RTF documents with color information and other useful stuff. Perfect for Copy and Paste into Microsoft(R) Word(R) documents.",
+        Which::Rtf,
+    ),
+    info(
+        "SVG",
+        &["svg"],
+        &["*.svg"],
+        "Format tokens as an SVG graphics file.  This formatter is still experimental. Each line of code is a ``<text>`` element with explicit ``x`` and ``y`` coordinates containing ``<tspan>`` elements with the individual token styles.",
+        Which::Svg,
+    ),
+    info(
         "Raw tokens",
         &["raw", "tokens"],
         &["*.raw"],
@@ -113,6 +129,8 @@ enum Which {
     Json,
     Null,
     Raw,
+    Rtf,
+    Svg,
     Terminal,
     Terminal256,
     TrueColor,
@@ -126,7 +144,9 @@ enum Which {
 /// `terminal16m` (the colors of a style, as the nearest of xterm's 256 or
 /// as they are; `nobold`, `noitalic`, `nounderline` leave those out);
 /// `raw` (each token's type and text, as Python writes them, a line each;
-/// `error_color=NAME` colors error tokens) and `text` (the text alone).
+/// `error_color=NAME` colors error tokens), `rtf` (a whole RTF document,
+/// for word processors), `svg` (a `<text>` element per line) and `text`
+/// (the text alone).
 /// Each writes what Pygments' writes, byte for byte. `json`, which Pygments
 /// does not have, writes a JSON list of the tokens, each the name of its
 /// type and its text (`["Keyword", "def"]`), one a line.
@@ -161,6 +181,8 @@ enum Kind {
     Json,
     Null,
     Raw(Raw),
+    Rtf(Box<RtfFormatter>),
+    Svg(Box<SvgFormatter>),
     Terminal(TerminalFormatter),
     Terminal256(Terminal256Formatter),
 }
@@ -202,6 +224,8 @@ impl Formatter {
             Which::Json => Kind::Json,
             Which::Null => Kind::Null,
             Which::Raw => Kind::Raw(Raw::default()),
+            Which::Rtf => Kind::Rtf(Box::default()),
+            Which::Svg => Kind::Svg(Box::default()),
             Which::Terminal => Kind::Terminal(TerminalFormatter::default()),
             Which::Terminal256 => Kind::Terminal256(Terminal256Formatter::new(false)),
             Which::TrueColor => Kind::Terminal256(Terminal256Formatter::new(true)),
@@ -232,6 +256,8 @@ impl Formatter {
             Kind::Latex(f) => f.set(name, value),
             Kind::Json | Kind::Null => Ok(()),
             Kind::Raw(f) => f.set(name, value),
+            Kind::Rtf(f) => f.set(name, value),
+            Kind::Svg(f) => f.set(name, value),
             Kind::Terminal(f) => f.set(name, value),
             Kind::Terminal256(f) => f.set(name, value),
         }
@@ -246,6 +272,8 @@ impl Formatter {
             Kind::Json => json(tokens),
             Kind::Null => tokens.into_iter().map(|(_, text)| text).collect(),
             Kind::Raw(f) => f.format(tokens),
+            Kind::Rtf(f) => f.format(tokens),
+            Kind::Svg(f) => f.format(tokens),
             Kind::Terminal(f) => f.format(tokens),
             Kind::Terminal256(f) => f.format(tokens),
         }
@@ -260,6 +288,16 @@ impl Formatter {
             Kind::Latex(f) => f.style_defs(),
             _ => String::new(),
         }
+    }
+}
+
+/// The encoding a formatter's output says it has (Pygments' `Formatter`):
+/// `outencoding` over `encoding`, `guess` and `chardet` UTF-8; empty for
+/// none.
+pub(crate) fn output_encoding<'a>(encoding: &'a str, outencoding: &'a str) -> &'a str {
+    match (outencoding, encoding) {
+        ("", "guess" | "chardet") => "utf-8",
+        ("", e) | (e, _) => e,
     }
 }
 

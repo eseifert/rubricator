@@ -63,10 +63,12 @@ mod html;
 mod interp;
 mod latex;
 mod options;
+mod rtf;
 mod style;
 // Generated (by `scripts/gen_styles.py`).
 #[rustfmt::skip]
 mod styles;
+mod svg;
 mod tables;
 mod terminal;
 
