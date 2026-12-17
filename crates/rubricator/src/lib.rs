@@ -63,6 +63,7 @@ mod html;
 mod interp;
 mod latex;
 mod options;
+mod output;
 mod rtf;
 mod style;
 // Generated (by `scripts/gen_styles.py`).

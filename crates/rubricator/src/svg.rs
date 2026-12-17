@@ -9,7 +9,8 @@ use std::fmt::Write as _;
 
 use crate::Token;
 use crate::options::{OptionError, integer, switch};
-use crate::style::{Style, parent};
+use crate::output::Output;
+use crate::style::Style;
 
 /// Pygments' `SvgFormatter` (`svg`).
 #[derive(Debug, Clone)]
@@ -52,42 +53,76 @@ impl Default for SvgFormatter {
     }
 }
 
-/// Text escaped for XML as Python's `html.escape` does (quotes too).
-fn escape(text: &str, out: &mut String) {
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#x27;"),
-            c => out.push(c),
+/// A token's text as Pygments writes it into a `<text>`: escaped as
+/// Python's `html.escape` does (quotes too), then with `spacehack` its tabs
+/// expanded (`expandtabs`: 8 columns, counting the escaped text, a line
+/// ending at `\n` and `\r`) and its spaces kept (`&#160;`), into `out`.
+fn prepare(text: &str, spacehack: bool, out: &mut String) {
+    out.clear();
+    if !text.contains('\t') {
+        // No columns to count: runs of plain text at once.
+        let mut rest = text;
+        while let Some(i) = rest
+            .bytes()
+            .position(|b| matches!(b, b'&' | b'<' | b'>' | b'"' | b'\'' | b' '))
+        {
+            out.push_str(rest.get(..i).unwrap_or_default());
+            out.push_str(match rest.as_bytes().get(i) {
+                Some(b'&') => "&amp;",
+                Some(b'<') => "&lt;",
+                Some(b'>') => "&gt;",
+                Some(b'"') => "&quot;",
+                Some(b'\'') => "&#x27;",
+                _ if spacehack => "&#160;",
+                _ => " ",
+            });
+            rest = rest.get(i + 1..).unwrap_or_default();
         }
+        out.push_str(rest);
+        return;
     }
-}
-
-/// Python's `str.expandtabs()` (8 columns; a line ends at `\n` and `\r`).
-fn expand_tabs(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
     let mut column = 0usize;
-    for c in text.chars() {
-        match c {
-            '\t' => {
-                let n = 8 - column % 8;
-                out.extend(std::iter::repeat_n(' ', n));
-                column += n;
-            }
-            '\n' | '\r' => {
-                out.push(c);
-                column = 0;
-            }
-            c => {
-                out.push(c);
-                column += 1;
+    let mut put = |piece: &str, out: &mut String| {
+        if !spacehack {
+            out.push_str(piece);
+            return;
+        }
+        for c in piece.chars() {
+            match c {
+                '\t' => {
+                    let n = 8 - column % 8;
+                    for _ in 0..n {
+                        out.push_str("&#160;");
+                    }
+                    column += n;
+                }
+                ' ' => {
+                    out.push_str("&#160;");
+                    column += 1;
+                }
+                '\n' | '\r' => {
+                    out.push(c);
+                    column = 0;
+                }
+                c => {
+                    out.push(c);
+                    column += 1;
+                }
             }
         }
+    };
+    let mut buffer = [0u8; 4];
+    for c in text.chars() {
+        let piece = match c {
+            '&' => "&amp;",
+            '<' => "&lt;",
+            '>' => "&gt;",
+            '"' => "&quot;",
+            '\'' => "&#x27;",
+            c => c.encode_utf8(&mut buffer),
+        };
+        put(piece, out);
     }
-    out
 }
 
 impl SvgFormatter {
@@ -127,15 +162,7 @@ impl SvgFormatter {
     /// The attributes of a token type's style (`_get_style`): those of the
     /// type or its nearest parent the style has.
     fn attributes(&self, token: &str) -> String {
-        let types = self.style.types();
-        let mut name = token;
-        while !types.contains(&name) {
-            match parent(name) {
-                Some(p) => name = p,
-                None => break,
-            }
-        }
-        let style = self.style.resolve(name);
+        let (_, style) = self.style.nearest(token);
         let mut out = String::new();
         if let Some(color) = style.color {
             let _ = write!(out, " fill=\"#{color}\"");
@@ -155,7 +182,7 @@ impl SvgFormatter {
         let mut y = self.yoffset.unwrap_or(pixels);
         let ystep = self.ystep.unwrap_or(pixels.saturating_add(5));
         let width = self.linenowidth.unwrap_or(ystep.saturating_mul(3));
-        let mut out = String::new();
+        let mut out = Output::default();
         if !self.nowrap {
             match crate::formatter::output_encoding(&self.encoding, &self.outencoding) {
                 "" => out.push_str("<?xml version=\"1.0\"?>\n"),
@@ -192,30 +219,34 @@ impl SvgFormatter {
             "<text x=\"{line_x}\" y=\"{y}\" xml:space=\"preserve\">"
         );
         let mut spans: Vec<Option<String>> = Vec::new();
+        let mut prepared = String::new();
         for (token, value) in tokens {
             let i = token as usize;
             if spans.len() <= i {
                 spans.resize(i + 1, None);
             }
-            let attributes = match spans.get_mut(i) {
+            // The opening `<tspan ...>` of the type (none for no style).
+            let open = match spans.get_mut(i) {
                 Some(Some(a)) => a.as_str(),
-                Some(slot) => slot.insert(self.attributes(token.name())).as_str(),
+                Some(slot) => {
+                    let attributes = self.attributes(token.name());
+                    let open = if attributes.is_empty() {
+                        attributes
+                    } else {
+                        format!("<tspan{attributes}>")
+                    };
+                    slot.insert(open).as_str()
+                }
                 None => "",
             };
-            let (open, close) = if attributes.is_empty() {
-                (String::new(), "")
-            } else {
-                (format!("<tspan{attributes}>"), "</tspan>")
-            };
-            let mut escaped = String::new();
-            escape(value, &mut escaped);
-            if self.spacehack {
-                escaped = expand_tabs(&escaped).replace(' ', "&#160;");
-            }
-            let mut parts = escaped.split('\n');
+            let close = if open.is_empty() { "" } else { "</tspan>" };
+            prepare(value, self.spacehack, &mut prepared);
+            let mut parts = prepared.split('\n');
             let last = parts.next_back().unwrap_or_default();
             for part in parts {
-                let _ = write!(out, "{open}{part}{close}");
+                out.push_str(open);
+                out.push_str(part);
+                out.push_str(close);
                 y = y.saturating_add(ystep);
                 out.push_str("</text>\n");
                 if numbered(counter) {
@@ -230,12 +261,14 @@ impl SvgFormatter {
                     "<text x=\"{line_x}\" y=\"{y}\" xml:space=\"preserve\">"
                 );
             }
-            let _ = write!(out, "{open}{last}{close}");
+            out.push_str(open);
+            out.push_str(last);
+            out.push_str(close);
         }
         out.push_str("</text>");
         if !self.nowrap {
             out.push_str("</g></svg>\n");
         }
-        out
+        out.into()
     }
 }

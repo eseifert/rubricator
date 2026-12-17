@@ -6,6 +6,8 @@
 //! types, resolved from a style's rules as Pygments' `StyleMeta` resolves
 //! them.
 
+use std::sync::OnceLock;
+
 use crate::Token;
 use crate::styles::{STANDARD_TYPES, STYLE_DEFAULT, STYLES};
 
@@ -22,6 +24,16 @@ pub(crate) struct StyleData {
     /// The rules, a line each: the token type's name (`Token` for the
     /// root), then the definition (`bold #ff0000 bg:#000000`), if any.
     pub(crate) rules: &'static str,
+    /// The types and their styles, resolved on first use.
+    pub(crate) table: OnceLock<Table>,
+}
+
+/// A style resolved: the types it has in the order of Pygments' `_styles`,
+/// and the style of each.
+#[derive(Debug)]
+pub(crate) struct Table {
+    types: Vec<&'static str>,
+    styles: Vec<TokenStyle>,
 }
 
 /// One of Pygments' styles (`pygments.styles`), by which formatters color
@@ -221,14 +233,33 @@ impl Style {
     /// `noinherit`), or for a type the style has no rule for and that is
     /// none of Pygments' standard types, as for its nearest parent that is.
     pub fn for_token(self, token: Token) -> TokenStyle {
-        let mut name = token.name();
-        while !self.has(name) {
+        self.nearest(token.name()).1
+    }
+
+    /// The type of this name or its nearest parent that the style has, and
+    /// its style.
+    pub(crate) fn nearest(self, name: &str) -> (&'static str, TokenStyle) {
+        let table = self.table();
+        let mut name = name;
+        loop {
+            if let Some(i) = table.types.iter().position(|t| *t == name) {
+                let style = table.styles.get(i).copied().unwrap_or_default();
+                return (table.types.get(i).copied().unwrap_or("Token"), style);
+            }
             match parent(name) {
                 Some(p) => name = p,
-                None => break,
+                None => return ("Token", self.compute("Token")),
             }
         }
-        self.resolve(name)
+    }
+
+    /// The table of the style, resolved once.
+    fn table(self) -> &'static Table {
+        self.0.table.get_or_init(|| {
+            let types = self.compute_types();
+            let styles = types.iter().map(|name| self.compute(name)).collect();
+            Table { types, styles }
+        })
     }
 
     /// The definition of the rule for exactly this type, if any.
@@ -239,21 +270,19 @@ impl Style {
         })
     }
 
-    /// Whether the style resolves this type itself: one of the standard
-    /// types, of the types of its rules or of their parents.
-    fn has(self, name: &str) -> bool {
-        is_standard(name)
-            || self.0.rules.lines().any(|line| {
-                let ttype = line.split(' ').next().unwrap_or_default();
-                ttype == name
-                    || ttype.starts_with(name) && ttype.as_bytes().get(name.len()) == Some(&b'.')
-            })
+    /// The style of a type that the style has (resolved once, see
+    /// [`Style::compute`]).
+    pub(crate) fn resolve(self, name: &str) -> TokenStyle {
+        let table = self.table();
+        match table.types.iter().position(|t| *t == name) {
+            Some(i) => table.styles.get(i).copied().unwrap_or_default(),
+            None => self.compute(name),
+        }
     }
 
-    /// The style of a type that the style has: from the root down, each
-    /// type's rule added to its parent's (or to the root's, with
-    /// `noinherit`).
-    pub(crate) fn resolve(self, name: &str) -> TokenStyle {
+    /// The style of a type: from the root down, each type's rule added to
+    /// its parent's (or to the root's, with `noinherit`).
+    fn compute(self, name: &str) -> TokenStyle {
         let root = TokenStyle::default().apply(self.rule("Token").unwrap_or_default());
         if name == "Token" {
             return root;
@@ -279,7 +308,12 @@ impl Style {
     /// The types the style resolves, in the order of Pygments' `_styles`:
     /// those of its own rules in their order, then the standard types it
     /// has no rule for, each after its parents (that are not before it).
-    pub(crate) fn types(self) -> Vec<&'static str> {
+    pub(crate) fn types(self) -> &'static [&'static str] {
+        &self.table().types
+    }
+
+    /// [`Style::types`], from the rules.
+    fn compute_types(self) -> Vec<&'static str> {
         let own = self
             .0
             .rules
@@ -347,7 +381,7 @@ mod tests {
             ];
             assert_eq!(fixture["line_numbers"], serde_json::json!(numbers));
             let types = fixture["types"].as_object().unwrap();
-            for name in style.types() {
+            for &name in style.types() {
                 let got = style.resolve(name);
                 let got = serde_json::json!([
                     got.color,

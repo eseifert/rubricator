@@ -10,7 +10,8 @@ use std::fmt::Write as _;
 use crate::Token;
 use crate::custom::is_space;
 use crate::options::{OptionError, integer, switch};
-use crate::style::{Style, TokenStyle, parent};
+use crate::output::Output;
+use crate::style::{Style, TokenStyle};
 
 /// Pygments' `RtfFormatter` (`rtf`).
 #[derive(Debug, Clone)]
@@ -58,13 +59,16 @@ fn escape(text: &str) -> String {
 
 /// `_escape_text`: escaped, characters beyond ASCII as `{\uN}` (two of them
 /// for characters beyond 16 bits), line ends as `\par`.
-fn escape_text(text: &str, out: &mut String) {
-    for c in escape(text).chars() {
+fn escape_text(text: &str, out: &mut Output) {
+    for c in text.chars() {
         let n = u32::from(c);
-        match n {
-            0x0a => out.push_str("\\par"),
-            0..0x80 => out.push(c),
-            0x80..0x1_0000 => {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '{' => out.push_str("\\{"),
+            '}' => out.push_str("\\}"),
+            '\n' => out.push_str("\\par"),
+            _ if n < 0x80 => out.push(c),
+            _ if n < 0x1_0000 => {
                 let _ = write!(out, "{{\\u{n}}}");
             }
             _ => {
@@ -170,7 +174,7 @@ impl RtfFormatter {
         if hl {
             add(self.hl_color());
         }
-        for name in self.style.types() {
+        for &name in self.style.types() {
             let s = self.style.resolve(name);
             for c in [s.color, s.bgcolor, s.border].into_iter().flatten() {
                 add(c);
@@ -182,15 +186,7 @@ impl RtfFormatter {
     /// The style of a token type: that of the type or its nearest parent
     /// the style has.
     fn token_style(&self, token: Token) -> TokenStyle {
-        let types = self.style.types();
-        let mut name = token.name();
-        while !types.contains(&name) {
-            match parent(name) {
-                Some(p) => name = p,
-                None => break,
-            }
-        }
-        self.style.resolve(name)
+        self.style.nearest(token.name()).1
     }
 
     /// The opening of a token's group (`{\cf1\b `), empty for none.
@@ -221,8 +217,8 @@ impl RtfFormatter {
         let hl_lines = self.hl_lines();
         let colors = self.colors(!hl_lines.is_empty());
         let index = |c: &str| colors.iter().position(|x| x == c).map_or(0, |i| i + 1);
-        let mut out =
-            String::from("{\\rtf1\\ansi\\uc0\\deff0{\\fonttbl{\\f0\\fmodern\\fprq1\\fcharset0");
+        let mut out = Output::default();
+        out.push_str("{\\rtf1\\ansi\\uc0\\deff0{\\fonttbl{\\f0\\fmodern\\fprq1\\fcharset0");
         if !self.fontface.is_empty() {
             out.push(' ');
             out.push_str(&escape(&self.fontface));
@@ -237,18 +233,24 @@ impl RtfFormatter {
             let _ = writeln!(out, "\\fs{}", self.fontsize);
         }
         out.push_str("\\dntblnsbdb\n");
-        // Lines of their own (`_split_tokens_on_newlines`).
-        let mut lines: Vec<(Token, &str)> = Vec::new();
-        for (token, value) in tokens {
-            if value == "\n" || !value.contains('\n') {
-                lines.push((token, value));
-                continue;
-            }
-            lines.extend(value.split_inclusive('\n').map(|part| (token, part)));
-        }
-        let count = lines.iter().filter(|(_, v)| v.ends_with('\n')).count();
+        // Tokens split at line ends (`_split_tokens_on_newlines`; an empty
+        // one stays), all of them first where line numbers need their
+        // count.
+        let split = tokens.into_iter().flat_map(|(token, value)| {
+            value
+                .split_inclusive('\n')
+                .chain(value.is_empty().then_some(value))
+                .map(move |part| (token, part))
+        });
         let start = i128::from(self.linenostart);
-        let width = (count as i128 + start - 1).to_string().len();
+        let (lines, width): (Box<dyn Iterator<Item = (Token, &str)>>, usize) = if self.linenos {
+            let all: Vec<(Token, &str)> = split.collect();
+            let count = all.iter().filter(|(_, v)| v.ends_with('\n')).count();
+            let width = (count as i128 + start - 1).to_string().len();
+            (Box::new(all.into_iter()), width)
+        } else {
+            (Box::new(split), 0)
+        };
         let lineno_fontsize = self.lineno_fontsize.unwrap_or(self.fontsize);
         let padding = " ".repeat(usize::try_from(self.lineno_padding).unwrap_or(0));
         let lineno_index = index(self.lineno_color());
@@ -304,6 +306,6 @@ impl RtfFormatter {
             }
         }
         out.push_str("}\n");
-        out
+        out.into()
     }
 }

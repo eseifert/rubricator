@@ -7,13 +7,14 @@
 
 use std::fmt::Write as _;
 
-use crate::Token;
 use crate::html::HtmlFormatter;
 use crate::latex::LatexFormatter;
 use crate::options::{OptionError, choice};
+use crate::output::Output;
 use crate::rtf::RtfFormatter;
 use crate::svg::SvgFormatter;
 use crate::terminal::{Terminal256Formatter, TerminalFormatter, console_code};
+use crate::Token;
 
 /// A formatter that rubricator has (see [`Formatter::all`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -270,7 +271,7 @@ impl Formatter {
             Kind::Html(f) => f.format(tokens),
             Kind::Latex(f) => f.format(tokens),
             Kind::Json => json(tokens),
-            Kind::Null => tokens.into_iter().map(|(_, text)| text).collect(),
+            Kind::Null => text(tokens),
             Kind::Raw(f) => f.format(tokens),
             Kind::Rtf(f) => f.format(tokens),
             Kind::Svg(f) => f.format(tokens),
@@ -301,9 +302,19 @@ pub(crate) fn output_encoding<'a>(encoding: &'a str, outencoding: &'a str) -> &'
     }
 }
 
+/// The text of the tokens.
+fn text<'a>(tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
+    let mut out = Output::default();
+    for (_, text) in tokens {
+        out.push_str(text);
+    }
+    out.into()
+}
+
 /// The tokens as a JSON list, one a line: `["Keyword", "def"]`.
 fn json<'a>(tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
-    let mut out = String::from("[");
+    let mut out = Output::default();
+    out.push('[');
     for (i, (token, text)) in tokens.into_iter().enumerate() {
         out.push_str(if i == 0 { "\n[\"" } else { ",\n[\"" });
         out.push_str(token.name());
@@ -326,7 +337,7 @@ fn json<'a>(tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
         out.push_str("\"]");
     }
     out.push_str("\n]\n");
-    out
+    out.into()
 }
 
 /// Pygments' `RawTokenFormatter`.
@@ -363,7 +374,7 @@ impl Raw {
     }
 
     fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
-        let mut out = String::new();
+        let mut out = Output::default();
         for (token, value) in tokens {
             let colored = self
                 .error_color
@@ -372,27 +383,36 @@ impl Raw {
             if let Some(color) = colored {
                 out.push_str(color);
             }
-            let _ = write!(out, "Token.{}\t", token.name());
+            out.push_str("Token.");
+            out.push_str(token.name());
+            out.push('\t');
             python_ascii(value, &mut out);
             out.push('\n');
             if colored.is_some() {
                 out.push_str(&console_code("reset").unwrap_or_default());
             }
         }
-        out
+        out.into()
     }
 }
 
 /// Python's `ascii(text)`: the text quoted, with `\`, the quote and what is
 /// not printable ASCII escaped.
-fn python_ascii(text: &str, out: &mut String) {
+fn python_ascii(text: &str, out: &mut Output) {
     let quote = if text.contains('\'') && !text.contains('"') {
         '"'
     } else {
         '\''
     };
     out.push(quote);
-    for c in text.chars() {
+    // Runs of printable ASCII but `\` and the quote at once.
+    let plain = |b: u8| (b' '..=b'~').contains(&b) && b != b'\\' && char::from(b) != quote;
+    let mut rest = text;
+    while let Some(i) = rest.bytes().position(|b| !plain(b)) {
+        out.push_str(rest.get(..i).unwrap_or_default());
+        let tail = rest.get(i..).unwrap_or_default();
+        let c = tail.chars().next().unwrap_or_default();
+        rest = tail.get(c.len_utf8()..).unwrap_or_default();
         match c {
             '\\' => out.push_str("\\\\"),
             '\t' => out.push_str("\\t"),
@@ -413,12 +433,13 @@ fn python_ascii(text: &str, out: &mut String) {
             }
         }
     }
+    out.push_str(rest);
     out.push(quote);
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{json, python_ascii};
+    use super::{Output, json, python_ascii};
     use crate::Token;
 
     #[test]
@@ -442,9 +463,9 @@ mod tests {
             ("é\u{2028}😀\x7f\x1b", "'\\xe9\\u2028\\U0001f600\\x7f\\x1b'"),
             ("\\\t\n\r", "'\\\\\\t\\n\\r'"),
         ] {
-            let mut out = String::new();
+            let mut out = Output::default();
             python_ascii(text, &mut out);
-            assert_eq!(out, want);
+            assert_eq!(out.as_str(), want);
         }
     }
 }

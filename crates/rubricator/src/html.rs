@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 use crate::Token;
 use crate::custom::is_space;
 use crate::options::{OptionError, integer, switch};
+use crate::output::Output;
 use crate::style::{Style, TokenStyle, class, is_standard, parent};
 
 /// Pygments' HTML formatter (`HtmlFormatter`), with the options it takes
@@ -231,7 +232,7 @@ impl HtmlFormatter {
             if !self.hl_lines.is_empty() {
                 lines = self.highlight_lines(lines);
             }
-            return lines.text;
+            return lines.text.into();
         }
         if self.linenos == Numbers::Inline {
             lines = self.inline_numbers(lines);
@@ -258,7 +259,9 @@ impl HtmlFormatter {
                 let _ = write!(out, "<span id=\"{s}-{n}\">{line}</span>");
             });
         }
-        let mut out = String::with_capacity(lines.text.len() + 256);
+        // What comes before the lines, put in front of them in place (so
+        // that the lines are not copied to a buffer of their own).
+        let mut out = Output::default();
         if self.full {
             out.push_str(&self.document_header());
         }
@@ -298,7 +301,9 @@ impl HtmlFormatter {
         if self.wrapcode {
             out.push_str("<code>");
         }
-        out.push_str(&lines.text);
+        let head = out;
+        let mut out = lines.text;
+        out.insert_str(0, &head);
         if self.wrapcode {
             out.push_str("</code>");
         }
@@ -310,7 +315,7 @@ impl HtmlFormatter {
         if self.full {
             out.push_str(DOCUMENT_FOOTER);
         }
-        out
+        out.into()
     }
 
     /// The lines of the tokens, each with its line separator, as
@@ -319,25 +324,43 @@ impl HtmlFormatter {
     /// same type and is closed at the end of a line.
     fn lines<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> Lines {
         let lsep = self.lineseparator.as_str();
-        let mut openers: Vec<Option<String>> = Vec::new();
+        // The distinct openings of `span`s (the first: none), and for each
+        // token type the number of its opening, made once: spans compare
+        // by their numbers.
+        let mut spans: Vec<String> = vec![String::new()];
+        let mut openers: Vec<Option<usize>> = Vec::new();
+        // The classes and their styles, for `noclasses` (made once).
+        let sheet = if self.noclasses {
+            self.classes()
+        } else {
+            Vec::new()
+        };
         let mut lines = Lines::default();
         let out = &mut lines.text;
         // The `span` open in the line, and whether a line has begun.
-        let mut lspan = String::new();
+        let mut lspan = 0;
         let mut open = false;
-        let close = |span: &str| if span.is_empty() { "" } else { "</span>" };
+        let close = |span: usize| if span == 0 { "" } else { "</span>" };
         for (token, value) in tokens {
             let i = token as usize;
             if openers.len() <= i {
                 openers.resize(i + 1, None);
             }
             let cspan = match openers.get_mut(i) {
-                Some(Some(span)) => span.as_str(),
-                Some(slot) => slot.insert(self.opener(token)).as_str(),
-                None => "",
+                Some(Some(span)) => *span,
+                Some(slot) => {
+                    let opener = self.opener(token, &sheet);
+                    let n = spans.iter().position(|s| *s == opener).unwrap_or_else(|| {
+                        spans.push(opener);
+                        spans.len() - 1
+                    });
+                    *slot.insert(n)
+                }
+                None => 0,
             };
-            // Most tokens have no line end.
-            let (whole, last) = match value.rfind('\n') {
+            let opening = spans.get(cspan).map_or("", String::as_str);
+            // Most tokens are short and have no line end.
+            let (whole, last) = match value.bytes().rposition(|b| b == b'\n') {
                 Some(end) => (
                     value.get(..end).unwrap_or_default(),
                     value.get(end + 1..).unwrap_or_default(),
@@ -348,17 +371,17 @@ impl HtmlFormatter {
             for part in whole.split('\n').filter(|_| parts) {
                 if open {
                     if lspan != cspan && !part.is_empty() {
-                        out.push_str(close(&lspan));
-                        out.push_str(cspan);
+                        out.push_str(close(lspan));
+                        out.push_str(opening);
                         escape_into(out, part);
                         out.push_str(close(cspan));
                     } else {
                         escape_into(out, part);
-                        out.push_str(close(&lspan));
+                        out.push_str(close(lspan));
                     }
                     open = false;
                 } else if !part.is_empty() {
-                    out.push_str(cspan);
+                    out.push_str(opening);
                     escape_into(out, part);
                     out.push_str(close(cspan));
                 }
@@ -370,16 +393,16 @@ impl HtmlFormatter {
             }
             if !open || lspan != cspan {
                 if open {
-                    out.push_str(close(&lspan));
+                    out.push_str(close(lspan));
                 }
-                out.push_str(cspan);
-                cspan.clone_into(&mut lspan);
+                out.push_str(opening);
+                lspan = cspan;
                 open = true;
             }
             escape_into(out, last);
         }
         if open {
-            out.push_str(close(&lspan));
+            out.push_str(close(lspan));
             out.push_str(lsep);
             lines.ends.push(out.len());
         }
@@ -387,14 +410,14 @@ impl HtmlFormatter {
     }
 
     /// The opening tag of the `span` of a token type (none for plain text).
-    fn opener(&self, token: Token) -> String {
+    fn opener(&self, token: Token, sheet: &[(String, &'static str, String)]) -> String {
         let title = if self.debug_token_types {
             format!(" title=\"{}\"", token.name())
         } else {
             String::new()
         };
         if self.noclasses {
-            let css = self.inline_style(token.name());
+            let css = self.inline_style(token.name(), sheet);
             if css.is_empty() {
                 String::new()
             } else {
@@ -437,15 +460,14 @@ impl HtmlFormatter {
     /// The CSS of a token type with `noclasses`: that of the class of its
     /// nearest type (itself or a parent) that the style colors, if that
     /// class is not empty (`_get_css_inline_styles`).
-    fn inline_style(&self, name: &str) -> String {
-        let classes = self.classes();
+    fn inline_style(&self, name: &str, sheet: &[(String, &'static str, String)]) -> String {
         let mut name = name;
         loop {
             if let Some(class) = self.styled_class(name) {
-                return classes
-                    .into_iter()
+                return sheet
+                    .iter()
                     .find(|(c, ..)| *c == class)
-                    .map(|(.., css)| css)
+                    .map(|(.., css)| css.clone())
                     .unwrap_or_default();
             }
             match parent(name) {
@@ -458,8 +480,7 @@ impl HtmlFormatter {
     /// The class of a type the style colors (Pygments' `ttype2class`), if
     /// it does.
     fn styled_class(&self, name: &str) -> Option<String> {
-        let types = self.style.types();
-        let name = types.into_iter().find(|t| *t == name)?;
+        let &name = self.style.types().iter().find(|t| **t == name)?;
         (!css(self.style.resolve(name)).is_empty()).then(|| self.css_class(name))
     }
 
@@ -475,6 +496,20 @@ impl HtmlFormatter {
             format!("{n:>width$}")
         } else {
             " ".repeat(width)
+        }
+    }
+
+    /// [`HtmlFormatter::number`], written into `out`.
+    fn write_number(&self, out: &mut Output, n: u128, width: usize) {
+        if !self.printed(n) {
+            for _ in 0..width {
+                out.push(' ');
+            }
+        } else if let Ok(n) = u64::try_from(n) {
+            // Faster to write than a `u128`.
+            let _ = write!(out, "{n:>width$}");
+        } else {
+            let _ = write!(out, "{n:>width$}");
         }
     }
 
@@ -517,20 +552,24 @@ impl HtmlFormatter {
     fn inline_numbers(&self, lines: Lines) -> Lines {
         let width = self.width(lines.ends.len());
         let anchor = self.anchor();
+        // The opening of a number's `span`, plain and special, made once.
+        let opening = |special| {
+            if self.noclasses {
+                format!("<span style=\"{}\">", self.number_style(special))
+            } else if special {
+                "<span class=\"linenos special\">".to_owned()
+            } else {
+                "<span class=\"linenos\">".to_owned()
+            }
+        };
+        let (plain, special) = (opening(false), opening(true));
         lines.map(|i, line, out| {
             let n = self.line_number(i);
-            let special = self.special(n);
             if self.anchorlinenos {
                 let _ = write!(out, "<a href=\"#{anchor}-{n}\">");
             }
-            if self.noclasses {
-                let _ = write!(out, "<span style=\"{}\">", self.number_style(special));
-            } else if special {
-                out.push_str("<span class=\"linenos special\">");
-            } else {
-                out.push_str("<span class=\"linenos\">");
-            }
-            out.push_str(&self.number(n, width));
+            out.push_str(if self.special(n) { &special } else { &plain });
+            self.write_number(out, n, width);
             out.push_str("</span>");
             if self.anchorlinenos {
                 out.push_str("</a>");
@@ -570,7 +609,7 @@ impl HtmlFormatter {
 
     /// The start of the table with the line numbers of `count` lines beside
     /// the code, up to the code (`_wrap_tablelinenos`).
-    fn table_start(&self, out: &mut String, count: usize) {
+    fn table_start(&self, out: &mut Output, count: usize) {
         let width = self.width(count);
         let anchor = self.anchor();
         let _ = write!(out, "<table class=\"{}table\">", self.cssclass);
@@ -725,7 +764,7 @@ impl HtmlFormatter {
     /// types have gets the rule of the last).
     fn classes(&self) -> Vec<(String, &'static str, String)> {
         let mut classes: Vec<(String, &'static str, String)> = Vec::new();
-        for name in self.style.types() {
+        for &name in self.style.types() {
             let css = css(self.style.resolve(name));
             let short = class(name);
             // `Token` and `Text` have no class.
@@ -749,16 +788,16 @@ const DOCUMENT_FOOTER: &str = "</body>\n</html>\n";
 /// Lines of HTML in one text, and where each ends.
 #[derive(Default)]
 struct Lines {
-    text: String,
+    text: Output,
     ends: Vec<usize>,
 }
 
 impl Lines {
     /// The lines, each in place of the one before, written by `line`
     /// (given its index and the line).
-    fn map(self, mut line: impl FnMut(usize, &str, &mut String)) -> Lines {
+    fn map(self, mut line: impl FnMut(usize, &str, &mut Output)) -> Lines {
         let mut out = Lines {
-            text: String::with_capacity(self.text.len() + 32 * self.ends.len()),
+            text: Output::with_capacity(self.text.len() + 32 * self.ends.len()),
             ends: Vec::with_capacity(self.ends.len()),
         };
         let mut start = 0;
@@ -777,7 +816,7 @@ impl Lines {
 
 /// `text` escaped as Python's `html.escape(text, quote=False)` escapes it
 /// (`&`, `<` and `>`), added to `out`.
-fn escape_into(out: &mut String, text: &str) {
+fn escape_into(out: &mut Output, text: &str) {
     let mut rest = text;
     while let Some(i) = rest.bytes().position(|b| matches!(b, b'&' | b'<' | b'>')) {
         out.push_str(rest.get(..i).unwrap_or_default());

@@ -9,6 +9,7 @@ use std::fmt::Write as _;
 
 use crate::Token;
 use crate::options::{OptionError, integer, switch};
+use crate::output::Output;
 use crate::style::{Style, TokenStyle, parent};
 use crate::styles::STANDARD_TYPES;
 
@@ -38,14 +39,41 @@ fn escape(text: &str, prefix: &str, out: &mut String) {
     if prefix.chars().all(|c| c.is_ascii_alphanumeric()) {
         // The commands have none of the characters: one pass does what
         // Pygments' replacements one after the other do.
-        for c in text.chars() {
-            match ESCAPES.iter().find(|&&(e, _)| e == c) {
-                Some((_, name)) => {
-                    let _ = write!(out, "\\{prefix}{name}{{}}");
-                }
-                None => out.push(c),
+        let mut rest = text;
+        while let Some(i) = rest.bytes().position(|b| {
+            matches!(
+                b,
+                b'\\'
+                    | b'{'
+                    | b'}'
+                    | b'^'
+                    | b'_'
+                    | b'&'
+                    | b'<'
+                    | b'>'
+                    | b'#'
+                    | b'%'
+                    | b'$'
+                    | b'-'
+                    | b'\''
+                    | b'"'
+                    | b'~'
+            )
+        }) {
+            out.push_str(rest.get(..i).unwrap_or_default());
+            let c = rest
+                .get(i..)
+                .and_then(|r| r.chars().next())
+                .unwrap_or_default();
+            if let Some((_, name)) = ESCAPES.iter().find(|&&(e, _)| e == c) {
+                out.push('\\');
+                out.push_str(prefix);
+                out.push_str(name);
+                out.push_str("{}");
             }
+            rest = rest.get(i + c.len_utf8()..).unwrap_or_default();
         }
+        out.push_str(rest);
         return;
     }
     // Pygments' replacements in order: the later ones also change the
@@ -139,6 +167,16 @@ fn definition(style: TokenStyle) -> String {
     d
 }
 
+/// How a token type's text is written: escaped, as a comment (where
+/// `texcomments`, `mathescape` and `escapeinside` let parts of it through)
+/// or as it is (`Token.Escape`).
+#[derive(Debug, Clone, Copy)]
+enum Kind {
+    Code,
+    Comment,
+    Escape,
+}
+
 /// Pygments' `LatexFormatter` (`latex`, `tex`).
 #[derive(Debug, Clone)]
 #[allow(
@@ -226,7 +264,7 @@ impl LatexFormatter {
         let cp = &self.commandprefix;
         // A class defined once, where its first type defines it.
         let mut defined: Vec<(String, String)> = Vec::new();
-        for name in self.style.types() {
+        for &name in self.style.types() {
             let d = definition(self.style.resolve(name));
             if d.is_empty() {
                 continue;
@@ -245,6 +283,25 @@ impl LatexFormatter {
         STYLE_TEMPLATE
             .replace("%(styles)s", &styles.join("\n"))
             .replace("%(cp)s", cp)
+    }
+
+    /// The opening of a token type's command (`\PY{n+nf}{`; empty for plain
+    /// text) and how its text is written.
+    fn kind(&self, token: Token) -> (String, Kind) {
+        let classes = Self::classes(token.name());
+        let opening = if classes.is_empty() {
+            String::new()
+        } else {
+            format!("\\{}{{{classes}}}{{", self.commandprefix)
+        };
+        let kind = if token.is_in("comment") {
+            Kind::Comment
+        } else if token.is_in("escape") {
+            Kind::Escape
+        } else {
+            Kind::Code
+        };
+        (opening, kind)
     }
 
     /// The classes of a token type, from the most general (`n+nf`).
@@ -311,7 +368,7 @@ impl LatexFormatter {
 
     pub(crate) fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
         let cp = &self.commandprefix;
-        let mut out = String::new();
+        let mut out = Output::default();
         if !self.nowrap {
             let _ = write!(out, "\\begin{{{}}}[commandchars=\\\\\\{{\\}}", self.envname);
             if self.linenos {
@@ -333,47 +390,56 @@ impl LatexFormatter {
             out.push_str("]\n");
         }
         let mut value = String::new();
-        let mut classes: Vec<Option<String>> = Vec::new();
+        // For each token type, made once: the opening of its command
+        // (`\PY{n+nf}{`, empty for plain text) and how its text is written.
+        let mut kinds: Vec<Option<(String, Kind)>> = Vec::new();
         for (token, text) in tokens {
-            value.clear();
-            if token.is_in("comment") {
-                self.comment(text, &mut value);
-            } else if token.is_in("escape") {
-                value.push_str(text);
-            } else {
-                escape(text, cp, &mut value);
-            }
             let i = token as usize;
-            if classes.len() <= i {
-                classes.resize(i + 1, None);
+            if kinds.len() <= i {
+                kinds.resize(i + 1, None);
             }
-            let styleval = match classes.get_mut(i) {
-                Some(Some(c)) => c.as_str(),
-                Some(slot) => slot.insert(Self::classes(token.name())).as_str(),
-                None => "",
+            let (opening, kind) = match kinds.get_mut(i) {
+                Some(Some((o, k))) => (o.as_str(), *k),
+                Some(slot) => {
+                    let (o, k) = slot.insert(self.kind(token));
+                    (o.as_str(), *k)
+                }
+                None => ("", Kind::Code),
             };
-            if styleval.is_empty() {
+            value.clear();
+            match kind {
+                Kind::Comment => self.comment(text, &mut value),
+                Kind::Escape => value.push_str(text),
+                Kind::Code => escape(text, cp, &mut value),
+            }
+            if opening.is_empty() {
                 out.push_str(&value);
                 continue;
             }
+            // Each line in a command of its own (none for an empty line).
             let mut lines = value.split('\n');
             let last = lines.next_back().unwrap_or_default();
             for line in lines {
                 if !line.is_empty() {
-                    let _ = write!(out, "\\{cp}{{{styleval}}}{{{line}}}");
+                    out.push_str(opening);
+                    out.push_str(line);
+                    out.push('}');
                 }
                 out.push('\n');
             }
             if !last.is_empty() {
-                let _ = write!(out, "\\{cp}{{{styleval}}}{{{last}}}");
+                out.push_str(opening);
+                out.push_str(last);
+                out.push('}');
             }
         }
         if !self.nowrap {
             let _ = writeln!(out, "\\end{{{}}}", self.envname);
         }
         if !self.full {
-            return out;
+            return out.into();
         }
+        let out = String::from(out);
         // UTF-8 where none is given.
         let encoding = match crate::formatter::output_encoding(&self.encoding, &self.outencoding) {
             "" => "utf8",

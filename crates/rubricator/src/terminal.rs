@@ -10,6 +10,7 @@ use std::fmt::Write as _;
 
 use crate::Token;
 use crate::options::{OptionError, choice};
+use crate::output::Output;
 use crate::style::{Style, TokenStyle, parent};
 
 /// `TERMINAL_COLORS`: the colors of token types (and their children) on a
@@ -80,9 +81,11 @@ pub(crate) fn console_code(name: &str) -> Option<String> {
     Some(format!("\x1b[{code}m"))
 }
 
-/// `ansiformat`: `text` with the color and attributes of `attr`.
-fn ansiformat(attr: &str, text: &str, out: &mut String) {
+/// The sequence `ansiformat` writes before text of `attr` (after it comes
+/// [`RESET`]).
+fn ansi_opening(attr: &str) -> String {
     let mut attr = attr;
+    let mut out = String::new();
     for (mark, code) in [('+', "blink"), ('*', "bold"), ('_', "underline")] {
         if attr.len() >= 2 && attr.starts_with(mark) && attr.ends_with(mark) {
             out.push_str(&console_code(code).unwrap_or_default());
@@ -90,9 +93,11 @@ fn ansiformat(attr: &str, text: &str, out: &mut String) {
         }
     }
     out.push_str(&console_code(attr).unwrap_or_default());
-    out.push_str(text);
-    out.push_str(&console_code("reset").unwrap_or_default());
+    out
 }
+
+/// `codes['reset']`, which ends each piece of colored text.
+const RESET: &str = "\x1b[39;49;00m";
 
 /// Python's `str.splitlines(True)`: the lines with their ends (`\n`,
 /// `\r`, `\r\n`, `\v`, `\f`, `\x1c` to `\x1e`, `\x85`, `\u2028`, `\u2029`).
@@ -127,7 +132,7 @@ fn split_lines(s: &str) -> impl Iterator<Item = &str> {
 struct Numbers(u64);
 
 impl Numbers {
-    fn write(&mut self, out: &mut String) {
+    fn write(&mut self, out: &mut Output) {
         self.0 += 1;
         if self.0 != 1 {
             out.push('\n');
@@ -176,19 +181,35 @@ impl TerminalFormatter {
     }
 
     pub(crate) fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
-        let mut out = String::new();
+        let mut out = Output::default();
         let mut numbers = Numbers::default();
         if self.linenos {
             numbers.write(&mut out);
         }
+        // The opening sequence of each token type (none: plain), made once.
+        let mut openings: Vec<Option<Option<String>>> = Vec::new();
         for (token, value) in tokens {
-            let color = self.color(token);
+            let i = token as usize;
+            if openings.len() <= i {
+                openings.resize(i + 1, None);
+            }
+            let opening = match openings.get_mut(i) {
+                Some(Some(o)) => o.as_deref(),
+                Some(slot) => {
+                    let color = self.color(token);
+                    slot.insert((!color.is_empty()).then(|| ansi_opening(color)))
+                        .as_deref()
+                }
+                None => None,
+            };
             for line in split_lines(value) {
                 let text = line.trim_end_matches('\n');
-                if color.is_empty() {
+                if let Some(opening) = opening {
+                    out.push_str(opening);
                     out.push_str(text);
+                    out.push_str(RESET);
                 } else {
-                    ansiformat(color, text, &mut out);
+                    out.push_str(text);
                 }
                 if line.ends_with('\n') {
                     if self.linenos {
@@ -202,7 +223,7 @@ impl TerminalFormatter {
         if self.linenos {
             out.push('\n');
         }
-        out
+        out.into()
     }
 }
 
@@ -349,19 +370,12 @@ impl Terminal256Formatter {
     /// The sequences of a token type: those of the type or of its nearest
     /// parent the style has (the root not counted), if any.
     fn of(&self, token: Token) -> Option<(String, String)> {
-        let types = self.style.types();
-        let mut name = token.name();
-        while name != "Token" {
-            if types.contains(&name) {
-                return Some(self.sequences(self.style.resolve(name)));
-            }
-            name = parent(name)?;
-        }
-        None
+        let (name, style) = self.style.nearest(token.name());
+        (name != "Token").then(|| self.sequences(style))
     }
 
     pub(crate) fn format<'a>(&self, tokens: impl IntoIterator<Item = (Token, &'a str)>) -> String {
-        let mut out = String::new();
+        let mut out = Output::default();
         let mut numbers = Numbers::default();
         if self.linenos {
             numbers.write(&mut out);
@@ -405,7 +419,7 @@ impl Terminal256Formatter {
         if self.linenos {
             out.push('\n');
         }
-        out
+        out.into()
     }
 }
 
