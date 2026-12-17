@@ -310,7 +310,10 @@ impl Here<'_, '_> {
     // Inlined into `run`, as other code in the crate can tip the compiler
     // against it (YAML then took 7% more instructions); a hint alone
     // did not do.
-    #[allow(clippy::inline_always, reason = "measured: a plain hint is not followed")]
+    #[allow(
+        clippy::inline_always,
+        reason = "measured: a plain hint is not followed"
+    )]
     #[inline(always)]
     fn groups(&mut self, groups: &Groups, pos: usize, end: usize, s: &mut [usize]) -> bool {
         match &groups.find {
