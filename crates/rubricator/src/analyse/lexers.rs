@@ -864,7 +864,7 @@ fn perl6(t: Text<'_>) -> f64 {
         }
     }
     let text = kept.join("\n");
-    let t = Text(&text);
+    let t = Text(&text, None);
     if shebang(t, "Perl6Lexer.2") {
         return 1.0;
     }
@@ -954,7 +954,7 @@ fn rexx(t: Text<'_>) -> f64 {
     }
     let lower = t.0.to_lowercase();
     let result = sum_of_patterns(
-        Text(&lower),
+        Text(&lower, None),
         &[
             ("RexxLexer.1", 0.2),
             ("RexxLexer.2", 0.05),
@@ -997,7 +997,7 @@ fn rst(t: Text<'_>) -> f64 {
 fn scdoc(t: Text<'_>) -> f64 {
     let mut result = sum_of(t, &[("*", 0.01), ("_", 0.01)]);
     let first = t.0.split('\n').next().unwrap_or_default();
-    if Text(first).search("ScdocLexer.0") {
+    if Text(first, None).search("ScdocLexer.0") {
         result += 0.5;
     }
     result
