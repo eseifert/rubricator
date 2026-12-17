@@ -597,7 +597,7 @@ struct Console {
 fn console_lines(s: &mut Session<'_, '_>, console: &Console, help: fn(&str) -> bool) {
     let (mut output, mut error) = (false, false);
     let mut start = 0;
-    for end in super::line_ends(s.t) {
+    for end in crate::lines::ends(s.t) {
         let line = s.text(start, end);
         if let Some(n) = (console.prompt)(line) {
             s.insert(Token::GenericPrompt, start, start + n);

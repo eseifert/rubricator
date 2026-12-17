@@ -792,12 +792,10 @@ pub(crate) fn lex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let starts: Vec<usize> = expanded.char_indices().map(|(i, _)| i).collect();
     let char_of = |byte: usize| starts.partition_point(|&b| b < byte);
     let mut start = 0;
-    for end in super::line_ends(&expanded) {
+    for end in crate::lines::ends(&expanded) {
         let line = expanded.get(start..end).unwrap_or_default();
         // A line ends in one line end (`\r\n` is `\n` by now).
-        let row = line
-            .strip_suffix(|c: char| super::is_line_end(c))
-            .unwrap_or(line);
+        let row = line.strip_suffix(crate::lines::is_end).unwrap_or(line);
         let (row_start, row_end, line_end) =
             (char_of(start), char_of(start + row.len()), char_of(end));
         let pieces = if cx.fuel > 0 {

@@ -62,6 +62,9 @@ mod html;
 #[allow(dead_code)]
 mod interp;
 mod latex;
+// Line ends: some splitters only some lexers use.
+#[allow(dead_code)]
+mod lines;
 mod options;
 mod output;
 mod rtf;

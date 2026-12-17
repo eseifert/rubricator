@@ -11,7 +11,7 @@
 use crate::Token;
 use crate::engine::{Cx, Spliced, span};
 
-use super::{block_lexer, line_ends};
+use super::block_lexer;
 
 /// The token of group `i`, as Pygments yields it (even if empty).
 fn group(cx: &mut Cx<'_>, base: usize, s: &[usize], i: usize, token: Token) {
@@ -54,7 +54,7 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
     // which go back in as plain text where they were (`do_insertions`).
     let mut code = Spliced::default();
     let mut from = start;
-    for to in line_ends(t.get(start..end).unwrap_or_default()) {
+    for to in crate::lines::ends(t.get(start..end).unwrap_or_default()) {
         let to = start + to;
         let line = t.get(from..to).unwrap_or_default();
         let cut = if line.chars().count() > indent {

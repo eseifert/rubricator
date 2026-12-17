@@ -15,7 +15,7 @@ pub(crate) fn lex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let mut code = Spliced::default();
     let mut continued = false;
     let mut start = 0;
-    for end in super::line_ends(t) {
+    for end in crate::lines::ends(t) {
         let line = t.get(start..end).unwrap_or_default();
         let line_bytes = line.as_bytes();
         if continued || super::pattern(&MAKE_DATA, "special", line_bytes, 0, cx, &mut []).is_some()

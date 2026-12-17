@@ -91,30 +91,9 @@ fn strip(s: &str) -> &str {
     s.trim_matches(is_space)
 }
 
-/// `s.splitlines()`: the lines without their ends (`\n`, `\r`, `\r\n`,
-/// `\v`, `\f`, `\x1c` to `\x1e`, `\x85`, `\u2028`, `\u2029`).
+/// `s.splitlines()`: the lines without their ends.
 fn lines(s: &str) -> impl Iterator<Item = &str> {
-    let mut rest = s;
-    std::iter::from_fn(move || {
-        if rest.is_empty() {
-            return None;
-        }
-        let end = rest
-            .find([
-                '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\u{85}', '\u{2028}',
-                '\u{2029}',
-            ])
-            .unwrap_or(rest.len());
-        let line = rest.get(..end).unwrap_or_default();
-        let after = rest.get(end..).unwrap_or_default();
-        let skip = match after.chars().next() {
-            None => 0,
-            Some('\r') if after.starts_with("\r\n") => 2,
-            Some(c) => c.len_utf8(),
-        };
-        rest = after.get(skip..).unwrap_or_default();
-        Some(line)
-    })
+    crate::lines::split(s).map(crate::lines::without_end)
 }
 
 /// `c.isalnum()`.

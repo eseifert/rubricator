@@ -99,33 +99,6 @@ fn ansi_opening(attr: &str) -> String {
 /// `codes['reset']`, which ends each piece of colored text.
 const RESET: &str = "\x1b[39;49;00m";
 
-/// Python's `str.splitlines(True)`: the lines with their ends (`\n`,
-/// `\r`, `\r\n`, `\v`, `\f`, `\x1c` to `\x1e`, `\x85`, `\u2028`, `\u2029`).
-fn split_lines(s: &str) -> impl Iterator<Item = &str> {
-    let mut rest = s;
-    std::iter::from_fn(move || {
-        if rest.is_empty() {
-            return None;
-        }
-        let ends = [
-            '\n', '\r', '\x0b', '\x0c', '\x1c', '\x1d', '\x1e', '\u{85}', '\u{2028}', '\u{2029}',
-        ];
-        let end = match rest.find(ends) {
-            Some(i) if rest.get(i..).is_some_and(|r| r.starts_with("\r\n")) => i + 2,
-            Some(i) => {
-                i + rest
-                    .get(i..)
-                    .and_then(|r| r.chars().next())
-                    .map_or(1, char::len_utf8)
-            }
-            None => rest.len(),
-        };
-        let line = rest.get(..end).unwrap_or_default();
-        rest = rest.get(end..).unwrap_or_default();
-        Some(line)
-    })
-}
-
 /// Line numbers as the terminal formatters write them: `0001: ` before
 /// each line, the line end before all but the first.
 #[derive(Default)]
@@ -202,7 +175,7 @@ impl TerminalFormatter {
                 }
                 None => None,
             };
-            for line in split_lines(value) {
+            for line in crate::lines::split(value) {
                 let text = line.trim_end_matches('\n');
                 if let Some(opening) = opening {
                     out.push_str(opening);
@@ -425,7 +398,7 @@ impl Terminal256Formatter {
 
 #[cfg(test)]
 mod tests {
-    use super::{closest, console_code, split_lines};
+    use super::{closest, console_code};
 
     #[test]
     fn as_pygments_does() {
@@ -435,7 +408,5 @@ mod tests {
         assert_eq!(console_code("brightred").as_deref(), Some("\x1b[91m"));
         assert_eq!(console_code("gray").as_deref(), Some("\x1b[37m"));
         assert_eq!(console_code("white").as_deref(), Some("\x1b[01m"));
-        let lines: Vec<&str> = split_lines("a\r\nb\x0cc\u{2028}d").collect();
-        assert_eq!(lines, ["a\r\n", "b\x0c", "c\u{2028}", "d"]);
     }
 }
