@@ -110,7 +110,7 @@ Where rubricator differs:
 |---|---|
 | Lexers built | code blocks in Markdown, reStructuredText and other markup are highlighted only in the languages built (Pygments has all) |
 | Hostile input | where Pygments' regular expressions would take quadratic time, the rest of the code is plain text after a budget of steps |
-| Options | lexers take the options all of Pygments' lexers take, and of their own those that set where they start (PHP's `startinline`, Typst's `start`), switch names of types and builtins (C's, PHP's, Lasso's, SourcePawn's), give other rules (C#'s `unicodelevel`) or change what the hand-written lexers do (code blocks, pycon's Python 2, literate styles, MIME, ...); not yet those of Lua, Luau, Pascal, Modula-2 and PHP's `disabledmodules` |
+| Options | lexers take all of Pygments' lexer options, their own included (PHP's `startinline`, C's `stdlibhighlighting`, Lua's `disabled_modules`, C#'s `unicodelevel`, ...), but `filters` (no filters yet) and `encoding` (rubricator takes text, not bytes) |
 
 [docs/compatibility.md](docs/compatibility.md) lists the corpora it is checked on, file by file, and the differences in detail.
 
