@@ -307,6 +307,11 @@ impl Here<'_, '_> {
     }
 
     /// The groups of a match into `s`, false if the program finds none.
+    // Inlined into `run`, as other code in the crate can tip the compiler
+    // against it (YAML then took 7% more instructions); a hint alone
+    // did not do.
+    #[allow(clippy::inline_always, reason = "measured: a plain hint is not followed")]
+    #[inline(always)]
     fn groups(&mut self, groups: &Groups, pos: usize, end: usize, s: &mut [usize]) -> bool {
         match &groups.find {
             Slots::Marks => {
@@ -387,6 +392,7 @@ fn slots<'s>(store: &'s mut [usize; SLOTS], heap: &'s mut Vec<usize>, n: usize) 
 
 /// The end of the match of pattern `p` at `pos` ([`pattern`] without its
 /// groups).
+#[inline]
 pub(crate) fn pattern_end(
     g: &Grammar,
     p: &Pattern,
