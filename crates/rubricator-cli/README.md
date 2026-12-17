@@ -12,6 +12,8 @@ rubricator -l python -f json < script.py                # the tokens, for script
 tail -f server.log | rubricator -s -l sql
 ```
 
+Prebuilt binaries for Linux (x86-64 and ARM, static), macOS (Apple silicon and Intel) and Windows (x86-64) come with each [release on GitHub](https://github.com/eseifert/rubricator/releases), built by the release workflow from the signed tag and attested: `gh attestation verify rubricator-VERSION-TARGET.tar.gz --repo eseifert/rubricator` checks that an archive is one of them.
+
 It takes pygmentize's options: `-l` (lexer), `-g` (guess it from the code), `-f` (formatter: `html`, `latex`, `rtf`, `svg`, `terminal`, `terminal256`, `terminal16m`, `raw`, `text`, and its own `json` and `typst`), `-O` and `-P` (options of the lexer and the formatter), `-o` (output file, whose name may choose the formatter), `-s` (line by line), `-S` and `-a` (style sheets), `-L` (lists, also `--json`), `-N` and `-C` (the lexer for a file name or for code), `-H`.
 
 Where it differs from `pygmentize`:

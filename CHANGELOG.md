@@ -25,6 +25,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - `Formatter::format_highlighted`: formats what `Lexer::tokens` gives, the same as `format`, faster where it helps (the text formatter copies the code whole).
 - `Lexer::filenames`, `Lexer::mimetypes`, `Style::description`, `Formatter::all` and `for_filename`: what `pygmentize -L` lists.
 - `rubricator`, a command-line tool with pygmentize's options and output: crate `rubricator-cli`, released with the library.
+- Prebuilt, attested binaries of `rubricator` for Linux, macOS and Windows with each GitHub release.
 - `Lexer::scores`: the scores of Pygments' analysers for code, for applications that choose by their own thresholds.
 
 ### Changed

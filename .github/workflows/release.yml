@@ -3,7 +3,9 @@
 
 # Releases from tags: pushing a signed tag vX.Y.Z (or vX.Y.Z-rc.N) on main
 # checks, packages and publishes the crates (the library and its data
-# crates, in lockstep). Nothing is published by hand.
+# crates, in lockstep, then the command-line tool), and attaches binaries
+# of the tool for Linux, macOS and Windows to the GitHub release, attested
+# with the crates. Nothing is published by hand.
 # The guard is the tag's signature, which GitHub must have verified with a
 # key of a maintainer's account; publishing runs in the `release`
 # environment, which only `v*` tags may deploy to and which crates.io's
@@ -145,9 +147,88 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  binaries:
+    name: Binary for ${{ matrix.target }}
+    needs: verify
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Linux: static (musl), built on a runner of the architecture.
+          - target: x86_64-unknown-linux-musl
+            runner: ubuntu-24.04
+            run: true
+          - target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+            run: true
+          # macOS: both architectures on an Apple silicon runner.
+          - target: aarch64-apple-darwin
+            runner: macos-latest
+            run: true
+          - target: x86_64-apple-darwin
+            runner: macos-latest
+            run: false
+          - target: x86_64-pc-windows-msvc
+            runner: windows-latest
+            run: true
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rust stable for the target (the runner's rustup)
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          rustup toolchain install stable --profile minimal --target "$TARGET"
+          rustup default stable
+      - name: musl's C tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build the command-line tool
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: cargo build --locked --profile dist -p rubricator-cli --target "$TARGET"
+      - name: It runs
+        if: matrix.run
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          bin="target/$TARGET/dist/rubricator"
+          "$bin" --version
+          want=$(printf "Token.Keyword\t'def'")
+          printf 'def f(x):\n    return x\n' | "$bin" -l python -f raw | grep -qxF "$want"
+      - name: Archive with the README and the licenses
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          name="rubricator-$VERSION-$TARGET"
+          mkdir -p "$name" dist
+          case "$TARGET" in
+            *windows*) cp "target/$TARGET/dist/rubricator.exe" "$name/" ;;
+            *) cp "target/$TARGET/dist/rubricator" "$name/" ;;
+          esac
+          # The tool's README; the licenses as files (the crate links them).
+          cp crates/rubricator-cli/README.md COPYRIGHT.md LICENSE-MIT LICENSE-APACHE "$name/"
+          cp -RL LICENSES "$name/LICENSES"
+          case "$TARGET" in
+            *windows*) 7z a -tzip "dist/$name.zip" "$name" > /dev/null ;;
+            *) tar czf "dist/$name.tar.gz" "$name" ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binary-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
   publish:
     name: Publish
-    needs: [verify, compatibility, package]
+    needs: [verify, compatibility, package, binaries]
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -167,6 +248,11 @@ jobs:
         with:
           name: package
           path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: binary-*
+          path: release
+          merge-multiple: true
       - name: Checksums
         run: (cd release && sha256sum * > SHA256SUMS)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

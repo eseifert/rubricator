@@ -64,7 +64,7 @@ terminal.set("style", "monokai").unwrap();
 let colored = terminal.format(lexer.tokens("print('Hello')").iter());
 ```
 
-On the command line, `rubricator` (`cargo install --locked rubricator-cli`) highlights files as `pygmentize` does, with its options and output ([its README](crates/rubricator-cli/README.md)): `rubricator -f html -O linenos=inline src/main.rs`.
+On the command line, `rubricator` (`cargo install --locked rubricator-cli`, or a prebuilt binary of a [release](https://github.com/eseifert/rubricator/releases)) highlights files as `pygmentize` does, with its options and output ([its README](crates/rubricator-cli/README.md)): `rubricator -f html -O linenos=inline src/main.rs`.
 
 The mainstream languages are on by default, each behind a Cargo feature named after its grammar; the other lexers are behind a feature per module of Pygments (`lexers-jvm`, `lexers-haskell`, ...), and `all` enables every lexer. Their data is in four data crates (`rubricator-data-1` to `-4`), which Cargo downloads only for the features that need them: the library itself is 1.3 MiB. To build only some:
 

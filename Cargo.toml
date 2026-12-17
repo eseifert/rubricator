@@ -45,3 +45,11 @@ unwrap_used = "warn"
 expect_used = "warn"
 panic = "warn"
 indexing_slicing = "warn"
+
+# The prebuilt binaries of the command-line tool (the release workflow):
+# smaller and a little faster than `release`, built more slowly.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true
