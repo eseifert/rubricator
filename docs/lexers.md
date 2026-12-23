@@ -19,7 +19,7 @@ rubricator has 600 of Pygments' lexers. Each is known by Pygments' name and alia
 | Dart | `dart` | `dart` |
 | Diff | `diff`, `udiff` | `diff` |
 | Django/Jinja | `django`, `jinja` | `django` |
-| Docker | `docker`, `dockerfile` | `docker` |
+| Docker | `docker`, `dockerfile`, `containerfile` | `docker` |
 | GDScript | `gdscript`, `gd` | `gdscript` |
 | Gettext Catalog | `pot`, `po` | `pot` |
 | Go | `go`, `golang` | `go` |
@@ -209,7 +209,7 @@ rubricator has 600 of Pygments' lexers. Each is known by Pygments' name and alia
 | dg | `dg` | `lexers-python` |
 | Diff | `diff`, `udiff` | `diff` |
 | Django/Jinja | `django`, `jinja` | `django` |
-| Docker | `docker`, `dockerfile` | `docker` |
+| Docker | `docker`, `dockerfile`, `containerfile` | `docker` |
 | DTD | `dtd` | `lexers-html` |
 | Duel | `duel`, `jbst`, `jsonml+bst` | `lexers-webmisc` |
 | Dylan | `dylan` | `lexers-dylan` |

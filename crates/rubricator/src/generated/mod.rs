@@ -479,7 +479,7 @@ pub(crate) static BASEMAKE: Info = Info {
     kind: Kind::Data(&BASEMAKE_DATA),
 };
 
-#[cfg(any(feature = "basemake", feature = "bash", feature = "docker", feature = "lexers-configs", feature = "lexers-shell"))]
+#[cfg(any(feature = "bash", feature = "docker", feature = "lexers-configs", feature = "lexers-shell"))]
 pub(crate) static BASH_DATA: Data = Data::new(include_bytes!("bash.bin"));
 /// Pygments' `BashLexer`.
 #[cfg(feature = "bash")]
@@ -1543,7 +1543,7 @@ pub(crate) static DOCKER_DATA: Data = Data::new(include_bytes!("docker.bin"));
 #[cfg(feature = "docker")]
 pub(crate) static DOCKER: Info = Info {
     name: "Docker",
-    aliases: &["docker", "dockerfile"],
+    aliases: &["docker", "dockerfile", "containerfile"],
     kind: Kind::Data(&DOCKER_DATA),
 };
 
@@ -3004,7 +3004,7 @@ pub(crate) static JSP_ROOT: Info = Info {
     kind: Kind::Data(&JSP_ROOT_DATA),
 };
 
-#[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
+#[cfg(feature = "jsx")]
 pub(crate) static JSX_DATA: Data = Data::new(include_bytes!("jsx.bin"));
 /// Pygments' `JsxLexer`.
 #[cfg(feature = "jsx")]
@@ -3184,7 +3184,7 @@ pub(crate) static LIGHTTPD: Info = Info {
     kind: Kind::Data(&LIGHTTPD_DATA),
 };
 
-#[cfg(feature = "lexers-lilypond")]
+#[cfg(any(feature = "lexers-lilypond", feature = "lexers-markup"))]
 pub(crate) static LILYPOND_DATA: Data = Data::new(rubricator_data_3::LILYPOND);
 /// Pygments' `LilyPondLexer`.
 #[cfg(feature = "lexers-lilypond")]
@@ -3386,7 +3386,7 @@ pub(crate) static MAQL: Info = Info {
     kind: Kind::Data(&MAQL_DATA),
 };
 
-#[cfg(any(feature = "lexers-markup", feature = "markdown"))]
+#[cfg(feature = "markdown")]
 pub(crate) static MARKDOWN_DATA: Data = Data::new(include_bytes!("markdown.bin"));
 /// Pygments' `MarkdownLexer`.
 #[cfg(feature = "markdown")]
@@ -7667,7 +7667,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("bare", &BARE_DATA),
     #[cfg(feature = "basemake")]
     ("basemake", &BASEMAKE_DATA),
-    #[cfg(any(feature = "basemake", feature = "bash", feature = "docker", feature = "lexers-configs", feature = "lexers-shell"))]
+    #[cfg(any(feature = "bash", feature = "docker", feature = "lexers-configs", feature = "lexers-shell"))]
     ("bash", &BASH_DATA),
     #[cfg(feature = "lexers-shell")]
     ("batch", &BATCH_DATA),
@@ -8051,7 +8051,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jsonnet", &JSONNET_DATA),
     #[cfg(feature = "lexers-templates")]
     ("jsp-root", &JSP_ROOT_DATA),
-    #[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
+    #[cfg(feature = "jsx")]
     ("jsx", &JSX_DATA),
     #[cfg(feature = "lexers-julia")]
     ("julia", &JULIA_DATA),
@@ -8087,7 +8087,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("less", &LESS_DATA),
     #[cfg(feature = "lexers-configs")]
     ("lighttpd", &LIGHTTPD_DATA),
-    #[cfg(feature = "lexers-lilypond")]
+    #[cfg(any(feature = "lexers-lilypond", feature = "lexers-markup"))]
     ("lilypond", &LILYPOND_DATA),
     #[cfg(feature = "lexers-inferno")]
     ("limbo", &LIMBO_DATA),
@@ -8121,7 +8121,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("maple", &MAPLE_DATA),
     #[cfg(feature = "lexers-business")]
     ("maql", &MAQL_DATA),
-    #[cfg(any(feature = "lexers-markup", feature = "markdown"))]
+    #[cfg(feature = "markdown")]
     ("markdown", &MARKDOWN_DATA),
     #[cfg(any(feature = "lexers-javascript", feature = "lexers-templates"))]
     ("mask", &MASK_DATA),
@@ -8927,7 +8927,7 @@ pub(crate) fn by_alias(alias: &str) -> Option<&'static Info> {
         #[cfg(feature = "django")]
         "django" | "jinja" => Some(&DJANGO),
         #[cfg(feature = "docker")]
-        "docker" | "dockerfile" => Some(&DOCKER),
+        "docker" | "dockerfile" | "containerfile" => Some(&DOCKER),
         #[cfg(feature = "lexers-shell")]
         "doscon" => Some(&DOSCON),
         #[cfg(feature = "lexers-diff")]
