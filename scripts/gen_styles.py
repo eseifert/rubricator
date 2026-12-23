@@ -28,7 +28,7 @@ from pygments.styles import STYLE_MAP, get_style_by_name
 from pygments.token import STANDARD_TYPES, Token
 from pygments.util import docstring_headline
 
-PYGMENTS_VERSION = "2.21.0"
+PYGMENTS_VERSION = "2.21.1"
 OUT = pathlib.Path("crates/rubricator/src/styles.rs")
 # The definitions the library takes (Pygments' StyleMeta takes these, and
 # colors: #RRGGBB, #RGB, var(...), calc(...), ANSI names).

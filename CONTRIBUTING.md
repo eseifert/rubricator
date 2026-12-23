@@ -44,7 +44,7 @@ User-visible changes get an entry in the "Unreleased" section of [CHANGELOG.md](
 Never edit `grammars/*.toml`, `tests/corpus/**/*.tokens`, `random.json`, `tests/lookups.json` or the tables (`crates/*/src/tables.rs`, `crates/rubricator/src/token_types.rs`) by hand; regenerate them with the Pygments version CI pins:
 
 ```sh
-python3 -m pip install pygments==2.21.0
+python3 -m pip install pygments==2.21.1
 python3 -I scripts/snapshot.py
 python3 -I scripts/gen_tables.py
 python3 -I scripts/gen_cases.py

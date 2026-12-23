@@ -9,7 +9,7 @@
 # LIST has the paths of the files (one per line). For each formatter, both
 # lex all files first and then format their tokens ROUNDS times (default 5;
 # the fastest counts): bench/src/bin/format.rs and bench/pygments_format.py
-# (Pygments 2.21.0, as pinned). Prints a Markdown table: MiB of code per
+# (Pygments 2.21.1, as pinned). Prints a Markdown table: MiB of code per
 # second, how many times as fast, and the most heap formatting one file took
 # (dhat and tracemalloc, counted alike).
 set -eu

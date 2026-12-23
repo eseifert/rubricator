@@ -39,7 +39,7 @@ from pygments.lexers import LEXERS
 from pygments.token import STANDARD_TYPES, string_to_tokentype
 from re import _casefix
 
-PYGMENTS_VERSION = "2.21.0"
+PYGMENTS_VERSION = "2.21.1"
 OUT = pathlib.Path("crates/rubricator/src/tables.rs")
 TOKEN_OUT = pathlib.Path("crates/rubricator/src/token_types.rs")
 GRAMMARS = pathlib.Path("grammars")

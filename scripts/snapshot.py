@@ -130,7 +130,7 @@ from pygments.lexer import DelegatingLexer, ExtendedRegexLexer, RegexLexer
 from pygments.lexers import find_lexer_class_by_name
 from pygments.token import _TokenType
 
-PYGMENTS_VERSION = "2.21.0"
+PYGMENTS_VERSION = "2.21.1"
 GRAMMARS = pathlib.Path("grammars")
 
 # get_tokens_unprocessed of lexers that only keep the text for their

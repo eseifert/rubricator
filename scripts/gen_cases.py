@@ -73,7 +73,7 @@ from pygments.lexers import (
     guess_lexer_for_filename,
 )
 
-PYGMENTS_VERSION = "2.21.0"
+PYGMENTS_VERSION = "2.21.1"
 CORPUS = pathlib.Path("tests/corpus")
 LOOKUPS = pathlib.Path("tests/lookups.json")
 ANALYSERS = pathlib.Path("tests/analysers.json")

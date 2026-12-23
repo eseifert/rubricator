@@ -22,7 +22,7 @@ env:
   RUSTFLAGS: -D warnings
   RUSTDOCFLAGS: -D warnings
   # The Pygments that the lexers are ported from and checked against.
-  PYGMENTS_VERSION: "2.21.0"
+  PYGMENTS_VERSION: "2.21.1"
 
 jobs:
   lint:
