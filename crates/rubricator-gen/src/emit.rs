@@ -491,13 +491,12 @@ impl<'o> Emitter<'o> {
     /// The rules of a state as its automaton has them (each as it is, or a
     /// gate), whether their threads need no order, how each is in it, and
     /// the automaton.
-    #[allow(clippy::type_complexity)]
     fn gates(
         &mut self,
         name: &str,
         regexes: &[parse::Regex],
         words: bool,
-    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>, Dfa), String> {
+    ) -> Result<Gated, String> {
         let mut found = false;
         let modes: Vec<Gate> = regexes
             .iter()
@@ -523,18 +522,18 @@ impl<'o> Emitter<'o> {
     }
 
     /// [`Emitter::gates`] from these modes of the rules on.
-    #[allow(clippy::type_complexity)]
     fn gated(
         &mut self,
         name: &str,
         regexes: &[parse::Regex],
         mut modes: Vec<Gate>,
-    ) -> Result<(Vec<Node>, Vec<bool>, Vec<Gate>, Dfa), String> {
+    ) -> Result<Gated, String> {
         // Rules with backreferences are gates in the automata (see `gate`),
         // checked by the backtracking matcher; so are the largest rules of
-        // a state whose automaton would be too large otherwise: first whole
-        // (their threads without order among them, which keeps the automaton
-        // small), then, if that does not do, their start.
+        // a state whose automaton would be too large otherwise: first those
+        // with large bounds, then the heaviest, whole (their threads without
+        // order among them, which keeps the automaton small), then, if that
+        // does not do, their start.
         loop {
             let gated: Vec<Node> = regexes
                 .iter()
@@ -568,6 +567,16 @@ impl<'o> Emitter<'o> {
             match built {
                 Ok(table) => return Ok((gated, unordered, modes, table)),
                 Err(e) if e.starts_with(dfa::TOO_LARGE) => {
+                    let mut bounded = false;
+                    for (mode, regex) in modes.iter_mut().zip(regexes) {
+                        if *mode == Gate::No && has_large_bound(&regex.node) {
+                            *mode = Gate::Prefix(pieces(&regex.node));
+                            bounded = true;
+                        }
+                    }
+                    if bounded {
+                        continue;
+                    }
                     // A new gate (whole) for the heaviest rule that has none
                     // (by its repeats without bound, which make automata
                     // grow, then by its size), if it has about as many as the
@@ -1446,6 +1455,10 @@ enum Gate {
     Words(Box<Node>, Option<Vec<String>>),
 }
 
+/// The rules of a state as its automaton has them, and the automaton (see
+/// [`Emitter::gates`]).
+type Gated = (Vec<Node>, Vec<bool>, Vec<Gate>, Dfa);
+
 /// The most kernels of the automaton of a state with gates.
 const GATED_KERNELS: usize = 4000;
 
@@ -1457,11 +1470,51 @@ fn pieces(node: &Node) -> usize {
     }
 }
 
-/// The first `n` pieces of a pattern (a sequence), which match where it
-/// matches.
+/// The first `n` pieces of a pattern (a sequence), without large bounds,
+/// which match where it matches.
 fn prefix(node: &Node, n: usize) -> Node {
     match node {
-        Node::Concat(items) => Node::Concat(items.iter().take(n).cloned().collect()),
+        Node::Concat(items) => Node::Concat(items.iter().take(n).map(unbounded).collect()),
+        node => unbounded(node),
+    }
+}
+
+/// The least upper bound of a repeat that is large: an automaton counts up
+/// to it, for each way that the other rules of its state go on meanwhile.
+const LARGE_BOUND: u32 = 32;
+
+/// Whether a pattern has a repeat with a large bound that [`unbounded`]
+/// drops.
+fn has_large_bound(node: &Node) -> bool {
+    match node {
+        Node::Concat(items) | Node::Alt(items) => items.iter().any(has_large_bound),
+        Node::Repeat { node, max, .. } => {
+            max.is_some_and(|max| max >= LARGE_BOUND) || has_large_bound(node)
+        }
+        Node::Group(_, node) => has_large_bound(node),
+        _ => false,
+    }
+}
+
+/// A pattern without its large bounds (`.{1,500}` as `.+`), which matches
+/// where it matches. Those in lookarounds stay: without them, a negated one
+/// would match less.
+fn unbounded(node: &Node) -> Node {
+    match node {
+        Node::Concat(items) => Node::Concat(items.iter().map(unbounded).collect()),
+        Node::Alt(items) => Node::Alt(items.iter().map(unbounded).collect()),
+        Node::Group(i, node) => Node::Group(*i, Box::new(unbounded(node))),
+        Node::Repeat {
+            node,
+            min,
+            max,
+            greedy,
+        } => Node::Repeat {
+            node: Box::new(unbounded(node)),
+            min: *min,
+            max: max.filter(|&max| max < LARGE_BOUND),
+            greedy: *greedy,
+        },
         node => node.clone(),
     }
 }
@@ -2517,6 +2570,20 @@ mod tests {
         assert!(check_backtracking(&node("(a+)(\\1)*")).is_ok());
         assert!(check_backtracking(&node("(a*)(\\1)*")).is_err());
         assert!(check_backtracking(&node("(a)(\\1|)*")).is_err());
+    }
+
+    #[test]
+    fn gates_do_not_count() {
+        use super::{has_large_bound, prefix};
+        let node = |p: &str| parse(p, Flags::default()).map_or(Node::Fail, |r| r.node);
+        let same = |a: &Node, b: &str| assert_eq!(format!("{a:?}"), format!("{:?}", node(b)));
+        same(&prefix(&node("`.{1,500}?`_"), 3), "`.+?`");
+        same(&prefix(&node(r"((?:a\s+){1,32})\("), 2), r"((?:a\s+)+)\(");
+        // Small bounds stay, and those in lookarounds.
+        same(&prefix(&node("a{1,31}"), 1), "a{1,31}");
+        same(&prefix(&node("(?!a{0,100}b)a"), 2), "(?!a{0,100}b)a");
+        assert!(has_large_bound(&node(r"(?:a\s+){1,32}")));
+        assert!(!has_large_bound(&node("(?!a{0,100}b)a{2,}")));
     }
 
     #[test]

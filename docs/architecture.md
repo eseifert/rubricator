@@ -153,11 +153,11 @@ The generator also rewrites a rule where that saves tests. A rule that starts wi
 
 ### Gates: where automata cannot go
 
-Two kinds of rules do not fit into a DFA. Rules with backreferences or conditional groups match languages that are not regular (Rust's raw strings, here-documents, Evoque's tags). And some rules make the automaton too large: C's rule for a function definition (a type, a name, a parameter list, comments anywhere, then `{`) has so many ways to interleave with the other rules of its state that the automaton would grow past any reasonable size; even alone, it has more than twenty thousand states.
+Three kinds of rules do not fit into a DFA, or not well. Rules with backreferences or conditional groups match languages that are not regular (Rust's raw strings, here-documents, Evoque's tags). And some rules make the automaton too large: C's rule for a function definition (a type, a name, a parameter list, comments anywhere, then `{`) has so many ways to interleave with the other rules of its state that the automaton would grow past any reasonable size; even alone, it has more than twenty thousand states. The third kind repeats something up to a large number of times: Pygments bounds many repeats, so that a rule that fails does not read a long line again from each of its characters (reStructuredText's `` `.{1,500}?`__? ``, TypeScript's `[\w?.$]{1,100}`). An automaton has to count, with a state for each number, and where several such rules go on at once, for each pair of numbers. Most states still fit; where one does not, its rules with such bounds become gates first.
 
 Such a rule becomes a *gate*:
 
-1. The state's automaton has a prefix of the rule in its place: as much of it as fits, or what comes before the first backreference.
+1. The state's automaton has a prefix of the rule in its place: as much of it as fits, or what comes before the first backreference, always without the large bounds (`.+` for `.{1,500}`), so that it need not count. Such a gate may read further ahead than the rule does, so rules whose automata fit keep their bounds.
 2. If the automaton finds the gate, a backtracking matcher checks the whole rule, as `re` would.
 3. If that fails, an automaton of the rules after it goes on.
 
