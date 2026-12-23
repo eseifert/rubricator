@@ -16,7 +16,10 @@ each language's FRAGMENTS (with a fixed seed), with their tokens, which try
 the lexers' corner cases. A lexer without FRAGMENTS gets fragments made from
 its grammar (grammars/NAME.toml): strings that its patterns match (made by
 walking Python's own parse of each pattern), the literal strings in them, and
-common punctuation and space; and a directory of its own for them. rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
+common punctuation and space; and a directory of its own for them. A lexer
+with patterns that repeat something up to a large number of times also gets
+strings with that many repeats and with one more (``bound_texts``).
+rubricator's lexers must give exactly these tokens. tests/lookups.json gets the
 lexers Pygments picks for file names and MIME types. tests/analysers.json gets
 the scores of Pygments' analysers (``analyse_text``) for texts of the corpus
 and texts made for them, and the lexers Pygments picks for file names with
@@ -815,15 +818,27 @@ FRAGMENTS["javascript+cheetah"] = CHEETAH + FRAGMENTS["javascript"]
 FRAGMENTS["text"] = FRAGMENTS["output"] = ["x", " ", "\n", "\t", "\r\n", "é", "$ ls\n", "<b>", "\\"]
 
 
-def sample(pattern, flags, rng):
+# The least upper bound of a repeat that counts as large (the generator's
+# LARGE_BOUND).
+LARGE_BOUND = 32
+# Lexers whose rules need more steps than rubricator's budget allows on short
+# texts that reach all large bounds at once (docs/compatibility.md): they get
+# texts for each bound alone only.
+OVER_BUDGET = {"adl"}
+
+
+def sample(pattern, flags, rng, bound=None):
     """A string that the pattern matches, more or less: a walk of Python's
     parse of it, with random choices (lookarounds and backreferences are
-    approximated)."""
+    approximated). With ``bound = (n, more)``, the ``n``-th repeat with a
+    large bound (all of them if ``n`` is None) repeats ``more`` times more
+    than its bound."""
     try:
         tree = _parser.parse(pattern, flags)
     except re.error:
         return ""
     groups = {}
+    large = []
 
     def member(c, items):
         negate, hit = False, False
@@ -873,8 +888,13 @@ def sample(pattern, flags, rng):
                 out.append(text)
             elif op in (sre.MAX_REPEAT, sre.MIN_REPEAT, sre.POSSESSIVE_REPEAT):
                 low, high, inner = av
-                high = min(high, low + 3)
-                for _ in range(rng.randint(low, max(low, high))):
+                times = rng.randint(low, max(low, min(high, low + 3)))
+                if bound and LARGE_BOUND <= high < sre.MAXREPEAT:
+                    if id(inner) not in large:
+                        large.append(id(inner))
+                    if bound[0] in (None, large.index(id(inner))):
+                        times = high + bound[1]
+                for _ in range(times):
                     out.append(walk(inner, depth + 1))
             elif op is sre.ATOMIC_GROUP:
                 out.append(walk(av, depth + 1))
@@ -920,6 +940,34 @@ def literals(pattern, flags):
     return found
 
 
+def grammar_flags(grammar):
+    """The flags of a grammar's patterns."""
+    flags = 0
+    for flag in grammar.get("flags", []):
+        flags |= {"i": re.I, "m": re.M, "s": re.S, "x": re.X, "a": re.A, "u": re.U}.get(flag, 0)
+    return flags
+
+
+def bound_texts(name):
+    """Texts at the large bounds of the repeats in a lexer's patterns
+    (``[\\w.]{1,100}``) and one beyond, made from its grammar."""
+    path = GRAMMARS / f"{name}.toml"
+    if not path.exists():
+        return []
+    grammar = tomllib.loads(path.read_text(encoding="utf-8"))
+    flags = grammar_flags(grammar)
+    patterns = {rule["pattern"] for rules in grammar.get("states", {}).values() for rule in rules}
+    out = []
+    for pattern in sorted(patterns):
+        bounds = [int(bound) for bound in re.findall(r"\{\d*,(\d+)\}", pattern)]
+        rng = random.Random(pattern)
+        large = sum(bound >= LARGE_BOUND for bound in bounds)
+        # Each bound alone, and all at once.
+        for n in [*range(large), *([None] if large > 1 and name not in OVER_BUDGET else [])]:
+            out += [sample(pattern, flags, rng, (n, more)) for more in (0, 1)]
+    return out
+
+
 def grammar_fragments(name):
     """Fragments for a lexer's snippets, made from its grammar."""
     path = GRAMMARS / f"{name}.toml"
@@ -930,9 +978,7 @@ def grammar_fragments(name):
         # Those of both lexers it delegates to.
         parts = [grammar_fragments(grammar["delegate"][k]) for k in ("root", "language")]
         return sorted(set().union(*(set(p) for p in parts if p))) or None
-    flags = 0
-    for flag in grammar.get("flags", []):
-        flags |= {"i": re.I, "m": re.M, "s": re.S, "x": re.X, "a": re.A, "u": re.U}.get(flag, 0)
+    flags = grammar_flags(grammar)
     rng = random.Random(name)
     out = set(COMMON)
     for rules in grammar.get("states", {}).values():
@@ -1375,6 +1421,11 @@ def main() -> None:
                 # out.
                 if keeps_text(code, language):
                     cases.append({"code": code, "tokens": tokens(code, language)})
+            cases += [
+                {"code": code, "tokens": tokens(code, language)}
+                for code in bound_texts(language)
+                if keeps_text(code, language)
+            ]
             (directory / "random.json").write_text(lines(cases), encoding="utf-8")
     # Last: they take snippets of the corpus.
     OPTIONS.write_text(lines(options()), encoding="utf-8")
