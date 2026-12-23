@@ -83,6 +83,10 @@ other rules (C#'s ``unicodelevel``), its override file has
 ``[[variant]]`` with ``option``, ``value`` and ``grammar``, a helper of the
 same class made with that option (which the snapshot checks).
 
+A lexer whose names are faster to lex without counting their characters up to
+the bounds of its rules has an override file with ``gate_bounds = true``
+(JavaScript, TypeScript).
+
 A lexer whose Python code does more than its rules has an override file,
 ``grammars/NAME.override.toml``, written by hand: ``filter`` names the
 hand-written Rust function that does what the lexer's own

@@ -157,7 +157,7 @@ Three kinds of rules do not fit into a DFA, or not well. Rules with backreferenc
 
 Such a rule becomes a *gate*:
 
-1. The state's automaton has a prefix of the rule in its place: as much of it as fits, or what comes before the first backreference, always without the large bounds (`.+` for `.{1,500}`), so that it need not count. Such a gate may read further ahead than the rule does, so rules whose automata fit keep their bounds.
+1. The state's automaton has a prefix of the rule in its place: as much of it as fits, or what comes before the first backreference, always without the large bounds (`.+` for `.{1,500}`), so that it need not count. Such a gate may read further ahead than the rule does, so rules whose automata fit keep their bounds, but for JavaScript's and TypeScript's (`gate_bounds` in their override files): counting the characters of each name made TypeScript's data three times as large, and lexing a tenth slower.
 2. If the automaton finds the gate, a backtracking matcher checks the whole rule, as `re` would. A rule that is a gate only for its large bounds needs no check where its match is short: a match of at most as many bytes as the least of the bounds cannot go past any of them, so it is the rule's match too.
 3. If that fails, an automaton of the rules after it goes on.
 

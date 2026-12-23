@@ -62,6 +62,11 @@ pub(crate) struct Override {
     /// States that hand-written code starts in (besides `root`).
     #[serde(default)]
     pub(crate) entries: Vec<String>,
+    /// Whether rules with large bounds (`[\w.]{1,100}`) are gates without
+    /// them in all states, not only in those that are too large otherwise:
+    /// faster on real code, but more steps on long runs of characters.
+    #[serde(default)]
+    pub(crate) gate_bounds: bool,
     /// The stack of states that the lexer starts with, where its own
     /// `get_tokens_unprocessed` starts elsewhere than in `root` (as
     /// Inform 6 templates do).

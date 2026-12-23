@@ -268,6 +268,8 @@ fn id(n: usize) -> Result<u16, String> {
 struct Emitter<'o> {
     /// The hand-written functions for the callbacks.
     callbacks: &'o IndexMap<String, String>,
+    /// Whether rules with large bounds are gates in all states.
+    gate_bounds: bool,
     /// The rules (state, rule) that the backtracking matcher checks.
     checked: Vec<(usize, usize)>,
     /// The states of another grammar (by its name), as `reachable` lists
@@ -290,6 +292,7 @@ impl<'o> Emitter<'o> {
     fn new(extra: &'o Override, other: &'o Other<'o>) -> Emitter<'o> {
         Emitter {
             callbacks: &extra.callbacks,
+            gate_bounds: extra.gate_bounds,
             checked: Vec::new(),
             other,
             uses: Vec::new(),
@@ -506,7 +509,7 @@ impl<'o> Emitter<'o> {
         words: bool,
     ) -> Result<Gated, String> {
         let mut found = false;
-        let modes: Vec<Gate> = regexes
+        let mut modes: Vec<Gate> = regexes
             .iter()
             .map(|r| {
                 if has_backref(&r.node) {
@@ -525,6 +528,13 @@ impl<'o> Emitter<'o> {
                 dfa::TOO_LARGE,
                 GATED_KERNELS
             ));
+        }
+        if self.gate_bounds {
+            for (mode, regex) in modes.iter_mut().zip(regexes) {
+                if *mode == Gate::No && least_bound(&regex.node).is_some() {
+                    *mode = Gate::Unbounded;
+                }
+            }
         }
         self.gated(name, regexes, modes)
     }

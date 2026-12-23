@@ -1224,7 +1224,7 @@ pub(crate) static CSOUND_SCORE: Info = Info {
     kind: Kind::Data(&CSOUND_SCORE_DATA),
 };
 
-#[cfg(any(feature = "css", feature = "html", feature = "lexers-html", feature = "lexers-markup", feature = "lexers-modeling", feature = "lexers-webmisc"))]
+#[cfg(any(feature = "css", feature = "lexers-html", feature = "lexers-markup", feature = "lexers-webmisc"))]
 pub(crate) static CSS_DATA: Data = Data::new(include_bytes!("css.bin"));
 /// Pygments' `CssLexer`.
 #[cfg(feature = "css")]
@@ -2317,7 +2317,7 @@ pub(crate) static HSPEC: Info = Info {
     kind: Kind::Data(&HSPEC_DATA),
 };
 
-#[cfg(any(feature = "html", feature = "lexers-html", feature = "lexers-modeling"))]
+#[cfg(any(feature = "html", feature = "lexers-html"))]
 pub(crate) static HTML_DATA: Data = Data::new(include_bytes!("html.bin"));
 /// Pygments' `HtmlLexer`.
 #[cfg(feature = "html")]
@@ -2739,7 +2739,7 @@ pub(crate) static JAVA: Info = Info {
     kind: Kind::Data(&JAVA_DATA),
 };
 
-#[cfg(any(feature = "javascript", feature = "lexers-html"))]
+#[cfg(any(feature = "html", feature = "javascript", feature = "lexers-html", feature = "lexers-modeling"))]
 pub(crate) static JAVASCRIPT_DATA: Data = Data::new(include_bytes!("javascript.bin"));
 /// Pygments' `JavascriptLexer`.
 #[cfg(feature = "javascript")]
@@ -3004,7 +3004,7 @@ pub(crate) static JSP_ROOT: Info = Info {
     kind: Kind::Data(&JSP_ROOT_DATA),
 };
 
-#[cfg(feature = "jsx")]
+#[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
 pub(crate) static JSX_DATA: Data = Data::new(include_bytes!("jsx.bin"));
 /// Pygments' `JsxLexer`.
 #[cfg(feature = "jsx")]
@@ -7805,7 +7805,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("csound-document", &CSOUND_DOCUMENT_DATA),
     #[cfg(feature = "lexers-csound")]
     ("csound-score", &CSOUND_SCORE_DATA),
-    #[cfg(any(feature = "css", feature = "html", feature = "lexers-html", feature = "lexers-markup", feature = "lexers-modeling", feature = "lexers-webmisc"))]
+    #[cfg(any(feature = "css", feature = "lexers-html", feature = "lexers-markup", feature = "lexers-webmisc"))]
     ("css", &CSS_DATA),
     #[cfg(feature = "lexers-c_like")]
     ("cuda", &CUDA_DATA),
@@ -7985,7 +7985,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("hsail", &HSAIL_DATA),
     #[cfg(feature = "lexers-haskell")]
     ("hspec", &HSPEC_DATA),
-    #[cfg(any(feature = "html", feature = "lexers-html", feature = "lexers-modeling"))]
+    #[cfg(any(feature = "html", feature = "lexers-html"))]
     ("html", &HTML_DATA),
     #[cfg(feature = "http")]
     ("http", &HTTP_DATA),
@@ -8033,7 +8033,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jasmin", &JASMIN_DATA),
     #[cfg(any(feature = "java", feature = "lexers-jvm"))]
     ("java", &JAVA_DATA),
-    #[cfg(any(feature = "javascript", feature = "lexers-html"))]
+    #[cfg(any(feature = "html", feature = "javascript", feature = "lexers-html", feature = "lexers-modeling"))]
     ("javascript", &JAVASCRIPT_DATA),
     #[cfg(feature = "lexers-scripting")]
     ("jcl", &JCL_DATA),
@@ -8051,7 +8051,7 @@ pub(crate) static DATA: &[(&str, &Data)] = &[
     ("jsonnet", &JSONNET_DATA),
     #[cfg(feature = "lexers-templates")]
     ("jsp-root", &JSP_ROOT_DATA),
-    #[cfg(feature = "jsx")]
+    #[cfg(any(feature = "jsx", feature = "lexers-jsx"))]
     ("jsx", &JSX_DATA),
     #[cfg(feature = "lexers-julia")]
     ("julia", &JULIA_DATA),
