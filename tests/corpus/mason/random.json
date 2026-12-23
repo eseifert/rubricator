@@ -13,7 +13,7 @@
 {"code": "!/\\</&>]@", "tokens": [["Text", "!/\\"], ["Name.Tag", "</&>"], ["Text", "]@\n"]]},
 {"code": "<%<&?#$\"%,>/*method", "tokens": [["Error", "<"], ["Text", "%"], ["Error", "<"], ["Error", "&"], ["Text", "?#$\"%,>/*method\n"]]},
 {"code": "3.14<%method\nb9></%\n><&2,#&>--</%doc>42<%def\n\t\nSX>v/</%\n\t\n\t ></%-1%def^", "tokens": [["Text", "3.14"], ["Name.Tag", "<%method"], ["Text.Whitespace", "\n"], ["Name.Function", "b9"], ["Name.Tag", ">"], ["Name.Tag", "</%\n>"], ["Name.Tag", "<&2"], ["Punctuation", ","], ["Comment.Single", "#"], ["Name.Tag", "&>"], ["Text", "--"], ["Error", "<"], ["Text", "/%doc>42"], ["Name.Tag", "<%def"], ["Text.Whitespace", "\n\t\n"], ["Name.Function", "SX"], ["Name.Tag", ">"], ["Text", "v/"], ["Name.Tag", "</%\n\t\n\t >"], ["Error", "<"], ["Text", "/%-1%def^\n"]]},
-{"code": "[q,<!", "tokens": [["Text", "[q,"], ["Error", "<"], ["Text", "!\n"]]},
+{"code": "[q,<!", "tokens": [["Text", "[q,"], ["Comment.Preproc", "<!\n"]]},
 {"code": "\\<&|[,!&>1</&>&\\\\", "tokens": [["Text", "\\"], ["Name.Tag", "<&|"], ["Name.Function", "["], ["Punctuation", ","], ["Operator", "!"], ["Name.Tag", "&>"], ["Text", "1"], ["Name.Tag", "</&>"], ["Error", "&"], ["Text", "\\"], ["Operator", "\\\n"]]},
 {"code": "!abc/*x!+&</%.&>$, \t\t  ", "tokens": [["Text", "!abc/*x!+"], ["Error", "&"], ["Error", "<"], ["Text", "/%."], ["Error", "&"], ["Text", ">$, \t\t  \n"]]},
 {"code": "<%def\n\t\nSX>v/</%\n\t\n\t >:*^<<%doc>&</%doc>", "tokens": [["Name.Tag", "<%def"], ["Text.Whitespace", "\n\t\n"], ["Name.Function", "SX"], ["Name.Tag", ">"], ["Text", "v/"], ["Name.Tag", "</%\n\t\n\t >"], ["Text", ":*^"], ["Error", "<"], ["Name.Tag", "<%doc>"], ["Comment.Multiline", "&"], ["Name.Tag", "</%doc>"], ["Text.Whitespace", "\n"]]},

@@ -38,5 +38,7 @@
 {"code": "`42-;txs/*)$137ejmp'bcc\\*/'!;l2H1/*", "tokens": [["Error", "`"], ["Literal.Number.Integer", "42"], ["Operator", "-"], ["Comment.Single", ";txs/*)$137ejmp'bcc\\*/'!;l2H1/*"], ["Text.Whitespace", "\n"]]},
 {"code": "jsr", "tokens": [["Keyword", "jsr"], ["Text.Whitespace", "\n"]]},
 {"code": "xtacpt--bvc410\"%", "tokens": [["Name", "xtacpt"], ["Operator", "-"], ["Operator", "-"], ["Name", "bvc410"], ["Literal.String", "\"%"], ["Text.Whitespace", "\n"]]},
-{"code": "{42.r&410)txs\n  tronop3.14jmp--", "tokens": [["Error", "{"], ["Literal.Number.Integer", "42"], ["Keyword.Pseudo", ".r"], ["Operator", "&"], ["Literal.Number.Integer", "410"], ["Punctuation", ")"], ["Keyword", "txs"], ["Text.Whitespace", "\n  "], ["Name", "tronop3.14jmp"], ["Operator", "-"], ["Operator", "-"], ["Text.Whitespace", "\n"]]}
+{"code": "{42.r&410)txs\n  tronop3.14jmp--", "tokens": [["Error", "{"], ["Literal.Number.Integer", "42"], ["Keyword.Pseudo", ".r"], ["Operator", "&"], ["Literal.Number.Integer", "410"], ["Punctuation", ")"], ["Keyword", "txs"], ["Text.Whitespace", "\n  "], ["Name", "tronop3.14jmp"], ["Operator", "-"], ["Operator", "-"], ["Text.Whitespace", "\n"]]},
+{"code": "b7yA7pILUeHKé4g@7XbgEλaePEcb@7_VIfßoXMvZiUFKC.sp53xhQv5kgλyfAeBa7tEwuQdqhQy7F94cZTWλuiny4TGa9@ceoS5ft:", "tokens": [["Name.Label", "b7yA7pILUeHKé4g@7XbgEλaePEcb@7_VIfßoXMvZiUFKC.sp53xhQv5kgλyfAeBa7tEwuQdqhQy7F94cZTWλuiny4TGa9@ceoS5ft:"], ["Text.Whitespace", "\n"]]},
+{"code": "hjXZTABéPaijI6EyXKqJ2i05LuvnnBBPvjEIMwß9mRw@vIUzN.λAMCboj2$hLSSiBE3mbpZuz6iMhSQgiDt9Oq.o8PvjUTdiLMDcfT:", "tokens": [["Name", "hjXZTABéPaijI6EyXKqJ2i05LuvnnBBPvjEIMwß9mRw@vIUzN.λAMCboj2$hLSSiBE3mbpZuz6iMhSQgiDt9Oq.o8PvjUTdiLMDcfT"], ["Punctuation", ":"], ["Text.Whitespace", "\n"]]}
 ]

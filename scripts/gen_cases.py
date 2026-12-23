@@ -709,7 +709,7 @@ FRAGMENTS["jsonld"] = FRAGMENTS["json"] + ['"@id"', '"@context"', '"@type"', '"@
 CALLBACKS = ["\n", " ", "x", "é", "(", ")", "{", "}", "1", '"s"']
 FRAGMENTS["bibtex"] = CALLBACKS + ["@article{", "@book(", "key,", "title = {x}", "a = b # c", "@comment{c}", "@string{a = b}", "@preamble{x}"]
 FRAGMENTS["haxe"] = CALLBACKS + ["#if", " js", " (a || b)", "#elseif", "#else", "#end", "#error", ' "m"', "class A {", "var x = 1;", "!"]
-FRAGMENTS["urbiscript"] = CALLBACKS + ['"', "'", "\\B(3)(abc)", "\\B(2)(abc)", "\\B(9)(", "\\B(0)()", "var x = 1;", "ab"]
+FRAGMENTS["urbiscript"] = CALLBACKS + ['"', "'", "\\B(3)(abc)", "\\B(2)(abc)", "\\B(9)(", "\\B(0)()", "\\B(0003)(abc)", "var x = 1;", "ab"]
 FRAGMENTS["maple"] = CALLBACKS + ["'", "''", "'''", "x + 1", "f := proc() end;", "#c\n", "(* c *)", "`n`", "sin"]
 
 FRAGMENTS["rebol"] = CALLBACKS + ["print", "add", "REBOL", "to-string", "+", "<=", "x?", "x!", "'x", "#x", "%x", "a:", "help", "halt", "foo", "first+", "[", "]"]
@@ -1018,14 +1018,13 @@ def keeps_text(code, language):
     ends as \\n, none at the start and one at the end), and Pygments does
     not raise and ends within 10 seconds."""
     text = code.replace("\r\n", "\n").replace("\r", "\n").strip("\n") + "\n"
-    # Pygments may not end (wikitext on a tag that ends in a comment's end).
     signal.signal(signal.SIGALRM, time_out)
     signal.alarm(10)
     try:
         return "".join(value for _, value in pygments.lex(code, new_lexer(language))) == text
     except Exception:
-        # Pygments raises (as UrbiScript's lexer on a blob longer than the
-        # text) or takes too long: it gives no tokens to compare with.
+        # Pygments raises or takes too long: it gives no tokens to compare
+        # with.
         return False
     finally:
         signal.alarm(0)
@@ -1416,9 +1415,8 @@ def main() -> None:
             while len(cases) < snippets:
                 code = "".join(rng.choice(fragments) for _ in range(rng.randint(1, longest)))
                 # Where Pygments loses, repeats or reorders text (Shen,
-                # Inform 6, some consoles) or raises (UrbiScript),
-                # rubricator keeps the text as it is: such snippets are left
-                # out.
+                # Inform 6, some consoles), rubricator keeps the text as it
+                # is: such snippets are left out.
                 if keeps_text(code, language):
                     cases.append({"code": code, "tokens": tokens(code, language)})
             cases += [
