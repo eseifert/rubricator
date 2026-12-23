@@ -267,12 +267,15 @@ pub(crate) struct Gate {
     pub(crate) fallback: Option<u16>,
 }
 
-/// How a gate is checked: by the backtracking matcher with a program, or by
-/// a lookup of the match in a list of words (where the automaton has a run
-/// of word characters in place of the list).
+/// How a gate is checked: by the backtracking matcher with a program, by a
+/// lookup of the match in a list of words (where the automaton has a run of
+/// word characters in place of the list), or by the program only where the
+/// match is longer than a number of bytes (where the automaton has the rule
+/// without the bounds of its repeats: shorter matches are within them).
 pub(crate) enum Check {
     Prog(u16),
     Words(u16),
+    Long(u16, u16),
 }
 
 /// What a rule does: its tokens, then pops and pushes.
@@ -366,7 +369,7 @@ pub(crate) struct Pattern {
 /// The start of every lexer's data.
 const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format this library reads.
-const VERSION: u8 = 9;
+const VERSION: u8 = 10;
 
 /// The most bytes that compressed data may stand for (the largest lexer's
 /// take about one MiB).
@@ -1202,6 +1205,7 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<(State
                 let check = match r.byte()? {
                     0 => Check::Prog(r.id()?),
                     1 => Check::Words(r.id()?),
+                    2 => Check::Long(r.id()?, r.id()?),
                     _ => return Err(Invalid("no such check of a gate")),
                 };
                 Ok(Gate {

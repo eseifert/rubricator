@@ -21,6 +21,8 @@ static DATA: &[&[u8]] = &[
     include_bytes!("../../crates/rubricator/src/generated/ini.bin"),
     // Compressed after Bash's data (its base lexer).
     include_bytes!("../../crates/rubricator/src/generated/docker.bin"),
+    // With gates that check only long matches.
+    include_bytes!("../../crates/rubricator/src/generated/typescript.bin"),
 ];
 
 static TEXTS: &[&str] = &[

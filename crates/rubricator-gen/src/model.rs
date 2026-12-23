@@ -14,7 +14,7 @@
 /// The start of every lexer's data.
 pub(crate) const MAGIC: &[u8; 4] = b"RBLX";
 /// The version of the format.
-pub(crate) const VERSION: u8 = 9;
+pub(crate) const VERSION: u8 = 10;
 
 /// A lexer: its states and what they use, by index.
 #[derive(Debug, Default)]
@@ -253,12 +253,14 @@ pub(crate) struct Gate {
     pub(crate) fallback: Option<u16>,
 }
 
-/// How a gate is checked: by the backtracking matcher with a program, or by
-/// a lookup of the match in a list of words.
+/// How a gate is checked: by the backtracking matcher with a program, by a
+/// lookup of the match in a list of words, or by the program only where the
+/// match is longer than a number of bytes.
 #[derive(Debug)]
 pub(crate) enum Check {
     Prog(u16),
     Words(u16),
+    Long(u16, u16),
 }
 
 /// A state: how it finds its rule, the rule that wins where the character
@@ -783,6 +785,11 @@ fn encode_find(o: &mut Out, find: &Find) {
                     Check::Words(list) => {
                         o.0.push(1);
                         o.id(list);
+                    }
+                    Check::Long(prog, most) => {
+                        o.0.push(2);
+                        o.id(prog);
+                        o.id(most);
                     }
                 }
                 o.opt(gate.fallback);

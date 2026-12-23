@@ -375,10 +375,18 @@ impl<'o> Emitter<'o> {
                 self.model.words.push(words.clone());
                 model::Check::Words(list)
             } else {
-                self.checked.push((id, k));
                 check_backtracking(&rule.node).map_err(|e| format!("pattern {k}: {e}"))?;
                 let nfa = nfa::build(&[&rule.node], &mut self.looks, true)?;
-                model::Check::Prog(self.prog(&nfa, rule.groups)?)
+                let prog = self.prog(&nfa, rule.groups)?;
+                if let (Some(Gate::Unbounded), Some(most)) = (modes.get(k), least_bound(&rule.node))
+                {
+                    // Its groups are found as those of other rules: the
+                    // matcher does not run where the match is short.
+                    model::Check::Long(prog, most)
+                } else {
+                    self.checked.push((id, k));
+                    model::Check::Prog(prog)
+                }
             };
             let fallback = match fallback {
                 Some(dfa) => Some(self.dfa(&dfa)?),
@@ -541,6 +549,7 @@ impl<'o> Emitter<'o> {
                 .map(|(r, mode)| match mode {
                     Gate::Prefix(0) => gate(&r.node),
                     Gate::Prefix(n) => prefix(&r.node, *n),
+                    Gate::Unbounded => unbounded(&r.node),
                     Gate::Words(node, _) => (**node).clone(),
                     Gate::No => guard(&r.node),
                 })
@@ -570,6 +579,18 @@ impl<'o> Emitter<'o> {
                     let mut bounded = false;
                     for (mode, regex) in modes.iter_mut().zip(regexes) {
                         if *mode == Gate::No && has_large_bound(&regex.node) {
+                            *mode = match least_bound(&regex.node) {
+                                Some(_) => Gate::Unbounded,
+                                None => Gate::Prefix(pieces(&regex.node)),
+                            };
+                            bounded = true;
+                        }
+                    }
+                    if bounded {
+                        continue;
+                    }
+                    for (mode, regex) in modes.iter_mut().zip(regexes) {
+                        if *mode == Gate::Unbounded {
                             *mode = Gate::Prefix(pieces(&regex.node));
                             bounded = true;
                         }
@@ -1453,6 +1474,10 @@ enum Gate {
     /// a run of their characters in place of the list, and the words if a
     /// lookup in them checks it (else the backtracking matcher does).
     Words(Box<Node>, Option<Vec<String>>),
+    /// The rule without its large bounds, otherwise as it is: where its
+    /// match is no longer than the least of them (see [`least_bound`]), it
+    /// is the rule's match too, and needs no check.
+    Unbounded,
 }
 
 /// The rules of a state as its automaton has them, and the automaton (see
@@ -1494,6 +1519,34 @@ fn has_large_bound(node: &Node) -> bool {
         Node::Group(_, node) => has_large_bound(node),
         _ => false,
     }
+}
+
+/// The least of a pattern's large bounds, where a match of the pattern
+/// without them (see [`unbounded`]) of at most as many bytes is its match
+/// too: each time round a repeat takes a character, so none goes past its
+/// bound in it, and the ways to match that come before it fail with the
+/// bounds as without. None if a repeat may match nothing, or the pattern
+/// refers to its groups.
+fn least_bound(node: &Node) -> Option<u16> {
+    /// Lowers `least` to the bounds in `node`, a part of `root`; false if a
+    /// repeat with one may match nothing.
+    fn lower(node: &Node, root: &Node, least: &mut u32) -> bool {
+        match node {
+            Node::Concat(items) | Node::Alt(items) => {
+                items.iter().all(|item| lower(item, root, least))
+            }
+            Node::Repeat { node, max, .. } => {
+                let large = max.filter(|&max| max >= LARGE_BOUND);
+                *least = large.unwrap_or(u32::MAX).min(*least);
+                (large.is_none() || !may_be_empty(node, root, 0)) && lower(node, root, least)
+            }
+            Node::Group(_, node) => lower(node, root, least),
+            _ => true,
+        }
+    }
+    let mut least = u32::MAX;
+    (!has_backref(node) && lower(node, node, &mut least) && least < u32::MAX)
+        .then(|| u16::try_from(least).unwrap_or(u16::MAX))
 }
 
 /// A pattern without its large bounds (`.{1,500}` as `.+`), which matches
@@ -2574,7 +2627,7 @@ mod tests {
 
     #[test]
     fn gates_do_not_count() {
-        use super::{has_large_bound, prefix};
+        use super::{has_large_bound, least_bound, prefix};
         let node = |p: &str| parse(p, Flags::default()).map_or(Node::Fail, |r| r.node);
         let same = |a: &Node, b: &str| assert_eq!(format!("{a:?}"), format!("{:?}", node(b)));
         same(&prefix(&node("`.{1,500}?`_"), 3), "`.+?`");
@@ -2582,6 +2635,13 @@ mod tests {
         // Small bounds stay, and those in lookarounds.
         same(&prefix(&node("a{1,31}"), 1), "a{1,31}");
         same(&prefix(&node("(?!a{0,100}b)a"), 2), "(?!a{0,100}b)a");
+        // Matches that need no check: not longer than the least bound.
+        let least = |p: &str| least_bound(&node(p));
+        assert_eq!(least(r"(`.{1,500}?`)(:[a-z]{1,50}?:)?"), Some(50));
+        assert_eq!(least(r"(?:a\s+){1,32}\("), Some(32));
+        assert_eq!(least(r"(?:a*\s*){1,32}\("), None);
+        assert_eq!(least(r"(a)b{1,40}\1"), None);
+        assert_eq!(least("a{1,31}"), None);
         assert!(has_large_bound(&node(r"(?:a\s+){1,32}")));
         assert!(!has_large_bound(&node("(?!a{0,100}b)a{2,}")));
     }

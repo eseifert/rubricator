@@ -171,9 +171,8 @@ pub(crate) fn run(
 
 /// The rule of a state with gates that matches at `pos`, and the end of
 /// its match, from what its automaton found: a gate (a rule) that it found
-/// matches if the backtracking matcher says so (or, for a list of words,
-/// the match is one of them), else the automaton of the rules after it goes
-/// on.
+/// matches if its check says so (see [`Check`]), else the automaton of the
+/// rules after it goes on.
 fn gate(
     g: &Grammar,
     gates: &[Gate],
@@ -187,7 +186,10 @@ fn gate(
             continue;
         }
         let end = match gate.check {
-            Check::Prog(p) => g
+            Check::Long(_, most) if found.1.saturating_sub(pos) <= usize::from(most) => {
+                Some(found.1)
+            }
+            Check::Prog(p) | Check::Long(p, _) => g
                 .progs
                 .get(usize::from(p))
                 .and_then(|prog| engine::backtrack(g, prog, b, pos, cx)),
