@@ -32,6 +32,8 @@ On one core of two machines, with whole files in memory: a server with an Intel 
 | YAML | MLT 7.42.0 module descriptions | 36.1 MiB/s | 1.01 MiB/s | 36× | 45.8 MiB/s | 1.09 MiB/s | 42× |
 | Makefile | Linux 7.3 Makefiles | 51.7 MiB/s | 0.99 MiB/s | 52× | 65.7 MiB/s | 1.10 MiB/s | 60× |
 
+The table has 0.7's figures. With Pygments 2.21.1's rules, measured on the Ryzen only, reStructuredText takes 11% more cycles than in 0.7: list items now take their following lines, which are lexed again as nested text (almost twice as much text as before). The other languages take as many cycles as in 0.7 within 5%, most of them slightly fewer; JavaScript and TypeScript run 5 to 6% more instructions.
+
 Against 0.6, measured on both machines, Makefiles lex 19% faster on the Xeon and 18% on the Ryzen (a sixth fewer instructions): the lines between their directives, which go to the base lexer as one text, find their place in the file again without a search. The other languages run the same instructions (within 0.5%) and take as many cycles within 1%, but Groovy on the Xeon, which takes 3% more cycles, though not on the Ryzen (the layout of the code on each processor). In 0.6, against 0.5 on the Xeon, Makefiles lexed 73% faster, PHP 26%, C# 23%, reStructuredText 22%, Java 17% and Ruby 10%: more rules find their groups from the bounds of the match instead of running the Pike VM. Figures before 0.6 were measured on the laptop alone, with older compilers; earlier versions were measured on files at hand. Against 0.1, most languages got faster, though lexers are now data rather than compiled tables; [architecture.md](architecture.md#from-compiled-tables-to-data) compares the two versions.
 
 The figures vary by language with how the grammar is built:
@@ -113,23 +115,23 @@ A formatter's memory is mostly its output: rubricator's grows by an eighth once 
 
 ## Memory and size
 
-Measured for 0.6 on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
+Measured with Pygments 2.21.1's rules, after 0.7, on Linux (x86-64, release builds) with `bench/memory_and_size.sh`, which prints the tables below; it is run again before each release. The fixtures it lexes are those of the repository (`tests/corpus`).
 
 ### Size
 
 | Size | |
 |---|---:|
-| Data of the lexers (521 files: one per grammar, and the analysers' patterns; lexers that only delegate to others have none) | 7.6 MiB (median 7 KiB, largest 329 KiB) |
+| Data of the lexers (521 files: one per grammar, and the analysers' patterns; lexers that only delegate to others have none) | 8.2 MiB (median 7 KiB, largest 465 KiB) |
 | Crate `rubricator`, packaged | 2.4 MiB (1.4 MiB compressed) |
 | Crate `rubricator-cli` (the command-line tool), packaged | 68 KiB (18 KiB compressed) |
-| Crate `rubricator-data-1`, packaged | 1.3 MiB (1.3 MiB compressed) |
-| Crate `rubricator-data-2`, packaged | 1.8 MiB (1.7 MiB compressed) |
+| Crate `rubricator-data-1`, packaged | 1.4 MiB (1.3 MiB compressed) |
+| Crate `rubricator-data-2`, packaged | 2.0 MiB (1.9 MiB compressed) |
 | Crate `rubricator-data-3`, packaged | 1.6 MiB (1.5 MiB compressed) |
-| Crate `rubricator-data-4`, packaged | 2.0 MiB (1.9 MiB compressed) |
-| Stripped binary, lexers on by default | 1.8 MiB |
-| Stripped binary, all lexers | 9.1 MiB |
+| Crate `rubricator-data-4`, packaged | 2.2 MiB (2.1 MiB compressed) |
+| Stripped binary, lexers on by default | 1.9 MiB |
+| Stripped binary, all lexers | 9.7 MiB |
 
-0.7 adds styles and formatters, which a program that does not use them leaves out, and the rules that lexers' own options give (C#'s and Nemerle's `unicodelevel`): the data stayed as large as in 0.6, the binary with all lexers grew by 0.1 MiB and the packaged library from 1.3 to 1.4 MiB. 0.6 adds 78 lexers and turns on Terraform, BibTeX and HTTP by default: the data grew from 6.8 MiB (0.5) to 7.6, the binaries from 1.7 to 1.8 MiB with the lexers on by default and from 7.7 to 9.0 MiB with all. In 0.4 the data took 11.8 MiB, in one crate of 8.1 MiB compressed, and binaries were 2.1 MiB with the lexers on by default and 12.8 MiB with all. Since 0.5 a build downloads the library and the data crates its features need ([why](design.md#data-crates)), near-copies of other lexers are compressed after their data, and the compressed data is coded with Huffman codes ([format](format.md#compression)). The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 15 KiB on average; the lexers with thousands of names, as Logos', MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing; a lexer compressed after another's data brings that along (C++'s for CUDA's). Choosing a lexer by file name and code adds 88 KiB (the analysers, their patterns and the table of Pygments' lexers), to binaries that use it; Pygments' styles with their style sheets add 95 KiB (43 KiB of it their rules). The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
+Pygments 2.21.1 bounds many repeats, and automata that count up to the bounds are larger: the data grew from 7.6 MiB (0.7) to 8.2, most of all Batch's (329 to 465 KiB) and Fantom's, and the binaries from 1.8 to 1.9 MiB with the lexers on by default and from 9.1 to 9.7 MiB with all. 0.7 adds styles and formatters, which a program that does not use them leaves out, and the rules that lexers' own options give (C#'s and Nemerle's `unicodelevel`): the data stayed as large as in 0.6, the binary with all lexers grew by 0.1 MiB and the packaged library from 1.3 to 1.4 MiB. 0.6 adds 78 lexers and turns on Terraform, BibTeX and HTTP by default: the data grew from 6.8 MiB (0.5) to 7.6, the binaries from 1.7 to 1.8 MiB with the lexers on by default and from 7.7 to 9.0 MiB with all. In 0.4 the data took 11.8 MiB, in one crate of 8.1 MiB compressed, and binaries were 2.1 MiB with the lexers on by default and 12.8 MiB with all. Since 0.5 a build downloads the library and the data crates its features need ([why](design.md#data-crates)), near-copies of other lexers are compressed after their data, and the compressed data is coded with Huffman codes ([format](format.md#compression)). The data of each lexer is embedded compressed, so a lexer adds its compressed size to a binary (about 15 KiB on average; the lexers with thousands of names, as Logos', MATLAB's and LilyPond's, take more) and a lexer left out by its feature adds nothing; a lexer compressed after another's data brings that along (C++'s for CUDA's). Choosing a lexer by file name and code adds 88 KiB (the analysers, their patterns and the table of Pygments' lexers), to binaries that use it; Pygments' styles with their style sheets add 95 KiB (43 KiB of it their rules). The binaries are the `speed` example, which reads files and highlights them; most of their size is rubricator. Lexers left out of a build can be loaded at run time from the same data files (`LoadedLexer::from_bytes`).
 
 ### Memory at run time
 
@@ -137,13 +139,13 @@ A lexer built in decodes its data when it is first used and keeps it for the res
 
 | Memory | Median | Largest |
 |---|---:|---:|
-| Decoded data of a lexer | 90 KiB | 6.1 MiB (wikitext) |
-| Time to decode it, once | 0.65 ms | 22.2 ms (logos) |
+| Decoded data of a lexer | 92 KiB | 6.1 MiB (wikitext) |
+| Time to decode it, once | 0.60 ms | 17.9 ms (logos) |
 | While lexing its fixtures, per byte of code | 2 bytes | 49 bytes (html+smarty) |
-| Tokens per byte of its fixtures | 0.11 | 0.64 (befunge) |
+| Tokens per byte of its fixtures | 0.10 | 0.64 (befunge) |
 | While lexing hostile input, per byte of code | 10 bytes | 108 bytes (xml+myghty) |
 
-All 600 lexers decoded take 101.2 MiB; the 60 on by default, 10.5 MiB. Wikitext has the largest data (6.1 MiB: its states for bold, italic, tables, templates and links each include the same 60 or so inline rules), then Logos (3.3 MiB) and the other lexers with thousands of names, as Objective-C, MATLAB and LilyPond. Decoding a lexer that is compressed after another's data decompresses that first: HTML takes 1.2 ms (CSS's data first), Logos 21 ms (Objective-C's and Objective-C++'s); Python takes 2.0 ms, C++ 8.3 ms. Times are those of the machine above; the laptop of earlier releases took about a quarter longer. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
+All 600 lexers decoded take 105.4 MiB; the 60 on by default, 11.5 MiB. Wikitext has the largest data (6.1 MiB: its states for bold, italic, tables, templates and links each include the same 60 or so inline rules), then Logos (3.3 MiB) and the other lexers with thousands of names, as Objective-C, MATLAB and LilyPond. Decoding a lexer that is compressed after another's data decompresses that first: HTML takes 0.6 ms (CSS's data first), Logos 18 ms (Objective-C's and Objective-C++'s); Python takes 1.8 ms, C++ 6.6 ms. Times are those of the machine above; the laptop of earlier releases took about a quarter longer. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
 ## Corpora
 
