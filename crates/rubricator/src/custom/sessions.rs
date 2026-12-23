@@ -365,7 +365,7 @@ fn psql_message(line: &str) -> Option<usize> {
 
 /// What the psql console needs to know of a command's code so far, line by
 /// line, to tell where it ends: as Pygments' `re_psql_command.match` (a
-/// psql command, `\x`, alone on its line) and `re_end_command.search` (a
+/// psql command, `\x`, on the first line) and `re_end_command.search` (a
 /// `;` followed by space only, or by a comment on the last line) on all of
 /// the code after each line, which takes quadratic time.
 #[cfg(feature = "lexers-sql")]
@@ -373,10 +373,8 @@ fn psql_message(line: &str) -> Option<usize> {
 struct PsqlCommand {
     /// The last character of the code other than space.
     last: Option<char>,
-    /// The lines with characters other than space, and whether the first
-    /// of them is a psql command.
-    lines: usize,
-    psql: bool,
+    /// Whether the code has a line.
+    started: bool,
 }
 
 #[cfg(feature = "lexers-sql")]
@@ -392,18 +390,15 @@ impl PsqlCommand {
                 self.last = Some(c);
             }
         }
-        let content = line.trim_start_matches(super::is_space);
-        if !content.trim_end_matches(super::is_space).is_empty() {
-            self.lines += 1;
-            // A backslash and at least one character other than the line
-            // end after it (space before the line end will do).
-            self.psql = self.lines == 1
-                && content
-                    .strip_prefix('\\')
-                    .and_then(|r| r.chars().next())
-                    .is_some_and(|c| c != '\n');
-        }
-        (self.lines == 1 && self.psql) || comment_after_end || self.last == Some(';')
+        // A backslash and at least one character other than the line end
+        // after it (space before the line end will do).
+        let psql = !std::mem::replace(&mut self.started, true)
+            && line
+                .trim_start_matches(super::is_space)
+                .strip_prefix('\\')
+                .and_then(|r| r.chars().next())
+                .is_some_and(|c| c != '\n');
+        psql || comment_after_end || self.last == Some(';')
     }
 }
 

@@ -11,9 +11,8 @@ use crate::engine::span;
 
 /// `blob_callback`: the string before the blob (group 1), and the blob
 /// (from group 2 on) as an escape if a `)` follows its data, else its start
-/// as part of the string. Where the data would go past the end of the text
-/// (Pygments raises an `IndexError` there), the blob is part of the string
-/// too.
+/// as part of the string, also where the data would go past the end of the
+/// text.
 pub(crate) fn blob(c: &mut Call<'_, '_>) {
     let (Some((before, blob)), Some((_, end)), Some((a, e))) =
         (span(c.s, 1), span(c.s, 0), span(c.s, 3))
@@ -23,7 +22,10 @@ pub(crate) fn blob(c: &mut Call<'_, '_>) {
     c.cx.push(Token::String, c.base + before, c.base + blob);
     *c.pos = blob;
     // Python indexes the text by characters.
-    let size: Option<usize> = c.t.get(a..e).and_then(|digits| digits.parse().ok());
+    let size: Option<usize> =
+        c.t.get(a..e)
+            .filter(|digits| !too_many_digits(c, digits))
+            .and_then(|digits| digits.parse().ok());
     // The walk to the end of the data takes from the budget of steps, so
     // that many blobs stay linear.
     let rest = c.t.get(end..).unwrap_or_default();
@@ -43,6 +45,27 @@ pub(crate) fn blob(c: &mut Call<'_, '_>) {
         c.cx.push(Token::String, c.base + blob, c.base + end);
         *c.pos = end;
     }
+}
+
+/// Whether a size has more digits than the number of characters of the text,
+/// so that Pygments does not read it (it could not fit). That matters only
+/// for sizes with zeros at the start: others with as many digits do go past
+/// the end.
+fn too_many_digits(c: &mut Call<'_, '_>, digits: &str) -> bool {
+    if digits.len() < 2 || !digits.starts_with('0') {
+        return false;
+    }
+    // The least number with as many digits: the text must be as long.
+    let least = u32::try_from(digits.len() - 1)
+        .ok()
+        .and_then(|zeros| 10_usize.checked_pow(zeros))
+        .filter(|&least| least <= c.t.len());
+    let Some(least) = least else {
+        return true;
+    };
+    // Counting takes from the budget too.
+    c.cx.fuel = c.cx.fuel.saturating_sub(least);
+    c.t.chars().nth(least - 1).is_none()
 }
 
 /// The callback of this function's name (after `urbi::`).

@@ -374,10 +374,8 @@ impl Tnt<'_, '_> {
     }
 }
 
-/// `TNTLexer.get_tokens_unprocessed`. Where Pygments' loop would go round
-/// forever (failing past the end of the text without moving on), the rest
-/// is an error. The tokens go out in the order of the text; text that no
-/// token covers is plain text.
+/// `TNTLexer.get_tokens_unprocessed`. The tokens go out in the order of the
+/// text; text that no token covers is plain text.
 pub(crate) fn lex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let Some(g) = TNT_DATA.grammar() else {
         cx.push(Token::Text, base, base + t.len());
@@ -399,20 +397,14 @@ pub(crate) fn lex(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
     let (mut start, mut end) = (first, first);
     let mut orig = None;
     while start <= end && end < tnt.chars.len() {
-        let before = (start, end, tnt.cur.len());
         tnt.cx.fuel = tnt.cx.fuel.saturating_sub(1);
         if tnt.pass(&mut start, &mut end, &mut orig).is_err() {
             if let Some(orig) = orig {
                 tnt.cur.truncate(orig);
             }
-            tnt.error_till_line_end(start);
-            if (start, end) == (before.0, before.1) {
-                // Pygments would fail the same way again, forever.
-                let len = tnt.chars.len();
-                tnt.cur.truncate(before.2);
-                tnt.push(Token::Error, start, len);
-                break;
-            }
+            // This moves on, so the loop ends.
+            let e = tnt.error_till_line_end(start);
+            (start, end) = (e, e);
         }
         if tnt.cx.fuel == 0 {
             break;

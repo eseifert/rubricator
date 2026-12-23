@@ -51,8 +51,8 @@ pub(crate) fn luau(
         return Some(token);
     }
     let builtins = words.first();
-    // Only starts as long as the longest builtin can be builtins (which
-    // keeps this linear: Pygments tries every start).
+    // Only starts as long as the longest builtin can be builtins, which
+    // keeps this linear (Pygments limits their number of parts).
     let longest = builtins.map_or(0, Words::longest);
     let builtin = text
         .match_indices('.')

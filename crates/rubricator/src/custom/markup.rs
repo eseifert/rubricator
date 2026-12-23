@@ -79,7 +79,8 @@ pub(crate) fn rst_sourcecode(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize])
 
 /// `MarkdownLexer._handle_codeblock`: a fenced code block. Its groups:
 /// 1 the fence (`initial`), 2 the language, 3 what follows it (4 space and
-/// 5 the rest), 6 the line end, 7 the code, 9 the closing fence.
+/// 5 the rest), 6 the line end, 7 the code, 9 the closing fence (empty if
+/// the block goes to the end of the text; Pygments yields no token then).
 pub(crate) fn markdown_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usize]) {
     group(cx, base, s, 1, Token::StringBacktick);
     group(cx, base, s, 2, Token::StringBacktick);
@@ -94,7 +95,9 @@ pub(crate) fn markdown_codeblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[usi
             None => cx.push(Token::String, base + start, base + end),
         }
     }
-    group(cx, base, s, 9, Token::StringBacktick);
+    if span(s, 9).is_some_and(|(start, end)| start < end) {
+        group(cx, base, s, 9, Token::StringBacktick);
+    }
 }
 
 /// `TiddlyWiki5Lexer._handle_codeblock`: a code block. Its groups: 1 the
@@ -134,9 +137,7 @@ pub(crate) fn tiddlywiki_cssblock(cx: &mut Cx<'_>, t: &str, base: usize, s: &[us
 }
 
 /// Where the opening tag of a wikitext tag ends in its content (the `>`
-/// that is not the end of a comment, `-->`), if it does. Pygments searches
-/// again from the start where there is none, and so forever if the content
-/// ends in `--` and one more character; here the tag has no end then.
+/// that is not the end of a comment, `-->`), if it does.
 #[cfg(feature = "lexers-markup")]
 fn tag_end(content: &str) -> Option<usize> {
     let mut from = 0;
@@ -230,7 +231,6 @@ mod tests {
         assert_eq!(tag_end(" lang=c>x"), Some(7));
         assert_eq!(tag_end(" <!-- c -->>x"), Some(11));
         assert_eq!(tag_end(">"), Some(0));
-        // Where Pygments searches forever: no end.
         assert_eq!(tag_end(" a-->"), None);
         assert_eq!(tag_end(" a"), None);
     }

@@ -1029,15 +1029,20 @@ fn smali(t: Text<'_>) -> f64 {
 }
 
 fn smarty(t: Text<'_>) -> f64 {
-    sum_of_patterns(
-        t,
-        &[
-            ("SmartyLexer.0", 0.15),
-            ("SmartyLexer.1", 0.15),
-            ("SmartyLexer.2", 0.15),
-            ("SmartyLexer.3", 0.01),
-        ],
-    )
+    let mut rv = 0.0;
+    if t.search("SmartyLexer.0") && t.has("{/if}") {
+        rv += 0.15;
+    }
+    if t.search("SmartyLexer.1") {
+        rv += 0.15;
+    }
+    if t.search("SmartyLexer.2") && t.has("{/foreach}") {
+        rv += 0.15;
+    }
+    if t.search("SmartyLexer.3") {
+        rv += 0.01;
+    }
+    rv
 }
 
 fn sources_list(t: Text<'_>) -> f64 {
