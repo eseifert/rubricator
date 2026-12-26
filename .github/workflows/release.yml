@@ -172,6 +172,9 @@ jobs:
             runner: windows-latest
             run: true
     runs-on: ${{ matrix.runner }}
+    env:
+      # With the C runtime inside: a fresh Windows has no vcruntime140.dll.
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -201,6 +204,13 @@ jobs:
           "$bin" --version
           want=$(printf "Token.Keyword\t'def'")
           printf 'def f(x):\n    return x\n' | "$bin" -l python -f raw | grep -qxF "$want"
+      - name: It needs no Visual C++ runtime (Windows; the runner has one)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if grep -aqi vcruntime "target/$TARGET/dist/rubricator.exe"; then exit 1; fi
       - name: Archive with the README and the licenses
         shell: bash
         env:

@@ -11,6 +11,10 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Docker takes `Containerfile`, `Dockerfile.*` and `*.dockerfile`; Docker, Markdown and YAML have their standard MIME types.
 - Data format 10: gates that check only long matches (data of 0.7 is not read).
 
+### Fixed
+
+- The prebuilt `rubricator.exe` no longer needs the Visual C++ runtime, which a fresh Windows does not have.
+
 ## [0.7.0] - 2026-12-17
 
 Pygments' token stream, the options of all lexers, Pygments' styles and formatters (HTML byte for byte), `rubricator`, a command-line tool as pygmentize, and faster choosing of lexers.
