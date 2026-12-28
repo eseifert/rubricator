@@ -104,7 +104,8 @@ flowchart LR
     T["Signed tag vX.Y.Z"] --> C["Checks: signed by a maintainer,<br/>on main, CI passed"]
     C --> V["Version and changelog agree<br/>(scripts/release_check.py)"]
     V --> S["API against the last release<br/>(cargo-semver-checks)"]
-    S --> P["Package, SBOM, attestations"]
+    S --> B["Binaries need nothing that<br/>other computers lack (Crossbin)"]
+    B --> P["Package, SBOM, attestations"]
     P --> CR["crates.io<br/>(trusted publishing)"]
     P --> GH["GitHub release<br/>(changelog section as notes)"]
 ```
