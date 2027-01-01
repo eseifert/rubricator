@@ -1441,13 +1441,22 @@ fn descend(
                     // A way that starts with a character it does not find
                     // here ends there: neither tried nor kept.
                     let c = char_at(b, p);
-                    if fails(g, prog, first, c) {
-                        pc = second;
+                    let (way, other) = if fails(g, prog, first, c) {
+                        (second, first)
+                    } else if fails(g, prog, second, c) {
+                        (first, second)
                     } else {
-                        if !fails(g, prog, second, c) {
-                            frames.push(Back::Try(second, p));
-                        }
+                        frames.push(Back::Try(second, p));
                         pc = first;
+                        continue;
+                    };
+                    // Two steps per character, one of them taken above.
+                    let run = looped(g, prog, b, pc, (way, other), p, fuel.div_ceil(2));
+                    if run > 0 {
+                        p += run;
+                        *fuel = fuel.saturating_sub(2 * run - 1);
+                    } else {
+                        pc = way;
                     }
                 }
                 Some(&Inst::Save(slot, next)) => {
@@ -1529,6 +1538,37 @@ fn sub_look(
 fn fails(g: &Grammar, prog: &Prog, pc: u16, c: Option<u32>) -> bool {
     matches!(prog.insts.get(usize::from(pc)), Some(&Inst::Set(set, _))
         if !c.is_some_and(|c| g.sets.get(usize::from(set)).is_some_and(|s| s.contains(c))))
+}
+
+/// How many ASCII characters from `p` on (at most `most`) the loop at the
+/// split `pc` can only go on with: its one way is a set that leads back to
+/// the split, the other a set without these characters, so that nothing is
+/// kept to go back to. 0 if the split is no such loop.
+#[inline]
+fn looped(
+    g: &Grammar,
+    prog: &Prog,
+    b: &[u8],
+    pc: u16,
+    (way, other): (u16, u16),
+    p: usize,
+    most: usize,
+) -> usize {
+    let inst = |pc: u16| prog.insts.get(usize::from(pc));
+    let ascii = |set: u16| g.sets.get(usize::from(set)).map_or(0, |s| s.ascii);
+    let (Some(&Inst::Set(set, next)), Some(&Inst::Set(out, _))) = (inst(way), inst(other)) else {
+        return 0;
+    };
+    if next != pc {
+        return 0;
+    }
+    let only = ascii(set) & !ascii(out);
+    b.get(p..)
+        .unwrap_or_default()
+        .iter()
+        .take(most)
+        .take_while(|&&c| c < 0x80 && only >> c & 1 == 1)
+        .count()
 }
 
 /// The length of what at `p` is `text` (ignoring case as Python's `re` does
@@ -1936,7 +1976,7 @@ fn add(
 
 #[cfg(test)]
 mod tests {
-    use super::{Cx, Inst, Prog, Set, TokenSet, bounded, pike};
+    use super::{Cx, Inst, Prog, Set, TokenSet, bounded, descend, pike};
     use crate::data::Grammar;
     use crate::{Out, Token};
 
@@ -1992,6 +2032,60 @@ mod tests {
             ascii: None,
         };
         (g, prog)
+    }
+
+    /// `[ax\u{e9}]*b` (or `[ax\u{e9}]*?b`): the loop's characters are taken at
+    /// once, for the same steps as one by one: two per character, and the
+    /// split, the `b` and the match at the end.
+    #[test]
+    fn loops_take_the_steps_of_their_characters() {
+        let g = Grammar {
+            sets: vec![
+                Set {
+                    ascii: 1 << b'a' | 1 << b'x',
+                    other: vec![(0xe9, 0xe9)],
+                },
+                set(b'b'),
+            ],
+            ..Grammar::default()
+        };
+        for ways in [(1, 2), (2, 1)] {
+            let prog = Prog {
+                start: 0,
+                slots: 2,
+                insts: vec![
+                    Inst::Split(ways.0, ways.1),
+                    Inst::Set(0, 0),
+                    Inst::Set(1, 3),
+                    Inst::Match,
+                ],
+                settled: vec![u64::MAX; 4],
+                ascii: None,
+            };
+            let find = |text: &str, mut fuel: usize| {
+                let b = text.as_bytes();
+                let found = descend(&g, &prog, b, 0, 0, &mut [], &mut Vec::new(), &mut fuel);
+                (found, fuel)
+            };
+            for text in [
+                "b",
+                "ab",
+                "axaxb",
+                "a\u{e9}xb",
+                "\u{e9}\u{e9}ab",
+                "aaaaaaaab",
+            ] {
+                let steps = 2 * (text.chars().count() - 1) + 3;
+                assert_eq!(find(text, 100), (Some(text.len()), 100 - steps), "{text}");
+                assert_eq!(find(text, steps), (Some(text.len()), 0), "{text}");
+                for fuel in 0..steps {
+                    assert_eq!(find(text, fuel), (None, 0), "{text} {fuel}");
+                }
+            }
+            for text in ["", "a", "axa", "aac", "a\u{e9}"] {
+                assert_eq!(find(text, 100).0, None, "{text}");
+            }
+        }
     }
 
     #[test]
