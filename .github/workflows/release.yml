@@ -112,7 +112,10 @@ jobs:
         if: steps.previous.outputs.tag != ''
         env:
           PREVIOUS: ${{ steps.previous.outputs.tag }}
-        run: cargo semver-checks -p rubricator --baseline-rev "$PREVIOUS"
+        # From 0.x to 0.(x + 1) anything may break, so that every check would
+        # be skipped: as a minor release, breaks are found (and meant ones
+        # fail here, to be looked at).
+        run: cargo semver-checks -p rubricator --baseline-rev "$PREVIOUS" --release-type minor
 
   package:
     name: Crates and SBOM
