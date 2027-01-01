@@ -135,15 +135,15 @@ Pygments 2.21.1 bounds many repeats, and automata that count up to the bounds ar
 
 ### Memory at run time
 
-A lexer built in decodes its data when it is first used and keeps it for the rest of the process; a `LoadedLexer` decodes when it is loaded and frees it when dropped. A lexer that delegates decodes both of its lexers (`html+django`: HTML and Django), and the figures below include them; lexers that a rule uses (CSS and JavaScript within HTML) are decoded when such a rule first matches. Lexing allocates the token list (8 bytes per token: its type and length; reserved for one token per sixteen bytes of code at first, growing as it needs to), a copy of the code where Pygments' preparation changes it (line ends, a byte order mark), and nothing per token beyond that, except in lexers that delegate: they keep the language lexer's tokens and a copy of the code for the other lexer until they are done.
+A lexer built in decodes its data when it is first used and keeps it for the rest of the process; a `LoadedLexer` decodes when it is loaded and frees it when dropped. A lexer that delegates decodes both of its lexers (`html+django`: HTML and Django), and the figures below include them; lexers that a rule uses (CSS and JavaScript within HTML) are decoded when such a rule first matches. Lexing allocates the token list (8 bytes per token: its type and length; reserved for one token per sixteen bytes of code at first, growing as it needs to), a copy of the code where Pygments' preparation changes it (line ends, a byte order mark), and nothing per token beyond that, except in lexers that delegate: they keep the tokens of both lexers until they are done, and a copy of the code for the other lexer while it runs. Lexers of literate programs and sessions also note where each piece of the code and each token between the pieces goes.
 
 | Memory | Median | Largest |
 |---|---:|---:|
 | Decoded data of a lexer | 92 KiB | 6.1 MiB (wikitext) |
 | Time to decode it, once | 0.60 ms | 17.9 ms (logos) |
-| While lexing its fixtures, per byte of code | 2 bytes | 49 bytes (html+smarty) |
+| While lexing its fixtures, per byte of code | 2 bytes | 32 bytes (php) |
 | Tokens per byte of its fixtures | 0.10 | 0.64 (befunge) |
-| While lexing hostile input, per byte of code | 10 bytes | 108 bytes (xml+myghty) |
+| While lexing hostile input, per byte of code | 10 bytes | 82 bytes (literate-agda) |
 
 All 600 lexers decoded take 105.4 MiB; the 60 on by default, 11.5 MiB. Wikitext has the largest data (6.1 MiB: its states for bold, italic, tables, templates and links each include the same 60 or so inline rules), then Logos (3.3 MiB) and the other lexers with thousands of names, as Objective-C, MATLAB and LilyPond. Decoding a lexer that is compressed after another's data decompresses that first: HTML takes 0.6 ms (CSS's data first), Logos 18 ms (Objective-C's and Objective-C++'s); Python takes 1.8 ms, C++ 6.6 ms. Times are those of the machine above; the laptop of earlier releases took about a quarter longer. The figures come from dhat's heap statistics, each lexer in a fresh process: the bytes still allocated after its first use, and the peak of the bytes allocated while it highlights its fixtures (`tests/corpus`, repeated to 1 MiB) or hostile input (39 units such as unclosed openers, each repeated to 64 KiB), per byte of code. Decoding times include loading the embedded data from the binary.
 
@@ -205,12 +205,12 @@ The figures in this document are measured again before each release.
 
 On input made to make regular expressions look far ahead again and again (unclosed strings, comments and here-documents, repeated thousands of times), Pygments may slow down to quadratic time. rubricator counts the steps of its automata and, past a budget of 64 steps per byte of code plus 16,384, gives the rest of the code as plain text; a test checks every lexer for linear time on such input.
 
-The bounds of time and tokens below were measured for 0.3 over its 471 lexers, that of memory for 0.6 over all 600 (and the linear-time test checks all of them on such input): each lexer on 39 units of hostile input (openers that are never closed, lone backslashes, non-ASCII letters and the like), each repeated to 64 KiB, and on Pygments' example files and its fixtures, repeated to 1 MiB.
+The bounds of time and tokens below were measured for 0.3 over its 471 lexers, that of memory after 0.7 over all 600 (and the linear-time test checks all of them on such input): each lexer on 39 units of hostile input (openers that are never closed, lone backslashes, non-ASCII letters and the like), each repeated to 64 KiB, and on Pygments' example files and its fixtures, repeated to 1 MiB.
 
 | Resource | Bound | Where it is reached |
 |---|---|---|
 | Time | about 1.5 µs per byte of code (0.7 MiB/s), once the budget is used up | rules that scan ahead and fail at every position, on non-ASCII letters (Makefiles, Nix) or unclosed comments |
 | Tokens | at most one per byte, two with empty tokens (Racket) | |
-| Memory while lexing | at most about 110 bytes per byte of code, in lexers that delegate; 10 in the median ([Memory and size](#memory-and-size)) | `xml+myghty`, `xml+mako`, `javascript+mako` on unclosed openers |
+| Memory while lexing | at most about 85 bytes per byte of code, in lexers of literate programs and sessions, and 58 in lexers that delegate; 10 in the median ([Memory and size](#memory-and-size)) | `literate-agda`, `literate-haskell`, `doscon` |
 
 Most lexers lex real code at 40 to 200 MiB/s (median 114 MiB/s). Mason and Myghty templates run at about 1.5 MiB/s: rules of Pygments' Mason and Myghty lexers take cubic time on `<%name>` blocks, and rubricator spends its whole budget on them.

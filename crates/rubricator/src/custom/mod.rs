@@ -428,35 +428,43 @@ fn splice_into(cx: &mut Cx<'_>, base: usize, code: &Spliced, lex: &'static Info,
     }
 }
 
-/// The tokens of the spliced code (by `lex`) and its insertions, in the
-/// text, not joined.
-fn splice(cx: &mut Cx<'_>, code: &Spliced, lex: &'static Info) -> Out {
-    let found = cx.tokens_of(lex, &code.code, &[]);
-    let mut out = Out {
-        join: false,
-        ..Out::default()
-    };
-    let add = |token, range: Range<usize>| out.push(token, range.start, range.end);
-    match &found {
-        Some(found) => code.splice(found.ranges(), add),
-        None => code.splice([(Token::Text, 0..code.code.len())], add),
-    }
-    out
-}
-
 /// `DelegatingLexer.get_tokens_unprocessed` on the tokens (in `t`) of the
 /// language lexer: those of type `needle` go together to `root`, the
-/// others in between, as they are.
-fn delegated(cx: &mut Cx<'_>, t: &str, tokens: &Out, needle: Token, root: &'static Info) -> Out {
-    let mut code = Spliced::default();
-    for (token, range) in tokens.ranges() {
-        if token == needle {
-            code.push(t, range.start, range.end);
-        } else {
-            code.insert(token, range.start, range.end);
-        }
+/// others in between, as they are. Where the pieces and the others go is
+/// read from `tokens` again, not kept: with them, the tokens of `root` are
+/// all there is in memory while `add` takes the result.
+fn delegated(
+    cx: &mut Cx<'_>,
+    t: &str,
+    tokens: &Out,
+    (needle, root): (Token, &'static Info),
+    mut add: impl FnMut(&mut Cx<'_>, Token, Range<usize>),
+) {
+    // Where each token is in the code for `root` (or goes in it).
+    let places = || {
+        tokens.ranges().scan(0, move |at, (token, range)| {
+            let place = *at;
+            if token == needle {
+                *at += range.len();
+            }
+            Some((place, token, range))
+        })
+    };
+    let pieces = || places().filter(|&(_, token, _)| token == needle);
+    let len = pieces().map(|(.., range)| range.len()).sum();
+    let mut code = String::with_capacity(len);
+    for (.., range) in pieces() {
+        code.push_str(t.get(range).unwrap_or_default());
     }
-    splice(cx, &code, root)
+    let found = cx.tokens_of(root, &code, &[]);
+    drop(code);
+    let runs = pieces().map(|(place, _, range)| (place, range.start));
+    let others = places().filter(|&(_, token, _)| token != needle);
+    let add = |token, range| add(cx, token, range);
+    match &found {
+        Some(found) => crate::engine::splice(runs, others, found.ranges(), add),
+        None => crate::engine::splice(runs, others, [(Token::Text, 0..len)], add),
+    }
 }
 
 /// Pygments' `DelegatingLexer`: lexes `t` (at `base` in the code) with
@@ -474,11 +482,9 @@ pub(crate) fn delegate(
         cx.push(Token::Text, base, base + t.len());
         return;
     };
-    let spliced = delegated(cx, t, &tokens, needle, root);
-    drop(tokens);
-    for (token, range) in spliced.ranges() {
+    delegated(cx, t, &tokens, (needle, root), |cx, token, range| {
         cx.push(token, base + range.start, base + range.end);
-    }
+    });
 }
 
 /// A list of words of a lexer's Python code, with a hash table of them.

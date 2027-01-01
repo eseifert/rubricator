@@ -732,6 +732,14 @@ struct Out {
 }
 
 impl Out {
+    /// No tokens yet, and none will be joined.
+    fn unjoined() -> Out {
+        Out {
+            join: false,
+            ..Out::default()
+        }
+    }
+
     /// Adds a token. An empty one (Pygments yields the empty match of a
     /// rule as a token) is kept unless it joins the token before, as
     /// docutils keeps it: it stays between the tokens around it.

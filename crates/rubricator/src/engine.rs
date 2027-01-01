@@ -930,10 +930,7 @@ impl<'o> Cx<'o> {
         if self.depth >= MAX_DEPTH {
             return None;
         }
-        let mut out = Out {
-            join: false,
-            ..Out::default()
-        };
+        let mut out = Out::unjoined();
         let mut cx = Cx::new(&mut out, text);
         cx.options = options;
         cx.fuel = self.fuel;
@@ -955,10 +952,7 @@ impl<'o> Cx<'o> {
     /// `get_tokens_unprocessed` gets from its rules), on this lexer's
     /// budget.
     pub(crate) fn collect(&mut self, lex: impl FnOnce(&mut Cx<'_>)) -> Vec<(Token, Range<usize>)> {
-        let mut out = Out {
-            join: false,
-            ..Out::default()
-        };
+        let mut out = Out::unjoined();
         let mut cx = Cx::new(&mut out, self.text);
         cx.fuel = self.fuel;
         cx.depth = self.depth;
@@ -1261,8 +1255,8 @@ pub(crate) enum Inst {
 }
 
 /// Code put together from pieces of a text, with tokens of the text to
-/// insert between them, which [`Spliced::tokens`] lexes and puts together as
-/// Pygments' `do_insertions` does.
+/// insert between them, which [`Spliced::splice`] puts together with those of
+/// the code as Pygments' `do_insertions` does.
 #[derive(Default)]
 pub(crate) struct Spliced {
     pub(crate) code: String,
@@ -1294,65 +1288,74 @@ impl Spliced {
         !self.insertions.is_empty()
     }
 
-    /// The tokens of the code (as `lex` makes them, in the code) and the
-    /// insertions, put together as `do_insertions` does, in the text: an
-    /// insertion goes before the token that ends after its place (splitting
-    /// it), and the empty tokens go, if there are insertions.
+    /// The tokens of the code and the insertions, put together by [`splice`].
     pub(crate) fn splice(
         &self,
         found: impl IntoIterator<Item = (Token, Range<usize>)>,
-        mut add: impl FnMut(Token, Range<usize>),
+        add: impl FnMut(Token, Range<usize>),
     ) {
-        // Where in the text a place in the code is: the pieces between
-        // insertions are runs of the text. The places come in order, so the
-        // run moves only forward.
-        let mut run = 0;
-        let mut at = |p: usize| {
-            if self.runs.get(run).is_some_and(|&(c, _)| c > p) {
-                run = self
-                    .runs
-                    .partition_point(|&(c, _)| c <= p)
-                    .saturating_sub(1);
-            }
-            while self.runs.get(run + 1).is_some_and(|&(c, _)| c <= p) {
-                run += 1;
-            }
-            self.runs.get(run).map_or(p, |&(c, t)| t + (p - c))
-        };
-        let mut piece = |token: Token, from: usize, to: usize| {
-            let start = at(from);
-            (token, start..start + (to - from))
-        };
-        if self.insertions.is_empty() {
-            for (token, range) in found {
-                let (token, range) = piece(token, range.start, range.end);
-                add(token, range);
-            }
-            return;
+        let runs = self.runs.iter().copied();
+        splice(runs, self.insertions.iter().cloned(), found, add);
+    }
+}
+
+/// The tokens `found` in code put together from pieces of a text (their
+/// ranges are in the code, in order) and the insertions between the pieces,
+/// put together as Pygments' `do_insertions` does, in the text: an insertion
+/// goes before the token that ends after its place (splitting it), and the
+/// empty tokens go, if there are insertions. `runs` has where each piece
+/// starts in the code and in the text, `insertions` where in the code each
+/// one goes, and the token (its range in the text); both in order.
+pub(crate) fn splice(
+    mut runs: impl Iterator<Item = (usize, usize)>,
+    mut insertions: impl Iterator<Item = (usize, Token, Range<usize>)>,
+    found: impl IntoIterator<Item = (Token, Range<usize>)>,
+    mut add: impl FnMut(Token, Range<usize>),
+) {
+    // Where in the text a place in the code is: the pieces between
+    // insertions are runs of the text. The places come in order, so the run
+    // moves only forward.
+    let mut run = (0, 0);
+    let mut next_run = runs.next();
+    let mut piece = |token: Token, from: usize, to: usize| {
+        while let Some(next) = next_run
+            && next.0 <= from
+        {
+            run = next;
+            next_run = runs.next();
         }
-        let mut pending = self.insertions.iter().peekable();
+        let start = run.1 + (from - run.0);
+        (token, start..start + (to - from))
+    };
+    let mut pending = insertions.next();
+    if pending.is_none() {
         for (token, range) in found {
-            let mut from = range.start;
-            while let Some((index, inserted, text)) = pending.peek() {
-                if range.end < *index {
-                    break;
-                }
-                if *index > from {
-                    let (token, range) = piece(token, from, *index);
-                    add(token, range);
-                }
-                add(*inserted, text.clone());
-                from = from.max(*index);
-                pending.next();
-            }
-            if from < range.end {
-                let (token, range) = piece(token, from, range.end);
+            let (token, range) = piece(token, range.start, range.end);
+            add(token, range);
+        }
+        return;
+    }
+    for (token, range) in found {
+        let mut from = range.start;
+        while let Some((index, inserted, text)) = &pending
+            && *index <= range.end
+        {
+            let index = *index;
+            if index > from {
+                let (token, range) = piece(token, from, index);
                 add(token, range);
             }
+            add(*inserted, text.clone());
+            from = from.max(index);
+            pending = insertions.next();
         }
-        for (_, token, text) in pending {
-            add(*token, text.clone());
+        if from < range.end {
+            let (token, range) = piece(token, from, range.end);
+            add(token, range);
         }
+    }
+    for (_, token, text) in pending.into_iter().chain(insertions) {
+        add(token, text);
     }
 }
 

@@ -10,6 +10,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Unclosed fences (Markdown), here-documents (PHP) and comments (HTML, XML) go to the end of the text, as in Pygments 2.21.1.
 - Docker takes `Containerfile`, `Dockerfile.*` and `*.dockerfile`; Docker, Markdown and YAML have their standard MIME types.
 - Data format 10: gates that check only long matches (data of 0.7 is not read).
+- Lexers that delegate (templates in HTML, `pycon`) take less memory: at most 58 bytes per byte of code, not 108.
 - Rules that need the backtracking matcher (reStructuredText's lists, C's functions) take runs of characters at once.
 
 ### Fixed

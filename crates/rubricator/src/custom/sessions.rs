@@ -684,11 +684,14 @@ pub(crate) fn pycon(t: &str, base: usize, _stack: &[u16], cx: &mut Cx<'_>) {
         cx.push(Token::Text, base, base + t.len());
         return;
     };
-    let code = super::delegated(cx, t, &session, Token::OtherCode, python);
+    let mut code = crate::Out::unjoined();
+    let inner = (Token::OtherCode, python);
+    super::delegated(cx, t, &session, inner, |_, token, range| {
+        code.push(token, range.start, range.end);
+    });
     drop(session);
-    let tokens = super::delegated(cx, t, &code, Token::OtherTraceback, traceback);
-    drop(code);
-    for (token, range) in tokens.ranges() {
+    let inner = (Token::OtherTraceback, traceback);
+    super::delegated(cx, t, &code, inner, |cx, token, range| {
         cx.push(token, base + range.start, base + range.end);
-    }
+    });
 }
