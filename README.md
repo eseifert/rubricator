@@ -5,12 +5,12 @@
 [![docs.rs](https://img.shields.io/docsrs/rubricator)](https://docs.rs/rubricator)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**Pygments' lexers, compiled to Rust: the same tokens, about 35 to 240 times as fast.**
+**Pygments' lexers, compiled to Rust: the same tokens, about 35 to 260 times as fast.**
 
 rubricator splits source code into tokens of [Pygments](https://pygments.org)' token types, exactly as Pygments' lexers do, so that tools can highlight code as Pygments (and docutils and Sphinx with it) would and use Pygments' style sheets. Its lexers are generated from Pygments' own grammars. A rubricator, in medieval manuscripts, was the scribe who added the red headings and highlights.
 
 - **Pygments' tokens.** Identical to Pygments 2.21 on the fixtures in CI and on more than 84,000 files of real code: CPython, Go, the JDK, Linux, Node.js, Boost, crates and more ([Compatibility](#compatibility-with-pygments)).
-- **Fast.** 35 to 160 MiB/s on one core, about 35 to 240 times as fast as Pygments and 65 times or more as fast as syntect, Chroma and Skylighting, with less memory than any of them in most languages ([Performance](#performance)).
+- **Fast.** 35 to 160 MiB/s on one core, about 35 to 260 times as fast as Pygments and 65 times or more as fast as syntect, Chroma and Skylighting, with less memory than any of them in most languages ([Performance](#performance)).
 - **Safe for untrusted code.** Time linear in the length of the code on any input, no panics, no `unsafe` code, fuzzed and checked with hostile input for every lexer.
 - **Small to embed.** No dependencies and no regular expression engine at run time; Cargo features to build only the lexers needed.
 - **Pygments' names.** Lexers by Pygments' names and aliases, and by file name (with the code, by Pygments' analysers) and MIME type as Pygments picks them.
@@ -88,17 +88,17 @@ All of Pygments' 600 lexers that have a name ([two more](docs/compatibility.md#w
 
 | Language | rubricator, Xeon | Pygments, Xeon | Ratio | rubricator, Ryzen | Pygments, Ryzen | Ratio |
 |---|---:|---:|---:|---:|---:|---:|
-| Python (CPython 3.14 standard library) | 107 MiB/s | 0.48 MiB/s | 222× | 133 MiB/s | 0.60 MiB/s | 222× |
-| Go (Go 1.27 standard library) | 104 MiB/s | 0.56 MiB/s | 186× | 137 MiB/s | 0.67 MiB/s | 205× |
-| Rust (Rust 1.100 standard library) | 132 MiB/s | 0.86 MiB/s | 153× | 169 MiB/s | 0.98 MiB/s | 173× |
-| Java (JDK 25) | 145 MiB/s | 1.24 MiB/s | 117× | 181 MiB/s | 1.40 MiB/s | 129× |
-| JavaScript (npm) | 75 MiB/s | 0.63 MiB/s | 119× | 93 MiB/s | 0.73 MiB/s | 128× |
-| C (Linux 7.3) | 62 MiB/s | 0.41 MiB/s | 152× | 78 MiB/s | 0.47 MiB/s | 166× |
-| TeX/LaTeX (PGF/TikZ) | 162 MiB/s | 2.15 MiB/s | 75× | 217 MiB/s | 2.36 MiB/s | 92× |
+| Python (CPython 3.14 standard library) | 106 MiB/s | 0.50 MiB/s | 212× | 134 MiB/s | 0.62 MiB/s | 216× |
+| Go (Go 1.27 standard library) | 105 MiB/s | 0.58 MiB/s | 181× | 137 MiB/s | 0.67 MiB/s | 204× |
+| Rust (Rust 1.100 standard library) | 136 MiB/s | 0.87 MiB/s | 156× | 175 MiB/s | 0.98 MiB/s | 178× |
+| Java (JDK 25) | 146 MiB/s | 1.18 MiB/s | 124× | 179 MiB/s | 1.38 MiB/s | 130× |
+| JavaScript (npm) | 76 MiB/s | 0.62 MiB/s | 123× | 94 MiB/s | 0.73 MiB/s | 129× |
+| C (Linux 7.3) | 65 MiB/s | 0.42 MiB/s | 154× | 81 MiB/s | 0.49 MiB/s | 166× |
+| TeX/LaTeX (PGF/TikZ) | 162 MiB/s | 2.26 MiB/s | 72× | 213 MiB/s | 2.57 MiB/s | 83× |
 
 One core of an Intel Xeon E5-2640 v4 at 2.4 GHz (a server) and of an AMD Ryzen 7 4800H (a laptop), whole files in memory, on public corpora at pinned versions that `bench/corpora.sh` fetches. [docs/performance.md](docs/performance.md) has the figures for 23 languages, the comparison of speed and memory with tree-sitter, syntect, Chroma, Skylighting and Pygments, the corpora, and how to measure them again.
 
-Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.8 MiB stripped with the 60 lexers on by default, 9.0 MiB with all 600), and decodes it when first used (90 KiB in the median, at most 6.1 MiB); lexing takes about 2 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
+Memory and size: a lexer adds about 15 KiB of compressed data to a binary (1.9 MiB stripped with the 60 lexers on by default, 9.8 MiB with all 600), and decodes it when first used (93 KiB in the median, at most 6.1 MiB); lexing takes about 2 bytes of memory per byte of code for the token list. [docs/performance.md](docs/performance.md#memory-and-size) has the figures and how they are measured.
 
 ## Compatibility with Pygments
 
