@@ -292,6 +292,28 @@ fn time(lexer: Lexer, unit: &str, n: usize) -> Duration {
     elapsed
 }
 
+/// The lexing times for `unit` repeated `n` times and eight times as often,
+/// if the second is too long for linear time: quadratic time would take 64
+/// times as long as the first, and 24 times and `slack` are allowed (the
+/// time per byte doubles where the budget of steps runs out). Measured up to
+/// three times, as other programs may take the processor in between.
+fn not_linear(lexer: Lexer, unit: &str, n: usize, slack: Duration) -> Option<String> {
+    let mut found = None;
+    for _ in 0..3 {
+        let small = time(lexer, unit, n);
+        let large = time(lexer, unit, 8 * n);
+        if large <= small * 24 + slack {
+            return None;
+        }
+        found = Some(format!(
+            "{} {unit:?}: {small:?} for {n}, {large:?} for {}",
+            lexer.name(),
+            8 * n
+        ));
+    }
+    found
+}
+
 /// Where the budget runs out while the groups of a rule's match are found,
 /// the match is plain text, as the rest of the code (found by fuzzing).
 #[test]
@@ -362,13 +384,8 @@ fn hostile_input_is_linear() {
     ];
     for (language, unit) in cases {
         let lexer = Lexer::by_name(language).unwrap();
-        let small = time(lexer, unit, 2_000);
-        let large = time(lexer, unit, 16_000);
-        // Eight times the input; quadratic time would take 64 times as long.
-        assert!(
-            large < small * 24 + Duration::from_millis(20),
-            "{language} {unit:?}: {small:?} for 2,000, {large:?} for 16,000"
-        );
+        let slow = not_linear(lexer, unit, 2_000, Duration::from_millis(20));
+        assert!(slow.is_none(), "not linear: {}", slow.unwrap_or_default());
     }
 }
 
@@ -398,15 +415,7 @@ fn every_lexer_is_linear() {
             }
         }
         for unit in &units {
-            let small = time(lexer, unit, 1_000);
-            let large = time(lexer, unit, 8_000);
-            // Eight times the input; quadratic time would take 64 times as long.
-            if large > small * 24 + Duration::from_millis(30) {
-                slow.push(format!(
-                    "{} {unit:?}: {small:?} for 1,000, {large:?} for 8,000",
-                    lexer.name()
-                ));
-            }
+            slow.extend(not_linear(lexer, unit, 1_000, Duration::from_millis(30)));
         }
     }
     assert!(slow.is_empty(), "not linear:\n{}", slow.join("\n"));
