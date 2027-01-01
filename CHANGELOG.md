@@ -12,6 +12,7 @@ All notable changes to rubricator are listed here. The format follows [Keep a Ch
 - Data format 10: gates that check only long matches (data of 0.7 is not read).
 - Lexers that delegate (templates in HTML, `pycon`) take less memory: at most 58 bytes per byte of code, not 108.
 - Rules that need the backtracking matcher (reStructuredText's lists, C's functions) take runs of characters at once.
+- Rules that need no check are found without going through those that do: Ruby, Rust, Lua, Perl and PHP need 7 to 13% fewer instructions.
 
 ### Fixed
 

@@ -253,9 +253,27 @@ pub(crate) struct State {
     /// none: no other rule can match there.
     pub(crate) shortcut: Option<(u16, u128)>,
     /// The token of each rule that gives one for its whole match and leaves
-    /// the stack as it is.
+    /// the stack as it is, and is no gate: what the automaton found is then
+    /// all there is to know.
     pub(crate) tokens: Vec<Option<Token>>,
+    /// The same with the gates, for the rule that the checks leave (empty
+    /// for a state without gates).
+    pub(crate) checked_tokens: Vec<Option<Token>>,
+    /// The rules that are gates, a bit each; the last for all from
+    /// [`State::LAST_BIT`] on, if one of them is.
+    pub(crate) gate_bits: u64,
     pub(crate) rules: Vec<Action>,
+}
+
+impl State {
+    /// The last bit of `gate_bits`.
+    const LAST_BIT: u16 = 63;
+
+    /// Whether the rule is a gate, or may be (for rules that share a bit).
+    #[inline]
+    pub(crate) fn may_be_gate(&self, rule: u16) -> bool {
+        self.gate_bits >> rule.min(Self::LAST_BIT) & 1 == 1
+    }
 }
 
 /// A rule of a state that its automaton has as a gate: if the automaton
@@ -1224,13 +1242,23 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<(State
         None
     };
     let rules = r.list(|r| action(r, token))?;
-    let tokens = rules
+    let mut tokens: Vec<Option<Token>> = rules
         .iter()
         .map(|a| match a.kind {
             Kind::Token(t) if a.pop.is_none() && a.push.is_empty() => Some(t),
             _ => None,
         })
         .collect();
+    let (mut checked_tokens, mut gate_bits) = (Vec::new(), 0);
+    if !gates.is_empty() {
+        checked_tokens.clone_from(&tokens);
+        for gate in &gates {
+            gate_bits |= 1 << gate.rule.min(State::LAST_BIT);
+            if let Some(token) = tokens.get_mut(usize::from(gate.rule)) {
+                *token = None;
+            }
+        }
+    }
     Ok((
         State {
             name,
@@ -1238,6 +1266,8 @@ fn state(r: &mut In<'_>, token: &impl Fn(u16) -> Result<Token>) -> Result<(State
             gates,
             shortcut,
             tokens,
+            checked_tokens,
+            gate_bits,
             rules,
         },
         dfa,

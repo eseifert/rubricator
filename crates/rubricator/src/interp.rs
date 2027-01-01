@@ -134,11 +134,16 @@ pub(crate) fn run(
                 continue 'states;
             }
             let mut found = engine::run_dfa(g, &state.dfa, b, pos, &mut cx.fuel);
-            if !state.gates.is_empty() {
+            // Most tokens are of rules that are no gates: these come first,
+            // as going through the gates for each took up to a tenth of a
+            // lexer's instructions.
+            let mut token = state.tokens.get(usize::from(found.0));
+            if !matches!(token, Some(Some(_))) && state.may_be_gate(found.0) {
                 found = gate(g, &state.gates, found, b, pos, cx);
+                token = state.checked_tokens.get(usize::from(found.0));
             }
             let (rule, end) = found;
-            if let Some(&Some(token)) = state.tokens.get(usize::from(rule)) {
+            if let Some(&Some(token)) = token {
                 cx.push(token, base + pos, base + end);
                 pos = end;
                 continue;
