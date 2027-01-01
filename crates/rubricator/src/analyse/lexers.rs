@@ -707,13 +707,34 @@ fn lasso(t: Text<'_>) -> f64 {
 
 fn lasso_css(t: Text<'_>) -> f64 {
     let mut rv = clamp(lasso(t)) - 0.05;
-    if t.search("LassoCssLexer.0") {
+    if has_declaration(t.0) {
         rv += 0.1;
     }
     if t.has("padding:") {
         rv += 0.1;
     }
     rv
+}
+
+/// Whether the text has a match of `\w:[^;]{1,100};` (`LassoCssLexer.0`),
+/// in one pass: a `;` ends one if the 100 characters before it, back to the
+/// `;` before, have a `:` (or the one before them is one) that follows a word
+/// character and is not next to the `;`. (A search for the pattern checks
+/// its bound by backtracking, from the start of the text.)
+fn has_declaration(text: &str) -> bool {
+    let mut pieces = text.split(';');
+    // What follows the last `;`.
+    pieces.next_back();
+    pieces.any(|piece| {
+        let place = |(i, _)| i;
+        let last = piece.char_indices().next_back().map_or(0, place);
+        let from = piece.char_indices().nth_back(100).map_or(0, place);
+        let colons = piece.get(from..last).unwrap_or_default();
+        colons.match_indices(':').any(|(i, _)| {
+            let before = piece.get(..from + i).and_then(|s| s.chars().next_back());
+            crate::engine::word(before.map(u32::from), false)
+        })
+    })
 }
 
 fn logtalk(t: Text<'_>) -> f64 {
@@ -1218,4 +1239,41 @@ fn wowtoc(t: Text<'_>) -> f64 {
         result += 0.05;
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Text, has_declaration};
+
+    /// The same as a search for the pattern, on texts of few characters
+    /// (pseudorandom) and with runs as long as the bound.
+    #[test]
+    fn declarations_are_what_the_pattern_finds() {
+        let mut seed = 1u32;
+        let mut next = |n: u32| {
+            seed = seed.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+            (seed >> 16) % n
+        };
+        let pieces = [
+            "a".to_owned(),
+            "\u{e9}".to_owned(),
+            ":".to_owned(),
+            ";".to_owned(),
+            " ".to_owned(),
+            "-".to_owned(),
+            " ".repeat(97),
+            "\u{2014}".repeat(99),
+            "\n".repeat(100),
+        ];
+        let mut found = 0;
+        for _ in 0..20_000 {
+            let text: String = (0..next(24))
+                .map(|_| pieces[next(9) as usize].as_str())
+                .collect();
+            let expected = Text(&text, None).search("LassoCssLexer.0");
+            assert_eq!(has_declaration(&text), expected, "{text:?}");
+            found += u32::from(expected);
+        }
+        assert!((500..19_500).contains(&found), "{found} have one");
+    }
 }
